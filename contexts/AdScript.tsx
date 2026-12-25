@@ -6,6 +6,7 @@ import React, {
   useEffect,
   useState,
 } from 'react'
+import { hideUnrequestedAutoAds } from '~/utils/hideUnrequestedAutoAds'
 
 type ScriptStatus = 'loading' | 'ready' | 'unavailable'
 const AdScriptStatus = createContext<ScriptStatus>('loading')
@@ -25,6 +26,10 @@ export function AdScriptProvider({ children }: { children: ReactNode }) {
     const timeout = window.setTimeout(() => setStatus('unavailable'), 5_000)
     return () => window.clearTimeout(timeout)
   }, [status])
+
+  useEffect(() => {
+    if (enabled) hideUnrequestedAutoAds()
+  }, [enabled])
 
   return (
     <AdScriptStatus.Provider value={status}>

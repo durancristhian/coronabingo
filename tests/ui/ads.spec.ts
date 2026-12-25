@@ -274,6 +274,106 @@ for (const outcome of ['unfilled', 'error']) {
   }
 }
 
+// Google inserts automatic units itself. These stand-ins copy its markup.
+async function addAutoAd(page: Page, id: string, requested = true) {
+  await page.evaluate(
+    ({ id, requested }) => {
+      const container = document.createElement('div')
+      container.className = 'google-auto-placed'
+      container.id = id
+      container.innerHTML = `<ins class="adsbygoogle" style="display:block;margin:10px auto;height:280px">${
+        requested ? '<iframe title="Automatic ad" height="280"></iframe>' : ''
+      }</ins>`
+      document.querySelector('.cb-header')!.after(container)
+    },
+    { id, requested },
+  )
+}
+
+async function autoAdHeight(page: Page, id: string) {
+  return page.locator(`#${id}`).evaluate(node => node.clientHeight)
+}
+
+for (const width of [390, 1280]) {
+  test(`automatic ads at ${width}px collapse only while confirmed empty`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.route(scriptURL, route => route.abort('blockedbyclient'))
+    await page.goto('/')
+    await expectCollapsed(page)
+    await addAutoAd(page, 'auto')
+    const unit = page.locator('#auto > ins')
+    // Pending units keep their space, because a hidden unit may not be requested.
+    expect(await autoAdHeight(page, 'auto')).toBeGreaterThanOrEqual(280)
+    for (const status of [
+      'unfilled',
+      'filled',
+      'unfilled',
+      'unfill-optimized',
+    ]) {
+      await unit.evaluate(
+        (node, status) => node.setAttribute('data-ad-status', status),
+        status,
+      )
+      if (status === 'unfilled') await expectCollapsed(page)
+      else await expect(unit.locator('iframe')).toBeVisible()
+    }
+  })
+}
+
+for (const accepted of [false, true]) {
+  test(`consent ${
+    accepted ? 'accepted keeps' : 'rejected collapses'
+  } automatic ads that were not requested`, async ({ page }) => {
+    await page.route(scriptURL, route => route.abort('blockedbyclient'))
+    await page.goto('/')
+    await expectCollapsed(page)
+    await addAutoAd(page, 'waiting', false)
+    await addAutoAd(page, 'requested')
+    // Stand in for Google's message, which drains the queue once it loads.
+    const answer = (eventStatus: string, consent?: boolean) =>
+      page.evaluate(
+        ({ eventStatus, consent }) => {
+          const target = window as any
+          target.__tcfapi = (
+            _command: string,
+            _version: number,
+            callback: (data: object, success: boolean) => void,
+          ) =>
+            callback(
+              {
+                eventStatus,
+                gdprApplies: true,
+                purpose: { consents: { 1: consent } },
+              },
+              true,
+            )
+          target.googlefc.callbackQueue.forEach((entry: any) =>
+            entry.CONSENT_API_READY?.(),
+          )
+        },
+        { eventStatus, consent },
+      )
+    await answer('cmpuishown')
+    expect(await autoAdHeight(page, 'waiting')).toBeGreaterThanOrEqual(280)
+    await answer('useractioncomplete', accepted)
+    if (accepted) {
+      expect(await autoAdHeight(page, 'waiting')).toBeGreaterThanOrEqual(280)
+    } else {
+      await expect.poll(() => autoAdHeight(page, 'waiting')).toBe(0)
+    }
+    expect(await autoAdHeight(page, 'requested')).toBeGreaterThanOrEqual(280)
+    // Units added after the answer, and late requests, must stay visible.
+    await addAutoAd(page, 'later', false)
+    expect(await autoAdHeight(page, 'later')).toBeGreaterThanOrEqual(280)
+    await page
+      .locator('#waiting > ins')
+      .evaluate(node => node.appendChild(document.createElement('iframe')))
+    expect(await autoAdHeight(page, 'waiting')).toBeGreaterThanOrEqual(280)
+  })
+}
+
 for (const width of [390, 1280]) {
   test(`blocked SDK at ${width}px removes the entire gap and no request is queued`, async ({
     page,
