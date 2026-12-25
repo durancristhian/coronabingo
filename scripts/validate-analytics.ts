@@ -434,7 +434,21 @@ for (const [path, expectedPath] of [
       )}; dataLayer.map(c => Array.from(c))`,
       sandbox,
     )
-    assert.deepStrictEqual(JSON.parse(JSON.stringify(commands[1])), [
+    const [consent, , config] = JSON.parse(JSON.stringify(commands))
+    // Consent defaults only work when queued before any measurement command.
+    assert.deepStrictEqual(consent.slice(0, 2), ['consent', 'default'])
+    const { region, wait_for_update: wait, ...states } = consent[2]
+    assert.deepStrictEqual(states, {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+    })
+    assert.strictEqual(new Set(region).size, 32)
+    assert.ok(['ES', 'GB', 'CH'].every(code => region.includes(code)))
+    assert.ok(!region.includes('AR'))
+    assert.ok(wait >= 60_000 && wait < 2_147_483_647)
+    assert.deepStrictEqual(config, [
       'config',
       'G-TEST123',
       {
@@ -443,7 +457,7 @@ for (const [path, expectedPath] of [
         page_referrer: expectedReferrer,
       },
     ])
-    assert.strictEqual(commands.length, 2)
+    assert.strictEqual(commands.length, 3)
     assert.ok(!JSON.stringify(commands).includes('private-'))
     assert.ok(!JSON.stringify(commands).includes('secret=value'))
   }

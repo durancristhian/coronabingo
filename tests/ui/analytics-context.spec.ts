@@ -36,6 +36,8 @@ test('compiled bootstrap protects direct room URLs before loading Google', async
       )
       .toBe(1)
     const queued = await commands(page)
+    // Consent defaults only work when queued before config and events.
+    expect(queued[0].slice(0, 2)).toEqual(['consent', 'default'])
     const configs = queued.filter(([command]) => command === 'config')
     expect(configs.length).toBeGreaterThan(0)
     // The first config is executed by the actual server-rendered inline script,
