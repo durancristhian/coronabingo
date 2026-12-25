@@ -25,6 +25,19 @@
 .cb-ad-reservation > ins.adsbygoogle[data-ad-overflow='true'] {
   display: none !important;
 }
+
+/* Google keeps the height of its automatic units when no ad arrives. Hide only
+   confirmed empty ones, and units left unrequested after consent is rejected.
+   A later request or a new outcome shows the unit again. */
+.google-auto-placed > ins.adsbygoogle[data-ad-status='unfilled'] {
+  display: none !important;
+}
+
+/* Kept apart: a browser without :has() drops the whole rule. */
+.google-auto-placed
+  > ins.adsbygoogle[data-ad-unrequested]:not([data-ad-status]):not(:has(iframe)) {
+  display: none !important;
+}
 /* purgecss end ignore */
 
 .debug * {
