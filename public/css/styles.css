@@ -34,8 +34,7 @@
 }
 
 /* Kept apart: a browser without :has() drops the whole rule. */
-.google-auto-placed
-  > ins.adsbygoogle[data-ad-unrequested]:not([data-ad-status]):not(:has(iframe)) {
+ins.adsbygoogle[data-ad-unrequested]:not([data-ad-status]):not(:has(iframe)) {
   display: none !important;
 }
 /* purgecss end ignore */

@@ -13,6 +13,10 @@ type ConsentWindow = Window & {
   ) => void
 }
 
+// In-page units live in a container; the fixed ad is appended outside the body.
+const automaticUnits =
+  '.google-auto-placed > ins.adsbygoogle, html > ins.adsbygoogle, body > ins.adsbygoogle'
+
 // Google holds its automatic units until visitors answer the consent message.
 // After a rejection it leaves them unrequested, without a status, until the next
 // page load. Mark only the units already on the page: units added later must
@@ -34,7 +38,7 @@ export const hideUnrequestedAutoAds = () => {
           return
         }
         document
-          .querySelectorAll('.google-auto-placed > ins.adsbygoogle')
+          .querySelectorAll(automaticUnits)
           .forEach(unit => unit.setAttribute('data-ad-unrequested', 'true'))
       })
     },

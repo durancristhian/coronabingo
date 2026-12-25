@@ -290,6 +290,29 @@ async function addAutoAd(page: Page, id: string, requested = true) {
   )
 }
 
+// Google appends its fixed ad outside the body. Until the consent answer it has
+// no iframe or status, and takes space below the footer.
+async function addFixedAd(page: Page) {
+  await page.evaluate(() => {
+    const unit = document.createElement('ins')
+    unit.className = 'adsbygoogle adsbygoogle-noablate'
+    unit.id = 'fixed'
+    unit.innerHTML =
+      '<div style="display:inline-block;width:100%;height:363px"></div>'
+    document.documentElement.append(unit)
+  })
+}
+
+async function spaceBelowFooter(page: Page) {
+  return page.evaluate(() =>
+    Math.round(
+      document.documentElement.scrollHeight -
+        window.scrollY -
+        document.querySelector('.cb-footer')!.getBoundingClientRect().bottom,
+    ),
+  )
+}
+
 async function autoAdHeight(page: Page, id: string) {
   return page.locator(`#${id}`).evaluate(node => node.clientHeight)
 }
@@ -331,6 +354,7 @@ for (const accepted of [false, true]) {
     await expectCollapsed(page)
     await addAutoAd(page, 'waiting', false)
     await addAutoAd(page, 'requested')
+    await addFixedAd(page)
     // Stand in for Google's message, which drains the queue once it loads.
     const answer = (eventStatus: string, consent?: boolean) =>
       page.evaluate(
@@ -357,11 +381,14 @@ for (const accepted of [false, true]) {
       )
     await answer('cmpuishown')
     expect(await autoAdHeight(page, 'waiting')).toBeGreaterThanOrEqual(280)
+    expect(await spaceBelowFooter(page)).toBeGreaterThanOrEqual(363)
     await answer('useractioncomplete', accepted)
     if (accepted) {
       expect(await autoAdHeight(page, 'waiting')).toBeGreaterThanOrEqual(280)
+      expect(await spaceBelowFooter(page)).toBeGreaterThanOrEqual(363)
     } else {
       await expect.poll(() => autoAdHeight(page, 'waiting')).toBe(0)
+      expect(await spaceBelowFooter(page)).toBe(0)
     }
     expect(await autoAdHeight(page, 'requested')).toBeGreaterThanOrEqual(280)
     // Units added after the answer, and late requests, must stay visible.
@@ -371,6 +398,10 @@ for (const accepted of [false, true]) {
       .locator('#waiting > ins')
       .evaluate(node => node.appendChild(document.createElement('iframe')))
     expect(await autoAdHeight(page, 'waiting')).toBeGreaterThanOrEqual(280)
+    await page
+      .locator('#fixed > div')
+      .evaluate(node => node.appendChild(document.createElement('iframe')))
+    await expect(page.locator('#fixed iframe')).toBeVisible()
   })
 }
 
