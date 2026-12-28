@@ -4,6 +4,7 @@ import { test, expect } from './fixtures'
 import {
   configureRoom,
   createReadyRoom,
+  createRoom,
   startReadyRoom,
   testPlayerNames,
 } from './room-setup'
@@ -113,4 +114,16 @@ test('a host writing during setup continues in the room', async ({ page }) => {
   await openCards(page, testPlayerNames.host)
   await expect(field(page)).not.toBeFocused()
   await expect(field(page)).toHaveValue('Preparar la sala')
+})
+
+test('returning to the homepage from a room hides the field', async ({
+  page,
+}) => {
+  await createRoom(page, 'Sala breve')
+  await expect(field(page)).toBeVisible()
+  await page.goBack()
+  await expect(
+    page.getByRole('button', { name: 'Crear sala', exact: true }),
+  ).toBeVisible()
+  await expect(field(page)).toHaveCount(0)
 })

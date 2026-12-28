@@ -1,3 +1,4 @@
+import { useRouter } from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
 import React, { ReactNode, useEffect, useState } from 'react'
 import Banner from '~/components/Banner'
@@ -30,8 +31,11 @@ export default function Layout({
   const [localStorageSupport, setLocalStorageSupport] = useState(true)
   const { lang, t } = useTranslation()
   const { room } = useRoom()
+  const router = useRouter()
   const showFeedback =
     !hideFeedback &&
+    // The room context keeps the last room after leaving it.
+    router?.pathname.startsWith('/room/') &&
     localStorageSupport &&
     room &&
     !room.locked &&
