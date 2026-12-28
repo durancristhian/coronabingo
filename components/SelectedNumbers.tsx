@@ -1,53 +1,30 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, ReactNode } from 'react'
-import Button from '~/components/Button'
-import { ChevronsLeftIcon, ChevronsRightIcon } from '~/components/icons'
+import React, { Fragment } from 'react'
 import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
 
 interface Props {
-  isAdmin: boolean
-  onNewNumber: (n?: number) => void
+  /** The host records the balls of a physical cage here. */
+  editable: boolean
+  onSelectNumber: (n: number) => void
   pending?: boolean
   selectedNumbers: number[]
-  bingoSpinner: boolean
-  nextIconLeft?: ReactNode
-  nextIconRight?: ReactNode
 }
 
 export default function SelectedNumbers({
-  isAdmin,
-  onNewNumber,
-  selectedNumbers,
-  bingoSpinner,
+  editable,
+  onSelectNumber,
   pending = false,
-  nextIconLeft = <ChevronsRightIcon />,
-  nextIconRight = <ChevronsLeftIcon />,
+  selectedNumbers,
 }: Props) {
-  const enableForAdmin = isAdmin && !bingoSpinner
-  const roomNumbers = [...selectedNumbers]
-
   const { t } = useTranslation()
 
   return (
     <Fragment>
-      {isAdmin && !bingoSpinner && (
+      {editable && (
         <div className="italic mb-4 text-gray-600 text-xs md:text-sm">
           <p>{t('playerId:no-bingo-spinner-description')}</p>
         </div>
-      )}
-      {isAdmin && bingoSpinner && (
-        <Button
-          aria-label={t('playerId:next-number')}
-          id="next-number"
-          className="mb-4 w-full"
-          onClick={() => onNewNumber()}
-          disabled={roomNumbers.length >= TICKET_NUMBERS.length || pending}
-          iconLeft={nextIconLeft}
-          iconRight={nextIconRight}
-        >
-          {t('playerId:next-number')}
-        </Button>
       )}
       <div className="cb-number-board" id="ticket-numbers">
         {TICKET_NUMBERS.map(n => (
@@ -61,10 +38,10 @@ export default function SelectedNumbers({
               'duration-150 ease-in-out transition',
               selectedNumbers.includes(n) &&
                 'cb-number-board-cell--called bg-green-400 font-medium text-green-800',
-              enableForAdmin && 'cursor-pointer focus:shadow-outline',
+              editable && 'cursor-pointer focus:shadow-outline',
             ])}
             disabled={pending}
-            onClick={() => enableForAdmin && onNewNumber(n)}
+            onClick={() => editable && onSelectNumber(n)}
           >
             <span className="uppercase">{n}</span>
           </button>

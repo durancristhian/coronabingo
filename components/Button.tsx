@@ -8,6 +8,8 @@ const BUTTON_COLORS = {
 }
 
 interface Props {
+  /** Unavailable for a moment: unlike `disabled`, it keeps the focus. */
+  'aria-disabled'?: boolean
   'aria-label': string
   children?: ReactNode
   className?: string

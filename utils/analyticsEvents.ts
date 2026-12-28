@@ -1,6 +1,7 @@
 import {
   AnalyticsBackgroundKey,
   AnalyticsBackgroundSource,
+  AnalyticsCageFailure,
   AnalyticsEventMap,
   AnalyticsFirstUse,
   AnalyticsLanguage,
@@ -70,6 +71,24 @@ export const getRoomRestartedEventParams = ({
   first_restart: playNumber === 1 ? 'yes' : 'no',
   restart_number: playNumber,
   room_created_date: getRoomCreatedDate(createdAt),
+})
+
+interface BingoCageResultEventOptions {
+  language: string
+  result: 'animated' | 'reduced_motion' | AnalyticsCageFailure
+  usesOnlineSpinner: boolean
+}
+
+export const getBingoCageResultEventParams = ({
+  language,
+  result,
+  usesOnlineSpinner,
+}: BingoCageResultEventOptions): AnalyticsEventMap['bingo_cage_result'] => ({
+  ...getEventContext(language),
+  spinner_mode: usesOnlineSpinner ? 'online' : 'physical',
+  ...(result === 'animated' || result === 'reduced_motion'
+    ? { result }
+    : { reason: result, result: 'fallback' }),
 })
 
 // Never include the comment: it is free text and may hold personal data.

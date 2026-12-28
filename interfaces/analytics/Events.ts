@@ -22,6 +22,11 @@ export type AnalyticsPageType =
   | 'player_card'
   | 'room_lobby'
   | 'room_setup'
+export type AnalyticsCageFailure =
+  | 'draw_error'
+  | 'no_canvas'
+  | 'stalled'
+  | 'too_slow'
 export type AnalyticsSoundCatalog = 'extra' | 'standard'
 export type AnalyticsSoundKey =
   | 'cardi_b_coronavirus'
@@ -60,6 +65,12 @@ export interface AnalyticsEventMap {
     background_key: AnalyticsBackgroundKey
     background_source: AnalyticsBackgroundSource
   }
+  bingo_cage_result: AnalyticsEventContext & {
+    spinner_mode: 'online' | 'physical'
+  } & (
+      | { result: 'animated' | 'reduced_motion' }
+      | { reason: AnalyticsCageFailure; result: 'fallback' }
+    )
   celebration_used: AnalyticsEventContext & {
     celebration_type: 'balloons' | 'confetti' | 'pallbearers'
     first_use_in_play: AnalyticsFirstUse
