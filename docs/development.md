@@ -142,6 +142,14 @@ The [subscription lifetime helper](../utils/firestoreSubscription.ts) owns lazy 
 
 The [room model](../models/room.tsx) owns atomic game start and shared per-game reset fields. Starting replaces player documents to clear prior card marks; restarting preserves room setup and advances the game number. Screens own pending feedback, analytics after acknowledgement, and navigation.
 
+## Bingo cage
+
+[GameTable](../components/GameTable.tsx) shows a drawn number only when its ball leaves the cage, so everything on the screen that names called numbers reads `revealed` from [useBingoCage](../hooks/useBingoCage.ts) instead of the room. The exception is the host's board in a physical draw, which confirms each mark at once. Corrections, reloads, hidden tabs, reduced motion and all but the newest of several simultaneous numbers skip the animation. One draw is accepted at a time, from the tap until its number is visible.
+
+The [physics](../utils/bingoCage/physics.ts) and the [Canvas 2D renderer](../utils/bingoCage/renderer.ts) are our own to avoid shipping a 3D library to every player. The loop stops when nothing moves.
+
+When the cage cannot work, the screen switches to the plain [LastNumbers](../components/LastNumbers.tsx) without losing a number. `bingo_cage_result` measures it: once per opened screen with its first new number, and again if the cage fails later. `result: fallback` carries a `reason`: `no_canvas`, `draw_error` (also sent to Sentry), `stalled` when the ball does not arrive, or `too_slow` after two consecutive slow draws at the lowest resolution. GA4 needs `result` and `reason` registered as event-scoped custom dimensions to report them.
+
 ## Player feedback
 
 [Layout](../components/Layout.tsx) renders one text field on every room screen except the room-code prompt. It sits outside the page content so it stays mounted when the game starts. Someone who was writing during the wait is returned to it once, with focus, even across a page change. The draft lives in local storage and is cleared only after a confirmed delivery. Keep the question open: suggesting missing features biases the answers.
@@ -164,6 +172,7 @@ The Playwright suite runs Chromium against a dedicated Next.js server and dispos
 
 - Room setup, player replacement, host selection, card assignment, play, reload, and restart.
 - Separate host/player contexts, manual draws, the 90-number limit, room-code protection, and concurrent card marks.
+- Bingo cage draws, its plain-number fallback, reduced motion, and physical corrections.
 - Mobile gameplay, language switching, translated controls/dialogs, and the ten-column number board across responsive widths.
 - Background persistence, celebrations, sounds, tutorial loading/failure recovery, and spreadsheet export limited to the browser that prepared the room, with duplicate-download protection.
 - Local analytics event capture within relevant journeys.

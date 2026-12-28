@@ -1,26 +1,20 @@
-import classnames from 'classnames'
 import Link from 'next/link'
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 import Box from '~/components/Box'
 import Confetti from '~/components/Confetti'
 import Error from '~/components/Error'
+import GameTable from '~/components/GameTable'
 import Heading from '~/components/Heading'
-import LastNumbers from '~/components/LastNumbers'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Message from '~/components/Message'
-import Options from '~/components/Options'
 import RoomCode from '~/components/RoomCode'
-import SelectedNumbers from '~/components/SelectedNumbers'
 import Sounds from '~/components/Sounds'
-import Tickets from '~/components/Tickets'
 import { BackgroundCellContextProvider } from '~/contexts/BackgroundCell'
-import usePendingOperation from '~/hooks/usePendingOperation'
 import usePlayer from '~/hooks/usePlayer'
 import useRoom from '~/hooks/useRoom'
 import useRoomCode from '~/hooks/useRoomCode'
-import roomApi from '~/models/room'
 import { isRoomOld } from '~/utils/isRoomOld'
 import { scrollToTop } from '~/utils/scrollToTop'
 
@@ -29,8 +23,6 @@ export default function RoomPlayer() {
   const { error: playerError, loading: playerLoading, player } = usePlayer()
   const { t } = useTranslation()
   const { loggedIn } = useRoomCode()
-  const [drawError, setDrawError] = useState(false)
-  const { pending: drawPending, run: runDraw } = usePendingOperation()
 
   useEffect(scrollToTop, [])
 
@@ -104,44 +96,6 @@ export default function RoomPlayer() {
     )
   }
 
-  const onNewNumber = (number?: number) => {
-    void runDraw(async () => {
-      setDrawError(false)
-      try {
-        await roomApi.changeCalledNumber(room, number)
-      } catch {
-        setDrawError(true)
-      }
-    })
-  }
-
-  const renderBingoSpinnerAndOptions = () => (
-    <Fragment>
-      <Box>
-        <Heading textAlign="center" type="h2">
-          {t('common:bingo-spinner')}
-        </Heading>
-        <div className="mt-4">
-          {drawError && (
-            <div role="alert">
-              <Message type="error">{t('playerId:draw-error')}</Message>
-            </div>
-          )}
-          <SelectedNumbers
-            pending={drawPending}
-            isAdmin={isAdmin}
-            onNewNumber={onNewNumber}
-            selectedNumbers={room.selectedNumbers || []}
-            bingoSpinner={room.bingoSpinner}
-          />
-        </div>
-      </Box>
-      <div className="mt-4">
-        <Options isAdmin={isAdmin} room={room} />
-      </div>
-    </Fragment>
-  )
-
   const enableStreamerView = room.adminId === player.id && room.streamerView
 
   return (
@@ -160,33 +114,12 @@ export default function RoomPlayer() {
             })}
           </Heading>
         </div>
-        <div
-          className={classnames('cb-game-table max-w-6xl mx-auto', {
-            'cb-game-table--streamer': enableStreamerView,
-          })}
-        >
-          <div className="cb-game-last-numbers">
-            <Box>
-              <div className="mb-4">
-                <Heading textAlign="center" type="h2">
-                  {t('playerId:last-numbers')}
-                </Heading>
-              </div>
-              <LastNumbers
-                hideNumbersMeaning={room.hideNumbersMeaning}
-                selectedNumbers={room.selectedNumbers}
-              />
-            </Box>
-          </div>
-          {enableStreamerView ? null : (
-            <div className="cb-game-cards">
-              <Tickets player={player} />
-            </div>
-          )}
-          <div className="cb-game-controls">
-            {renderBingoSpinnerAndOptions()}
-          </div>
-        </div>
+        <GameTable
+          key={room.id}
+          isAdmin={isAdmin}
+          player={player}
+          room={room}
+        />
         <Confetti type={room.confettiType} />
         <Sounds isAdmin={isAdmin} room={room} />
       </BackgroundCellContextProvider>

@@ -5,6 +5,7 @@ import { AnalyticsLog } from '../interfaces/analytics/Events'
 import {
   getAnalyticsPageType,
   getBackgroundSelectedEventParams,
+  getBingoCageResultEventParams,
   getCelebrationUsedEventParams,
   getFeedbackSubmittedEventParams,
   getLanguageChangedEventParams,
@@ -75,6 +76,34 @@ const playerCardOpenedParams = getPlayerCardOpenedEventParams({
   language: 'es',
   playNumber: 2,
 })
+
+assert.deepStrictEqual(
+  getBingoCageResultEventParams({
+    language: 'es',
+    result: 'animated',
+    usesOnlineSpinner: true,
+  }),
+  {
+    result: 'animated',
+    schema_version: 'v1',
+    spinner_mode: 'online',
+    ui_language: 'es',
+  },
+)
+assert.deepStrictEqual(
+  getBingoCageResultEventParams({
+    language: 'en',
+    result: 'too_slow',
+    usesOnlineSpinner: false,
+  }),
+  {
+    reason: 'too_slow',
+    result: 'fallback',
+    schema_version: 'v1',
+    spinner_mode: 'physical',
+    ui_language: 'en',
+  },
+)
 
 assert.deepStrictEqual(getFeedbackSubmittedEventParams('es', 'sent'), {
   result: 'sent',

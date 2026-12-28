@@ -225,7 +225,7 @@ test('host and player create, play, reload and restart a room', async ({
       ).toHaveAttribute('aria-pressed', 'true')
       await host.reload()
       await expectAssignedCards(host, names.host, hostTicketIds)
-      await expect.poll(() => readAnalyticsEvents(host)).toHaveLength(3)
+      await expect.poll(() => readAnalyticsEvents(host)).toHaveLength(4)
     },
   )
 
@@ -254,9 +254,10 @@ test('host and player create, play, reload and restart a room', async ({
         'room_created',
         'room_started',
         'player_card_opened',
+        'bingo_cage_result',
         'room_restarted',
       ])
-      expect(events[3].eventParams).toEqual({
+      expect(events[4].eventParams).toEqual({
         first_restart: 'yes',
         restart_number: 1,
         room_created_date: events[0].eventParams.room_created_date,
@@ -327,11 +328,12 @@ test('host and player create, play, reload and restart a room', async ({
         'room_created',
         'room_started',
         'player_card_opened',
+        'bingo_cage_result',
         'room_restarted',
         'room_started',
         'player_card_opened',
       ])
-      expect(events[4].eventParams).toEqual({
+      expect(events[5].eventParams).toEqual({
         number_meanings: 'hidden',
         play_kind: 'replay',
         play_number: 2,
