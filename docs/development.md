@@ -140,7 +140,7 @@ The [subscription lifetime helper](../utils/firestoreSubscription.ts) owns lazy 
 
 ## Game transitions
 
-The [room model](../models/room.tsx) owns atomic game start and shared per-game reset fields. Starting replaces player documents to clear prior card marks; restarting preserves room setup and advances the game number. Screens own pending feedback, analytics after acknowledgement, and navigation.
+The [room model](../models/room.tsx) owns atomic game start and shared per-game reset fields. Starting replaces player documents to clear prior card marks; restarting preserves room setup and advances the game number. The [room context](../contexts/Room.tsx) shows choices not yet started only in room setup; other screens show the saved game. Screens own pending feedback, analytics after acknowledgement, and navigation.
 
 ## Bingo cage
 
