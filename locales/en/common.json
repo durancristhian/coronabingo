@@ -12,6 +12,13 @@
     "game-started": "The game has started. Finish your comment first if you like: it stays saved here.",
     "go-to-game": "Go to the game"
   },
+  "player-search": {
+    "label": "Search by name",
+    "clear": "Clear search",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "no-results": "We couldn't find that name. Try fewer letters, or clear the search to see everyone."
+  },
   "language-es": "Español",
   "language-en": "English",
   "bingo-spinner": "Bingo caller",

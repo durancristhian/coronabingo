@@ -10,6 +10,7 @@ Use this map to find entry points, then follow their imports. Commands and setup
 | Shared state and writes | [Room](../../contexts/Room.tsx), [Player](../../contexts/Player.tsx), [Players](../../contexts/Players.tsx), [room model](../../models/room.tsx), [player model](../../models/player.tsx), [Firestore](../../utils/firebase.ts) |
 | Number board | [SelectedNumbers](../../components/SelectedNumbers.tsx), [responsive regression](../../tests/ui/number-board-responsive.spec.ts) |
 | Cards and marks | [Tickets](../../components/Tickets.tsx), [Cells](../../components/Cells.tsx), [player state](../../contexts/Player.tsx) |
+| Player search in both lists | [PlayerSearch](../../components/PlayerSearch.tsx), [matching](../../utils/searchPlayers.ts) |
 | Player feedback field | [Feedback](../../components/Feedback.tsx), [draft and focus state](../../utils/feedbackStore.ts), [endpoint](../../pages/api/feedback.ts), [delivery](../../utils/deliverFeedback.ts); [contract](../development.md#player-feedback) |
 | Global styles and design | [CSS directory](../../public/css/), [design system](../../public/css/design-system.css), [approved design context](../../.better-web-ui.md) |
 | Translations | [Spanish](../../locales/es/), [English](../../locales/en/); use the namespace passed to `t()` to select the file |

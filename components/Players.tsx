@@ -4,12 +4,14 @@ import React, { FormEvent, useState } from 'react'
 import Button from '~/components/Button'
 import InputText from '~/components/InputText'
 import Message from '~/components/Message'
+import PlayerSearch from '~/components/PlayerSearch'
 import { PlusIcon, TrashCanIcon } from '~/components/icons'
 import usePendingOperation from '~/hooks/usePendingOperation'
 import { Player } from '~/interfaces/models/Player'
 import { Room, RoomBase } from '~/interfaces/models/Room'
 import playerApi from '~/models/player'
 import ticketsMetadata from '~/public/tickets-metadata.json'
+import { searchPlayers } from '~/utils/searchPlayers'
 
 interface Props {
   isFormDisabled: boolean
@@ -32,6 +34,7 @@ export default function Players({
 }: Props) {
   const { t } = useTranslation()
   const [name, setName] = useState('')
+  const [search, setSearch] = useState('')
   const [removeError, setRemoveError] = useState(false)
   const { pending, run } = usePendingOperation()
 
@@ -69,10 +72,14 @@ export default function Players({
     ])
 
     setName('')
+    // The filter could hide the person who was just added.
+    setSearch('')
   }
 
   const isCurrentNameRepeated =
     Boolean(players.length) && players.some(p => p.name === name)
+
+  const matches = searchPlayers(players, search)
 
   return (
     <div className="mt-8">
@@ -126,13 +133,20 @@ export default function Players({
         </fieldset>
       </form>
       {!!players.length && (
+        <PlayerSearch
+          onChange={setSearch}
+          results={matches.length}
+          value={search}
+        />
+      )}
+      {!!players.length && (
         <div
           className="cb-list border-gray-300 border-t-2 mt-4 -mx-4"
           id="players-list"
         >
-          {players.map((player, index) => (
+          {matches.map(({ player, index }) => (
             <div
-              key={index}
+              key={player.id}
               className={classnames([
                 'cb-list-row cb-player-row',
                 'border-b-2 border-gray-300 flex items-center justify-between px-4 py-2',
