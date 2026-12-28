@@ -103,6 +103,7 @@ export interface AnalyticsEventMap {
     sound_catalog: AnalyticsSoundCatalog
     sound_key: AnalyticsSoundKey
   }
+  spreadsheet_downloaded: AnalyticsEventContext
   tutorial_begin: TutorialEventParams
   tutorial_complete: TutorialEventParams
   tutorial_engaged: TutorialEventParams & { watched_percent: 80 }

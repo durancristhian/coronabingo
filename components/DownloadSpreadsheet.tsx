@@ -1,26 +1,22 @@
-import { ZipCelXConfig, ZipCelXRow } from 'zipcelx'
 import useTranslation from 'next-translate/useTranslation'
-import React, {
-  Fragment,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { ZipCelXCell, ZipCelXRow } from 'zipcelx'
 import Button from '~/components/Button'
 import Heading from '~/components/Heading'
-import Message from '~/components/Message'
-import { ArrowsCycleIcon, TrayArrowDownIcon } from '~/components/icons'
+import { TrayArrowDownIcon } from '~/components/icons'
+import useToast from '~/hooks/useToast'
 import { Player } from '~/interfaces/models/Player'
 import { Room } from '~/interfaces/models/Room'
+import { getSpreadsheetDownloadedEventParams } from '~/utils/analyticsEvents'
 import { getBaseUrl } from '~/utils/getBaseUrl'
+import { logEvent as log } from '~/utils/gtag'
+import { isRoomPreparedHere } from '~/utils/preparedRooms'
 
 interface Props {
   players: Player[]
   room: Room
 }
 
-type ExportState = 'loading' | 'ready' | 'exporting' | 'error'
 type Zipcelx = typeof import('zipcelx')['default']
 
 let zipcelxPromise: Promise<Zipcelx> | null = null
@@ -38,146 +34,101 @@ function loadZipcelx() {
   return zipcelxPromise
 }
 
+const text = (value: string): ZipCelXCell => ({ value, type: 'string' })
+
+// Appears only when the download can work, so it has no loading or error state.
 export default function DownloadSpreadsheet({ players, room }: Props) {
-  const { t } = useTranslation()
-  const [exportState, setExportState] = useState<ExportState>('loading')
-  const isMounted = useRef(false)
+  const { lang, t } = useTranslation()
+  const { createToast } = useToast()
+  const [zipcelx, setZipcelx] = useState<Zipcelx>()
   const isExporting = useRef(false)
 
-  const prepareSpreadsheet = useCallback(async () => {
-    setExportState('loading')
-
-    try {
-      await loadZipcelx()
-      if (isMounted.current) setExportState('ready')
-    } catch {
-      if (isMounted.current) setExportState('error')
-    }
-  }, [])
-
   useEffect(() => {
-    isMounted.current = true
-    void prepareSpreadsheet()
+    if (!isRoomPreparedHere(room.id)) return
+
+    let active = true
+    const load = () => {
+      loadZipcelx()
+        .then(loaded => {
+          if (active) setZipcelx(() => loaded)
+        })
+        .catch(() => undefined)
+    }
+
+    load()
+    window.addEventListener('online', load)
 
     return () => {
-      isMounted.current = false
+      active = false
+      window.removeEventListener('online', load)
     }
-  }, [prepareSpreadsheet])
+  }, [room.id])
 
   const host = players.find(player => player.id === room.adminId)
 
-  const downloadSpreadsheet = async () => {
-    if (isExporting.current || exportState !== 'ready' || !host) return
+  // Someone added in room setup has no cards or working link until it starts.
+  if (
+    !zipcelx ||
+    !room.readyToPlay ||
+    !host ||
+    !players.every(player => player.tickets)
+  ) {
+    return null
+  }
 
+  const downloadSpreadsheet = async () => {
+    if (isExporting.current) return
     isExporting.current = true
-    setExportState('exporting')
+
+    const roomUrl = `${getBaseUrl()}/room/${room.id}`
+    const data: ZipCelXRow[] = [
+      [text(t('roomId:spreadsheet-room')), text(room.name)],
+      [text(t('roomId:spreadsheet-link')), text(roomUrl)],
+      [
+        text(t('roomId:spreadsheet-capacity')),
+        { value: players.length, type: 'number' },
+      ],
+      [text(t('roomId:spreadsheet-admin')), text(host.name)],
+      [text('')],
+      [
+        text(t('roomId:spreadsheet-name')),
+        text(t('roomId:spreadsheet-link')),
+        text(t('roomId:spreadsheet-cards')),
+      ],
+      ...players.map(player => [
+        text(player.name),
+        text(`${roomUrl}/${player.id}`),
+        text(player.tickets.split(',').join(' & ')),
+      ]),
+    ]
 
     try {
-      const withoutAdmin = players.filter(player => player.id !== host.id)
-      const admin = host
-
-      const roomName: ZipCelXRow = [
-        { value: t('roomId:spreadsheet-room'), type: 'string' },
-        { value: room.name, type: 'string' },
-      ]
-      const roomLink: ZipCelXRow = [
-        { value: t('roomId:spreadsheet-link'), type: 'string' },
-        {
-          value: `${getBaseUrl()}/room/${room.id}`,
-          type: 'string',
-        },
-      ]
-      const roomCapacity: ZipCelXRow = [
-        { value: t('roomId:spreadsheet-capacity'), type: 'string' },
-        { value: players.length, type: 'number' },
-      ]
-      const roomAdmin: ZipCelXRow = [
-        { value: t('roomId:spreadsheet-admin'), type: 'string' },
-        { value: admin.name, type: 'string' },
-        { value: admin.tickets, type: 'string' },
-        {
-          value: `${getBaseUrl()}/room/${room.id}/${admin.id}`,
-          type: 'string',
-        },
-      ]
-      const emptyLine: ZipCelXRow = [{ value: '', type: 'string' }]
-      const roomPlayers = withoutAdmin.map<ZipCelXRow>(p => [
-        { value: p.name, type: 'string' },
-        { value: p.tickets, type: 'string' },
-        {
-          value: `${getBaseUrl()}/room/${room.id}/${p.id}`,
-          type: 'string',
-        },
-      ])
-
-      const config: ZipCelXConfig = {
-        filename: room.name,
-        sheet: {
-          data: [
-            roomName,
-            roomLink,
-            roomCapacity,
-            roomAdmin,
-            emptyLine,
-            ...roomPlayers,
-          ],
-        },
-      }
-
-      const zipcelx = await loadZipcelx()
-      await zipcelx(config)
-      if (isMounted.current) setExportState('ready')
+      await zipcelx({ filename: room.name, sheet: { data } })
+      log('spreadsheet_downloaded', getSpreadsheetDownloadedEventParams(lang))
     } catch {
-      if (isMounted.current) setExportState('error')
+      createToast('roomId:spreadsheet-error', 'error')
     } finally {
       isExporting.current = false
     }
   }
 
-  const buttonLabel =
-    exportState === 'loading'
-      ? t('roomId:spreadsheet-loading')
-      : exportState === 'exporting'
-      ? t('roomId:spreadsheet-generating')
-      : t('roomId:download-spreadsheet', { name: room.name })
-
   return (
-    <Fragment>
+    <div className="mt-8">
       <Heading type="h3">{t('roomId:spreadsheet-title')}</Heading>
       <p className="italic mt-2 text-gray-800 text-xs md:text-sm">
         {t('roomId:spreadsheet-description')}
       </p>
-      <div aria-live="polite" className="mt-4">
-        {!host && (
-          <Message type="error">{t('roomId:spreadsheet-missing-host')}</Message>
-        )}
-        {exportState === 'error' ? (
-          <Fragment>
-            <Message type="error">{t('roomId:spreadsheet-load-error')}</Message>
-            <div className="mt-4">
-              <Button
-                aria-label={t('roomId:spreadsheet-retry')}
-                id="retry-spreadsheet"
-                onClick={prepareSpreadsheet}
-                iconLeft={<ArrowsCycleIcon />}
-              >
-                {t('roomId:spreadsheet-retry')}
-              </Button>
-            </div>
-          </Fragment>
-        ) : (
-          <Button
-            aria-label={buttonLabel}
-            id="download-spreadsheet"
-            onClick={downloadSpreadsheet}
-            color="green"
-            disabled={!host || exportState !== 'ready'}
-            iconLeft={<TrayArrowDownIcon />}
-          >
-            {buttonLabel}
-          </Button>
-        )}
+      <div className="mt-4">
+        <Button
+          aria-label={t('roomId:spreadsheet-download')}
+          id="download-spreadsheet"
+          onClick={downloadSpreadsheet}
+          color="green"
+          iconLeft={<TrayArrowDownIcon />}
+        >
+          {t('roomId:spreadsheet-download')}
+        </Button>
       </div>
-    </Fragment>
+    </div>
   )
 }

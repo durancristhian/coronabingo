@@ -273,3 +273,7 @@ export const getSoundUsedEventParams = ({
   sound_catalog: soundCatalog,
   sound_key: soundKey,
 })
+
+export const getSpreadsheetDownloadedEventParams = (
+  language: string,
+): AnalyticsEventMap['spreadsheet_downloaded'] => getEventContext(language)
