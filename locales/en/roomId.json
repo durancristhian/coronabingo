@@ -9,16 +9,14 @@
   "play": "Play",
   "field-link-hint": "Share this link with everyone who's playing.",
   "field-link": "Room link",
-  "download-spreadsheet": "{{name}}.xlsx",
-  "spreadsheet-title": "Export",
-  "spreadsheet-description": "Download an Excel file with the room name, player count and links to each player's cards.",
-  "spreadsheet-loading": "Preparing export...",
-  "spreadsheet-generating": "Generating file...",
-  "spreadsheet-load-error": "We couldn't prepare the export.",
-  "spreadsheet-retry": "Retry export",
+  "spreadsheet-title": "A link for each player",
+  "spreadsheet-description": "Download an Excel file with each player's link and cards, so you can send them separately. This only appears in the browser where you set up the room.",
+  "spreadsheet-download": "Download",
+  "spreadsheet-error": "We couldn't download the spreadsheet. Try again.",
   "spreadsheet-room": "Room",
   "spreadsheet-link": "Link",
   "spreadsheet-capacity": "Players",
   "spreadsheet-admin": "Host",
-  "spreadsheet-missing-host": "Choose a host in room setup before exporting."
+  "spreadsheet-name": "Name",
+  "spreadsheet-cards": "Cards"
 }

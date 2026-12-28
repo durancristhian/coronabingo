@@ -165,7 +165,7 @@ The Playwright suite runs Chromium against a dedicated Next.js server and dispos
 - Room setup, player replacement, host selection, card assignment, play, reload, and restart.
 - Separate host/player contexts, manual draws, the 90-number limit, room-code protection, and concurrent card marks.
 - Mobile gameplay, language switching, translated controls/dialogs, and the ten-column number board across responsive widths.
-- Background persistence, celebrations, sounds, tutorial loading/failure recovery, and hidden spreadsheet export with duplicate-download protection.
+- Background persistence, celebrations, sounds, tutorial loading/failure recovery, and spreadsheet export limited to the browser that prepared the room, with duplicate-download protection.
 - Local analytics event capture within relevant journeys.
 
 See `tests/ui/*.spec.ts` for exact assertions and locale/viewport combinations. Coverage varies by journey; this is not an all-browser or all-device guarantee. Emulator rules are test rules, not verified copies of deployed Firebase rules. External playback, hosted analytics delivery, and hosted Firebase behavior need separate checks.

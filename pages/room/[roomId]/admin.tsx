@@ -25,6 +25,7 @@ import roomApi from '~/models/room'
 import { getRoomStartedEventParams } from '~/utils/analyticsEvents'
 import { getBaseUrl } from '~/utils/getBaseUrl'
 import { isRoomOld } from '~/utils/isRoomOld'
+import { rememberPreparedRoom } from '~/utils/preparedRooms'
 import { scrollToTop } from '~/utils/scrollToTop'
 import { logEvent as log } from '~/utils/gtag'
 
@@ -62,6 +63,12 @@ export default function RoomAdmin() {
   const { isActive, incrementInteractions } = useEasterEgg('useRoomExperiments')
 
   useEffect(scrollToTop, [])
+
+  const roomId = room?.id
+
+  useEffect(() => {
+    if (roomId) rememberPreparedRoom(roomId)
+  }, [roomId])
 
   if (roomLoading || playersLoading) {
     return (

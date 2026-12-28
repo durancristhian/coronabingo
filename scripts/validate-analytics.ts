@@ -13,6 +13,7 @@ import {
   getRoomRestartedEventParams,
   getRoomStartedEventParams,
   getSoundUsedEventParams,
+  getSpreadsheetDownloadedEventParams,
   getTutorialEventParams,
   markFirstAnalyticsUseInPlay,
   markPlayerCardOpened,
@@ -77,6 +78,11 @@ const playerCardOpenedParams = getPlayerCardOpenedEventParams({
 
 assert.deepStrictEqual(getFeedbackSubmittedEventParams('es', 'sent'), {
   result: 'sent',
+  schema_version: 'v1',
+  ui_language: 'es',
+})
+
+assert.deepStrictEqual(getSpreadsheetDownloadedEventParams('es'), {
   schema_version: 'v1',
   ui_language: 'es',
 })

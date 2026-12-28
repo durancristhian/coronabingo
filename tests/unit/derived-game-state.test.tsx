@@ -26,18 +26,18 @@ test('seven interactions enable only the targeted feature', () => {
   )
   const { result } = renderHook(
     () => ({
-      spreadsheet: useEasterEgg('downloadSpreadsheet'),
+      experiments: useEasterEgg('useRoomExperiments'),
       sounds: useEasterEgg('extraSounds'),
     }),
     { wrapper },
   )
   for (let index = 0; index < 6; index++) {
-    act(() => result.current.spreadsheet.incrementInteractions())
-    expect(result.current.spreadsheet.isActive).toBe(false)
+    act(() => result.current.experiments.incrementInteractions())
+    expect(result.current.experiments.isActive).toBe(false)
   }
-  act(() => result.current.spreadsheet.incrementInteractions())
-  expect(result.current.spreadsheet.isActive).toBe(true)
+  act(() => result.current.experiments.incrementInteractions())
+  expect(result.current.experiments.isActive).toBe(true)
   expect(result.current.sounds.isActive).toBe(false)
-  act(() => result.current.spreadsheet.incrementInteractions())
-  expect(result.current.spreadsheet.isActive).toBe(true)
+  act(() => result.current.experiments.incrementInteractions())
+  expect(result.current.experiments.isActive).toBe(true)
 })

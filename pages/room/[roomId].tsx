@@ -14,7 +14,6 @@ import Loading from '~/components/Loading'
 import Message from '~/components/Message'
 import PlayerSearch from '~/components/PlayerSearch'
 import { LinkIcon } from '~/components/icons'
-import useEasterEgg from '~/hooks/useEasterEgg'
 import usePlayers from '~/hooks/usePlayers'
 import useRoom from '~/hooks/useRoom'
 import { getBaseUrl } from '~/utils/getBaseUrl'
@@ -26,9 +25,6 @@ export default function RoomId() {
   const { error: roomError, loading: roomLoading, room } = useRoom()
   const { error: playersError, loading: playersLoading, players } = usePlayers()
   const { t } = useTranslation()
-  const { isActive, incrementInteractions } = useEasterEgg(
-    'downloadSpreadsheet',
-  )
   const [search, setSearch] = useState('')
 
   useEffect(scrollToTop, [])
@@ -148,16 +144,7 @@ export default function RoomId() {
       <Box>
         <div className="mb-4">
           <Heading textAlign="center" type="h2">
-            <span
-              id="room-title"
-              onClick={incrementInteractions}
-              role="button"
-              tabIndex={0}
-              onKeyPress={incrementInteractions}
-              className="cursor-text focus:outline-none outline-none"
-            >
-              {t('roomId:title')}
-            </span>
+            {t('roomId:title')}
           </Heading>
         </div>
         <InputText
@@ -175,11 +162,7 @@ export default function RoomId() {
           onFocus={event => event.target.select()}
         />
         <Copy content={`${getBaseUrl()}/room/${room.id}`} />
-        {isActive && (
-          <div className="mt-8">
-            <DownloadSpreadsheet players={players} room={room} />
-          </div>
-        )}
+        <DownloadSpreadsheet key={room.id} players={players} room={room} />
         <div className="mt-8">{renderPlayers()}</div>
       </Box>
     </Layout>
