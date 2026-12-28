@@ -1,21 +1,19 @@
 const SETTLE_TIME = 2500
+const CHECK_EVERY = 100
 
-// Cards and lists arrive after the game starts and push the content below them.
-// Keep the element centered until the page settles or the person takes over.
+// Opening a page scrolls to the top, and cards and lists arrive later and push
+// down the content below them. Keep the element centered until the page settles
+// or the person takes over.
 export function keepInView(element: HTMLElement) {
-  const center = () => element.scrollIntoView({ block: 'center' })
-  const observer = new ResizeObserver(center)
   const events = ['wheel', 'touchmove', 'pointerdown'] as const
-  let timeout = 0
+  const center = () => element.scrollIntoView({ block: 'center' })
+  const interval = window.setInterval(center, CHECK_EVERY)
   const stop = () => {
-    observer.disconnect()
-    window.clearTimeout(timeout)
+    window.clearInterval(interval)
     events.forEach(name => window.removeEventListener(name, stop))
   }
-  timeout = window.setTimeout(stop, SETTLE_TIME)
-  observer.observe(document.body)
+  window.setTimeout(stop, SETTLE_TIME)
   events.forEach(name => window.addEventListener(name, stop, { passive: true }))
-  // Pages scroll to the top when they open; run after that.
-  window.requestAnimationFrame(center)
+  center()
   return stop
 }
