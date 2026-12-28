@@ -2,7 +2,13 @@ import { readFileSync } from 'node:fs'
 import { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { firestorePort, projectId } from './environment'
-import { createReadyRoom, testPlayerNames } from './room-setup'
+import {
+  configureRoom,
+  createReadyRoom,
+  createRoom,
+  startReadyRoom,
+  testPlayerNames,
+} from './room-setup'
 
 async function openHost(page: Page) {
   await page
@@ -120,3 +126,39 @@ for (const locale of ['es', 'en']) {
     ).toBeVisible()
   })
 }
+
+test('replacing the host does not leave the room in preparation', async ({
+  page,
+}) => {
+  const playerName = page.getByRole('textbox', {
+    name: 'Nombre *',
+    exact: true,
+  })
+  const setupRows = page.locator('#players-list > div')
+  const replaceHost = async (previous: string, next: string) => {
+    await playerName.fill(next)
+    await page.getByRole('button', { name: 'Agregar persona' }).click()
+    await setupRows
+      .filter({ hasText: previous })
+      .getByRole('button', { name: 'Eliminar persona' })
+      .click()
+    await expect(setupRows).toHaveCount(2)
+    await page
+      .getByRole('combobox', { name: 'Dirige el juego', exact: true })
+      .selectOption({ label: next })
+    await startReadyRoom(page)
+    await expect(
+      page.getByTestId('player-row').filter({ hasText: next }),
+    ).toContainText('Dirige el juego')
+  }
+
+  await createRoom(page, 'Cambio de quien dirige')
+  await configureRoom(page)
+  await test.step('Before the first game', () =>
+    replaceHost(testPlayerNames.host, 'Carla'),
+  )
+  await test.step('After the game started', async () => {
+    await page.goBack()
+    await replaceHost('Carla', 'Diego')
+  })
+})

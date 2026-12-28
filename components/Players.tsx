@@ -45,7 +45,7 @@ export default function Players({
       try {
         await removePlayer(player)
         if (room.adminId === player.id) {
-          updateRoom({ adminId: '', readyToPlay: false })
+          updateRoom({ adminId: '' })
         }
       } catch {
         setRemoveError(true)
