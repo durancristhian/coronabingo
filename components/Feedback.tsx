@@ -62,8 +62,8 @@ export default function Feedback() {
     wasReady.current = readyToPlay
   }, [readyToPlay, roomId])
 
-  const noteWriting = () => {
-    if (roomId && !readyToPlay) markWriting(roomId)
+  const noteWriting = (value: string) => {
+    if (roomId && !readyToPlay) markWriting(value ? roomId : undefined)
   }
 
   useBrowserLayoutEffect(() => {
@@ -122,7 +122,7 @@ export default function Feedback() {
             id="feedback-text"
             maxLength={FEEDBACK_MAX_LENGTH}
             onChange={event => {
-              noteWriting()
+              noteWriting(event.target.value)
               setFeedback({ status: 'idle', text: event.target.value })
             }}
             readOnly={status === 'sending'}

@@ -134,3 +134,21 @@ test('returning to the homepage from a room hides the field', async ({
   ).toBeVisible()
   await expect(field(page)).toHaveCount(0)
 })
+
+test('a host who erased the comment is not taken to the field', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page
+    .getByRole('textbox', { name: 'Nombre de la sala *', exact: true })
+    .fill('Sala sin comentario')
+  await page.getByRole('button', { name: 'Crear sala', exact: true }).click()
+  await configureRoom(page)
+  await field(page).fill('Nada')
+  await field(page).fill('')
+  await startReadyRoom(page)
+  await expect(page.getByTestId('player-row').first()).toBeVisible()
+  await page.waitForTimeout(500)
+  await expect(field(page)).not.toBeFocused()
+  await expect(page.getByRole('button', { name: 'Ir al juego' })).toHaveCount(0)
+})
