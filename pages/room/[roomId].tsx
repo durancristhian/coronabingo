@@ -1,7 +1,7 @@
 import classnames from 'classnames'
 import Router from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, useEffect } from 'react'
+import React, { Fragment, useEffect, useState } from 'react'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
 import Copy from '~/components/Copy'
@@ -12,14 +12,15 @@ import InputText from '~/components/InputText'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Message from '~/components/Message'
+import PlayerSearch from '~/components/PlayerSearch'
 import { LinkIcon } from '~/components/icons'
 import useEasterEgg from '~/hooks/useEasterEgg'
 import usePlayers from '~/hooks/usePlayers'
 import useRoom from '~/hooks/useRoom'
-import { Player } from '~/interfaces/models/Player'
 import { getBaseUrl } from '~/utils/getBaseUrl'
 import { isRoomOld } from '~/utils/isRoomOld'
 import { scrollToTop } from '~/utils/scrollToTop'
+import { searchPlayers } from '~/utils/searchPlayers'
 
 export default function RoomId() {
   const { error: roomError, loading: roomLoading, room } = useRoom()
@@ -28,6 +29,7 @@ export default function RoomId() {
   const { isActive, incrementInteractions } = useEasterEgg(
     'downloadSpreadsheet',
   )
+  const [search, setSearch] = useState('')
 
   useEffect(scrollToTop, [])
 
@@ -76,6 +78,8 @@ export default function RoomId() {
       return <Loading message={t('roomId:not-ready')} />
     }
 
+    const matches = searchPlayers(players, search)
+
     return (
       <Fragment>
         <Heading type="h3">
@@ -84,10 +88,15 @@ export default function RoomId() {
         <p className="italic mt-2 text-gray-800 text-xs md:text-sm">
           {t('roomId:list-description')}
         </p>
+        <PlayerSearch
+          onChange={setSearch}
+          results={matches.length}
+          value={search}
+        />
         <div className="cb-list border-gray-300 border-t-2 mt-4 -mx-4">
-          {players.map((player: Player, index: number) => (
+          {matches.map(({ player, index }) => (
             <div
-              key={index}
+              key={player.id}
               data-testid="player-row"
               className={classnames([
                 'cb-list-row cb-player-row',

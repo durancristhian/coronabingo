@@ -299,6 +299,28 @@ html {
   resize: vertical;
 }
 
+.coronabingo-ui .cb-search-input {
+  padding-inline-end: 3rem;
+}
+
+.coronabingo-ui .cb-search-clear {
+  align-items: center;
+  border-radius: var(--cb-radius-control);
+  color: var(--cb-ink);
+  display: flex;
+  font-size: 1.5rem;
+  inline-size: 3rem;
+  inset-block: 0;
+  inset-inline-end: 0;
+  justify-content: center;
+  position: absolute;
+}
+
+.coronabingo-ui .cb-search-clear:focus-visible {
+  outline: 3px solid var(--cb-focus-ring);
+  outline-offset: -5px;
+}
+
 .coronabingo-ui .cb-field-hint,
 .coronabingo-ui .text-gray-600,
 .coronabingo-ui .text-gray-700,
@@ -495,6 +517,10 @@ html {
 .coronabingo-ui .cb-list {
   border-color: var(--cb-line);
   border-top-width: 2px;
+}
+
+.coronabingo-ui .cb-list:empty {
+  border-top-width: 0;
 }
 
 .coronabingo-ui .cb-list-row {

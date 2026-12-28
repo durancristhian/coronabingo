@@ -12,6 +12,13 @@
     "game-started": "La partida ya empezó. Puedes terminar tu comentario: queda guardado aquí.",
     "go-to-game": "Ir al juego"
   },
+  "player-search": {
+    "label": "Buscar por nombre",
+    "clear": "Borrar búsqueda",
+    "results_one": "{{count}} resultado",
+    "results_other": "{{count}} resultados",
+    "no-results": "No encontramos ese nombre. Prueba con menos letras o borra la búsqueda para ver a todas las personas."
+  },
   "language-es": "Español",
   "language-en": "English",
   "bingo-spinner": "Bolillero",
