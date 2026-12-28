@@ -297,6 +297,14 @@ html {
   max-height: 16rem;
   min-height: 6rem;
   resize: vertical;
+  /* Centers the field higher, so the iOS keyboard leaves its buttons tappable. */
+  scroll-margin-bottom: 8rem;
+}
+
+@media (max-height: 600px) {
+  .coronabingo-ui .cb-feedback-input {
+    scroll-margin-bottom: 12rem;
+  }
 }
 
 .coronabingo-ui .cb-search-input {
