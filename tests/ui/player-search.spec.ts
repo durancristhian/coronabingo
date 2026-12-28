@@ -161,7 +161,7 @@ test('a restart hides the search and gives it back with its text', async ({
   await expect(comment).toBeFocused()
 })
 
-test('en: the search fits a narrow phone and its clear button is easy to tap', async ({
+test('en: the lists fit a narrow phone and the clear button is easy to tap', async ({
   page: host,
 }) => {
   await createReadyRoom(host, 'Narrow search')
@@ -178,6 +178,12 @@ test('en: the search fits a narrow phone and its clear button is easy to tap', a
     expect(
       await host.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(320)
+    if (path.endsWith('/admin')) {
+      const add = await host.locator('#add-player').boundingBox()
+      const column = await field.boundingBox()
+      if (!add || !column) throw new Error('Setup fields are missing')
+      expect(add.x + add.width).toBeLessThanOrEqual(column.x + column.width)
+    }
     const clear = host.getByRole('button', { name: 'Clear search' })
     const bounds = await clear.boundingBox()
     expect(bounds?.width).toBeGreaterThanOrEqual(44)
