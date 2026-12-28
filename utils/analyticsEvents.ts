@@ -71,6 +71,15 @@ export const getRoomRestartedEventParams = ({
   room_created_date: getRoomCreatedDate(createdAt),
 })
 
+// Never include the comment: it is free text and may hold personal data.
+export const getFeedbackSubmittedEventParams = (
+  language: string,
+  result: AnalyticsEventMap['feedback_submitted']['result'],
+): AnalyticsEventMap['feedback_submitted'] => ({
+  ...getEventContext(language),
+  result,
+})
+
 export const getNoLocalStorageEventParams = (
   language: string,
 ): AnalyticsEventMap['no_local_storage_support'] => ({

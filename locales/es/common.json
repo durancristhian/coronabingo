@@ -1,5 +1,17 @@
 {
   "feedback-form": "Enviar comentarios",
+  "feedback": {
+    "question": "¿Qué cambiarías de Coronabingo?",
+    "read-by": "Coronabingo lo hace una sola persona. Tu comentario le llega directo.",
+    "hint": "No escribas nombres ni otros datos personales.",
+    "privacy": "Cómo usamos tu comentario",
+    "send": "Enviar",
+    "sending": "Enviando...",
+    "sent": "¡Gracias! Tu comentario ya llegó.",
+    "error": "No pudimos enviarlo. Tu comentario sigue aquí: inténtalo de nuevo.",
+    "game-started": "La partida ya empezó. Puedes terminar tu comentario: queda guardado aquí.",
+    "go-to-game": "Ir al juego"
+  },
   "language-es": "Español",
   "language-en": "English",
   "bingo-spinner": "Bolillero",

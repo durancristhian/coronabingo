@@ -96,7 +96,7 @@ export default function RoomPlayer() {
 
   if (isAdmin && room.activateAdminCode && !loggedIn) {
     return (
-      <Layout type="medium">
+      <Layout type="medium" hideFeedback>
         <Box>
           <RoomCode roomCode={room.code} />
         </Box>

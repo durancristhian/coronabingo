@@ -142,6 +142,14 @@ The [subscription lifetime helper](../utils/firestoreSubscription.ts) owns lazy 
 
 The [room model](../models/room.tsx) owns atomic game start and shared per-game reset fields. Starting replaces player documents to clear prior card marks; restarting preserves room setup and advances the game number. Screens own pending feedback, analytics after acknowledgement, and navigation.
 
+## Player feedback
+
+[Layout](../components/Layout.tsx) renders one text field on every room screen except the room-code prompt. It sits outside the page content so it stays mounted when the game starts. Someone who was writing during the wait is returned to it once, with focus, even across a page change. The draft lives in local storage and is cleared only after a confirmed delivery. Keep the question open: suggesting missing features biases the answers.
+
+The [endpoint](../pages/api/feedback.ts) forwards only the text to the owner's Google Form, whose linked spreadsheet stores it. Google has no official submission API, so [delivery](../utils/deliverFeedback.ts) depends on the form staying published without sign-in, with the comment as its only required question and the same field ID. File-upload questions force sign-in. Any answer other than 200 counts as a failure and keeps the draft. Watch `feedback_submitted` with `result: failed` to notice a break; the event never includes the comment.
+
+Submissions from any host other than Production reach the same form with a `[prueba]` prefix. Isolated runs never contact it. Keep the [privacy copy](../locales/es/trust.json) consistent with what is stored, measured and used to limit spam. It promises deletion within one year; the owner does this by hand in both the form responses and the spreadsheet.
+
 ## Unit and isolated component tests
 
 Run `npm run test:unit` for a single Vitest run or `npm run test:unit:watch` during development. Configuration lives in [vitest.config.mts](../vitest.config.mts); tests live in [tests/unit/](../tests/unit/). CI runs the suite before browser tests.

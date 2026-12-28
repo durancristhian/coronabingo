@@ -6,6 +6,7 @@ import {
   getAnalyticsPageType,
   getBackgroundSelectedEventParams,
   getCelebrationUsedEventParams,
+  getFeedbackSubmittedEventParams,
   getLanguageChangedEventParams,
   getPlayerCardOpenedEventParams,
   getRoomCreatedEventParams,
@@ -72,6 +73,12 @@ const playerCardOpenedParams = getPlayerCardOpenedEventParams({
   ...presetBackground,
   language: 'es',
   playNumber: 2,
+})
+
+assert.deepStrictEqual(getFeedbackSubmittedEventParams('es', 'sent'), {
+  result: 'sent',
+  schema_version: 'v1',
+  ui_language: 'es',
 })
 
 assert.deepStrictEqual(roomCreatedParams, {

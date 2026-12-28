@@ -65,6 +65,9 @@ export interface AnalyticsEventMap {
     first_use_in_play: AnalyticsFirstUse
     play_number: number
   }
+  feedback_submitted: AnalyticsEventContext & {
+    result: 'failed' | 'sent'
+  }
   language_changed: AnalyticsEventContext & {
     from_language: AnalyticsLanguage
     page_type: AnalyticsPageType
