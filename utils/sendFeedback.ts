@@ -1,23 +1,18 @@
-export interface FeedbackMessage {
-  language: string
-  text: string
-}
+const TIMEOUT = 15000
 
-/*
-  PROTOTYPE: nothing leaves the browser. The real version posts to our own
-  server, which delivers the text to the existing form, and rejects unless the
-  delivery is confirmed.
-*/
-export const feedbackDemo = {
-  failNext: false,
-  onSent: (() => undefined) as (message: FeedbackMessage) => void,
-}
-
-export async function sendFeedback(message: FeedbackMessage) {
-  await new Promise(resolve => window.setTimeout(resolve, 900))
-  if (feedbackDemo.failNext) {
-    feedbackDemo.failNext = false
-    throw new Error('Simulated delivery failure')
+// Resolves only when our server confirms the delivery.
+export async function sendFeedback(text: string) {
+  const controller = new AbortController()
+  const timeout = window.setTimeout(() => controller.abort(), TIMEOUT)
+  try {
+    const response = await fetch('/api/feedback', {
+      body: JSON.stringify({ text }),
+      headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
+      signal: controller.signal,
+    })
+    if (!response.ok) throw new Error(`Feedback answered ${response.status}`)
+  } finally {
+    window.clearTimeout(timeout)
   }
-  feedbackDemo.onSent(message)
 }

@@ -2,7 +2,6 @@ import useTranslation from 'next-translate/useTranslation'
 import React, { ReactNode, useEffect, useState } from 'react'
 import Banner from '~/components/Banner'
 import Feedback from '~/components/Feedback'
-import FeedbackDemoBar from '~/components/FeedbackDemoBar'
 import Footer from '~/components/Footer'
 import Header from '~/components/Header'
 import useRoom from '~/hooks/useRoom'
@@ -19,16 +18,24 @@ const version = pkg.version
 
 interface Props {
   children: ReactNode
+  hideFeedback?: boolean
   type?: 'medium' | 'large'
 }
 
-export default function Layout({ children, type = 'medium' }: Props) {
+export default function Layout({
+  children,
+  hideFeedback = false,
+  type = 'medium',
+}: Props) {
   const [localStorageSupport, setLocalStorageSupport] = useState(true)
   const { lang, t } = useTranslation()
   const { room } = useRoom()
-  // PROTOTYPE: shown only in the isolated demo until delivery is implemented.
   const showFeedback =
-    process.env.UI_TESTS === '1' && room && !room.locked && !isRoomOld(room)
+    !hideFeedback &&
+    localStorageSupport &&
+    room &&
+    !room.locked &&
+    !isRoomOld(room)
   const isStaging = process.env.URL?.toString()
     .split('.')
     .includes('cduran')
@@ -67,7 +74,6 @@ export default function Layout({ children, type = 'medium' }: Props) {
         </div>
       </div>
       <Footer />
-      {showFeedback && <FeedbackDemoBar />}
     </main>
   )
 }

@@ -15,7 +15,8 @@ export const useAdScriptStatus = () => useContext(AdScriptStatus)
 
 export function AdScriptProvider({ children }: { children: ReactNode }) {
   // The isolated UI runner intercepts this script and blocks external traffic.
-  const enabled = process.env.NODE_ENV === 'production' // PROTOTYPE: no ads in the demo
+  const enabled =
+    process.env.NODE_ENV === 'production' || process.env.UI_TESTS === '1'
   const [status, setStatus] = useState<ScriptStatus>(
     enabled ? 'loading' : 'unavailable',
   )

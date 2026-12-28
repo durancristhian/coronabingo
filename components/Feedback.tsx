@@ -6,12 +6,15 @@ import Container from '~/components/Container'
 import Message from '~/components/Message'
 import { PlayIcon, SpeechBubbleIcon } from '~/components/icons'
 import useRoom from '~/hooks/useRoom'
+import { getFeedbackSubmittedEventParams } from '~/utils/analyticsEvents'
+import { FEEDBACK_MAX_LENGTH } from '~/utils/feedbackLimits'
 import {
   markWriting,
   setFeedback,
   takeWriting,
   useFeedback,
 } from '~/utils/feedbackStore'
+import { logEvent as log } from '~/utils/gtag'
 import { keepInView } from '~/utils/keepInView'
 import { scrollToTop } from '~/utils/scrollToTop'
 import { sendFeedback } from '~/utils/sendFeedback'
@@ -84,11 +87,13 @@ export default function Feedback() {
     }
     setFeedback({ status: 'sending' })
     try {
-      await sendFeedback({ language: lang, text: text.trim() })
+      await sendFeedback(text.trim())
       setFeedback({ status: 'sent', text: '' })
       markWriting(undefined)
+      log('feedback_submitted', getFeedbackSubmittedEventParams(lang, 'sent'))
     } catch {
       setFeedback({ status: 'error' })
+      log('feedback_submitted', getFeedbackSubmittedEventParams(lang, 'failed'))
     }
   }
 
@@ -113,7 +118,7 @@ export default function Feedback() {
             aria-describedby="feedback-hint"
             className="cb-input cb-feedback-input border-2 mt-2 p-2 w-full"
             id="feedback-text"
-            maxLength={1000}
+            maxLength={FEEDBACK_MAX_LENGTH}
             onChange={event => {
               noteWriting()
               setFeedback({ status: 'idle', text: event.target.value })

@@ -8,7 +8,8 @@ export const config = {
 }
 
 const WINDOW = 10 * 60 * 1000
-const MAX_PER_WINDOW = 5
+// A family or a hall full of players can share one address.
+const MAX_PER_WINDOW = 30
 const recent = new Map<string, number[]>()
 
 // Best effort against repeated submissions: each server instance keeps its own
@@ -44,7 +45,7 @@ async function deliver(request: NextApiRequest): Promise<number> {
   if (isLimited(address)) return 429
 
   try {
-    await deliverFeedback(text)
+    await deliverFeedback(text, request.headers.host || '')
     return 204
   } catch (error) {
     // The reason only; never the comment.
