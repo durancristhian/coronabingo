@@ -6,6 +6,7 @@ import Button from '~/components/Button'
 import Checkbox from '~/components/Checkbox'
 import Copy from '~/components/Copy'
 import Error from '~/components/Error'
+import { FeedbackPrototype } from '~/components/FeedbackPrototype'
 import Heading from '~/components/Heading'
 import InputText from '~/components/InputText'
 import Layout from '~/components/Layout'
@@ -299,6 +300,7 @@ export default function RoomAdmin() {
           </div>
         </Fragment>
       </Box>
+      {room.timesPlayed > 1 && <FeedbackPrototype moment="setup" />}
     </Layout>
   )
 }

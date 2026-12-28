@@ -5,6 +5,7 @@ import React, { Fragment, useEffect, useState } from 'react'
 import Box from '~/components/Box'
 import Confetti from '~/components/Confetti'
 import Error from '~/components/Error'
+import { FeedbackPrototype } from '~/components/FeedbackPrototype'
 import Heading from '~/components/Heading'
 import LastNumbers from '~/components/LastNumbers'
 import Layout from '~/components/Layout'
@@ -88,6 +89,7 @@ export default function RoomPlayer() {
     return (
       <Layout>
         <Loading message={t('playerId:room-not-ready')} />
+        {room.timesPlayed > 1 && <FeedbackPrototype moment="waiting" />}
       </Layout>
     )
   }
@@ -139,6 +141,7 @@ export default function RoomPlayer() {
       <div className="mt-4">
         <Options isAdmin={isAdmin} room={room} />
       </div>
+      <FeedbackPrototype moment="game" />
     </Fragment>
   )
 
