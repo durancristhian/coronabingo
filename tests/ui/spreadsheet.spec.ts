@@ -46,7 +46,9 @@ test('only the browser that prepared the room offers the spreadsheet', async ({
     const downloads: string[] = []
     host.on('download', file => downloads.push(file.suggestedFilename()))
     const downloading = host.waitForEvent('download')
-    await downloadButton(host).dblclick()
+    await downloadButton(host).click()
+    await host.waitForTimeout(150)
+    await downloadButton(host).click()
     const path = await (await downloading).path()
     expect((await stat(path)).size).toBeGreaterThan(0)
     await host.waitForTimeout(750)

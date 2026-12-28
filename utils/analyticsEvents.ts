@@ -185,6 +185,8 @@ export const markPlayerCardOpened = (
           item.slice(playerCardOpenedLegacyPrefix.length),
         ),
       ]
+      const isNew = !opened.includes(key)
+      if (!isNew && !legacyKeys.length) return false
 
       writeRecent(
         playerCardOpenedStorageKey,
@@ -192,7 +194,7 @@ export const markPlayerCardOpened = (
         playerCardOpenedLimit,
       )
       legacyKeys.forEach(item => window.localStorage.removeItem(item))
-      return !opened.includes(key)
+      return isNew
     } catch {
       // Fall back to in-memory deduplication when storage is unavailable.
     }

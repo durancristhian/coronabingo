@@ -107,9 +107,14 @@ export default function DownloadSpreadsheet({ players, room }: Props) {
       log('spreadsheet_downloaded', getSpreadsheetDownloadedEventParams(lang))
     } catch {
       createToast('roomId:spreadsheet-error', 'error')
-    } finally {
       isExporting.current = false
+      return
     }
+
+    // The file takes milliseconds, less than the second click of a double click.
+    setTimeout(() => {
+      isExporting.current = false
+    }, 1000)
   }
 
   return (

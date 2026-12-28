@@ -1,4 +1,4 @@
-import { beforeEach, expect, test } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { markPlayerCardOpened } from '~/utils/analyticsEvents'
 
 const listKey = 'coronabingo:analytics:player-cards-opened'
@@ -36,4 +36,15 @@ test('a damaged list starts over', () => {
   window.localStorage.setItem(listKey, '{broken')
   expect(markPlayerCardOpened('room', 'player', 1)).toBe(true)
   expect(markPlayerCardOpened('room', 'player', 1)).toBe(false)
+})
+
+test('a game already counted stays counted when storage is full', () => {
+  markPlayerCardOpened('room', 'player', 1)
+  const write = vi
+    .spyOn(Storage.prototype, 'setItem')
+    .mockImplementation(() => {
+      throw new Error('Quota exceeded')
+    })
+  expect(markPlayerCardOpened('room', 'player', 1)).toBe(false)
+  write.mockRestore()
 })
