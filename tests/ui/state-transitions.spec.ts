@@ -162,3 +162,34 @@ test('replacing the host does not leave the room in preparation', async ({
     await replaceHost('Carla', 'Diego')
   })
 })
+
+test('unsaved setup choices do not change the running game', async ({
+  page,
+}) => {
+  const onlineCaller = page.getByRole('checkbox', {
+    name: 'Usar bolillero online',
+  })
+  await createReadyRoom(page, 'Opciones sin guardar')
+  await page.goBack()
+  await onlineCaller.check()
+  await page.goForward()
+
+  // The game started with a physical draw, so the host marks numbers.
+  await openHost(page)
+  await page
+    .locator('#ticket-numbers')
+    .getByRole('button', { name: '7', exact: true })
+    .click()
+  await expect(page.getByTestId('called-number')).toHaveText(['7'])
+
+  // Room setup still remembers the choice for the next start.
+  await page.goBack()
+  await expect(page.getByTestId('player-row')).toHaveCount(2)
+  await page.goBack()
+  await expect(onlineCaller).toBeChecked()
+  await startReadyRoom(page)
+  await openHost(page)
+  await expect(
+    page.getByRole('button', { name: 'Próximo número' }),
+  ).toBeEnabled()
+})

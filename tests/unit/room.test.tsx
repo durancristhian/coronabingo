@@ -20,18 +20,19 @@ function subscribeRoom() {
       return vi.fn()
     },
   })
-  const router = routerFixture({
-    pathname: '/room/[roomId]',
-    query: { roomId: 'a' },
-  })
+  let pathname = '/room/[roomId]'
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <Translation router={router}>
+    <Translation router={routerFixture({ pathname, query: { roomId: 'a' } })}>
       <RoomContextProvider>{children}</RoomContextProvider>
     </Translation>
   )
   const hook = renderHook(() => useRoom(), { wrapper })
   return {
     ...hook,
+    open: (page: string) => {
+      pathname = page
+      hook.rerender()
+    },
     ready: () => waitFor(() => expect(onSnapshot).toBeDefined()),
     snapshot: (snapshot: Record<string, unknown>) =>
       act(() =>
@@ -66,6 +67,7 @@ test('a failed room lookup remains a loading error', async () => {
 
 test('remote room updates retain unsaved setup choices while refreshing clean fields', async () => {
   const room = subscribeRoom()
+  room.open('/room/[roomId]/admin')
   await room.ready()
   const snapshot = (changes = {}) => ({
     exists: true,
@@ -91,6 +93,18 @@ test('remote room updates retain unsaved setup choices while refreshing clean fi
     adminId: 'new-host',
     bingoSpinner: false,
     selectedNumbers: [7],
+  })
+  // The other screens show the game as saved; setup keeps the choices.
+  room.open('/room/[roomId]')
+  expect(room.result.current.room).toMatchObject({
+    adminId: 'old-host',
+    bingoSpinner: true,
+    selectedNumbers: [7],
+  })
+  room.open('/room/[roomId]/admin')
+  expect(room.result.current.room).toMatchObject({
+    adminId: 'new-host',
+    bingoSpinner: false,
   })
   // After the draft is acknowledged, later remote changes become authoritative.
   room.snapshot(snapshot({ adminId: 'new-host', bingoSpinner: false }))
