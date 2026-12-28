@@ -103,6 +103,7 @@ export default function Players({
       </p>
       <form onSubmit={onSubmit}>
         <fieldset
+          className="min-w-0"
           disabled={
             players.length === ticketsMetadata.maxPlayers ||
             isFormDisabled ||
