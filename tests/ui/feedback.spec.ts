@@ -41,6 +41,13 @@ test('a comment started during the wait survives the game start and is sent', as
 
   await test.step('The start returns the writer to the field', async () => {
     await expect(player.getByText('Están preparando la sala.')).toBeVisible()
+    const privacy = player.waitForEvent('popup')
+    await player
+      .getByRole('link', { name: 'Cómo usamos tu comentario' })
+      .click()
+    await expect(
+      (await privacy).getByText('Dejar un comentario en una sala es opcional'),
+    ).toBeVisible()
     await field(player).fill('Me gustaría')
     await field(player).blur()
     await startReadyRoom(host)

@@ -148,7 +148,7 @@ The [room model](../models/room.tsx) owns atomic game start and shared per-game 
 
 The [endpoint](../pages/api/feedback.ts) forwards only the text to the owner's Google Form, whose linked spreadsheet stores it. Google has no official submission API, so [delivery](../utils/deliverFeedback.ts) depends on the form staying published without sign-in, with the comment as its only required question and the same field ID. File-upload questions force sign-in. Any answer other than 200 counts as a failure and keeps the draft. Watch `feedback_submitted` with `result: failed` to notice a break; the event never includes the comment.
 
-Submissions from any host other than Production reach the same form with a `[prueba]` prefix. Isolated runs never contact it.
+Submissions from any host other than Production reach the same form with a `[prueba]` prefix. Isolated runs never contact it. Keep the [privacy copy](../locales/es/trust.json) consistent with what is stored, measured and used to limit spam.
 
 ## Unit and isolated component tests
 
