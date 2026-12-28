@@ -288,6 +288,13 @@ html {
   cursor: text;
 }
 
+.coronabingo-ui .cb-feedback-input {
+  field-sizing: content;
+  max-height: 16rem;
+  min-height: 6rem;
+  resize: vertical;
+}
+
 .coronabingo-ui .cb-field-hint,
 .coronabingo-ui .text-gray-600,
 .coronabingo-ui .text-gray-700,

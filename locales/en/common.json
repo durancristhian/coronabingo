@@ -1,5 +1,16 @@
 {
   "feedback-form": "Send feedback",
+  "feedback": {
+    "question": "What would you change about Coronabingo?",
+    "read-by": "Coronabingo is made by one person. Your comment goes straight to them.",
+    "hint": "Please leave out names and other personal details.",
+    "send": "Send",
+    "sending": "Sending...",
+    "sent": "Thank you! Your comment has arrived.",
+    "error": "We couldn't send it. Your comment is still here: please try again.",
+    "game-started": "The game has started. Your comment is saved here.",
+    "go-to-cards": "See my cards"
+  },
   "language-es": "Español",
   "language-en": "English",
   "bingo-spinner": "Bingo caller",

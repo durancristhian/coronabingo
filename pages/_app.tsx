@@ -8,7 +8,6 @@ import Head from 'next/head'
 import Router from 'next/router'
 import React, { Fragment } from 'react'
 import { ToastContainer } from 'react-toastify'
-import { FeedbackPrototypeBar } from '~/components/FeedbackPrototype'
 import PageMetadata from '~/components/PageMetadata'
 import Providers from '~/contexts'
 import { AdScriptProvider } from '~/contexts/AdScript'
@@ -115,7 +114,6 @@ export default class Coronabingo extends App {
           </Providers>
         </AdScriptProvider>
         <ToastContainer />
-        <FeedbackPrototypeBar />
       </Fragment>
     )
   }
