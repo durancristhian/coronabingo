@@ -35,12 +35,16 @@ export default function BingoCage({
   const dream = last && !hideNumbersMeaning ? t(`playerId:dreams.${last}`) : ''
   // Opening the page is not news: only later changes are announced.
   const [announcement, setAnnouncement] = useState('')
-  const initial = useRef(revealed)
+  const announced = useRef(revealed)
 
   useEffect(() => {
-    if (revealed === initial.current) return
+    if (revealed === announced.current) return
+    const corrected = announced.current.includes(last)
+    announced.current = revealed
     if (!last) setAnnouncement(t('playerId:no-numbers'))
-    else if (dream) {
+    else if (corrected) {
+      setAnnouncement(t('playerId:number-corrected', { number: last }))
+    } else if (dream) {
       setAnnouncement(
         t('playerId:number-called-meaning', { meaning: dream, number: last }),
       )

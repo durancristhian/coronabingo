@@ -1,6 +1,8 @@
 import { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { readAnalyticsEvents } from './analytics'
+import { baseURL, firestorePort } from './environment'
+import { isolateBrowserNetwork } from '../../scripts/browser-isolation'
 import { createReadyRoom, testPlayerNames } from './room-setup'
 
 async function openCards(page: Page, name: string) {
@@ -164,3 +166,40 @@ for (const locale of ['es', 'en']) {
     }
   })
 }
+
+test('the longest meaning fits next to the cage on a touch screen', async ({
+  browser,
+  page: host,
+}) => {
+  await createReadyRoom(host, 'Pantalla táctil')
+  await openCards(host, testPlayerNames.host)
+  await host
+    .locator('#ticket-numbers')
+    .getByRole('button', { name: '70', exact: true })
+    .click()
+  await expect(numbers(host)).toHaveText(['70'])
+  const phone = await browser.newContext({
+    hasTouch: true,
+    isMobile: true,
+    serviceWorkers: 'block',
+    viewport: { width: 320, height: 568 },
+  })
+  await isolateBrowserNetwork(phone, { baseURL, firestorePort })
+  try {
+    const page = await phone.newPage()
+    await page.goto(host.url())
+    await expect(numbers(page)).toHaveText(['70'])
+    expect(
+      await page.evaluate(() => matchMedia('(pointer: coarse)').matches),
+    ).toBe(true)
+    const [area, text, link] = await Promise.all(
+      ['.cb-cage-meaning', '.cb-cage-meaning p', '#quiniela'].map(selector =>
+        page.locator(selector).boundingBox(),
+      ),
+    )
+    expect(text!.y).toBeGreaterThanOrEqual(area!.y)
+    expect(link!.y + link!.height).toBeLessThanOrEqual(area!.y + area!.height)
+  } finally {
+    await phone.close()
+  }
+})

@@ -10,19 +10,25 @@ import { Translation } from './fixtures'
 const results: CageResult[] = []
 let cage: ReturnType<typeof useBingoCage>
 let frameDelay = 16
+let boxWidth = 300
 
-function Screen({ called }: { called: number[] }) {
+interface ScreenProps {
+  called: number[]
+  large?: boolean
+}
+
+function Screen({ called, large = false }: ScreenProps) {
   cage = useBingoCage({
     called,
     dream: true,
-    height: 152,
+    large,
     onResult: result => results.push(result),
   })
   return (
     <BingoCage
       canvasRef={cage.canvasRef}
       failed={cage.failed}
-      height={152}
+      height={cage.height}
       hideNumbersMeaning={false}
       revealed={cage.revealed}
     />
@@ -50,9 +56,12 @@ const drawing = (overrides = {}) =>
 beforeEach(() => {
   results.length = 0
   frameDelay = 16
+  boxWidth = 300
   vi.useFakeTimers()
   canvas(drawing())
-  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300)
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(
+    () => boxWidth,
+  )
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -110,6 +119,9 @@ test('a correction applies at once, even with a ball on its way', async () => {
   view.rerender(page([8, 7]))
   expect(shown()).toEqual([8, 7])
   view.rerender(page([8]))
+  expect(screen.getByRole('status').textContent).toBe(
+    'Se corrigieron los números. El último es el 8.',
+  )
   expect(shown()).toEqual([8])
   await wait(5000)
   expect(shown()).toEqual([8])
@@ -206,6 +218,70 @@ test('two slow draws in a row remove the cage once the ball arrived', async () =
   await wait(2500)
   expect(shown()).toEqual([51, 50, 7])
   expect(results).toEqual(['animated', 'too_slow'])
+})
+
+test('a device that zoomed out is judged as slow too', async () => {
+  frameDelay = 100
+  vi.stubGlobal('devicePixelRatio', 0.9)
+  const view = render(page([7]))
+  view.rerender(page([50, 7]))
+  await wait(2500)
+  view.rerender(page([51, 50, 7]))
+  await wait(2500)
+  expect(results).toEqual(['animated', 'too_slow'])
+})
+
+test('a phone at a steady 30 frames per second keeps its sharpness', async () => {
+  frameDelay = 33
+  vi.stubGlobal('devicePixelRatio', 2)
+  const view = render(page([7]))
+  view.rerender(page([50, 7]))
+  await wait(2500)
+  expect(view.container.querySelector('canvas')?.width).toBe(600)
+  expect(results).toEqual(['animated'])
+})
+
+test('a drawing the browser dropped comes back', async () => {
+  const context = { clearRect: vi.fn() }
+  canvas(drawing(context))
+  const view = render(page([7]))
+  await wait(5000)
+  const drawn = context.clearRect.mock.calls.length
+  view.container
+    .querySelector('canvas')
+    ?.dispatchEvent(new Event('contextrestored'))
+  expect(context.clearRect.mock.calls).toHaveLength(drawn + 1)
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  expect(context.clearRect.mock.calls).toHaveLength(drawn + 2)
+})
+
+test('a setup error is a drawing error, not a missing canvas', () => {
+  canvas(
+    drawing({
+      arc: () => {
+        throw new Error('Unexpected')
+      },
+    }),
+  )
+  const view = render(page([7]))
+  view.rerender(page([50, 7]))
+  expect(shown()).toEqual([50, 7])
+  expect(results).toEqual(['draw_error'])
+})
+
+test('the shared-screen cage is large only where it fits', () => {
+  const large = (
+    <Translation language="es">
+      <Screen called={[7]} large />
+    </Translation>
+  )
+  render(large).unmount()
+  expect(cage.height).toBe(152)
+  boxWidth = 600
+  render(large)
+  expect(cage.height).toBe(280)
 })
 
 test('the drum releases the called ball and keeps the others inside', () => {

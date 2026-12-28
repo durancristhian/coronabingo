@@ -3,12 +3,14 @@ import { useEffect, useRef, useState } from 'react'
 import { AnalyticsCageFailure } from '~/interfaces/analytics/Events'
 import { Drum } from '~/utils/bingoCage/physics'
 import { createRenderer } from '~/utils/bingoCage/renderer'
-import { arrange } from '~/utils/bingoCage/stage'
+import { arrange, getCageHeight } from '~/utils/bingoCage/stage'
 
 export type CageResult = 'animated' | 'reduced_motion' | AnalyticsCageFailure
 
 /** Seconds per frame from which the cage is no improvement. */
 const SLOW_FRAME = 1 / 20
+/** Above a steady 30 per second, the pace of phones saving battery. */
+const LATE_FRAME = 0.04
 /** A ball that has not arrived by then never will. */
 const STALLED_AFTER = 4000
 /** A draw the room ignored, such as one from a restarted game. */
@@ -19,7 +21,8 @@ interface Options {
   called: number[]
   /** Leaves room for the dream illustration next to the ball. */
   dream: boolean
-  height: number
+  /** For a host sharing the screen, when there is room for it. */
+  large: boolean
   onResult: (result: CageResult) => void
 }
 
@@ -35,11 +38,12 @@ const prefersReducedMotion = () =>
  * number away before its ball arrives.
  */
 export default function useBingoCage(options: Options) {
-  const { called, dream, height } = options
+  const { called, dream, large } = options
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [revealed, setRevealed] = useState(called)
   const [failure, setFailure] = useState<AnalyticsCageFailure | null>(null)
   const [waiting, setWaiting] = useState(false)
+  const [height, setHeight] = useState(() => getCageHeight(0, large))
 
   // Read from animation frames and timers, which outlive a render.
   const latest = useRef(options)
@@ -99,21 +103,38 @@ export default function useBingoCage(options: Options) {
     const canvas = canvasRef.current
     const box = canvas?.parentElement
     if (!canvas || !box || failure) return
+    const context = canvas.getContext('2d')
+    if (!context) {
+      fail('no_canvas')
+      return
+    }
+    const crash = (error: unknown) => {
+      Sentry.captureException(error)
+      fail('draw_error')
+    }
     let alive = true
     let frame = 0
     let last = 0
     let late = 0
     let slowDraws = 0
     let draw = { frames: 0, time: 0 }
-    let ratio = window.devicePixelRatio || 1
+    let width = 0
+    let ratio = 1
+    let maxRatio = 2
+    // Read every time: zooming or changing screens moves it.
+    const wantedRatio = () => Math.min(window.devicePixelRatio || 1, maxRatio)
+    let observer: ResizeObserver | null = null
 
     try {
-      const measure = () =>
-        arrange(box.clientWidth, latest.current.height, latest.current.dream)
-      const renderer = createRenderer(
-        canvas,
-        getComputedStyle(document.body).fontFamily,
-      )
+      const measure = () => {
+        const { dream: withDream, large: asLarge } = latest.current
+        width = box.clientWidth
+        const cageHeight = getCageHeight(width, asLarge)
+        setHeight(cageHeight)
+        return { cageHeight, ...arrange(width, cageHeight, withDream) }
+      }
+      const { fontFamily } = getComputedStyle(document.body)
+      const renderer = createRenderer(canvas, context, fontFamily)
       const drum = new Drum(measure().scene, revealedRef.current)
       drumRef.current = drum
 
@@ -123,29 +144,26 @@ export default function useBingoCage(options: Options) {
         const elapsed = last ? (now - last) / 1000 : 1 / 60
         last = now
         // A slow device first gets fewer pixels.
-        late = elapsed > 0.03 ? late + 1 : Math.max(0, late - 1)
-        if (late > 6 && ratio > 1) {
-          ratio = 1
-          late = 0
-          resize.current()
-        }
+        late = elapsed > LATE_FRAME ? late + 1 : Math.max(0, late - 1)
+        if (late > 6) maxRatio = 1
         const moving = drum.phase !== 'idle'
         if (moving) {
           draw.frames++
           draw.time += elapsed
         }
+        if (ratio !== wantedRatio()) resize.current()
+        if (failureRef.current) return
         try {
           drum.advance(elapsed)
           renderer.render(drum)
         } catch (error) {
-          Sentry.captureException(error)
-          fail('draw_error')
+          crash(error)
           return
         }
         // Judge whole draws once the ball has arrived: one hiccup never removes
         // the cage, and the cage never vanishes mid-draw.
         if (moving && drum.phase === 'idle') {
-          const slow = ratio === 1 && draw.time / draw.frames > SLOW_FRAME
+          const slow = ratio <= 1 && draw.time / draw.frames > SLOW_FRAME
           slowDraws = slow ? slowDraws + 1 : 0
           draw = { frames: 0, time: 0 }
           if (slowDraws === 2) {
@@ -160,31 +178,43 @@ export default function useBingoCage(options: Options) {
         if (!frame && alive) frame = requestAnimationFrame(loop)
       }
       resize.current = () => {
-        if (!alive || !box.clientWidth) return
-        const { lens, scene } = measure()
-        drum.setScene(scene)
-        renderer.resize(box.clientWidth, latest.current.height, ratio, lens)
-        wake.current()
+        if (!alive || failureRef.current || !box.clientWidth) return
+        try {
+          const { cageHeight, lens, scene } = measure()
+          ratio = wantedRatio()
+          drum.setScene(scene)
+          renderer.resize(width, cageHeight, ratio, lens)
+          // Resizing clears the canvas: draw now or it blinks.
+          renderer.render(drum)
+        } catch (error) {
+          crash(error)
+        }
       }
       resize.current()
-      const observer = new ResizeObserver(() => resize.current())
+      wake.current()
+      observer = new ResizeObserver(() => {
+        if (box.clientWidth !== width) resize.current()
+      })
       observer.observe(box)
       // Redraw the numbers once the web font replaces the fallback one.
       void document.fonts?.ready.then(() => resize.current())
+    } catch (error) {
+      crash(error)
+    }
+    // A device short of memory may drop the drawing while nothing moves.
+    const restore = () => resize.current()
+    canvas.addEventListener('contextrestored', restore)
 
-      return () => {
-        alive = false
-        cancelAnimationFrame(frame)
-        observer.disconnect()
-        drumRef.current = null
-      }
-    } catch {
-      fail('no_canvas')
-      return
+    return () => {
+      alive = false
+      cancelAnimationFrame(frame)
+      observer?.disconnect()
+      canvas.removeEventListener('contextrestored', restore)
+      drumRef.current = null
     }
   }, [failure])
 
-  useEffect(() => resize.current(), [height, dream])
+  useEffect(() => resize.current(), [large, dream])
 
   useEffect(() => {
     // Any room update brings a new array; only its numbers matter.
@@ -222,6 +252,7 @@ export default function useBingoCage(options: Options) {
     // Hidden tabs stop frames: catch up instead of leaving a ball in the air.
     const catchUp = () => {
       if (!same(revealedRef.current, latest.current.called)) jump()
+      if (!document.hidden) resize.current()
     }
     document.addEventListener('visibilitychange', catchUp)
 
@@ -237,6 +268,7 @@ export default function useBingoCage(options: Options) {
     busy: waiting || !same(called, revealed),
     canvasRef,
     failed: failure !== null,
+    height,
     /** Lets the next draw start when the requested one could not be saved. */
     release,
     /** Starts the mix, which hides the network wait. False if already busy. */

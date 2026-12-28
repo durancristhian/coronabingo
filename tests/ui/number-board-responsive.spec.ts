@@ -191,6 +191,8 @@ for (const locale of ['es', 'en']) {
       expect(layout.ratio).toBeCloseTo(width >= 1024 ? 2 / 3 : 1, 2)
       expect(layout.centered).toBe(true)
       expect(layout.noOverflow).toBe(true)
+      const cage = await host.locator('.cb-cage').boundingBox()
+      expect(cage!.height).toBe(width >= 1023 ? 280 : 152)
       await testInfo.attach(`streamer-${locale}-${width}`, {
         body: await host
           .locator('.cb-game-table')

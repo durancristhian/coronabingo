@@ -31,11 +31,10 @@ export default function GameTable({ isAdmin, player, room }: Props) {
   const { pending, run } = usePendingOperation()
   const called = room.selectedNumbers || []
   const streamerView = isAdmin && room.streamerView
-  const height = streamerView ? 280 : 152
   const cage = useBingoCage({
     called,
     dream: !room.hideNumbersMeaning,
-    height,
+    large: streamerView,
     onResult: result =>
       logEvent(
         'bingo_cage_result',
@@ -78,7 +77,7 @@ export default function GameTable({ isAdmin, player, room }: Props) {
           <BingoCage
             canvasRef={cage.canvasRef}
             failed={cage.failed}
-            height={height}
+            height={cage.height}
             hideNumbersMeaning={room.hideNumbersMeaning}
             revealed={cage.revealed}
           >

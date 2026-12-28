@@ -730,6 +730,18 @@ html {
   text-wrap: balance;
 }
 
+/* A tall link would push the meaning out: only its tap area grows. */
+.coronabingo-ui .cb-cage-meaning .cb-text-link {
+  min-height: 0;
+  position: relative;
+}
+
+.coronabingo-ui .cb-cage-meaning .cb-text-link::after {
+  content: '';
+  inset: -0.875rem 0;
+  position: absolute;
+}
+
 .coronabingo-ui .cb-cage-dream {
   bottom: 4px;
   margin: 0;

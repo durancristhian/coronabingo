@@ -65,6 +65,10 @@ export function project(p: V3, lens: Lens): Projected {
   return { x: lens.cx + p[0] * s, y: lens.cy - y * s, z, s }
 }
 
+/** The large cage needs width for the ball and the meaning beside it. */
+export const getCageHeight = (width: number, large: boolean) =>
+  large && width >= 480 ? 280 : 152
+
 /** Space for the dream illustration next to the ball, in CSS pixels. */
 export const dreamSize = (height: number) => (height > 200 ? 104 : 56)
 const GAP = 6

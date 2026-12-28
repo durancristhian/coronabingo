@@ -28,10 +28,9 @@ const TAU = Math.PI * 2
 
 export function createRenderer(
   canvas: HTMLCanvasElement,
+  ctx: CanvasRenderingContext2D,
   font: string,
 ): Renderer {
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Canvas 2D is not available')
   let w = 0
   let h = 0
   let ratio = 1
@@ -239,7 +238,7 @@ export function createRenderer(
       lens = next
       w = width
       h = height
-      ratio = Math.min(dpr, 2)
+      ratio = dpr
       canvas.width = Math.round(w * ratio)
       canvas.height = Math.round(h * ratio)
       labels = new Map()
