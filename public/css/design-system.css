@@ -736,10 +736,12 @@ html {
   position: relative;
 }
 
-.coronabingo-ui .cb-cage-meaning .cb-text-link::after {
-  content: '';
-  inset: -0.875rem 0;
-  position: absolute;
+@media (pointer: coarse) {
+  .coronabingo-ui .cb-cage-meaning .cb-text-link::after {
+    content: '';
+    inset: -0.875rem 0;
+    position: absolute;
+  }
 }
 
 .coronabingo-ui .cb-cage-dream {

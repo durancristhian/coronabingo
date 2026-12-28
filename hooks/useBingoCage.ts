@@ -103,7 +103,12 @@ export default function useBingoCage(options: Options) {
     const canvas = canvasRef.current
     const box = canvas?.parentElement
     if (!canvas || !box || failure) return
-    const context = canvas.getContext('2d')
+    let context: CanvasRenderingContext2D | null = null
+    try {
+      context = canvas.getContext('2d')
+    } catch {
+      // Some privacy extensions throw instead of returning nothing.
+    }
     if (!context) {
       fail('no_canvas')
       return
@@ -124,6 +129,7 @@ export default function useBingoCage(options: Options) {
     // Read every time: zooming or changing screens moves it.
     const wantedRatio = () => Math.min(window.devicePixelRatio || 1, maxRatio)
     let observer: ResizeObserver | null = null
+    let sharpen = () => undefined as void
 
     try {
       const measure = () => {
@@ -151,7 +157,7 @@ export default function useBingoCage(options: Options) {
           draw.frames++
           draw.time += elapsed
         }
-        if (ratio !== wantedRatio()) resize.current()
+        sharpen()
         if (failureRef.current) return
         try {
           drum.advance(elapsed)
@@ -163,8 +169,9 @@ export default function useBingoCage(options: Options) {
         // Judge whole draws once the ball has arrived: one hiccup never removes
         // the cage, and the cage never vanishes mid-draw.
         if (moving && drum.phase === 'idle') {
-          const slow = ratio <= 1 && draw.time / draw.frames > SLOW_FRAME
-          slowDraws = slow ? slowDraws + 1 : 0
+          const slow = draw.time / draw.frames > SLOW_FRAME
+          slowDraws = slow && ratio <= 1 ? slowDraws + 1 : 0
+          if (slow) maxRatio = 1
           draw = { frames: 0, time: 0 }
           if (slowDraws === 2) {
             fail('too_slow')
@@ -192,10 +199,14 @@ export default function useBingoCage(options: Options) {
       }
       resize.current()
       wake.current()
+      sharpen = () => {
+        if (ratio !== wantedRatio()) resize.current()
+      }
       observer = new ResizeObserver(() => {
         if (box.clientWidth !== width) resize.current()
       })
       observer.observe(box)
+      window.addEventListener('resize', sharpen)
       // Redraw the numbers once the web font replaces the fallback one.
       void document.fonts?.ready.then(() => resize.current())
     } catch (error) {
@@ -209,6 +220,7 @@ export default function useBingoCage(options: Options) {
       alive = false
       cancelAnimationFrame(frame)
       observer?.disconnect()
+      window.removeEventListener('resize', sharpen)
       canvas.removeEventListener('contextrestored', restore)
       drumRef.current = null
     }

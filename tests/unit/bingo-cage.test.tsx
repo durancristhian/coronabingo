@@ -118,6 +118,7 @@ test('a correction applies at once, even with a ball on its way', async () => {
   await wait(500)
   view.rerender(page([8, 7]))
   expect(shown()).toEqual([8, 7])
+  expect(screen.getByRole('status').textContent).toBe('')
   view.rerender(page([8]))
   expect(screen.getByRole('status').textContent).toBe(
     'Se corrigieron los números. El último es el 8.',
@@ -229,6 +230,35 @@ test('a device that zoomed out is judged as slow too', async () => {
   view.rerender(page([51, 50, 7]))
   await wait(2500)
   expect(results).toEqual(['animated', 'too_slow'])
+})
+
+test('uneven frames lower the resolution before giving up', async () => {
+  vi.stubGlobal('devicePixelRatio', 2)
+  let turn = 0
+  vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) =>
+    window.setTimeout(() => run(performance.now()), turn++ % 2 ? 33 : 83),
+  )
+  const view = render(page([7]))
+  const called = [7]
+  for (const number of [50, 51]) {
+    called.unshift(number)
+    view.rerender(page([...called]))
+    await wait(2500)
+    expect(results).toEqual(['animated'])
+  }
+  expect(view.container.querySelector('canvas')?.width).toBe(300)
+  called.unshift(52)
+  view.rerender(page([...called]))
+  await wait(2500)
+  expect(results).toEqual(['animated', 'too_slow'])
+})
+
+test('zooming in sharpens a cage at rest', async () => {
+  const view = render(page([7]))
+  await wait(3000)
+  vi.stubGlobal('devicePixelRatio', 2)
+  window.dispatchEvent(new Event('resize'))
+  expect(view.container.querySelector('canvas')?.width).toBe(600)
 })
 
 test('a phone at a steady 30 frames per second keeps its sharpness', async () => {

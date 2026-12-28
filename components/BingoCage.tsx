@@ -34,27 +34,31 @@ export default function BingoCage({
   const [last, ...previous] = revealed
   const dream = last && !hideNumbersMeaning ? t(`playerId:dreams.${last}`) : ''
   // Opening the page is not news: only later changes are announced.
-  const [announcement, setAnnouncement] = useState('')
+  const [announcement, setAnnouncement] = useState({ id: 0, text: '' })
   const announced = useRef(revealed)
 
   useEffect(() => {
-    if (revealed === announced.current) return
-    const corrected = announced.current.includes(last)
+    const before = announced.current
     announced.current = revealed
-    if (!last) setAnnouncement(t('playerId:no-numbers'))
-    else if (corrected) {
-      setAnnouncement(t('playerId:number-corrected', { number: last }))
+    if (before.join() === revealed.join()) return
+    let text = t('playerId:number-called', { number: last })
+    if (!last) text = t('playerId:no-numbers')
+    else if (before.includes(last)) {
+      text = t('playerId:number-corrected', { number: last })
     } else if (dream) {
-      setAnnouncement(
-        t('playerId:number-called-meaning', { meaning: dream, number: last }),
-      )
-    } else setAnnouncement(t('playerId:number-called', { number: last }))
+      text = t('playerId:number-called-meaning', {
+        meaning: dream,
+        number: last,
+      })
+    }
+    setAnnouncement(({ id }) => ({ id: id + 1, text }))
   }, [revealed])
 
   return (
     <section>
       <p className="visually-hidden" role="status">
-        {announcement}
+        {/* A new node, so repeating the same text is announced too. */}
+        <span key={announcement.id}>{announcement.text}</span>
       </p>
       {failed ? (
         <div>
