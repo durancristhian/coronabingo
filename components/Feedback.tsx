@@ -1,13 +1,18 @@
-import { useRouter } from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
 import Container from '~/components/Container'
 import Message from '~/components/Message'
-import { SpeechBubbleIcon } from '~/components/icons'
+import { PlayIcon, SpeechBubbleIcon } from '~/components/icons'
 import useRoom from '~/hooks/useRoom'
-import { getFeedback, setFeedback, useFeedback } from '~/utils/feedbackStore'
+import {
+  markWriting,
+  setFeedback,
+  takeWriting,
+  useFeedback,
+} from '~/utils/feedbackStore'
+import { keepInView } from '~/utils/keepInView'
 import { scrollToTop } from '~/utils/scrollToTop'
 import { sendFeedback } from '~/utils/sendFeedback'
 
@@ -21,7 +26,6 @@ let interruptedSelection: [number, number] | null = null
 // content above changes and this field stays mounted, focused and untouched.
 export default function Feedback() {
   const { lang, t } = useTranslation()
-  const { pathname } = useRouter()
   const { room } = useRoom()
   const { status, text } = useFeedback()
   const field = useRef<HTMLTextAreaElement>(null)
@@ -29,28 +33,40 @@ export default function Feedback() {
   const [gameStarted, setGameStarted] = useState(false)
 
   const readyToPlay = room?.readyToPlay
-  const isPlayerPage = pathname === '/room/[roomId]/[playerId]'
+  const roomId = room?.id
 
+  const stopKeeping = useRef<() => void>(undefined)
+
+  useEffect(() => () => stopKeeping.current?.(), [])
+
+  // Whoever was writing during the wait continues where they left off.
   useEffect(() => {
-    if (readyToPlay && wasReady.current === false) {
-      const isTyping = document.activeElement === field.current
-      // The cards push this field down; keep it in view while someone types.
-      if (isTyping) field.current?.scrollIntoView({ block: 'center' })
-      setGameStarted(isTyping || Boolean(getFeedback().text))
+    const element = field.current
+    if (!element || !roomId) return
+    if (!readyToPlay) {
+      setGameStarted(false)
+    } else {
+      const wasTyping =
+        wasReady.current === false && document.activeElement === element
+      if (takeWriting(roomId) || wasTyping) {
+        element.focus({ preventScroll: true })
+        stopKeeping.current = keepInView(element)
+        setGameStarted(true)
+      }
     }
-    if (!readyToPlay) setGameStarted(false)
     wasReady.current = readyToPlay
-  }, [readyToPlay])
+  }, [readyToPlay, roomId])
+
+  const noteWriting = () => {
+    if (roomId && !readyToPlay) markWriting(roomId)
+  }
 
   useBrowserLayoutEffect(() => {
     const element = field.current
     if (element && interruptedSelection) {
       element.focus({ preventScroll: true })
       element.setSelectionRange(...interruptedSelection)
-      // Wait for the new page's own scroll to the top.
-      window.requestAnimationFrame(() =>
-        element.scrollIntoView({ block: 'center' }),
-      )
+      stopKeeping.current = keepInView(element)
     }
     interruptedSelection = null
     return () => {
@@ -70,7 +86,7 @@ export default function Feedback() {
     try {
       await sendFeedback({ language: lang, text: text.trim() })
       setFeedback({ status: 'sent', text: '' })
-      setGameStarted(false)
+      markWriting(undefined)
     } catch {
       setFeedback({ status: 'error' })
     }
@@ -98,9 +114,10 @@ export default function Feedback() {
             className="cb-input cb-feedback-input border-2 mt-2 p-2 w-full"
             id="feedback-text"
             maxLength={1000}
-            onChange={event =>
+            onChange={event => {
+              noteWriting()
               setFeedback({ status: 'idle', text: event.target.value })
-            }
+            }}
             readOnly={status === 'sending'}
             ref={field}
             rows={3}
@@ -110,21 +127,8 @@ export default function Feedback() {
             {t('common:feedback.hint')}
           </p>
           <div aria-live="polite">
-            {gameStarted && isPlayerPage && (
-              <p className="mt-4">
-                {t('common:feedback.game-started')}{' '}
-                <button
-                  className="cb-text-link font-medium underline"
-                  onClick={() => {
-                    field.current?.blur()
-                    setGameStarted(false)
-                    scrollToTop()
-                  }}
-                  type="button"
-                >
-                  {t('common:feedback.go-to-cards')}
-                </button>
-              </p>
+            {gameStarted && status !== 'sent' && (
+              <p className="mt-4">{t('common:feedback.game-started')}</p>
             )}
             {status === 'sent' && (
               <div className="mt-4">
@@ -137,7 +141,7 @@ export default function Feedback() {
               </div>
             )}
           </div>
-          <div className="mt-4">
+          <div className="cb-feedback-actions flex flex-wrap mt-4">
             <Button
               aria-label={sendLabel}
               iconLeft={<SpeechBubbleIcon />}
@@ -146,6 +150,21 @@ export default function Feedback() {
             >
               {sendLabel}
             </Button>
+            {gameStarted && (
+              <Button
+                aria-label={t('common:feedback.go-to-game')}
+                color="green"
+                iconLeft={<PlayIcon />}
+                id="feedback-go-to-game"
+                onClick={() => {
+                  stopKeeping.current?.()
+                  setGameStarted(false)
+                  scrollToTop()
+                }}
+              >
+                {t('common:feedback.go-to-game')}
+              </Button>
+            )}
           </div>
         </Box>
       </Container>

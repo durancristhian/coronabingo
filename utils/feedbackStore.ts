@@ -46,3 +46,17 @@ const subscribe = (listener: () => void) => {
 
 export const useFeedback = () =>
   useSyncExternalStore(subscribe, getFeedback, () => serverState)
+
+// Room where someone was writing before the game started. It outlives the page
+// because starting a game can also change pages.
+let writingInRoom: string | undefined
+
+export const markWriting = (roomId?: string) => {
+  writingInRoom = roomId
+}
+
+export const takeWriting = (roomId: string) => {
+  const wasWriting = writingInRoom === roomId
+  writingInRoom = undefined
+  return wasWriting
+}

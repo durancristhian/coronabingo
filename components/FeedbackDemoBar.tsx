@@ -9,6 +9,7 @@ const SCENES = [
   { href: '/room/demo/admin', label: 'Preparar sala' },
   { href: '/room/demo', label: 'Sala' },
   { href: '/room/demo/ana', label: 'Jugadora' },
+  { href: '/room/demo/marta', label: 'Quien dirige' },
 ]
 
 // Keeps the caret in the feedback field while the demo changes around it.

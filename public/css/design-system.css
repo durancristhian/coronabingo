@@ -288,6 +288,10 @@ html {
   cursor: text;
 }
 
+.coronabingo-ui .cb-feedback-actions {
+  gap: 0.75rem;
+}
+
 .coronabingo-ui .cb-feedback-input {
   field-sizing: content;
   max-height: 16rem;
