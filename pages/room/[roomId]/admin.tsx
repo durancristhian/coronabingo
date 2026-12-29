@@ -44,7 +44,13 @@ export default function RoomAdmin() {
     players,
     removePlayer,
   } = usePlayers()
-  const { error: roomError, loading: roomLoading, room, updateRoom } = useRoom()
+  const {
+    error: roomError,
+    loading: roomLoading,
+    room,
+    saving,
+    updateRoom,
+  } = useRoom()
   const router = useRouter()
   const activeRoomId = useRef<string | undefined>(undefined)
   activeRoomId.current = router.query.roomId?.toString()
@@ -69,16 +75,16 @@ export default function RoomAdmin() {
 
   useEffect(scrollToTop, [])
 
-  const isAdding = !!adding.length
+  const isSaving = !!adding.length || playersPending || saving
 
   useEffect(() => {
-    if (!isAdding) return
-    // The browser asks before leaving: whoever is being saved would be lost.
+    if (!isSaving) return
+    // The browser asks before leaving: the change being saved would be lost.
     const warn = (event: BeforeUnloadEvent) => event.preventDefault()
     window.addEventListener('beforeunload', warn)
 
     return () => window.removeEventListener('beforeunload', warn)
-  }, [isAdding])
+  }, [isSaving])
 
   const roomId = room?.id
 

@@ -266,3 +266,41 @@ test('a choice that cannot be saved is undone and says so', async () => {
   expect(spinner()).toBeChecked()
   expect(boundary.createToast).toHaveBeenCalledWith('admin:error', 'error')
 })
+
+test('the browser asks before leaving until every setup change is settled', async () => {
+  const commits: ReturnType<typeof deferred>[] = []
+  database.runTransaction.mockImplementation(() => {
+    commits.push(deferred())
+    return commits[commits.length - 1].promise
+  })
+  await setup()
+  const asks = () =>
+    !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
+  const caller = screen.getByLabelText('Use online bingo caller')
+  const settle = (index: number, error?: Error) =>
+    act(async () => {
+      if (error) commits[index].reject(error)
+      else commits[index].resolve()
+    })
+
+  expect(asks()).toBe(false)
+  fireEvent.click(caller)
+  fireEvent.click(caller)
+  expect(asks()).toBe(true)
+  await settle(0)
+  // The second choice waited for the first.
+  expect(commits).toHaveLength(2)
+  expect(asks()).toBe(true)
+  await settle(1)
+  expect(asks()).toBe(false)
+
+  fireEvent.click(caller)
+  expect(asks()).toBe(true)
+  await settle(2, new Error('offline'))
+  expect(asks()).toBe(false)
+
+  fireEvent.click(screen.getAllByRole('button', { name: 'Remove player' })[1])
+  expect(asks()).toBe(true)
+  await settle(3)
+  expect(asks()).toBe(false)
+})

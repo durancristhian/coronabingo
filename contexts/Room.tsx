@@ -15,6 +15,7 @@ import { subscribeToFirestore } from '~/utils/firestoreSubscription'
 import { isSettled } from '~/utils/isSettled'
 
 const RoomContext = createContext<RoomContextData>({
+  saving: false,
   state: { type: REMOTE_DATA.NOT_ASKED },
   updateRoom: async () => undefined,
 })
@@ -37,6 +38,7 @@ const RoomContextProvider = ({ children }: Props) => {
   const unsavedByRoom = useRef(new Map<string, SetupChoices>())
   const savedAtByRoom = useRef(new Map<string, number>())
   const writingByRoom = useRef(new Map<string, SetupChoices>())
+  const [savingRooms, setSavingRooms] = useState<Record<string, boolean>>({})
   const [state, setState] = useState<RemoteData<Error, Room | null>>({
     type: REMOTE_DATA.NOT_ASKED,
   })
@@ -58,6 +60,7 @@ const RoomContextProvider = ({ children }: Props) => {
     }))
     // One write at a time: two in parallel could end in the older choice.
     if (writingByRoom.current.has(roomId)) return
+    setSavingRooms(previous => ({ ...previous, [roomId]: true }))
     try {
       while (Object.keys(unsaved()).length) {
         const saved = unsaved()
@@ -79,6 +82,7 @@ const RoomContextProvider = ({ children }: Props) => {
       throw error
     } finally {
       writingByRoom.current.delete(roomId)
+      setSavingRooms(previous => ({ ...previous, [roomId]: false }))
     }
   }
 
@@ -144,7 +148,13 @@ const RoomContextProvider = ({ children }: Props) => {
   }, [choicesByRoom, state])
 
   return (
-    <RoomContext.Provider value={{ state: visibleState, updateRoom }}>
+    <RoomContext.Provider
+      value={{
+        saving: !!roomId && !!savingRooms[roomId],
+        state: visibleState,
+        updateRoom,
+      }}
+    >
       {children}
     </RoomContext.Provider>
   )
