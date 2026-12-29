@@ -162,6 +162,8 @@ for (const locale of ['es', 'en'] as const) {
     await dialog.getByRole('button', { name: copy[locale].retry }).click()
     await expect(dialog).toBeHidden()
     expect(release.documents).toBe(1)
+    // The button is in the served HTML before it responds to clicks.
+    await page.waitForLoadState('load')
 
     await open.click()
     await expect(dialog.locator('video')).toBeVisible()
