@@ -33,6 +33,13 @@ import { scrollToTop } from '~/utils/scrollToTop'
 import { shuffleTickets } from '~/utils/shuffleTickets'
 import { logEvent as log } from '~/utils/gtag'
 
+/** After this, leave for the room even if its start has not arrived here. */
+const START_ARRIVAL_TIMEOUT = 3000
+
+interface PendingStart {
+  onArrival: () => void
+}
+
 export default function RoomAdmin() {
   const { lang, t } = useTranslation()
   const {
@@ -55,7 +62,7 @@ export default function RoomAdmin() {
   const activeRoomId = useRef<string | undefined>(undefined)
   activeRoomId.current = router.query.roomId?.toString()
   const mounted = useRef(false)
-  const pendingStarts = useRef(new Map<string, symbol>())
+  const pendingStarts = useRef(new Map<string, PendingStart>())
   const [pendingRooms, setPendingRooms] = useState(new Set<string>())
   const inProgress = !!room && pendingRooms.has(room.id)
 
@@ -91,6 +98,10 @@ export default function RoomAdmin() {
   useEffect(() => {
     if (roomId) rememberPreparedRoom(roomId)
   }, [roomId])
+
+  useEffect(() => {
+    if (room?.readyToPlay) pendingStarts.current.get(room.id)?.onArrival()
+  }, [room])
 
   if (roomLoading || playersLoading) {
     return (
@@ -160,7 +171,10 @@ export default function RoomAdmin() {
     )
       return
 
-    const operation = Symbol(room.id)
+    const operation: PendingStart = { onArrival: () => undefined }
+    const arrival = new Promise<void>(resolve => {
+      operation.onArrival = resolve
+    })
     pendingStarts.current.set(room.id, operation)
     setPendingRooms(new Set(pendingStarts.current.keys()))
     const ownsCompletion = () =>
@@ -189,6 +203,18 @@ export default function RoomAdmin() {
           usesOnlineSpinner: room.bingoSpinner,
         }),
       )
+
+      // Saving can be confirmed before the started room arrives here. Until
+      // then, the room page would say that it is still being prepared.
+      await Promise.race([
+        arrival,
+        new Promise(resolve => setTimeout(resolve, START_ARRIVAL_TIMEOUT)),
+      ])
+
+      if (!ownsCompletion()) {
+        dismissToast(toastId)
+        return
+      }
 
       updateToast('admin:success', 'success', toastId, 2000)
 
