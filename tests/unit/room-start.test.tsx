@@ -154,6 +154,7 @@ for (const outcome of ['resolve', 'reject'] as const) {
     expect(boundary.updateToast).not.toHaveBeenCalled()
     expect(view.start()).toBeDisabled()
     await act(async () => b.resolve())
+    await act(async () => view.changeRoom('b', { readyToPlay: true }))
     expect(Router.push).toHaveBeenCalledExactlyOnceWith(
       '/room/[roomId]',
       '/room/b',
@@ -200,11 +201,13 @@ for (const language of ['en', 'es'] as const) {
     expect(boundary.updateToast).toHaveBeenCalledWith('admin:error', 'error', 1)
     fireEvent.click(view.start())
     await act(async () => retry.resolve())
+    await act(async () => view.changeRoom('a', { readyToPlay: true }))
     expect(Router.push).toHaveBeenCalledExactlyOnceWith(
       '/room/[roomId]',
       '/room/a',
     )
     expect(retry.commit).toHaveBeenCalledTimes(1)
+    view.changeRoom('a', { readyToPlay: false, timesPlayed: 2 })
     expect(view.start()).toBeEnabled()
   })
 }
@@ -232,6 +235,48 @@ test('its own start never shows the closed setup on the way to the room', async 
   expect(Router.push).toHaveBeenCalledTimes(1)
   expect(view.start()).toBeDisabled()
   await act(async () => arrive.resolve())
+})
+
+test('it waits for its own start to arrive before leaving for the room', async () => {
+  const a = queueCommit()
+  const view = await setup()
+  fireEvent.click(view.start())
+  await act(async () => a.resolve())
+  // The room list would still say that the room is being prepared.
+  expect(Router.push).not.toHaveBeenCalled()
+  expect(view.start()).toBeDisabled()
+  await act(async () => view.changeRoom('a', { readyToPlay: true }))
+  expect(Router.push).toHaveBeenCalledExactlyOnceWith(
+    '/room/[roomId]',
+    '/room/a',
+  )
+})
+
+test('a start that never arrives does not hold the host in setup', async () => {
+  const a = queueCommit()
+  const view = await setup()
+  vi.useFakeTimers()
+  fireEvent.click(view.start())
+  await act(async () => a.resolve())
+  expect(Router.push).not.toHaveBeenCalled()
+  await act(async () => vi.advanceTimersByTimeAsync(3000))
+  expect(Router.push).toHaveBeenCalledExactlyOnceWith(
+    '/room/[roomId]',
+    '/room/a',
+  )
+})
+
+test('moving to another room while the start arrives never returns to it', async () => {
+  const a = queueCommit()
+  const view = await setup()
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  fireEvent.click(view.start())
+  await act(async () => a.resolve())
+  await view.navigate('b')
+  await act(async () => view.changeRoom('a', { readyToPlay: true }))
+  await act(async () => vi.advanceTimersByTimeAsync(3000))
+  expect(Router.push).not.toHaveBeenCalled()
+  expect(boundary.updateToast).not.toHaveBeenCalled()
 })
 
 test('losing to another device that started first is not an error', async () => {

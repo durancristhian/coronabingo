@@ -10,6 +10,7 @@ import {
   testPlayerNames,
 } from './room-setup'
 
+const preparingNotice = 'Están preparando la sala.'
 const setupRows = (page: Page) => page.locator('#players-list > div')
 const roomRows = (page: Page) => page.getByTestId('player-row')
 const hostField = (page: Page) =>
@@ -31,6 +32,70 @@ async function expectDifferentCards(page: Page, people: number) {
     .allTextContents()
   expect(new Set(cards).size).toBe(people)
 }
+
+/** Hosted updates can reach this device well after its write is confirmed. */
+async function delayUpdates(page: Page, delay: number) {
+  await page.addInitScript(delay => {
+    const { prototype } = XMLHttpRequest
+    const { open } = prototype
+    const name = 'onreadystatechange'
+    const native = Object.getOwnPropertyDescriptor(prototype, name)!
+    const updates = new WeakSet<XMLHttpRequest>()
+    prototype.open = function(this: XMLHttpRequest, ...args: unknown[]) {
+      if (args[0] === 'GET' && String(args[1]).includes('/Listen/channel')) {
+        updates.add(this)
+      }
+      return Reflect.apply(open, this, args)
+    } as typeof open
+    Object.defineProperty(prototype, name, {
+      ...native,
+      set(handler: XMLHttpRequest['onreadystatechange']) {
+        native.set!.call(
+          this,
+          handler &&
+            function(this: XMLHttpRequest, event: Event) {
+              if (!updates.has(this)) return handler.call(this, event)
+              setTimeout(() => handler.call(this, event), delay)
+            },
+        )
+      },
+    })
+  }, delay)
+}
+
+/** Everything the page says from now on, even for a single frame. */
+async function recordNotice(page: Page, notice: string) {
+  await page.evaluate(notice => {
+    const seen = () => {
+      if (document.body.textContent?.includes(notice)) {
+        document.documentElement.dataset.noticeSeen = 'true'
+      }
+    }
+    new MutationObserver(seen).observe(document.body, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    })
+  }, notice)
+}
+
+test('starting goes straight to the people, and only who waits sees the notice', async ({
+  page,
+  playerPage: waiting,
+}) => {
+  await delayUpdates(page, 1000)
+  await createRoom(page, 'Inicio sin aviso')
+  await configureRoom(page)
+  await saved(page, 2)
+  await waiting.goto(page.url().replace('/admin', ''))
+  await expect(waiting.getByText(preparingNotice)).toBeVisible()
+
+  await recordNotice(page, preparingNotice)
+  await startReadyRoom(page)
+  await expect(page.locator('html')).not.toHaveAttribute('data-notice-seen')
+  await expect(roomRows(waiting)).toHaveCount(2)
+  await expect(waiting.getByText(preparingNotice)).toBeHidden()
+})
 
 test('a reload keeps the people, the host and the options', async ({
   page,
