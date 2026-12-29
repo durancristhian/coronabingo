@@ -90,15 +90,17 @@ export default function DownloadSpreadsheet({ players, room }: Props) {
       ],
       [text(t('roomId:spreadsheet-admin')), text(host.name)],
       [text('')],
+      // zipcelx cannot set widths, so the link goes last: a filled cell beside it
+      // would cut it off, and phone previews cannot widen the column.
       [
         text(t('roomId:spreadsheet-name')),
-        text(t('roomId:spreadsheet-link')),
         text(t('roomId:spreadsheet-cards')),
+        text(t('roomId:spreadsheet-link')),
       ],
       ...players.map(player => [
         text(player.name),
-        text(`${roomUrl}/${player.id}`),
         text(player.tickets.split(',').join(' & ')),
+        text(`${roomUrl}/${player.id}`),
       ]),
     ]
 
