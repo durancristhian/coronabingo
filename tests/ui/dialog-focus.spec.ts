@@ -1,5 +1,6 @@
 import { Locator, Page } from '@playwright/test'
 import { test, expect } from './fixtures'
+import { createReadyRoom, testPlayerNames } from './room-setup'
 
 // Traverse the real tab order, including disabled/hidden controls and wrapping.
 async function checkDialog(page: Page, dialog: Locator) {
@@ -170,4 +171,64 @@ for (const language of ['es', 'en'] as const) {
       )
     })
   }
+}
+
+for (const language of ['es', 'en'] as const) {
+  test(`${language} host tools keep the focus and close with Escape after use`, async ({
+    page,
+  }) => {
+    const en = language === 'en'
+    await createReadyRoom(page, `Escape ${language}`)
+    if (en) await page.goto(`/en${new URL(page.url()).pathname}`)
+    await page
+      .getByTestId('player-row')
+      .filter({ hasText: testPlayerNames.host })
+      .getByRole('button', { name: en ? 'Play' : 'Jugar', exact: true })
+      .click()
+    await expect(page.getByTestId('bingo-card')).toHaveCount(2)
+    const dialog = page.getByRole('dialog')
+
+    for (const [id, control] of [
+      ['celebrations', '#click-confetti'],
+      ['sounds', '#play-sound'],
+      ['reboot-game', '#confirm'],
+    ]) {
+      await test.step(id, async () => {
+        const trigger = page.locator(`#${id}:visible`)
+        const button = dialog.locator(control).first()
+        await trigger.press('Enter')
+        await page.context().setOffline(true)
+        await button.focus()
+        await button.evaluate(element => {
+          element.dataset.clicks = '0'
+          element.addEventListener('click', () => {
+            element.dataset.clicks = String(Number(element.dataset.clicks) + 1)
+          })
+        })
+        // The second keydown without a release repeats, like a held key.
+        await page.keyboard.down('Enter')
+        await page.keyboard.down('Enter')
+        await page.keyboard.up('Enter')
+        await expect(button).toHaveAttribute('data-clicks', '1')
+        await expect(button).toBeDisabled()
+        await expect(button).toBeFocused()
+        // A finished restart leaves the page, so it closes while pending.
+        if (id !== 'reboot-game') {
+          await page.context().setOffline(false)
+          await expect(button).toBeEnabled()
+          await expect(button).toBeFocused()
+        }
+        await page.keyboard.press('Escape')
+        await expect(dialog).toHaveCount(0)
+        await expect(trigger).toBeFocused()
+        await page.context().setOffline(false)
+      })
+    }
+    await expect(
+      page.getByRole('heading', {
+        name: en ? 'Set up room' : 'Preparar sala',
+        exact: true,
+      }),
+    ).toBeVisible()
+  })
 }
