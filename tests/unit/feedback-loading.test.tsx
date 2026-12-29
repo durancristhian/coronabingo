@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { Profiler } from 'react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { PlayerContextProvider } from '~/contexts/Player'
@@ -32,6 +32,12 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn()
 })
 
+const loading = () => screen.queryByText('Loading...')
+const field = () =>
+  screen.queryByRole<HTMLTextAreaElement>('textbox', {
+    name: 'What would you change about Coronabingo?',
+  })
+
 /** Opens room screens as the Pages Router does; each record arrives on demand. */
 function openRoom(initial: Path, initialPlayer?: string) {
   const listeners = new Map<string, (value: unknown) => void>()
@@ -45,6 +51,7 @@ function openRoom(initial: Path, initialPlayer?: string) {
     ...record(target),
     collection: (name: string) => record(`${target}/${name}`),
   }))
+  const commits: boolean[] = []
   const tree = (pathname: Path, playerId?: string) => {
     const Page = pages[pathname]
     return (
@@ -54,7 +61,12 @@ function openRoom(initial: Path, initialPlayer?: string) {
         <RoomContextProvider>
           <PlayersContextProvider>
             <PlayerContextProvider>
-              <Page />
+              <Profiler
+                id="page"
+                onRender={() => commits.push(field() !== null)}
+              >
+                <Page />
+              </Profiler>
             </PlayerContextProvider>
           </PlayersContextProvider>
         </RoomContextProvider>
@@ -67,7 +79,12 @@ function openRoom(initial: Path, initialPlayer?: string) {
     act(() => listeners.get(target)?.(value))
   }
   return {
-    go: (path: Path, playerId?: string) => view.rerender(tree(path, playerId)),
+    /** Whether the field was there in each update, even those replaced at once. */
+    go: (path: Path, playerId?: string) => {
+      commits.length = 0
+      view.rerender(tree(path, playerId))
+      return [...commits]
+    },
     roomArrives: () =>
       arrive('a', {
         exists: true,
@@ -81,12 +98,6 @@ function openRoom(initial: Path, initialPlayer?: string) {
     playerArrives: (id: string) => arrive(`a/players/${id}`, person(id)),
   }
 }
-
-const loading = () => screen.queryByText('Loading...')
-const field = () =>
-  screen.queryByRole<HTMLTextAreaElement>('textbox', {
-    name: 'What would you change about Coronabingo?',
-  })
 
 test.each<[Path, string | undefined]>([
   ['/room/[roomId]', undefined],
@@ -103,18 +114,21 @@ test.each<[Path, string | undefined]>([
   expect(field()).toBeVisible()
 })
 
-test('opening another player hides the field until their screen loads', async () => {
+test('a screen opened again hides the field from the start until it loads', async () => {
   const room = openRoom('/room/[roomId]/[playerId]', 'p')
   await room.roomArrives()
   await room.playerArrives('p')
   room.go('/room/[roomId]')
   await room.peopleArrive()
+
+  expect(room.go('/room/[roomId]/[playerId]', 'q')).not.toContain(true)
+  expect(loading()).toBeVisible()
+  await room.playerArrives('q')
   expect(field()).toBeVisible()
 
-  room.go('/room/[roomId]/[playerId]', 'q')
+  expect(room.go('/room/[roomId]')).not.toContain(true)
   expect(loading()).toBeVisible()
-  expect(field()).not.toBeInTheDocument()
-  await room.playerArrives('q')
+  await room.peopleArrive()
   expect(field()).toBeVisible()
 })
 
