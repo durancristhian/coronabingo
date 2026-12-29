@@ -187,6 +187,8 @@ for (const language of ['es', 'en'] as const) {
       .click()
     await expect(page.getByTestId('bingo-card')).toHaveCount(2)
     const dialog = page.getByRole('dialog')
+    // An unavailable sound ends at once instead of playing for 13 seconds.
+    await page.route('**/sounds/**', route => route.abort())
 
     for (const [id, control] of [
       ['celebrations', '#click-confetti'],
