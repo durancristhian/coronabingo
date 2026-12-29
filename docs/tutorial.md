@@ -6,7 +6,7 @@ Media is requested only after the dialog opens. Playback requires the visitor to
 
 ## Analytics
 
-Events share `schema_version`, `ui_language`, `tutorial_language`, `tutorial_provider: self_hosted` and `tutorial_version: 2026-10-v1`. They contain no viewer identifiers, room/player data or private URLs.
+Events share `schema_version`, `ui_language`, `tutorial_language`, `tutorial_provider: self_hosted` and `tutorial_version: 2026-12-v2`. They contain no viewer identifiers, room/player data or private URLs.
 
 | Event | Meaning |
 | --- | --- |
@@ -26,7 +26,7 @@ The existing `tutorial_begin`, `tutorial_complete`, `tutorial_opened` and `tutor
 
 Publish changed content under a new digest filename and update the mapping. Never overwrite a cached filename. Preserve existing versioned assets when publishing later revisions so cached pages can still load their referenced videos. Native controls and the player replace the previous YouTube dependency.
 
-The Spanish cut is the approved v05; the English cut uses the same composition with localized text and fresh English application recordings. Captures, render sources and detailed QA remain in the primary checkout's ignored `research/onetake-video/`. Music is original synthesized audio; fonts use their existing open font licenses. No third-party music recording was added.
+The Spanish cut is the approved v07; the English cut uses the same composition with localized text and fresh English application recordings. Captures, render sources and detailed QA remain in the primary checkout's ignored `research/onetake-video/`. Music is original synthesized audio; fonts use their existing open font licenses. No third-party music recording was added.
 
 ## Validation
 
