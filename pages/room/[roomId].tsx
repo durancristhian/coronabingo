@@ -35,7 +35,7 @@ export default function RoomId() {
 
   if (roomLoading || playersLoading) {
     return (
-      <Layout>
+      <Layout loading>
         <Loading />
       </Layout>
     )

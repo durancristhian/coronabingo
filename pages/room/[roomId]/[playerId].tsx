@@ -28,7 +28,7 @@ export default function RoomPlayer() {
 
   if (roomLoading || playerLoading) {
     return (
-      <Layout>
+      <Layout loading>
         <Loading />
       </Layout>
     )

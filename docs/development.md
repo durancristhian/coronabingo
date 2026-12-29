@@ -154,7 +154,7 @@ When the cage cannot work, the screen switches to the plain [LastNumbers](../com
 
 ## Player feedback
 
-[Layout](../components/Layout.tsx) renders one text field on every room screen except the room-code prompt. It sits outside the page content so it stays mounted when the game starts. Someone who was writing during the wait is returned to it once, with focus, even across a page change. The draft lives in local storage and is cleared only after a confirmed delivery. Keep the question open: suggesting missing features biases the answers.
+[Layout](../components/Layout.tsx) renders one text field on every room screen except the room-code prompt. It sits outside the page content so it stays mounted when the game starts. While a screen loads, only someone already writing in it sees it; screens that wait for the game to start keep it. Someone who was writing during the wait is returned to it once, with focus, even across a page change. The draft lives in local storage and is cleared only after a confirmed delivery. Keep the question open: suggesting missing features biases the answers.
 
 The [endpoint](../pages/api/feedback.ts) forwards only the text to the owner's Google Form, whose linked spreadsheet stores it. Google has no official submission API, so [delivery](../utils/deliverFeedback.ts) depends on the form staying published without sign-in, with the comment as its only required question and the same field ID. File-upload questions force sign-in. Any answer other than 200 counts as a failure and keeps the draft. Watch `feedback_submitted` with `result: failed` to notice a break; the event never includes the comment.
 

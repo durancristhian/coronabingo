@@ -6,9 +6,9 @@ import { RemoteData, REMOTE_DATA } from '~/interfaces/custom/RemoteData'
 import { Player, PlayerBase } from '~/interfaces/models/Player'
 import { subscribeToFirestore } from '~/utils/firestoreSubscription'
 
-const PlayerContext = createContext<PlayerContextData>({
-  state: { type: REMOTE_DATA.NOT_ASKED },
-})
+const notAsked: PlayerContextData['state'] = { type: REMOTE_DATA.NOT_ASKED }
+
+const PlayerContext = createContext<PlayerContextData>({ state: notAsked })
 
 interface Props {
   children: ReactNode
@@ -20,12 +20,14 @@ const PlayerContextProvider = ({ children }: Props) => {
   const roomId = router.pathname.startsWith('/room/')
     ? router.query.roomId?.toString()
     : undefined
-  const [state, setState] = useState<RemoteData<Error, Player | null>>({
-    type: REMOTE_DATA.NOT_ASKED,
-  })
+  const [state, setState] = useState<RemoteData<Error, Player | null>>(notAsked)
 
   useEffect(() => {
-    if (!roomId || !playerId) return
+    if (!roomId || !playerId) {
+      // The next player's screen starts loading, not with the previous cards.
+      setState(notAsked)
+      return
+    }
 
     setState({ type: REMOTE_DATA.LOADING })
 

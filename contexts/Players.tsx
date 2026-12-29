@@ -27,6 +27,8 @@ interface ScopedPlayersState {
   state: RemoteData<Error, Player[]>
 }
 
+const notAsked: ScopedPlayersState = { state: { type: REMOTE_DATA.NOT_ASKED } }
+
 /** Someone added here whom no snapshot has shown yet. */
 interface Addition {
   player: Player
@@ -40,9 +42,7 @@ const PlayersContextProvider = ({ children }: Props) => {
   const [additions, setAdditions] = useState<Record<string, Addition[]>>({})
   const [failures, setFailures] = useState<Record<string, string[]>>({})
   const [removedIds, setRemovedIds] = useState<string[]>([])
-  const [scopedState, setScopedState] = useState<ScopedPlayersState>({
-    state: { type: REMOTE_DATA.NOT_ASKED },
-  })
+  const [scopedState, setScopedState] = useState<ScopedPlayersState>(notAsked)
 
   const changeAdditions = (
     ownerRoomId: string,
@@ -91,6 +91,8 @@ const PlayersContextProvider = ({ children }: Props) => {
 
   useEffect(() => {
     if (!roomId || !shouldListenToPlayers) {
+      // Coming back starts loading, not with the previous list.
+      setScopedState(notAsked)
       return
     }
 
