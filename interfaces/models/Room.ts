@@ -19,6 +19,14 @@ export interface RoomBase {
   streamerView: boolean
 }
 
+/** What room setup lets the host choose, besides who plays. */
+export type SetupChoices = Partial<
+  Pick<
+    RoomBase,
+    'activateAdminCode' | 'adminId' | 'bingoSpinner' | 'hideNumbersMeaning'
+  >
+>
+
 export interface Room extends RoomBase {
   id: string
   ref: firebase.firestore.DocumentReference

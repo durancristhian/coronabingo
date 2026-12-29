@@ -17,15 +17,28 @@ export async function createRoom(page: Page, roomName: string) {
   ).toBeVisible()
 }
 
+export async function addPlayer(page: Page, name: string) {
+  await page.getByRole('textbox', { name: 'Nombre *', exact: true }).fill(name)
+  await page.getByRole('button', { name: 'Agregar persona' }).click()
+}
+
+/** From room setup during a game, which only offers to restart it. */
+export async function restartFromSetup(page: Page) {
+  await expect(
+    page.getByRole('heading', { name: 'Hay una partida en curso' }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Reiniciar partida' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Preparar sala' }),
+  ).toBeVisible()
+}
+
 export async function configureRoom(
   page: Page,
   { useOnlineCaller = false } = {},
 ) {
   for (const name of Object.values(testPlayerNames)) {
-    await page
-      .getByRole('textbox', { name: 'Nombre *', exact: true })
-      .fill(name)
-    await page.getByRole('button', { name: 'Agregar persona' }).click()
+    await addPlayer(page, name)
   }
 
   await page

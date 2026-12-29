@@ -568,6 +568,18 @@ html {
   max-inline-size: 100%;
 }
 
+/* Saving usually takes less than this, so the text does not flash. */
+.coronabingo-ui .cb-player-saving {
+  animation: cb-player-saving 0s 1s both;
+  margin-inline-start: 0;
+}
+
+@keyframes cb-player-saving {
+  from {
+    visibility: hidden;
+  }
+}
+
 .coronabingo-ui .cb-player-actions {
   flex: none;
   margin-inline-start: 1rem;

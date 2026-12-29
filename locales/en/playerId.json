@@ -1,6 +1,7 @@
 {
   "title": "Hi {{playerName}}, you are in the room {{roomName}}",
   "room-not-ready": "The room is being set up. Please wait...",
+  "room-not-ready-cards": "When the game starts, your cards will appear here.",
   "unexisting-player": "We couldn't find this player in the room. Check the link you used to join.",
   "back-to-room": "Back to room",
   "mark-error": "We couldn't save this mark. Try marking the number again.",

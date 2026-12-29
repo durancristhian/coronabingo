@@ -1,16 +1,17 @@
 import { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
-import { createReadyRoom, createRoom } from './room-setup'
+import {
+  addPlayer,
+  configureRoom,
+  createReadyRoom,
+  createRoom,
+  restartFromSetup,
+} from './room-setup'
 
 const search = (page: Page) =>
   page.getByRole('textbox', { name: 'Buscar por nombre', exact: true })
 const setupRows = (page: Page) => page.locator('#players-list > div')
 const roomRows = (page: Page) => page.getByTestId('player-row')
-
-async function addPlayer(page: Page, name: string) {
-  await page.getByRole('textbox', { name: 'Nombre *', exact: true }).fill(name)
-  await page.getByRole('button', { name: 'Agregar persona' }).click()
-}
 
 async function chooseHost(page: Page, name: string) {
   await page
@@ -99,32 +100,24 @@ test('searching filters both lists without changing the room', async ({
   })
 
   await test.step(
-    'Live changes and a restart keep what was written',
+    'A restart with one person less keeps what was written',
     async () => {
       await search(player).fill('ana')
       await expect(roomRows(player)).toHaveCount(2)
-      await roomRows(player)
-        .filter({ hasText: 'Mariana' })
-        .getByRole('button')
-        .focus()
 
-      // Room setup stays available during a game.
       const lobbyURL = host.url()
       await host.goto(`${lobbyURL}/admin`)
+      await restartFromSetup(host)
       await setupRows(host)
         .filter({ hasText: 'Ana Núñez' })
         .getByRole('button')
         .click()
-      await expect(
-        player.getByText('Están preparando la sala. Esta página'),
-      ).toHaveCount(0)
+      await expect(setupRows(host)).toHaveCount(2)
+      await chooseHost(host, 'Bruno')
+      await host
+        .getByRole('button', { name: 'Empezar partida', exact: true })
+        .click()
       await expect(roomRows(player)).toHaveText([/Mariana Paz/])
-      // The focus follows the person, not the position.
-      await expect(
-        roomRows(player)
-          .filter({ hasText: 'Mariana' })
-          .getByRole('button'),
-      ).toBeFocused()
       await expect(search(player)).toHaveValue('ana')
     },
   )
@@ -164,11 +157,16 @@ test('a restart hides the search and gives it back with its text', async ({
 test('en: the lists fit a narrow phone and the clear button is easy to tap', async ({
   page: host,
 }) => {
-  await createReadyRoom(host, 'Narrow search')
-  const lobbyPath = new URL(host.url()).pathname
-  for (const path of [lobbyPath, `${lobbyPath}/admin`]) {
-    await host.setViewportSize({ width: 320, height: 568 })
-    await host.goto(`/en${path}`)
+  await createRoom(host, 'Narrow search')
+  await configureRoom(host)
+  const setupPath = new URL(host.url()).pathname
+  await host.setViewportSize({ width: 320, height: 568 })
+  await host.goto(`/en${setupPath}`)
+  for (const page of ['setup', 'lobby']) {
+    if (page === 'lobby') {
+      await host.getByRole('button', { name: 'Start game' }).click()
+      await expect(roomRows(host)).toHaveCount(2)
+    }
     const field = host.getByRole('textbox', {
       name: 'Search by name',
       exact: true,
@@ -178,7 +176,7 @@ test('en: the lists fit a narrow phone and the clear button is easy to tap', asy
     expect(
       await host.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(320)
-    if (path.endsWith('/admin')) {
+    if (page === 'setup') {
       const add = await host.locator('#add-player').boundingBox()
       const column = await field.boundingBox()
       if (!add || !column) throw new Error('Setup fields are missing')

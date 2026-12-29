@@ -36,6 +36,19 @@ test('a deletion finishing after navigation cannot change the next room', async 
     }),
   })
   database.doc.mockImplementation(ref)
+  database.runTransaction.mockImplementation(operation => {
+    let id = ''
+    const commit = operation({
+      get: async () => ({ data: () => roomFixture({ adminId: '' }) }),
+      delete: (player: { id: string }) => {
+        id = player.id
+      },
+    })
+    return commit.then(async () => {
+      await deletions[id]
+      removed.add(id)
+    })
+  })
   let router = routerFixture({
     pathname: '/room/[roomId]/admin',
     query: { roomId: 'a' },
@@ -66,7 +79,6 @@ test('a deletion finishing after navigation cannot change the next room', async 
             id,
             adminId: `host-${id}`,
             code: 'code',
-            readyToPlay: true,
           }),
       })
       rosterListeners.get(id)?.({
@@ -77,12 +89,7 @@ test('a deletion finishing after navigation cannot change the next room', async 
               {
                 exists: true,
                 id: `host-${id}`,
-                ref: {
-                  delete: async () => {
-                    await deletions[id]
-                    removed.add(id)
-                  },
-                },
+                ref: { id },
                 data: () => ({ name: `Host ${id}`, tickets: '1,2' }),
               },
             ],
