@@ -94,7 +94,7 @@ export default function RoomAdmin() {
 
   if (roomLoading || playersLoading) {
     return (
-      <Layout>
+      <Layout loading>
         <Loading />
       </Layout>
     )
