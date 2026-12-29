@@ -73,7 +73,7 @@ For bundle reports, use `ANALYZE_BUNDLE=1 npm run build` and inspect `.next/anal
 
 ## Public agent discovery
 
-The homepage and About, Contact and Privacy pages negotiate `text/html` and
+The homepage, the printable kit and the About, Contact and Privacy pages negotiate `text/html` and
 `text/markdown` through [Proxy](../proxy.ts), in both locales. HTML remains the
 default. Negotiated responses use `Vary: Accept` and `private, no-store` to avoid
 mixing formats in shared caches. Unsupported formats return 406. The
@@ -88,6 +88,12 @@ consistent with visible content. The project identifies its creator as a Person
 with the owner-approved public email and contactPoint. Contact details live in
 `publicContact` in that module. Keep telephone and postal address unpublished;
 do not invent an Organization identity to satisfy an audit.
+
+The printable kit is the only page whose address changes with the language:
+`/cartones-de-bingo-para-imprimir` and `/en/printable-bingo-cards`.
+[localizedPaths](../utils/localizedPaths.ts) holds the English address, and
+`publicPath`, the language selector and analytics read it from there. The
+rewrite and redirects in `next.config.js` and the Proxy matcher repeat it.
 
 Use `publicPath` for internal navigation in HTML and Markdown so links retain
 the current origin and language on localhost, Preview and Production. Reserve
@@ -149,6 +155,21 @@ Room setup saves each person and choice as it is made. The [setup model](../mode
 Two catalogs coexist while games dealt with the earlier cards finish. `ticketsVersion` in the room says which one its current game uses: without it, [tickets.json](../public/tickets.json); with `2`, our own [tickets-v2.json](../public/tickets-v2.json). [useTickets](../hooks/useTickets.tsx) chooses the catalog and the player screen offers to reload when it does not know the version, instead of showing other numbers. Starting a game sets the version in the same write that deals the cards; for now it removes the field, so every new game uses the earlier cards.
 
 Our own cards must never change: games in progress and printed cards depend on them. `npm run generate-tickets` recreates them from a fixed seed in about a minute. `npm run validate-tickets` checks both catalogs, the stricter rules of our own cards and their SHA-256.
+
+## Printable kit
+
+[The page](../pages/cartones-de-bingo-para-imprimir.tsx) offers one PDF per number of cards, in the language of its address. Every file starts with the instructions and the numbers to draw, followed by the first cards of our own catalog, so a larger kit contains the smaller ones.
+
+The files are generated on demand and committed; builds do not create them. After changing the printed text, the number meanings or the design:
+
+```bash
+npm run generate-print-kits # Needs the Liberation Sans font
+npm run validate-print-kits # Compares the 12 PDFs with the catalog, meanings and QR address
+```
+
+The generator writes `public/print-kits/`, the list in [printKits.json](../utils/printKits.json) and the picture of the sheets. The same content gives the same bytes; changed content gets a new digest name, because these files are served `immutable`. Keep the previous files for pages already open. The PDFs are served with `X-Robots-Tag: noindex` so searches lead to the page. The printed QR must stay without parameters and its addresses must keep working.
+
+`print_kit_downloaded` counts each click on a download with its `card_count`. GA4 needs that parameter registered as an event-scoped custom dimension to report it.
 
 ## Bingo cage
 
@@ -262,13 +283,13 @@ npm run ui-tests:ci
 
 ## Search metadata
 
-[PageMetadata.tsx](../components/PageMetadata.tsx) owns localized titles, descriptions, and social metadata. Only the Spanish homepage at `/` and the English homepage at `/en` are indexable. Their canonical and reciprocal `es`, `en`, and `x-default` links use the Production domain, independently of query parameters or fragments. Legacy `/es` links remain supported.
+[PageMetadata.tsx](../components/PageMetadata.tsx) owns localized titles, descriptions, and social metadata. The homepages, the printable kit and the About, Contact and Privacy pages are indexable in both languages. Their canonical and reciprocal `es`, `en`, and `x-default` links use the Production domain, independently of query parameters or fragments. Legacy `/es` links remain supported.
 
 The [homepage](../pages/index.tsx) also renders localized instructions and FAQs in its initial HTML, independently of opening the video tutorial. Keep this public copy consistent with the actual room setup and player flow.
 
 Room, setup, player, and error pages return `noindex` in their initial HTML and omit homepage canonical/alternate links. Game metadata uses generic translated text, never room names or player identifiers. `noindex` controls search indexing, not access to room data.
 
-[robots.txt](../public/robots.txt) allows crawling so search engines can read `noindex`; it advertises [sitemap.xml](../public/sitemap.xml), which lists only the two canonical homepages. Keep this allowlist and the metadata rules consistent if adding public pages. SEO regression checks are in [seo.spec.ts](../tests/ui/seo.spec.ts), run with `npm run ui-tests -- tests/ui/seo.spec.ts` or the production UI suite.
+[robots.txt](../public/robots.txt) allows crawling so search engines can read `noindex`; it advertises [sitemap.xml](../public/sitemap.xml), which lists only the canonical public pages. Keep this allowlist and the metadata rules consistent if adding public pages. SEO regression checks are in [seo.spec.ts](../tests/ui/seo.spec.ts), run with `npm run ui-tests -- tests/ui/seo.spec.ts` or the production UI suite.
 
 ## Analytics and product references
 

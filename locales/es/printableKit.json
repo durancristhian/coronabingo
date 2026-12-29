@@ -1,0 +1,56 @@
+{
+  "title": "Cartones de bingo para imprimir gratis",
+  "intro": "Descarga un PDF con todo para jugar en papel: los cartones, los números para sortear y las instrucciones.",
+  "sheets-alt": "Tres hojas del PDF: las instrucciones, los números del 1 al 90 para recortar y seis cartones de bingo.",
+  "downloads": {
+    "title": "¿Cuántos cartones necesitas?",
+    "button": "{{cards}} cartones · {{sheets}} hojas",
+    "thanks": "¡Gracias por descargarlo! Coronabingo lo hace una sola persona. Si te sirvió, puedes <0>invitarme a un café</0>. ¿Prefieres colaborar de otra manera? <1>Escríbeme</1>."
+  },
+  "online": {
+    "title": "¿Prefieres jugar desde el celular?",
+    "description": "Crea una sala, comparte el enlace y jueguen online, gratis y sin registro.",
+    "button": "Crear una sala"
+  },
+  "how-to-play": {
+    "title": "Cómo jugar",
+    "steps": [
+      "Recorta los cartones y reparte los que quieras por persona.",
+      "Recorta los números y mételos en la bolsa.",
+      "Una persona saca un papelito, dice el número y lo deja sobre la mesa. El significado está por si quiere decirlo en voz alta.",
+      "Cada persona marca ese número si está en sus cartones.",
+      "Gana la línea quien completa primero una fila. Gana el bingo quien completa primero un cartón.",
+      "Antes de festejar, comparen el cartón con los papelitos de la mesa."
+    ]
+  },
+  "meanings": {
+    "title": "Qué significa cada número",
+    "description": "En Argentina, cada número tiene un significado tradicional. Quien canta puede decirlo en voz alta."
+  },
+  "faq": {
+    "title": "Preguntas frecuentes",
+    "free": {
+      "question": "¿Es gratis?",
+      "answer": "Sí. Puedes descargarlo e imprimirlo las veces que quieras, sin registrarte."
+    },
+    "paper": {
+      "question": "¿En qué papel se imprime?",
+      "answer": "En A4 o Carta, en blanco y negro. Si tu impresora corta los bordes, elige «Ajustar a la página»."
+    },
+    "repeated": {
+      "question": "¿Se repiten los cartones?",
+      "answer": "No, los 1440 son distintos. Cada descarga incluye los cartones de las más chicas: si te faltan, descarga una más grande e imprime solo las hojas nuevas."
+    }
+  },
+  "pdf": {
+    "title": "Kit de bingo para imprimir",
+    "materials": "Necesitas tijera, una bolsa y algo para marcar: porotos o un lápiz.",
+    "remote-question": "¿Están lejos?",
+    "remote-answer": "Jueguen online gratis en",
+    "donation-question": "¿Te gustó?",
+    "donation-answer": "Puedes invitarme a un café:",
+    "numbers": "Números para sortear",
+    "numbers-hint": "Recorta por las líneas y mete los papelitos en una bolsa.",
+    "card": "Nº"
+  }
+}

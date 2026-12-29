@@ -4,6 +4,7 @@ import {
   CapturedAnalyticsEvent,
 } from '~/interfaces/analytics/Events'
 import { getAnalyticsPageContext } from './analyticsPageContext'
+import { localizedPath } from './localizedPaths'
 
 type AnalyticsWindow = Window & {
   gtag?: (...args: unknown[]) => void
@@ -47,7 +48,7 @@ export const normalizeRoutePath = (
   locale: string | undefined,
   defaultLocale: string,
 ) => {
-  const path = withoutQueryOrHash(pathname)
+  const path = localizedPath(withoutQueryOrHash(pathname), locale)
   const normalizedPath = path === '/' ? '' : `/${path.replace(/^\/+/, '')}`
   const localePrefix = locale && locale !== defaultLocale ? `/${locale}` : ''
 

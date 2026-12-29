@@ -1,4 +1,9 @@
 import { Breadcrumb, Event } from '@sentry/types'
+import { englishPaths } from './localizedPaths'
+
+const publicAddresses = Object.entries(
+  englishPaths,
+).flatMap(([spanish, english]) => [spanish, `/es${spanish}`, `/en${english}`])
 
 // Report route shapes, never origins, credentials, queries or fragments. Unknown
 // paths are intentionally opaque; static bundle paths remain useful for stacks.
@@ -17,6 +22,7 @@ export const minimizeSentryUrl = (value: string): string => {
     }
     if (
       path === '/' ||
+      publicAddresses.includes(path) ||
       /^(\/(?:es|en))?(\/(about|privacy|contact))?$/.test(path)
     )
       return path

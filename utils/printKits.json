@@ -1,0 +1,66 @@
+{
+  "es": [
+    {
+      "cards": 12,
+      "file": "kit-es-12.d330c36faf23.pdf",
+      "sheets": 4
+    },
+    {
+      "cards": 24,
+      "file": "kit-es-24.241eafdbb1ab.pdf",
+      "sheets": 6
+    },
+    {
+      "cards": 54,
+      "file": "kit-es-54.f2a96c1af63a.pdf",
+      "sheets": 11
+    },
+    {
+      "cards": 102,
+      "file": "kit-es-102.223d27d870e7.pdf",
+      "sheets": 19
+    },
+    {
+      "cards": 504,
+      "file": "kit-es-504.3d2ac82036f4.pdf",
+      "sheets": 86
+    },
+    {
+      "cards": 1440,
+      "file": "kit-es-1440.3bce710423df.pdf",
+      "sheets": 242
+    }
+  ],
+  "en": [
+    {
+      "cards": 12,
+      "file": "kit-en-12.b0b75736fcfa.pdf",
+      "sheets": 4
+    },
+    {
+      "cards": 24,
+      "file": "kit-en-24.e4c3123d48b9.pdf",
+      "sheets": 6
+    },
+    {
+      "cards": 54,
+      "file": "kit-en-54.c8c87d9741f6.pdf",
+      "sheets": 11
+    },
+    {
+      "cards": 102,
+      "file": "kit-en-102.70f635e38e4a.pdf",
+      "sheets": 19
+    },
+    {
+      "cards": 504,
+      "file": "kit-en-504.d56aade1626a.pdf",
+      "sheets": 86
+    },
+    {
+      "cards": 1440,
+      "file": "kit-en-1440.6517e824ecef.pdf",
+      "sheets": 242
+    }
+  ]
+}

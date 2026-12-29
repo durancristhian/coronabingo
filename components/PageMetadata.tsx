@@ -2,6 +2,7 @@ import useTranslation from 'next-translate/useTranslation'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import React, { Fragment } from 'react'
+import { printableKitPath } from '~/utils/localizedPaths'
 import {
   applicationSchema,
   publicUrl,
@@ -13,6 +14,7 @@ import {
 
 const pages: Record<string, string> = {
   '/': 'home',
+  [printableKitPath]: 'printable-kit',
   '/room/[roomId]': 'room',
   '/room/[roomId]/admin': 'admin',
   '/room/[roomId]/[playerId]': 'player',
@@ -24,7 +26,7 @@ export default function PageMetadata() {
   const page = pages[pathname]
   const isHome = pathname === '/'
   const isTrust = trustPaths.some(path => pathname === `/${path}`)
-  const isPublic = isHome || isTrust
+  const isPublic = isHome || isTrust || pathname === printableKitPath
   const pageUrl = publicUrl(pathname, lang)
   const trust = isTrust
     ? trustContent(lang)[pathname.slice(1) as TrustPage]

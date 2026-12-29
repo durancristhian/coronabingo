@@ -7,6 +7,7 @@ import Select from '~/components/Select'
 import i18n from '~/i18n.json'
 import { getLanguageChangedEventParams } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
+import { englishPaths, localizedPath } from '~/utils/localizedPaths'
 
 const allLanguages = i18n.locales
 
@@ -22,9 +23,16 @@ export default function Header({ selectIcon }: { selectIcon?: ReactNode }) {
   const onLanguageChange = async (nextLanguage: string) => {
     if (nextLanguage === lang) return
 
+    const address = englishPaths[router.pathname]
+      ? // Keeps any query or fragment.
+        router.asPath.replace(
+          /^[^?#]*/,
+          localizedPath(router.pathname, nextLanguage),
+        )
+      : router.asPath
     const didNavigate = await router.replace(
       { pathname: router.pathname, query: router.query },
-      router.asPath,
+      address,
       { locale: nextLanguage },
     )
 

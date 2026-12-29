@@ -1,7 +1,7 @@
 import Trans from 'next-translate/Trans'
 import useTranslation from 'next-translate/useTranslation'
 import dynamic from 'next/dynamic'
-import React, { useState } from 'react'
+import React, { ReactElement, useState } from 'react'
 import Anchor from '~/components/Anchor'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
@@ -13,6 +13,8 @@ import Modal from '~/components/Modal'
 import { PlayCircleIcon } from '~/components/icons'
 import { getTutorialEventParams } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
+import { printableKitPath } from '~/utils/localizedPaths'
+import { publicPath } from '~/utils/publicContent'
 import { isReleaseReplaced } from '~/utils/staleRelease'
 
 interface TutorialLoadingProps {
@@ -62,6 +64,23 @@ export default function Index() {
     setShowModal(true)
   }
 
+  const faqLinks: Record<string, ReactElement> = {
+    printable: (
+      <a
+        key="printable"
+        className="cb-text-link font-medium underline"
+        href={publicPath(printableKitPath, lang)}
+      >
+        {t('common:printable-kit')}
+      </a>
+    ),
+    remote: (
+      <Anchor key="meet" href="https://meet.google.com/" id="google-hangouts">
+        Google Meet
+      </Anchor>
+    ),
+  }
+
   return (
     <Layout>
       <p className="cb-home-intro">{t('index:intro')}</p>
@@ -97,22 +116,14 @@ export default function Index() {
         <section className="cb-home-section">
           <Heading type="h2">{t('index:faq.title')}</Heading>
           <dl className="cb-home-faq">
-            {['free', 'join', 'draw', 'remote'].map(question => (
+            {['free', 'join', 'draw', 'remote', 'printable'].map(question => (
               <div key={question}>
                 <dt>{t(`index:faq.${question}.question`)}</dt>
                 <dd>
-                  {question === 'remote' ? (
+                  {faqLinks[question] ? (
                     <Trans
-                      i18nKey="index:faq.remote.answer"
-                      components={[
-                        <Anchor
-                          key="meet"
-                          href="https://meet.google.com/"
-                          id="google-hangouts"
-                        >
-                          Google Meet
-                        </Anchor>,
-                      ]}
+                      i18nKey={`index:faq.${question}.answer`}
+                      components={[faqLinks[question]]}
                     />
                   ) : (
                     t(`index:faq.${question}.answer`)

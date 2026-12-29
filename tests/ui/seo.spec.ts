@@ -174,6 +174,8 @@ test('discovery files list only canonical public pages and errors remain 404', a
   expect(urls).toEqual([
     `${origin}/`,
     `${origin}/en`,
+    `${origin}/cartones-de-bingo-para-imprimir`,
+    `${origin}/en/printable-bingo-cards`,
     ...['', '/en'].flatMap(prefix =>
       ['about', 'contact', 'privacy'].map(path => `${origin}${prefix}/${path}`),
     ),

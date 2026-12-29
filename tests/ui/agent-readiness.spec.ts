@@ -3,6 +3,8 @@ import { test, expect } from './fixtures'
 const paths = [
   '/',
   '/en',
+  '/cartones-de-bingo-para-imprimir',
+  '/en/printable-bingo-cards',
   ...['', '/en'].flatMap(prefix =>
     ['about', 'contact', 'privacy'].map(path => `${prefix}/${path}`),
   ),
@@ -84,7 +86,7 @@ for (const path of paths) {
         page.locator('script[type="application/ld+json"]'),
       ).toHaveCount(1)
     }
-    if (path !== '/' && path !== '/en') {
+    if (/\/(about|contact|privacy)$/.test(path)) {
       await expect(
         page.locator('article a[href="mailto:durancristhiandev@gmail.com"]'),
       ).toHaveText(/durancristhiandev@gmail.com/)
