@@ -150,6 +150,10 @@ for (const lang of ['es', 'en'] as const) {
 }
 
 test('changing language moves between both addresses', async ({ page }) => {
+  // Vercel answers data requests for the rewritten address with the whole page.
+  await page.route('**/_next/data/**/printable-bingo-cards.json*', route =>
+    route.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html>' }),
+  )
   await page.goto(`${spanishPath}?from=test#x`)
   const language = page.locator('#language')
   await language.selectOption('en')
