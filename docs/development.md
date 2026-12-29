@@ -55,7 +55,7 @@ Read the returned path in the next operation; directory numbering and file exten
 | State transitions and isolated React behavior | `npm run test:unit`; add emulator journeys for database concurrency |
 | Application code | `npm run lint:check`, `npm run build`, `git diff --check` |
 | Translations | `npm run validate-locales` for focused checks; also runs during `prebuild` |
-| Card data or generator | `npm run validate-tickets`; invalid metadata or excessive card overlap fails the command |
+| Card data or generator | `npm run validate-tickets`; see [card catalogs](#card-catalogs) |
 | Analytics | `npm run validate-analytics` and the affected browser journey |
 | Room setup, card assignment, host/player synchronization, marking, reload, or restart | `npm run ui-tests`; use `npm run ui-tests:production` for a compiled build |
 | Documentation only | Content, links, command accuracy, and `git diff --check`; commit hooks still run |
@@ -143,6 +143,12 @@ The [subscription lifetime helper](../utils/firestoreSubscription.ts) owns lazy 
 The [room model](../models/room.tsx) owns atomic game start and shared per-game reset fields. Starting deals new cards and clears prior card marks; restarting preserves room setup and advances the game number.
 
 Room setup saves each person and choice as it is made. The [setup model](../models/setup.tsx) runs every change, including the start, in a transaction that fails while a game is in progress, so setup never alters a running game and only one device can start it. During a game the page offers only to go back or restart. A player without cards is not in the current game: the room list and spreadsheet leave them out until the next start. The [room](../contexts/Room.tsx) and [players](../contexts/Players.tsx) contexts show changes before Firestore confirms them, undo the rejected ones, and keep the confirmed ones when an older snapshot arrives late. Screens own pending feedback, analytics after acknowledgement, and navigation. A confirmed start can reach the device that made it a moment later, so room setup waits for it, up to three seconds, before opening the room page, which would still say that the room is being prepared.
+
+## Card catalogs
+
+Two catalogs coexist while games dealt with the earlier cards finish. `ticketsVersion` in the room says which one its current game uses: without it, [tickets.json](../public/tickets.json); with `2`, our own [tickets-v2.json](../public/tickets-v2.json). [useTickets](../hooks/useTickets.tsx) chooses the catalog and the player screen offers to reload when it does not know the version, instead of showing other numbers. Starting a game sets the version in the same write that deals the cards; for now it removes the field, so every new game uses the earlier cards.
+
+Our own cards must never change: games in progress and printed cards depend on them. `npm run generate-tickets` recreates them from a fixed seed in about a minute. `npm run validate-tickets` checks both catalogs, the stricter rules of our own cards and their SHA-256.
 
 ## Bingo cage
 

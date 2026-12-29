@@ -4,6 +4,7 @@ import useTranslation from 'next-translate/useTranslation'
 import React, { Fragment, useState } from 'react'
 import Box from '~/components/Box'
 import Cells from '~/components/Cells'
+import LoadError from '~/components/Error'
 import Message from '~/components/Message'
 import useTickets from '~/hooks/useTickets'
 import { Player } from '~/interfaces/models/Player'
@@ -11,10 +12,11 @@ import { FieldValue } from '~/utils/firebase'
 
 interface Props {
   player: Player
+  version?: number
 }
 
-export default function Tickets({ player }: Props) {
-  const tickets = useTickets(player.tickets)
+export default function Tickets({ player, version }: Props) {
+  const tickets = useTickets(player.tickets, version)
   const [writeError, setWriteError] = useState(false)
   const { t } = useTranslation()
 
@@ -52,6 +54,14 @@ export default function Tickets({ player }: Props) {
       setWriteError(true)
       captureException(error)
     }
+  }
+
+  if (!tickets) {
+    return (
+      <Box>
+        <LoadError />
+      </Box>
+    )
   }
 
   return (

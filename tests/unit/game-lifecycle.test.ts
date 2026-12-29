@@ -49,6 +49,7 @@ test('starting a game keeps the saved room and gives every player clean cards', 
     soundToPlay: 'old.mp3',
     soundCommandId: 'old-command',
     confettiType: 'confetti',
+    ticketsVersion: 2,
   })
   const writes = storedRoom(saved)
   // Another screen may know an older game number, but shows its own choices.
@@ -79,6 +80,7 @@ test('starting a game keeps the saved room and gives every player clean cards', 
       soundToPlay: '',
       soundCommandId: '',
       confettiType: '',
+      ticketsVersion: 'delete-field',
     },
   })
   // Updates: writing a whole player would restore someone removed meanwhile.
