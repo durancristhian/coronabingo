@@ -2,7 +2,7 @@ import { useRouter } from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
 import React, { ReactNode, useEffect, useState } from 'react'
 import Banner from '~/components/Banner'
-import Feedback from '~/components/Feedback'
+import Feedback, { isWritingFeedback } from '~/components/Feedback'
 import Footer from '~/components/Footer'
 import Header from '~/components/Header'
 import useRoom from '~/hooks/useRoom'
@@ -20,12 +20,14 @@ const version = pkg.version
 interface Props {
   children: ReactNode
   hideFeedback?: boolean
+  loading?: boolean
   type?: 'medium' | 'large'
 }
 
 export default function Layout({
   children,
   hideFeedback = false,
+  loading = false,
   type = 'medium',
 }: Props) {
   const [localStorageSupport, setLocalStorageSupport] = useState(true)
@@ -39,7 +41,10 @@ export default function Layout({
     localStorageSupport &&
     room &&
     !room.locked &&
-    !isRoomOld(room)
+    !isRoomOld(room) &&
+    // The content pushes the field down when it arrives, but whoever is writing
+    // keeps it.
+    (!loading || isWritingFeedback())
   const isStaging = process.env.URL?.toString()
     .split('.')
     .includes('cduran')
