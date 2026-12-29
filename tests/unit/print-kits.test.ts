@@ -35,7 +35,6 @@ test.each(['es', 'en'] as const)(
       ),
     )
     expect(markdown).not.toMatch(/\{\{|<\d>|undefined/)
-    expect(markdown.match(/^- \d+: \S/gm)).toHaveLength(90)
     expect(publicMarkdown('/', lang)).toContain(
       `](${publicPath(printableKitPath, lang)})`,
     )

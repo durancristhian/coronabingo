@@ -12,6 +12,7 @@ export const cardCounts = [12, 24, 54, 102, 504, 1440]
 export const CARDS_PER_SHEET = 6
 /** Before the cards: the instructions and the numbers to draw. */
 export const OTHER_SHEETS = 2
+const DRAW_STEP = 2
 export const font = 'Liberation Sans'
 export const siteName = 'coronabingo.com.ar'
 export const donation = 'cafecito.app/durancristhian'
@@ -61,16 +62,26 @@ h2 { margin: 0 0 1mm; font-size: 16pt }
 const sheet = (content: string) =>
   `<div class="sheet"><div class="content">${content}</div></div>`
 
-const guideSheet = ({ 'how-to-play': guide, pdf, shownUrl }: Kit, qr: string) =>
-  sheet(`<h1>${guide.title}</h1>
+/** The steps of the page. Only the printed slips show meanings to call out. */
+export const printedSteps = ({ 'how-to-play': { steps }, pdf }: Kit) =>
+  steps.map((step, index) =>
+    index === DRAW_STEP ? `${step} ${pdf['meaning-hint']}` : step,
+  )
+
+const guideSheet = (kit: Kit, qr: string) => {
+  const { 'how-to-play': guide, pdf, shownUrl } = kit
+  return sheet(`<h1>${guide.title}</h1>
 <div class="guide"><p>${pdf.materials}</p>
-<ol>${guide.steps.map(step => `<li>${step}</li>`).join('')}</ol>
+<ol>${printedSteps(kit)
+    .map(step => `<li>${step}</li>`)
+    .join('')}</ol>
 <div class="links"><div class="qr">${qr}</div>
 <div><b>${pdf['remote-question']}</b> ${
     pdf['remote-answer']
   } ${shownUrl}<br><br>
 <b>${pdf['donation-question']}</b> ${pdf['donation-answer']} ${donation}</div>
 </div></div>`)
+}
 
 const slipsSheet = ({ dreams, pdf }: Kit) =>
   sheet(`<h2>${pdf.numbers}</h2><p class="hint">${pdf['numbers-hint']}</p>

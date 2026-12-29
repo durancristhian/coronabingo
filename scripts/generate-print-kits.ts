@@ -58,38 +58,8 @@ async function createKit(page: Page, language: Language, count: number) {
   return { cards: count, file, sheets: count / CARDS_PER_SHEET + OTHER_SHEETS }
 }
 
-/** The picture of the page: the first three sheets of a kit, side by side. */
-async function createPreview(page: Page, language: Language) {
-  await page.setViewportSize({ width: 1240, height: 561 })
-  await page.setContent(await printKitHtml(language, cards.slice(0, 6)))
-  await page.addStyleTag({
-    content: `body { display: flex; justify-content: space-between; zoom: .5 }
-.sheet { background: #fff; border: 3px solid #000; flex: none }`,
-  })
-  const png = (await page.screenshot({ omitBackground: true })).toString(
-    'base64',
-  )
-  // Compiled for ES5, so nothing async can run inside the page.
-  const webp = await page.evaluate(source => {
-    const image = new Image()
-    image.src = source
-    return image.decode().then(() => {
-      const canvas = document.createElement('canvas')
-      canvas.width = image.width
-      canvas.height = image.height
-      canvas.getContext('2d')?.drawImage(image, 0, 0)
-      return canvas.toDataURL('image/webp', 0.8)
-    })
-  }, `data:image/png;base64,${png}`)
-  writeFileSync(
-    join(root, `assets/print-kits/sheets-${language}.webp`),
-    Buffer.from(webp.split(',')[1], 'base64'),
-  )
-}
-
 async function generate() {
   mkdirSync(kitsPath, { recursive: true })
-  mkdirSync(join(root, 'assets/print-kits'), { recursive: true })
   const browser = await chromium.launch()
   try {
     const lists = await Promise.all(
@@ -99,7 +69,6 @@ async function generate() {
         for (const count of cardCounts) {
           kits.push(await createKit(page, language, count))
         }
-        await createPreview(page, language)
         return [language, kits]
       }),
     )

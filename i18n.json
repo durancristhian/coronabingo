@@ -5,7 +5,7 @@
   "pages": {
     "*": ["common"],
     "/": ["index"],
-    "/cartones-de-bingo-para-imprimir": ["printableKit", "playerId"],
+    "/cartones-de-bingo-para-imprimir": ["printableKit"],
     "/kitchen-sink": ["playerId"],
     "/room/[roomId]": ["roomId"],
     "/room/[roomId]/admin": ["admin", "playerId"],
