@@ -168,7 +168,7 @@ For a regression, first demonstrate the failing expectation, then correct the ap
 
 ## Browser regression tests
 
-The Playwright suite runs Chromium against a dedicated Next.js server and disposable Firestore emulator. Its current coverage includes:
+The Playwright suite runs desktop Chromium against a dedicated Next.js server and disposable Firestore emulator, and repeats the journeys tagged `@mobile` with [phone profiles](#phone-profiles). Its current coverage includes:
 
 - Room setup, player replacement, host selection, card assignment, play, reload, and restart.
 - Separate host/player contexts, manual draws, the 90-number limit, room-code protection, and concurrent card marks.
@@ -180,6 +180,21 @@ The Playwright suite runs Chromium against a dedicated Next.js server and dispos
 See `tests/ui/*.spec.ts` for exact assertions and locale/viewport combinations. Coverage varies by journey; this is not an all-browser or all-device guarantee. Emulator rules are test rules, not verified copies of deployed Firebase rules. External playback, hosted analytics delivery, and hosted Firebase behavior need separate checks.
 
 Use [fixtures.ts](../tests/ui/fixtures.ts) for host/player contexts and network isolation, and [room-setup.ts](../tests/ui/room-setup.ts) for shared room preparation. The [navigation map](agents/navigation.md) also locates runtime configuration and test-service ownership.
+
+### Phone profiles
+
+The `android` (Chromium) and `iphone` (WebKit) projects in [playwright.config.ts](../playwright.config.ts) run only tests with `@mobile` in their title: preparing and starting a room, marking cards, the bingo cage, player feedback and the spreadsheet download. Tag another journey only when a phone can break it differently; each tag adds two runs to CI.
+
+CI always runs both. Local runs skip `iphone` until WebKit is installed once per machine:
+
+```bash
+PLAYWRIGHT_SKIP_BROWSER_GC=1 npx playwright install webkit
+npm run ui-tests -- --project=android --project=iphone
+```
+
+`PLAYWRIGHT_SKIP_BROWSER_GC` keeps the browsers that other projects have in the shared cache. If the installer reports missing libraries on Linux, run the second command anyway: WebKit bundles some that the check does not find.
+
+A profile imitates the screen, touch and browser engine. It is not iOS Safari: the on-screen keyboard, browser bars, the download prompt and real device speed need a simulator or a phone.
 
 ### One-time setup
 

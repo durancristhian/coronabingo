@@ -25,12 +25,12 @@ export const test = base.extend<{ playerPage: Page }>({
     await use(context)
     expect(hostedFirebase, 'No hosted Firebase requests from host').toEqual([])
   },
-  playerPage: async ({ browser, contextOptions }, use, testInfo) => {
+  playerPage: async ({ browser, contextOptions, viewport }, use, testInfo) => {
     const context = await browser.newContext({
       ...contextOptions,
       baseURL,
       locale: 'es-AR',
-      viewport: { width: 1280, height: 720 },
+      viewport,
       serviceWorkers: 'block',
     })
     const hostedFirebase = await isolateBrowserNetwork(context, {

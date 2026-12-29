@@ -32,7 +32,7 @@ const context = {
   ui_language: 'es',
 }
 
-test('impatient taps draw one number and the keyboard can go on', async ({
+test('impatient taps draw one number and the keyboard can go on @mobile', async ({
   page: host,
   playerPage: player,
 }) => {

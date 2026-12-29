@@ -9,7 +9,7 @@ const downloadButton = (page: Page, name = 'Descargar planilla') =>
   page.getByRole('button', { name, exact: true })
 const playerRows = (page: Page) => page.getByTestId('player-row')
 
-test('only the browser that prepared the room offers the spreadsheet', async ({
+test('only the browser that prepared the room offers the spreadsheet @mobile', async ({
   page: host,
   playerPage: guest,
 }) => {
@@ -52,7 +52,10 @@ test('only the browser that prepared the room offers the spreadsheet', async ({
     const path = await (await downloading).path()
     expect((await stat(path)).size).toBeGreaterThan(0)
     await host.waitForTimeout(750)
-    expect(downloads).toEqual([`${roomName}.xlsx`])
+    // Playwright's WebKit reports the spaces as underscores.
+    expect(downloads.map(name => name.replace(/_/g, ' '))).toEqual([
+      `${roomName}.xlsx`,
+    ])
     const events = await readAnalyticsEvents(host)
     expect(
       events.filter(event => event.eventName === 'spreadsheet_downloaded'),
