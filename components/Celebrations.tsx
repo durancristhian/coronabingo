@@ -11,6 +11,7 @@ import {
   markFirstAnalyticsUseInPlay,
 } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
+import ignoreHeldEnter from '~/utils/ignoreHeldEnter'
 
 interface Props {
   room: Room
@@ -60,8 +61,9 @@ export default function Celebrations({ room }: Props) {
             }
             id={`click-${ct}`}
             color={ct === room.confettiType ? 'red' : 'green'}
-            disabled={pending}
+            aria-disabled={pending}
             onClick={() => updateCelebration(ct)}
+            onKeyDown={ignoreHeldEnter}
             className="w-full"
             iconLeft={
               ct === room.confettiType ? <FaceFrownIcon /> : <FaceSmileIcon />

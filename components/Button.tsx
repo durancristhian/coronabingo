@@ -1,5 +1,5 @@
 import classnames from 'classnames'
-import React, { MouseEvent, ReactNode } from 'react'
+import React, { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 
 const BUTTON_COLORS = {
   green: ['bg-green-300', 'focus:bg-green-500', 'text-green-800'],
@@ -19,6 +19,7 @@ interface Props {
   iconRight?: ReactNode
   id: string
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void
+  onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void
   type?: 'submit' | 'button'
 }
 

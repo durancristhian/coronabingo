@@ -1,9 +1,10 @@
 import React from 'react'
-import { act, render } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
+import Pato from '~/components/Pato'
 import Sounds from '~/components/Sounds'
 import { Room } from '~/interfaces/models/Room'
-import { roomFixture } from './fixtures'
+import { roomFixture, Translation } from './fixtures'
 import { database } from './database'
 
 function audioBoundary() {
@@ -122,4 +123,18 @@ test('sound completion retries after reconnecting without touching a newer comma
   const count = database.runTransaction.mock.calls.length
   window.dispatchEvent(new Event('online'))
   expect(database.runTransaction.mock.calls).toHaveLength(count)
+})
+
+test('a sound that is still playing cannot be replaced', () => {
+  const update = vi.fn().mockResolvedValue(undefined)
+  const ref = ({ update } as unknown) as Room['ref']
+  render(
+    <Translation language="en">
+      <Pato extraSounds={false} room={roomFixture({ ref, soundToPlay: 'A' })} />
+    </Translation>,
+  )
+  const [button] = screen.getAllByRole('button')
+  expect(button).toHaveAttribute('aria-disabled', 'true')
+  fireEvent.click(button)
+  expect(update).not.toHaveBeenCalled()
 })
