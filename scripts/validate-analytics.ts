@@ -10,6 +10,7 @@ import {
   getFeedbackSubmittedEventParams,
   getLanguageChangedEventParams,
   getPlayerCardOpenedEventParams,
+  getPrintKitDownloadedEventParams,
   getRoomCreatedEventParams,
   getRoomRestartedEventParams,
   getRoomStartedEventParams,
@@ -111,6 +112,12 @@ assert.deepStrictEqual(getFeedbackSubmittedEventParams('es', 'sent'), {
   ui_language: 'es',
 })
 
+assert.deepStrictEqual(getPrintKitDownloadedEventParams('en', 54), {
+  card_count: 54,
+  schema_version: 'v1',
+  ui_language: 'en',
+})
+
 assert.deepStrictEqual(getSpreadsheetDownloadedEventParams('es'), {
   schema_version: 'v1',
   ui_language: 'es',
@@ -184,6 +191,10 @@ assert.strictEqual(
   'player_card',
 )
 assert.strictEqual(getAnalyticsPageType('/room/[roomId]/admin'), 'room_setup')
+assert.strictEqual(
+  getAnalyticsPageType('/cartones-de-bingo-para-imprimir'),
+  'printable_kit',
+)
 assert.strictEqual(getAnalyticsPageType('/404'), 'not_found')
 assert.deepStrictEqual(
   getLanguageChangedEventParams({
@@ -256,6 +267,14 @@ assert.strictEqual(
 assert.strictEqual(
   normalizeRoutePath('/room/[roomId]/[playerId]', 'en', 'es'),
   '/en/room/[roomId]/[playerId]',
+)
+assert.strictEqual(
+  normalizeRoutePath('/cartones-de-bingo-para-imprimir', 'es', 'es'),
+  '/cartones-de-bingo-para-imprimir',
+)
+assert.strictEqual(
+  normalizeRoutePath('/cartones-de-bingo-para-imprimir', 'en', 'es'),
+  '/en/printable-bingo-cards',
 )
 assert.strictEqual(
   normalizeRoutePath('/room/[roomId]?private=value#fragment', 'es', 'es'),

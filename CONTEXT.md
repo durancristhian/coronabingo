@@ -29,6 +29,10 @@ A participant with assigned bingo cards in a room. The host is also a player.
 A bingo card assigned to a player, containing numbers the player can mark during a game.
 _Avoid_: Ticket in user-facing English when referring to a bingo card.
 
+**Printable kit**:
+A PDF with instructions, numbers to draw and cards for playing on paper, without a room.
+_Avoid_: Mixing it with the cards assigned in a room.
+
 **Called number**:
 A number recorded by the host as drawn in the current game and shared with the room's players.
 

@@ -11,6 +11,11 @@ How to use: read the homepage with `Accept: text/markdown` for setup steps and F
 - [Spanish homepage](https://coronabingo.com.ar/): Use for organizing social bingo in Spanish, preparing rooms, sharing cards and choosing online or physical draws. Request with Accept: text/markdown for instructions and FAQs; text/html for the interactive game.
 - [English homepage](https://coronabingo.com.ar/en): Use for organizing social bingo in English, preparing rooms, sharing cards and choosing online or physical draws. Request with Accept: text/markdown for instructions; text/html for the interactive game.
 
+## Printable kit
+
+- [Spanish printable kit](https://coronabingo.com.ar/cartones-de-bingo-para-imprimir): Use for playing bingo on paper, without screens. Free PDFs in Spanish with 12 to 1440 bingo cards, numbers to draw and instructions. Request with Accept: text/markdown for the direct links to each PDF.
+- [English printable kit](https://coronabingo.com.ar/en/printable-bingo-cards): The same kit in English, with its own PDFs. Supports Accept: text/markdown.
+
 ## Project and contact
 
 - [About](https://coronabingo.com.ar/about): Product purpose and creator. Supports Accept: text/markdown.

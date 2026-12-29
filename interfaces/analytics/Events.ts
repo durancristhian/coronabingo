@@ -20,6 +20,7 @@ export type AnalyticsPageType =
   | 'home'
   | 'not_found'
   | 'player_card'
+  | 'printable_kit'
   | 'room_lobby'
   | 'room_setup'
 export type AnalyticsCageFailure =
@@ -91,6 +92,9 @@ export interface AnalyticsEventMap {
     background_key: AnalyticsBackgroundKey
     background_source: AnalyticsBackgroundSource
     play_number: number
+  }
+  print_kit_downloaded: AnalyticsEventContext & {
+    card_count: number
   }
   room_created: AnalyticsEventContext & {
     room_created_date: string

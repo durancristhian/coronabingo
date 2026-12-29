@@ -11,7 +11,7 @@ async function expectProjectRhythm(project: Locator) {
     }),
   )
   const steps = centers.slice(1).map((center, index) => center - centers[index])
-  expect(steps).toHaveLength(3)
+  expect(steps).toHaveLength(4)
   expect(Math.max(...steps) - Math.min(...steps)).toBeLessThanOrEqual(1)
 }
 
@@ -89,6 +89,16 @@ for (const lang of ['es', 'en']) {
       await expect(project.locator(`a[href="${prefix}/${name}"]`)).toHaveCount(
         1,
       )
+    await expect(
+      project.getByRole('link', {
+        name: lang === 'es' ? 'Cartones para imprimir' : 'Printable cards',
+      }),
+    ).toHaveAttribute(
+      'href',
+      lang === 'es'
+        ? '/cartones-de-bingo-para-imprimir'
+        : '/en/printable-bingo-cards',
+    )
     for (const [id, href] of [
       ['feedback-form', 'https://forms.gle/egSBrsKSFnEgabff7'],
       ['coronabingo-twitter', 'https://twitter.com/corona_bingo'],

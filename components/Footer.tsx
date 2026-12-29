@@ -6,7 +6,9 @@ import Container from '~/components/Container'
 import News from '~/components/News'
 import Heading from '~/components/Heading'
 import { CupSteamIcon, SpeechBubbleIcon } from '~/components/icons'
+import { printableKitPath } from '~/utils/localizedPaths'
 import {
+  donationUrl,
   publicContact,
   publicPath,
   publicSocialUrl,
@@ -35,6 +37,14 @@ export default function Footer() {
                       {publicContact.name}
                     </Anchor>
                   </p>
+                </li>
+                <li>
+                  <a
+                    className="cb-text-link"
+                    href={publicPath(printableKitPath, lang)}
+                  >
+                    {t('common:printable-kit')}
+                  </a>
                 </li>
                 {trustPaths.map(path => (
                   <li key={path}>
@@ -73,7 +83,7 @@ export default function Footer() {
                 </Anchor>
               </li>
               <li>
-                <Anchor href="https://cafecito.app/durancristhian" id="donate">
+                <Anchor href={donationUrl} id="donate">
                   <span className="cb-footer-action">
                     <CupSteamIcon />
                     <span>{t('common:donate')}</span>

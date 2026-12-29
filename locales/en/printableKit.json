@@ -1,0 +1,52 @@
+{
+  "title": "Free printable bingo cards",
+  "intro": "Download one PDF with everything you need to play on paper: cards, numbers to draw and instructions.",
+  "downloads": {
+    "title": "How many cards do you need?",
+    "button": "{{cards}} cards · {{sheets}} sheets",
+    "thanks": "Thanks for downloading! Coronabingo is made by one person. If it was useful, you can <0>buy me a coffee</0>. Would you rather help another way? <1>Write to me</1>."
+  },
+  "online": {
+    "title": "Would you rather play on your phones?",
+    "description": "Create a room, share the link and play online, free and with no sign-up.",
+    "button": "Create a room"
+  },
+  "how-to-play": {
+    "title": "How to play",
+    "steps": [
+      "Cut out the cards and give each person as many as you like.",
+      "Cut out the numbers and put them in the bag.",
+      "One person draws a slip, calls the number and leaves it on the table.",
+      "Everyone marks that number if it is on their cards.",
+      "The first person to complete a row wins the line. The first to complete a card wins bingo.",
+      "Before celebrating, check the card against the slips on the table."
+    ]
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "free": {
+      "question": "Is it free?",
+      "answer": "Yes. Download and print it as many times as you like, with no sign-up."
+    },
+    "paper": {
+      "question": "What paper should I use?",
+      "answer": "A4 or Letter, in black and white. If your printer cuts off the edges, choose \"Fit to page\"."
+    },
+    "repeated": {
+      "question": "Are any cards repeated?",
+      "answer": "No, all the cards in a PDF are different. If you already printed 12 and need 24, download the 24-card PDF and print from sheet 5: the first four are the same ones you already have."
+    }
+  },
+  "pdf": {
+    "title": "Printable bingo kit",
+    "materials": "You need scissors, a bag and something to mark with: dried beans or a pencil.",
+    "meaning-hint": "The meaning is there in case they want to say it out loud.",
+    "remote-question": "Far apart?",
+    "remote-answer": "Play online for free at",
+    "donation-question": "Did you like it?",
+    "donation-answer": "You can buy me a coffee:",
+    "numbers": "Numbers to draw",
+    "numbers-hint": "Cut along the lines and put the slips in a bag.",
+    "card": "No."
+  }
+}

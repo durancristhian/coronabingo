@@ -47,6 +47,10 @@
     "remote": {
       "question": "Can we play remotely?",
       "answer": "Yes. Each person plays on their own device. To see and talk to each other, use a separate video call, such as <0>Google Meet</0>."
+    },
+    "printable": {
+      "question": "Can I play without screens?",
+      "answer": "Yes. Download the <0>printable cards</0>, with numbers to draw and instructions."
     }
   }
 }

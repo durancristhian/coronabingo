@@ -9,6 +9,7 @@ import {
   AnalyticsSoundCatalog,
   AnalyticsSoundKey,
 } from '~/interfaces/analytics/Events'
+import { printableKitPath } from './localizedPaths'
 import { readRecent, writeRecent } from './recentStorage'
 
 const getAnalyticsLanguage = (language: string): AnalyticsLanguage =>
@@ -109,6 +110,7 @@ export const getNoLocalStorageEventParams = (
 
 const pageTypesByPathname: Record<string, AnalyticsPageType> = {
   '/': 'home',
+  [printableKitPath]: 'printable_kit',
   '/room/[roomId]': 'room_lobby',
   '/room/[roomId]/[playerId]': 'player_card',
   '/room/[roomId]/admin': 'room_setup',
@@ -298,3 +300,11 @@ export const getSoundUsedEventParams = ({
 export const getSpreadsheetDownloadedEventParams = (
   language: string,
 ): AnalyticsEventMap['spreadsheet_downloaded'] => getEventContext(language)
+
+export const getPrintKitDownloadedEventParams = (
+  language: string,
+  cardCount: number,
+): AnalyticsEventMap['print_kit_downloaded'] => ({
+  ...getEventContext(language),
+  card_count: cardCount,
+})

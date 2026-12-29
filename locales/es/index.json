@@ -47,6 +47,10 @@
     "remote": {
       "question": "¿Podemos jugar a distancia?",
       "answer": "Sí. Cada persona juega desde su dispositivo. Pueden acompañar la partida con una videollamada aparte, por ejemplo con <0>Google Meet</0>."
+    },
+    "printable": {
+      "question": "¿Puedo jugar sin pantallas?",
+      "answer": "Sí. Descarga los <0>cartones para imprimir</0>, con los números para sortear y las instrucciones."
     }
   }
 }

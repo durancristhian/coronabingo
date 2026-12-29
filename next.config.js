@@ -69,6 +69,17 @@ const nextConfig = {
       ],
     },
     {
+      // Search engines should list the page of the kit, not each PDF.
+      source: '/print-kits/:asset',
+      headers: [
+        { key: 'X-Robots-Tag', value: 'noindex' },
+        {
+          key: 'Cache-Control',
+          value: 'public, max-age=31536000, immutable',
+        },
+      ],
+    },
+    {
       source: '/tutorials/:asset',
       headers: [
         {
@@ -76,6 +87,30 @@ const nextConfig = {
           value: 'public, max-age=31536000, immutable',
         },
       ],
+    },
+  ],
+  // Only the printable kit has a different address in each language. Keep it in
+  // sync with utils/localizedPaths.ts and the matcher in proxy.ts.
+  redirects: async () => [
+    {
+      source: '/en/cartones-de-bingo-para-imprimir',
+      destination: '/en/printable-bingo-cards',
+      locale: false,
+      permanent: true,
+    },
+    {
+      // The default language: also matches the address without `/es`.
+      source: '/es/printable-bingo-cards',
+      destination: '/en/printable-bingo-cards',
+      locale: false,
+      permanent: true,
+    },
+  ],
+  rewrites: async () => [
+    {
+      source: '/en/printable-bingo-cards',
+      destination: '/en/cartones-de-bingo-para-imprimir',
+      locale: false,
     },
   ],
   env: {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { negotiatedHeaders, negotiateContent } from './utils/negotiateContent'
-import { publicMarkdown } from './utils/publicContent'
+import { publicMarkdown } from './utils/publicMarkdown'
 
 export function proxy(request: NextRequest) {
   if (!['GET', 'HEAD'].includes(request.method)) return NextResponse.next()
@@ -26,4 +26,13 @@ export function proxy(request: NextRequest) {
   return response
 }
 
-export const config = { matcher: ['/', '/about', '/contact', '/privacy'] }
+export const config = {
+  matcher: [
+    '/',
+    '/about',
+    '/contact',
+    '/privacy',
+    '/cartones-de-bingo-para-imprimir',
+    '/printable-bingo-cards',
+  ],
+}
