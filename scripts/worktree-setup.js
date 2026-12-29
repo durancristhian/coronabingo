@@ -223,7 +223,8 @@ async function main() {
   console.log(
     'Environment preserved. Copying it does not isolate hosted services.',
   )
-  run('npm', ['ci'])
+  // Refetching audit metadata after new package releases dominated setup.
+  run('npm', ['ci', '--no-audit'])
   if (javaMajor(env) < 21) {
     throw new Error(
       'Java 21+ is required. See docs/development.md for installation.',
