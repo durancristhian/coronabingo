@@ -159,9 +159,11 @@ test('en: the lists fit a narrow phone and the clear button is easy to tap', asy
 }) => {
   await createRoom(host, 'Narrow search')
   await configureRoom(host)
-  const setupPath = new URL(host.url()).pathname
   await host.setViewportSize({ width: 320, height: 568 })
-  await host.goto(`/en${setupPath}`)
+  await host
+    .getByRole('combobox', { name: 'Idioma', exact: true })
+    .selectOption('en')
+  await expect(host).toHaveURL(/\/en\/room\//)
   for (const page of ['setup', 'lobby']) {
     if (page === 'lobby') {
       await host.getByRole('button', { name: 'Start game' }).click()
