@@ -55,6 +55,7 @@ async function delayUpdates(page: Page, delay: number) {
           handler &&
             function(this: XMLHttpRequest, event: Event) {
               if (!updates.has(this)) return handler.call(this, event)
+              document.documentElement.dataset.updatesDelayed = 'true'
               setTimeout(() => handler.call(this, event), delay)
             },
         )
@@ -83,13 +84,15 @@ test('starting goes straight to the people, and only who waits sees the notice',
   page,
   playerPage: waiting,
 }) => {
-  await delayUpdates(page, 1000)
+  await delayUpdates(page, 500)
   await createRoom(page, 'Inicio sin aviso')
   await configureRoom(page)
   await saved(page, 2)
   await waiting.goto(page.url().replace('/admin', ''))
   await expect(waiting.getByText(preparingNotice)).toBeVisible()
 
+  // The delay depends on how the SDK connects: without it this proves nothing.
+  await expect(page.locator('html')).toHaveAttribute('data-updates-delayed')
   await recordNotice(page, preparingNotice)
   await startReadyRoom(page)
   await expect(page.locator('html')).not.toHaveAttribute('data-notice-seen')

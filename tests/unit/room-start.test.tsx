@@ -277,6 +277,7 @@ test('moving to another room while the start arrives never returns to it', async
   await act(async () => vi.advanceTimersByTimeAsync(3000))
   expect(Router.push).not.toHaveBeenCalled()
   expect(boundary.updateToast).not.toHaveBeenCalled()
+  expect(boundary.dismissToast).toHaveBeenCalledWith(1)
 })
 
 test('losing to another device that started first is not an error', async () => {
