@@ -166,6 +166,7 @@ for (const locale of ['es', 'en']) {
           : 'No pudimos reiniciar la partida. Inténtalo de nuevo.',
       )
       await expect(button).toBeEnabled()
+      await expect(button).toBeFocused()
       expect(new URL(page.url()).pathname).toBe(hostPath)
       await expect(playerPage.getByTestId('bingo-card')).toHaveCount(2)
       expect(await restarts()).toEqual([])
