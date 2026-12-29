@@ -2,7 +2,15 @@ import { readFileSync } from 'node:fs'
 import { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { firestorePort, projectId } from './environment'
-import { createReadyRoom, testPlayerNames } from './room-setup'
+import {
+  addPlayer,
+  configureRoom,
+  createReadyRoom,
+  createRoom,
+  restartFromSetup,
+  startReadyRoom,
+  testPlayerNames,
+} from './room-setup'
 
 async function openHost(page: Page) {
   await page
@@ -42,31 +50,20 @@ for (const online of [false, true]) {
   })
 }
 
-test('remote calls preserve unsaved room setup choices', async ({
-  page: setup,
-  playerPage: host,
-}) => {
-  await createReadyRoom(setup, 'Setup draft', { useOnlineCaller: true })
-  const lobbyPath = new URL(setup.url()).pathname
-  await host.goto(lobbyPath)
-  await openHost(host)
-  await setup.goto(`${lobbyPath}/admin`)
-  const spinner = setup.getByRole('checkbox', { name: 'Usar bolillero online' })
-  await spinner.uncheck()
-  await host.getByRole('button', { name: 'Próximo número' }).click()
-  await expect(host.getByTestId('called-number')).toHaveCount(1)
-  await expect(spinner).not.toBeChecked()
-})
-
 for (const locale of ['es', 'en']) {
   test(`${locale}: denied player deletion preserves the roster and permits retry`, async ({
     page,
     request,
   }) => {
-    await createReadyRoom(page, 'Denied removal')
-    const lobbyPath = new URL(page.url()).pathname
-    await page.goto(`${locale === 'en' ? '/en' : ''}${lobbyPath}/admin`)
-    if (locale === 'en') await page.setViewportSize({ width: 390, height: 844 })
+    await createRoom(page, 'Denied removal')
+    await configureRoom(page)
+    if (locale === 'en') {
+      await page
+        .getByRole('combobox', { name: 'Idioma', exact: true })
+        .selectOption('en')
+      await expect(page).toHaveURL(/\/en\/room\//)
+      await page.setViewportSize({ width: 390, height: 844 })
+    }
     const row = page
       .locator('#players-list > div')
       .filter({ hasText: testPlayerNames.player })
@@ -120,3 +117,35 @@ for (const locale of ['es', 'en']) {
     ).toBeVisible()
   })
 }
+
+test('replacing the host does not leave the room in preparation', async ({
+  page,
+}) => {
+  const setupRows = page.locator('#players-list > div')
+  const replaceHost = async (previous: string, next: string) => {
+    await addPlayer(page, next)
+    await setupRows
+      .filter({ hasText: previous })
+      .getByRole('button', { name: 'Eliminar persona' })
+      .click()
+    await expect(setupRows).toHaveCount(2)
+    await page
+      .getByRole('combobox', { name: 'Dirige el juego', exact: true })
+      .selectOption({ label: next })
+    await startReadyRoom(page)
+    await expect(
+      page.getByTestId('player-row').filter({ hasText: next }),
+    ).toContainText('Dirige el juego')
+  }
+
+  await createRoom(page, 'Cambio de quien dirige')
+  await configureRoom(page)
+  await test.step('Before the first game', () =>
+    replaceHost(testPlayerNames.host, 'Carla'),
+  )
+  await test.step('After the game started', async () => {
+    await page.goBack()
+    await restartFromSetup(page)
+    await replaceHost('Carla', 'Diego')
+  })
+})

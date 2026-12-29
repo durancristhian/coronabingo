@@ -5,13 +5,16 @@ import { AnalyticsLog } from '../interfaces/analytics/Events'
 import {
   getAnalyticsPageType,
   getBackgroundSelectedEventParams,
+  getBingoCageResultEventParams,
   getCelebrationUsedEventParams,
+  getFeedbackSubmittedEventParams,
   getLanguageChangedEventParams,
   getPlayerCardOpenedEventParams,
   getRoomCreatedEventParams,
   getRoomRestartedEventParams,
   getRoomStartedEventParams,
   getSoundUsedEventParams,
+  getSpreadsheetDownloadedEventParams,
   getTutorialEventParams,
   markFirstAnalyticsUseInPlay,
   markPlayerCardOpened,
@@ -72,6 +75,45 @@ const playerCardOpenedParams = getPlayerCardOpenedEventParams({
   ...presetBackground,
   language: 'es',
   playNumber: 2,
+})
+
+assert.deepStrictEqual(
+  getBingoCageResultEventParams({
+    language: 'es',
+    result: 'animated',
+    usesOnlineSpinner: true,
+  }),
+  {
+    result: 'animated',
+    schema_version: 'v1',
+    spinner_mode: 'online',
+    ui_language: 'es',
+  },
+)
+assert.deepStrictEqual(
+  getBingoCageResultEventParams({
+    language: 'en',
+    result: 'too_slow',
+    usesOnlineSpinner: false,
+  }),
+  {
+    reason: 'too_slow',
+    result: 'fallback',
+    schema_version: 'v1',
+    spinner_mode: 'physical',
+    ui_language: 'en',
+  },
+)
+
+assert.deepStrictEqual(getFeedbackSubmittedEventParams('es', 'sent'), {
+  result: 'sent',
+  schema_version: 'v1',
+  ui_language: 'es',
+})
+
+assert.deepStrictEqual(getSpreadsheetDownloadedEventParams('es'), {
+  schema_version: 'v1',
+  ui_language: 'es',
 })
 
 assert.deepStrictEqual(roomCreatedParams, {
@@ -161,7 +203,7 @@ assert.deepStrictEqual(getTutorialEventParams('en'), {
   schema_version: 'v1',
   tutorial_language: 'en',
   tutorial_provider: 'self_hosted',
-  tutorial_version: '2026-10-v1',
+  tutorial_version: '2026-12-v2',
   ui_language: 'en',
 })
 

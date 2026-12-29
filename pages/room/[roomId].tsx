@@ -1,7 +1,7 @@
 import classnames from 'classnames'
 import Router from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, useEffect } from 'react'
+import React, { Fragment, useEffect, useState } from 'react'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
 import Copy from '~/components/Copy'
@@ -12,22 +12,24 @@ import InputText from '~/components/InputText'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Message from '~/components/Message'
+import PlayerSearch from '~/components/PlayerSearch'
 import { LinkIcon } from '~/components/icons'
-import useEasterEgg from '~/hooks/useEasterEgg'
 import usePlayers from '~/hooks/usePlayers'
 import useRoom from '~/hooks/useRoom'
-import { Player } from '~/interfaces/models/Player'
 import { getBaseUrl } from '~/utils/getBaseUrl'
 import { isRoomOld } from '~/utils/isRoomOld'
 import { scrollToTop } from '~/utils/scrollToTop'
+import { searchPlayers } from '~/utils/searchPlayers'
 
 export default function RoomId() {
   const { error: roomError, loading: roomLoading, room } = useRoom()
-  const { error: playersError, loading: playersLoading, players } = usePlayers()
+  const {
+    error: playersError,
+    loading: playersLoading,
+    players: everyone,
+  } = usePlayers()
   const { t } = useTranslation()
-  const { isActive, incrementInteractions } = useEasterEgg(
-    'downloadSpreadsheet',
-  )
+  const [search, setSearch] = useState('')
 
   useEffect(scrollToTop, [])
 
@@ -71,10 +73,15 @@ export default function RoomId() {
     )
   }
 
+  // Someone added while the game was starting has no cards until the next one.
+  const players = everyone.filter(player => player.tickets)
+
   const renderPlayers = () => {
-    if (!room.readyToPlay || !players) {
+    if (!room.readyToPlay) {
       return <Loading message={t('roomId:not-ready')} />
     }
+
+    const matches = searchPlayers(players, search)
 
     return (
       <Fragment>
@@ -84,10 +91,15 @@ export default function RoomId() {
         <p className="italic mt-2 text-gray-800 text-xs md:text-sm">
           {t('roomId:list-description')}
         </p>
+        <PlayerSearch
+          onChange={setSearch}
+          results={matches.length}
+          value={search}
+        />
         <div className="cb-list border-gray-300 border-t-2 mt-4 -mx-4">
-          {players.map((player: Player, index: number) => (
+          {matches.map(({ player, index }) => (
             <div
-              key={index}
+              key={player.id}
               data-testid="player-row"
               className={classnames([
                 'cb-list-row cb-player-row',
@@ -139,16 +151,7 @@ export default function RoomId() {
       <Box>
         <div className="mb-4">
           <Heading textAlign="center" type="h2">
-            <span
-              id="room-title"
-              onClick={incrementInteractions}
-              role="button"
-              tabIndex={0}
-              onKeyPress={incrementInteractions}
-              className="cursor-text focus:outline-none outline-none"
-            >
-              {t('roomId:title')}
-            </span>
+            {t('roomId:title')}
           </Heading>
         </div>
         <InputText
@@ -166,11 +169,7 @@ export default function RoomId() {
           onFocus={event => event.target.select()}
         />
         <Copy content={`${getBaseUrl()}/room/${room.id}`} />
-        {isActive && (
-          <div className="mt-8">
-            <DownloadSpreadsheet players={players} room={room} />
-          </div>
-        )}
+        <DownloadSpreadsheet key={room.id} players={players} room={room} />
         <div className="mt-8">{renderPlayers()}</div>
       </Box>
     </Layout>

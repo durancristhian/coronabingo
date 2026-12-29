@@ -1,101 +1,188 @@
-import { expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 import roomApi from '~/models/room'
+import setupApi, { GameInProgressError } from '~/models/setup'
 import { Player } from '~/interfaces/models/Player'
 import { Room } from '~/interfaces/models/Room'
 import { database } from './database'
 import { roomFixture } from './fixtures'
 
-test('starting a game atomically keeps setup and assigns clean cards to every player', async () => {
-  const updates: { ref: unknown; data: Record<string, unknown> }[] = []
-  const replacements: { ref: unknown; data: Record<string, unknown> }[] = []
-  const commit = vi.fn().mockResolvedValue(undefined)
-  database.createBatch.mockReturnValue({
-    update: (ref: unknown, data: Record<string, unknown>) =>
-      updates.push({ ref, data }),
-    set: (ref: unknown, data: Record<string, unknown>) =>
-      replacements.push({ ref, data }),
-    commit,
+interface Write {
+  data?: unknown
+  ref: unknown
+  type: 'delete' | 'set' | 'update'
+}
+
+/** Firestore writes nothing when the operation throws. */
+function storedRoom(stored: Room | undefined) {
+  const writes: Write[] = []
+  database.runTransaction.mockImplementation(async operation => {
+    const pending: Write[] = []
+    await operation({
+      delete: (ref: unknown) => pending.push({ ref, type: 'delete' }),
+      get: async () => ({ data: () => stored }),
+      set: (ref: unknown, data: unknown) =>
+        pending.push({ data, ref, type: 'set' }),
+      update: (ref: unknown, data: unknown) =>
+        pending.push({ data, ref, type: 'update' }),
+    })
+    writes.push(...pending)
   })
-  const room = roomFixture({
-    readyToPlay: false,
-    adminId: 'host',
+  return writes
+}
+
+const playerFixture = (id: string, changes = {}) =>
+  (({
+    id,
+    ref: { id },
+    name: id,
+    tickets: '',
+    selectedNumbers: [],
+    ...changes,
+  } as unknown) as Player)
+
+test('starting a game keeps the saved room and gives every player clean cards', async () => {
+  const saved = roomFixture({
+    adminId: 'previous-host',
     code: 'protected-code',
     timesPlayed: 3,
-    bingoSpinner: false,
     selectedNumbers: [5],
     soundToPlay: 'old.mp3',
     soundCommandId: 'old-command',
     confettiType: 'confetti',
   })
-  const players = (['Host', 'Guest'].map((name, index) => ({
-    id: `player-${index}`,
-    ref: { id: `player-ref-${index}` },
-    name,
-    tickets: '5,6',
-    date: room.date,
-    selectedNumbers: [9],
-    5: [9, 10],
-    6: [20],
-  })) as unknown) as Player[]
+  const writes = storedRoom(saved)
+  // Another screen may know an older game number, but shows its own choices.
+  const room = {
+    ...saved,
+    adminId: 'host',
+    bingoSpinner: false,
+    timesPlayed: 2,
+  }
+  const players = [
+    playerFixture('host', { tickets: '5,6' }),
+    playerFixture('guest'),
+  ]
 
   await roomApi.startGame(room, players, ['1,2', '3,4'])
 
-  expect(commit).toHaveBeenCalledTimes(1)
-  expect(updates).toHaveLength(1)
-  expect(updates[0].ref).toBe(room.ref)
-  expect(updates[0].data).toMatchObject({
-    adminId: 'host',
-    code: 'protected-code',
-    timesPlayed: 3,
-    bingoSpinner: false,
-    date: room.date,
-    readyToPlay: true,
-    selectedNumbers: [],
-    soundToPlay: '',
-    soundCommandId: '',
-    confettiType: '',
+  expect(writes).toHaveLength(3)
+  expect(writes[0]).toMatchObject({
+    ref: room.ref,
+    type: 'update',
+    data: {
+      adminId: 'host',
+      code: 'protected-code',
+      timesPlayed: 3,
+      bingoSpinner: false,
+      readyToPlay: true,
+      selectedNumbers: [],
+      soundToPlay: '',
+      soundCommandId: '',
+      confettiType: '',
+    },
   })
-  expect(updates[0].data).not.toHaveProperty('id')
-  expect(updates[0].data).not.toHaveProperty('ref')
-  expect(replacements).toEqual(
-    players.map((player, index) => ({
-      ref: player.ref,
+  // Updates: writing a whole player would restore someone removed meanwhile.
+  // Marks are removed by new card, so they do not depend on what this screen
+  // knows about the previous game.
+  expect(writes.slice(1)).toEqual([
+    {
+      ref: players[0].ref,
+      type: 'update',
       data: {
-        name: player.name,
-        date: player.date,
-        tickets: index === 0 ? '1,2' : '3,4',
+        1: 'delete-field',
+        2: 'delete-field',
         selectedNumbers: [],
+        tickets: '1,2',
       },
-    })),
-  )
+    },
+    {
+      ref: players[1].ref,
+      type: 'update',
+      data: {
+        3: 'delete-field',
+        4: 'delete-field',
+        selectedNumbers: [],
+        tickets: '3,4',
+      },
+    },
+  ])
+})
+
+test('nothing in the setup can change a game in progress', async () => {
+  const room = roomFixture()
+  const player = playerFixture('guest')
+  const writes = storedRoom({ ...room, readyToPlay: true })
+  for (const change of [
+    () => roomApi.startGame(room, [player], ['1,2']),
+    () => setupApi.addPlayer(room, player),
+    () => setupApi.removePlayer(room, player),
+    () => setupApi.saveChoices(room, { bingoSpinner: false }),
+  ]) {
+    await expect(change()).rejects.toBeInstanceOf(GameInProgressError)
+  }
+  expect(writes).toEqual([])
+})
+
+test('a room that no longer exists rejects setup changes', async () => {
+  storedRoom(undefined)
+  await expect(
+    setupApi.saveChoices(roomFixture(), { bingoSpinner: false }),
+  ).rejects.toThrow('does not exist')
+})
+
+test('adding saves the player without cards or local fields', async () => {
+  const room = roomFixture()
+  const player = playerFixture('guest')
+  const writes = storedRoom(room)
+  await setupApi.addPlayer(room, player)
+  expect(writes).toEqual([
+    {
+      ref: player.ref,
+      type: 'set',
+      data: { name: 'guest', selectedNumbers: [], tickets: '' },
+    },
+  ])
+})
+
+test('removing the host also leaves the room without one', async () => {
+  const room = roomFixture({ adminId: 'host' })
+  const writes = storedRoom(room)
+  await setupApi.removePlayer(room, playerFixture('guest'))
+  expect(writes).toEqual([{ ref: { id: 'guest' }, type: 'delete' }])
+  await setupApi.removePlayer(room, playerFixture('host'))
+  expect(writes.slice(1)).toEqual([
+    { ref: { id: 'host' }, type: 'delete' },
+    { ref: room.ref, type: 'update', data: { adminId: '' } },
+  ])
 })
 
 test('restarting preserves room setup and advances only the game state', async () => {
-  const update = vi.fn().mockResolvedValue(undefined)
   const room = roomFixture({
-    ref: ({ update } as unknown) as Room['ref'],
+    readyToPlay: true,
     timesPlayed: 4,
     selectedNumbers: [3],
-    soundToPlay: 'playing.mp3',
-    soundCommandId: 'command',
-    confettiType: 'confetti',
   })
+  const writes = storedRoom(room)
   await roomApi.restartGame(room)
-  expect(update).toHaveBeenCalledWith({
-    readyToPlay: false,
-    selectedNumbers: [],
-    soundToPlay: '',
-    soundCommandId: '',
-    confettiType: '',
-    timesPlayed: 5,
-  })
+  expect(writes).toEqual([
+    {
+      ref: room.ref,
+      type: 'update',
+      data: {
+        readyToPlay: false,
+        selectedNumbers: [],
+        soundToPlay: '',
+        soundCommandId: '',
+        confettiType: '',
+        timesPlayed: 5,
+      },
+    },
+  ])
 })
 
-test('a failed game-start batch remains a rejected operation for the caller', async () => {
-  const error = new Error('Cannot commit')
-  database.createBatch.mockReturnValue({
-    update: vi.fn(),
-    commit: vi.fn().mockRejectedValue(error),
-  })
-  await expect(roomApi.startGame(roomFixture(), [], [])).rejects.toBe(error)
+test('a late restart cannot end the next game', async () => {
+  const room = roomFixture({ readyToPlay: true, timesPlayed: 4 })
+  const writes = storedRoom({ ...room, timesPlayed: 5 })
+  await roomApi.restartGame(room)
+  expect(writes).toEqual([])
 })

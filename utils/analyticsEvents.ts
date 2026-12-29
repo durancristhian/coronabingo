@@ -1,6 +1,7 @@
 import {
   AnalyticsBackgroundKey,
   AnalyticsBackgroundSource,
+  AnalyticsCageFailure,
   AnalyticsEventMap,
   AnalyticsFirstUse,
   AnalyticsLanguage,
@@ -8,6 +9,7 @@ import {
   AnalyticsSoundCatalog,
   AnalyticsSoundKey,
 } from '~/interfaces/analytics/Events'
+import { readRecent, writeRecent } from './recentStorage'
 
 const getAnalyticsLanguage = (language: string): AnalyticsLanguage =>
   language === 'en' ? 'en' : 'es'
@@ -71,6 +73,33 @@ export const getRoomRestartedEventParams = ({
   room_created_date: getRoomCreatedDate(createdAt),
 })
 
+interface BingoCageResultEventOptions {
+  language: string
+  result: 'animated' | 'reduced_motion' | AnalyticsCageFailure
+  usesOnlineSpinner: boolean
+}
+
+export const getBingoCageResultEventParams = ({
+  language,
+  result,
+  usesOnlineSpinner,
+}: BingoCageResultEventOptions): AnalyticsEventMap['bingo_cage_result'] => ({
+  ...getEventContext(language),
+  spinner_mode: usesOnlineSpinner ? 'online' : 'physical',
+  ...(result === 'animated' || result === 'reduced_motion'
+    ? { result }
+    : { reason: result, result: 'fallback' }),
+})
+
+// Never include the comment: it is free text and may hold personal data.
+export const getFeedbackSubmittedEventParams = (
+  language: string,
+  result: AnalyticsEventMap['feedback_submitted']['result'],
+): AnalyticsEventMap['feedback_submitted'] => ({
+  ...getEventContext(language),
+  result,
+})
+
 export const getNoLocalStorageEventParams = (
   language: string,
 ): AnalyticsEventMap['no_local_storage_support'] => ({
@@ -114,7 +143,7 @@ export const getTutorialEventParams = (
     ...getEventContext(tutorialLanguage),
     tutorial_language: tutorialLanguage,
     tutorial_provider: 'self_hosted',
-    tutorial_version: '2026-10-v1',
+    tutorial_version: '2026-12-v2',
   }
 }
 
@@ -151,22 +180,40 @@ export const getPlayerCardOpenedEventParams = ({
 })
 
 const playerCardOpenedFallback = new Set<string>()
-const playerCardOpenedStoragePrefix =
-  'coronabingo:analytics:player-card-opened:v1'
+const playerCardOpenedStorageKey = 'coronabingo:analytics:player-cards-opened'
+const playerCardOpenedLimit = 200
+// Earlier versions stored one key per game and never removed them.
+const playerCardOpenedLegacyPrefix =
+  'coronabingo:analytics:player-card-opened:v1:'
 
 export const markPlayerCardOpened = (
   roomId: string,
   playerId: string,
   playNumber: number,
 ) => {
-  const key = `${playerCardOpenedStoragePrefix}:${roomId}:${playerId}:${playNumber}`
+  const key = `${roomId}:${playerId}:${playNumber}`
 
   if (typeof window !== 'undefined') {
     try {
-      if (window.localStorage.getItem(key)) return false
+      const legacyKeys = Object.keys(window.localStorage).filter(item =>
+        item.startsWith(playerCardOpenedLegacyPrefix),
+      )
+      const opened = [
+        ...readRecent(playerCardOpenedStorageKey),
+        ...legacyKeys.map(item =>
+          item.slice(playerCardOpenedLegacyPrefix.length),
+        ),
+      ]
+      const isNew = !opened.includes(key)
+      if (!isNew && !legacyKeys.length) return false
 
-      window.localStorage.setItem(key, '1')
-      return true
+      writeRecent(
+        playerCardOpenedStorageKey,
+        [key, ...opened],
+        playerCardOpenedLimit,
+      )
+      legacyKeys.forEach(item => window.localStorage.removeItem(item))
+      return isNew
     } catch {
       // Fall back to in-memory deduplication when storage is unavailable.
     }
@@ -247,3 +294,7 @@ export const getSoundUsedEventParams = ({
   sound_catalog: soundCatalog,
   sound_key: soundKey,
 })
+
+export const getSpreadsheetDownloadedEventParams = (
+  language: string,
+): AnalyticsEventMap['spreadsheet_downloaded'] => getEventContext(language)

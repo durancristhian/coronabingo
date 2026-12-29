@@ -2,8 +2,6 @@ import { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { configureRoom, startReadyRoom, testPlayerNames } from './room-setup'
 
-const mobileViewport = { width: 390, height: 844 }
-
 async function expectNoHorizontalOverflow(page: Page) {
   await expect
     .poll(() =>
@@ -29,13 +27,10 @@ async function openCards(page: Page, name: string) {
   }
 }
 
-test('mobile host and player create a room and synchronize their first draw', async ({
+test('phones create a room, mark a card and synchronize the first draw @mobile', async ({
   page: host,
   playerPage: player,
 }) => {
-  await host.setViewportSize(mobileViewport)
-  await player.setViewportSize(mobileViewport)
-
   await test.step(
     'Create the room and prepare it without horizontal overflow',
     async () => {
@@ -79,36 +74,45 @@ test('mobile host and player create a room and synchronize their first draw', as
     },
   )
 
-  await test.step(
-    'Open both assigned card views at the same mobile viewport',
-    async () => {
-      const lobbyURL = host.url()
-      await player.goto(lobbyURL)
-      await expectNoHorizontalOverflow(player)
+  await test.step('Open both assigned card views', async () => {
+    const lobbyURL = host.url()
+    await player.goto(lobbyURL)
+    await expectNoHorizontalOverflow(player)
 
-      await openCards(player, testPlayerNames.player)
-      await openCards(host, testPlayerNames.host)
+    await openCards(player, testPlayerNames.player)
+    await openCards(host, testPlayerNames.host)
 
-      await expect(
-        host.getByRole('button', { name: 'Próximo número', exact: true }),
-      ).toBeVisible()
-      await expect(
-        host.getByRole('button', { name: 'Próximo número', exact: true }),
-      ).toBeEnabled()
-      await expect(
-        player.getByRole('button', { name: 'Próximo número', exact: true }),
-      ).toHaveCount(0)
-      await expectNoHorizontalOverflow(host)
-      await expectNoHorizontalOverflow(player)
-    },
-  )
+    await expect(
+      host.getByRole('button', { name: 'Próximo número', exact: true }),
+    ).toBeVisible()
+    await expect(
+      host.getByRole('button', { name: 'Próximo número', exact: true }),
+    ).toBeEnabled()
+    await expect(
+      player.getByRole('button', { name: 'Próximo número', exact: true }),
+    ).toHaveCount(0)
+    await expectNoHorizontalOverflow(host)
+    await expectNoHorizontalOverflow(player)
+  })
+
+  await test.step('A tapped number stays marked after a reload', async () => {
+    const number = player
+      .getByTestId('bingo-card')
+      .first()
+      .getByRole('button')
+      .first()
+    await number.tap()
+    await expect(number).toHaveAttribute('aria-pressed', 'true')
+    await player.reload()
+    await expect(number).toHaveAttribute('aria-pressed', 'true')
+  })
 
   await test.step(
     'The host draw remains actionable and synchronizes to the player',
     async () => {
       await host
         .getByRole('button', { name: 'Próximo número', exact: true })
-        .click()
+        .tap()
       const hostDraw = host.getByTestId('called-number')
       await expect(hostDraw).toHaveCount(1)
       const drawnNumber = await hostDraw.innerText()

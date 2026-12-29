@@ -22,6 +22,11 @@ export type AnalyticsPageType =
   | 'player_card'
   | 'room_lobby'
   | 'room_setup'
+export type AnalyticsCageFailure =
+  | 'draw_error'
+  | 'no_canvas'
+  | 'stalled'
+  | 'too_slow'
 export type AnalyticsSoundCatalog = 'extra' | 'standard'
 export type AnalyticsSoundKey =
   | 'cardi_b_coronavirus'
@@ -52,7 +57,7 @@ interface AnalyticsEventContext {
 interface TutorialEventParams extends AnalyticsEventContext {
   tutorial_language: AnalyticsLanguage
   tutorial_provider: 'self_hosted'
-  tutorial_version: '2026-10-v1'
+  tutorial_version: '2026-12-v2'
 }
 
 export interface AnalyticsEventMap {
@@ -60,10 +65,19 @@ export interface AnalyticsEventMap {
     background_key: AnalyticsBackgroundKey
     background_source: AnalyticsBackgroundSource
   }
+  bingo_cage_result: AnalyticsEventContext & {
+    spinner_mode: 'online' | 'physical'
+  } & (
+      | { result: 'animated' | 'reduced_motion' }
+      | { reason: AnalyticsCageFailure; result: 'fallback' }
+    )
   celebration_used: AnalyticsEventContext & {
     celebration_type: 'balloons' | 'confetti' | 'pallbearers'
     first_use_in_play: AnalyticsFirstUse
     play_number: number
+  }
+  feedback_submitted: AnalyticsEventContext & {
+    result: 'failed' | 'sent'
   }
   language_changed: AnalyticsEventContext & {
     from_language: AnalyticsLanguage
@@ -100,6 +114,7 @@ export interface AnalyticsEventMap {
     sound_catalog: AnalyticsSoundCatalog
     sound_key: AnalyticsSoundKey
   }
+  spreadsheet_downloaded: AnalyticsEventContext
   tutorial_begin: TutorialEventParams
   tutorial_complete: TutorialEventParams
   tutorial_engaged: TutorialEventParams & { watched_percent: 80 }

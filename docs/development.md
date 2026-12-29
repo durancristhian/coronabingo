@@ -16,7 +16,7 @@ npm run check:development # Confirms a completed setup
 
 The command activates `.nvmrc` through nvm when needed, checks the npm version in `package.json`, runs `npm ci`, and installs/verifies Chromium and the Firestore emulator download. Install Java 21+ first and, on Linux, Chromium's system libraries using the [browser prerequisites](#one-time-setup). Reruns reinstall dependencies safely. Dependency installation, development servers and builds must run sequentially within a checkout.
 
-Setup keeps the installers' existing download caches and recreates worktree-owned dependencies with `npm ci`. Measured dependency and browser snapshot copies provided no benefit, so there is no custom snapshot cache. T3's project action runs this command automatically when it creates a worktree and waits for it before starting the agent; that host configuration is outside Git. Setup records its completion in ignored `.local/`; `npm run check:development` verifies that record against the active runtime, the lockfile, installed dependencies, `.env`, Java, Chromium and the emulator download, and reports whether T3 ran it.
+Setup keeps the installers' existing download caches and recreates worktree-owned dependencies with `npm ci --no-audit`. The audit downloads large registry metadata again whenever dependencies publish new versions, which made some setups about three times slower; CI's `npm ci` still prints its summary, and `npm audit` runs it on demand. Measured dependency and browser snapshot copies provided no benefit, so there is no custom snapshot cache. T3's project action runs this command automatically when it creates a worktree and waits for it before starting the agent; that host configuration is outside Git. Setup records its completion in ignored `.local/`; `npm run check:development` verifies that record against the active runtime, the lockfile, installed dependencies, `.env`, Java, Chromium and the emulator download, and reports whether T3 ran it.
 
 Setup preserves existing `.env` files. In a task worktree it copies the primary checkout's owner-approved `.env` only when absent, with owner-only permissions; an initial primary clone uses the value-free template. Obtain hosted Firebase configuration from the environment owner. Browser exports in `next.config.js` must contain no server credentials. Copying `.env` does not isolate Firebase or authorize hosted writes.
 
@@ -134,35 +134,69 @@ so drawings stay consistent; later releases redrew some, such as the pistol.
 
 PERF-10 is implemented in [PR #217](https://github.com/durancristhian/coronabingo/pull/217). Firestore no longer ships in the homepage's initial JavaScript. Equivalent builds before and after this change measured 233,957 and 146,119 gzip-9 bytes, a reduction of 87,838 bytes or 37.5%. This measures initial script bytes, not overall page speed; game routes still load the SDK.
 
-The homepage loads the room model and Firestore when the room-name field receives focus. Submitting shares that load, prevents duplicate submissions, and allows retry after a failed download. The shared contexts stay mounted to preserve room drafts; their data subscriptions load Firestore only when room/player IDs are needed. Game pages also import their data operations, so direct room links load the SDK with the route.
+The homepage loads the room model and Firestore when the room-name field receives focus. Submitting shares that load, prevents duplicate submissions, and allows retry after a failed download. The shared contexts stay mounted to preserve room state across navigation; their data subscriptions load Firestore only when room/player IDs are needed. Game pages also import their data operations, so direct room links load the SDK with the route.
 
 The [subscription lifetime helper](../utils/firestoreSubscription.ts) owns lazy loading, callback cancellation, and listener cleanup; providers own their snapshot reconciliation. Run `npm run test:unit` to check listener scope, cleanup, navigation during a pending import, stale callbacks, and import failures with real React and controlled database boundaries. CI also runs the ES/EN browser tests for cold-home loading, delayed downloads, failure recovery, and room creation.
 
 ## Game transitions
 
-The [room model](../models/room.tsx) owns atomic game start and shared per-game reset fields. Starting replaces player documents to clear prior card marks; restarting preserves room setup and advances the game number. Screens own pending feedback, analytics after acknowledgement, and navigation.
+The [room model](../models/room.tsx) owns atomic game start and shared per-game reset fields. Starting deals new cards and clears prior card marks; restarting preserves room setup and advances the game number.
+
+Room setup saves each person and choice as it is made. The [setup model](../models/setup.tsx) runs every change, including the start, in a transaction that fails while a game is in progress, so setup never alters a running game and only one device can start it. During a game the page offers only to go back or restart. A player without cards is not in the current game: the room list and spreadsheet leave them out until the next start. The [room](../contexts/Room.tsx) and [players](../contexts/Players.tsx) contexts show changes before Firestore confirms them, undo the rejected ones, and keep the confirmed ones when an older snapshot arrives late. Screens own pending feedback, analytics after acknowledgement, and navigation.
+
+## Bingo cage
+
+[GameTable](../components/GameTable.tsx) shows a drawn number only when its ball leaves the cage, so everything on the screen that names called numbers reads `revealed` from [useBingoCage](../hooks/useBingoCage.ts) instead of the room. The exception is the host's board in a physical draw, which confirms each mark at once. Corrections, reloads, hidden tabs, reduced motion and all but the newest of several simultaneous numbers skip the animation. One draw is accepted at a time, from the tap until its number is visible.
+
+The [physics](../utils/bingoCage/physics.ts) and the [Canvas 2D renderer](../utils/bingoCage/renderer.ts) are our own to avoid shipping a 3D library to every player. The loop stops when nothing moves.
+
+When the cage cannot work, the screen switches to the plain [LastNumbers](../components/LastNumbers.tsx) without losing a number. `bingo_cage_result` measures it: once per opened screen with its first new number, and again if the cage fails later. `result: fallback` carries a `reason`: `no_canvas`, `draw_error` (also sent to Sentry), `stalled` when the ball does not arrive, or `too_slow` after two consecutive slow draws at the lowest resolution. GA4 needs `result` and `reason` registered as event-scoped custom dimensions to report them.
+
+## Player feedback
+
+[Layout](../components/Layout.tsx) renders one text field on every room screen except the room-code prompt. It sits outside the page content so it stays mounted when the game starts. Someone who was writing during the wait is returned to it once, with focus, even across a page change. The draft lives in local storage and is cleared only after a confirmed delivery. Keep the question open: suggesting missing features biases the answers.
+
+The [endpoint](../pages/api/feedback.ts) forwards only the text to the owner's Google Form, whose linked spreadsheet stores it. Google has no official submission API, so [delivery](../utils/deliverFeedback.ts) depends on the form staying published without sign-in, with the comment as its only required question and the same field ID. File-upload questions force sign-in. Any answer other than 200 counts as a failure and keeps the draft. Watch `feedback_submitted` with `result: failed` to notice a break; the event never includes the comment.
+
+Submissions from any host other than Production reach the same form with a `[prueba]` prefix. Isolated runs never contact it. Keep the [privacy copy](../locales/es/trust.json) consistent with what is stored, measured and used to limit spam. It promises deletion within one year; the owner does this by hand in both the form responses and the spreadsheet.
 
 ## Unit and isolated component tests
 
 Run `npm run test:unit` for a single Vitest run or `npm run test:unit:watch` during development. Configuration lives in [vitest.config.mts](../vitest.config.mts); tests live in [tests/unit/](../tests/unit/). CI runs the suite before browser tests.
 
-React Testing Library exercises real components, hooks and providers in jsdom. Database, media, time and router boundaries are controlled; the default database adapter fails unless a test explicitly supplies one. No hosted Firebase configuration is needed. These tests cover room-code grants scoped to room/game, draft reconciliation, rejected deletion, called-number transitions, retired sounds, export preconditions, celebration accessible names and missing-room results.
+React Testing Library exercises real components, hooks and providers in jsdom. Database, media, time and router boundaries are controlled; the default database adapter fails unless a test explicitly supplies one. No hosted Firebase configuration is needed. These tests cover room-code grants scoped to room/game, rejected setup changes, closed setup during a game, called-number transitions, retired sounds, export preconditions, celebration accessible names and missing-room results.
 
 For a regression, first demonstrate the failing expectation, then correct the application and retain that expectation. Adapt fixtures when interfaces change; do not weaken the expected behavior to accommodate the defect. Isolated database doubles do not prove Firestore concurrency: retain the emulator journeys in [state-transitions.spec.ts](../tests/ui/state-transitions.spec.ts) and [room-code.spec.ts](../tests/ui/room-code.spec.ts).
 
 ## Browser regression tests
 
-The Playwright suite runs Chromium against a dedicated Next.js server and disposable Firestore emulator. Its current coverage includes:
+The Playwright suite runs desktop Chromium against a dedicated Next.js server and disposable Firestore emulator, and repeats the journeys tagged `@mobile` with [phone profiles](#phone-profiles). Its current coverage includes:
 
 - Room setup, player replacement, host selection, card assignment, play, reload, and restart.
 - Separate host/player contexts, manual draws, the 90-number limit, room-code protection, and concurrent card marks.
+- Bingo cage draws, its plain-number fallback, reduced motion, and physical corrections.
 - Mobile gameplay, language switching, translated controls/dialogs, and the ten-column number board across responsive widths.
-- Background persistence, celebrations, sounds, tutorial loading/failure recovery, and hidden spreadsheet export with duplicate-download protection.
+- Background persistence, celebrations, sounds, tutorial loading/failure recovery, and spreadsheet export limited to the browser that prepared the room, with duplicate-download protection.
 - Local analytics event capture within relevant journeys.
 
 See `tests/ui/*.spec.ts` for exact assertions and locale/viewport combinations. Coverage varies by journey; this is not an all-browser or all-device guarantee. Emulator rules are test rules, not verified copies of deployed Firebase rules. External playback, hosted analytics delivery, and hosted Firebase behavior need separate checks.
 
 Use [fixtures.ts](../tests/ui/fixtures.ts) for host/player contexts and network isolation, and [room-setup.ts](../tests/ui/room-setup.ts) for shared room preparation. The [navigation map](agents/navigation.md) also locates runtime configuration and test-service ownership.
+
+### Phone profiles
+
+The `android` (Chromium) and `iphone` (WebKit) projects in [playwright.config.ts](../playwright.config.ts) run only tests with `@mobile` in their title: preparing and starting a room, marking cards, the bingo cage, player feedback and the spreadsheet download. Tag another journey only when a phone can break it differently; each tag adds two runs to CI.
+
+CI always runs both. Local runs skip `iphone` until WebKit is installed once per machine:
+
+```bash
+PLAYWRIGHT_SKIP_BROWSER_GC=1 npx playwright install webkit
+npm run ui-tests -- --project=android --project=iphone
+```
+
+`PLAYWRIGHT_SKIP_BROWSER_GC` keeps the browsers that other projects have in the shared cache. If the installer reports missing libraries on Linux, run the second command anyway: WebKit bundles some that the check does not find.
+
+A profile imitates the screen, touch and browser engine. It is not iOS Safari: the on-screen keyboard, browser bars, the download prompt and real device speed need a simulator or a phone.
 
 ### One-time setup
 

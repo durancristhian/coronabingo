@@ -1,7 +1,7 @@
 import { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { readAnalyticsEvents } from './analytics'
-import { testPlayerNames } from './room-setup'
+import { restartFromSetup, testPlayerNames } from './room-setup'
 
 const names = {
   ...testPlayerNames,
@@ -103,13 +103,17 @@ test('host and player create, play, reload and restart a room', async ({
       await host
         .getByRole('checkbox', { name: 'Usar bolillero online' })
         .check()
-      await host
-        .getByRole('button', { name: 'Empezar partida', exact: true })
-        .evaluate(button => {
-          const submit = button as HTMLButtonElement
-          submit.click()
-          submit.click()
-        })
+      const start = host.getByRole('button', {
+        name: 'Empezar partida',
+        exact: true,
+      })
+      // A scripted click does not wait for everyone to be saved.
+      await expect(start).toBeEnabled()
+      await start.evaluate(button => {
+        const submit = button as HTMLButtonElement
+        submit.click()
+        submit.click()
+      })
       await expect(
         host.getByRole('heading', { name: 'Información de la sala' }),
       ).toBeVisible()
@@ -225,7 +229,7 @@ test('host and player create, play, reload and restart a room', async ({
       ).toHaveAttribute('aria-pressed', 'true')
       await host.reload()
       await expectAssignedCards(host, names.host, hostTicketIds)
-      await expect.poll(() => readAnalyticsEvents(host)).toHaveLength(3)
+      await expect.poll(() => readAnalyticsEvents(host)).toHaveLength(4)
     },
   )
 
@@ -254,9 +258,10 @@ test('host and player create, play, reload and restart a room', async ({
         'room_created',
         'room_started',
         'player_card_opened',
+        'bingo_cage_result',
         'room_restarted',
       ])
-      expect(events[3].eventParams).toEqual({
+      expect(events[4].eventParams).toEqual({
         first_restart: 'yes',
         restart_number: 1,
         room_created_date: events[0].eventParams.room_created_date,
@@ -290,13 +295,17 @@ test('host and player create, play, reload and restart a room', async ({
           name: 'Ocultar los significados de los números',
         })
         .check()
-      await host
-        .getByRole('button', { name: 'Empezar partida', exact: true })
-        .evaluate(button => {
-          const submit = button as HTMLButtonElement
-          submit.click()
-          submit.click()
-        })
+      const start = host.getByRole('button', {
+        name: 'Empezar partida',
+        exact: true,
+      })
+      // A scripted click does not wait for everyone to be saved.
+      await expect(start).toBeEnabled()
+      await start.evaluate(button => {
+        const submit = button as HTMLButtonElement
+        submit.click()
+        submit.click()
+      })
       await expect(
         host.getByRole('heading', { name: 'Información de la sala' }),
       ).toBeVisible()
@@ -327,11 +336,12 @@ test('host and player create, play, reload and restart a room', async ({
         'room_created',
         'room_started',
         'player_card_opened',
+        'bingo_cage_result',
         'room_restarted',
         'room_started',
         'player_card_opened',
       ])
-      expect(events[4].eventParams).toEqual({
+      expect(events[5].eventParams).toEqual({
         number_meanings: 'hidden',
         play_kind: 'replay',
         play_number: 2,
@@ -388,9 +398,7 @@ test('host and player create, play, reload and restart a room', async ({
     'Deleting a persisted player updates their open card view',
     async () => {
       await navigateWithNextRouter(host, `${lobbyURL}/admin`)
-      await expect(
-        host.getByRole('heading', { name: 'Preparar sala' }),
-      ).toBeVisible()
+      await restartFromSetup(host)
       const playerRow = host
         .locator('#players-list > div')
         .filter({ hasText: names.replacement })

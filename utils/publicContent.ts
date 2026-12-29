@@ -11,6 +11,8 @@ export const publicContact = {
   email: 'durancristhiandev@gmail.com',
   profileUrl: 'https://twitter.com/DuranCristhian',
   feedbackUrl: 'https://forms.gle/egSBrsKSFnEgabff7',
+  feedbackSubmitUrl:
+    'https://docs.google.com/forms/d/e/1FAIpQLSfgkxudoGsDI-TDbKEvAqz19JHe09aIiZqZPKAf3sNmKqplfQ/formResponse',
 }
 export const publicSocialUrl = 'https://twitter.com/corona_bingo'
 export const trustPaths = ['about', 'contact', 'privacy'] as const

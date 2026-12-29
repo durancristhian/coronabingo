@@ -121,6 +121,7 @@ test('the host room code protects each game while players enter normally', async
       await expect(
         host.getByText('Elige los 3 emojis del código de la sala, en orden.'),
       ).toBeVisible()
+      await expect(host.locator('#feedback-text')).toHaveCount(0)
 
       const wrongCode = (
         await codeChoices(host)

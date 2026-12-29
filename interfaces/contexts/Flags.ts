@@ -1,5 +1,4 @@
 export interface Flags {
-  downloadSpreadsheet: boolean
   extraSounds: boolean
   useRoomExperiments: boolean
 }

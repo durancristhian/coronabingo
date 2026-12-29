@@ -1,120 +1,108 @@
 import { stat } from 'node:fs/promises'
+import { Page } from '@playwright/test'
+import { readAnalyticsEvents } from './analytics'
 import { test, expect } from './fixtures'
-import { createReadyRoom } from './room-setup'
+import { configureRoom, createReadyRoom, createRoom } from './room-setup'
 
 const roomName = 'Sala de exportación'
+const downloadButton = (page: Page, name = 'Descargar planilla') =>
+  page.getByRole('button', { name, exact: true })
+const playerRows = (page: Page) => page.getByTestId('player-row')
 
-test('room export recovers from a failed load and downloads once', async ({
+test('only the browser that prepared the room offers the spreadsheet @mobile', async ({
+  page: host,
+  playerPage: guest,
+}) => {
+  await createReadyRoom(host, roomName)
+  const roomUrl = host.url()
+  await expect(downloadButton(host)).toBeVisible()
+  await host.reload()
+  await expect(downloadButton(host)).toBeVisible()
+
+  await test.step(
+    'It fits the narrowest screen in both languages',
+    async () => {
+      await host.setViewportSize({ width: 320, height: 568 })
+      for (const [url, name] of [
+        [roomUrl, 'Descargar planilla'],
+        [roomUrl.replace(/\/(es\/)?room\//, '/en/room/'), 'Download'],
+      ]) {
+        await host.goto(url)
+        const button = downloadButton(host, name)
+        await expect(button).toBeVisible()
+        expect(
+          await button.evaluate(
+            element =>
+              element.scrollHeight <= element.clientHeight &&
+              document.documentElement.scrollWidth <= window.innerWidth,
+          ),
+        ).toBe(true)
+      }
+      await host.goto(roomUrl)
+    },
+  )
+
+  await test.step('A double click downloads once', async () => {
+    const downloads: string[] = []
+    host.on('download', file => downloads.push(file.suggestedFilename()))
+    const downloading = host.waitForEvent('download')
+    await downloadButton(host).click()
+    await host.waitForTimeout(150)
+    await downloadButton(host).click()
+    const path = await (await downloading).path()
+    expect((await stat(path)).size).toBeGreaterThan(0)
+    await host.waitForTimeout(750)
+    // Playwright's WebKit reports the spaces as underscores.
+    expect(downloads.map(name => name.replace(/_/g, ' '))).toEqual([
+      `${roomName}.xlsx`,
+    ])
+    const events = await readAnalyticsEvents(host)
+    expect(
+      events.filter(event => event.eventName === 'spreadsheet_downloaded'),
+    ).toEqual([
+      {
+        eventName: 'spreadsheet_downloaded',
+        eventParams: { schema_version: 'v1', ui_language: 'es' },
+      },
+    ])
+  })
+
+  await test.step('Guests see the players without the download', async () => {
+    await guest.goto(roomUrl)
+    await expect(playerRows(guest)).toHaveCount(2)
+    // The spreadsheet would appear shortly after the list.
+    await guest.waitForTimeout(750)
+    await expect(downloadButton(guest)).toHaveCount(0)
+    await expect(guest.getByText('Links para cada persona')).toHaveCount(0)
+  })
+})
+
+test('a spreadsheet that cannot load stays hidden until the connection returns', async ({
   page,
 }) => {
-  const initialScriptPaths = new Set<string>()
-  let observeChunk!: (url: string) => void
-  const chunkRequest = new Promise<string>(resolve => {
-    observeChunk = resolve
-  })
-  let releaseChunk!: () => void
-  const heldChunk = new Promise<void>(resolve => {
-    releaseChunk = resolve
-  })
-  let failNextScript = true
-  let exportActivated = false
-
+  let failing = true
+  let failures = 0
   await page.route('**/_next/static/chunks/**', async route => {
-    const request = route.request()
-    if (request.resourceType() !== 'script') {
-      await route.continue()
-      return
-    }
-
-    const scriptPath = new URL(request.url()).pathname
-    if (!exportActivated) {
-      initialScriptPaths.add(scriptPath)
-      await route.continue()
-      return
-    }
-
-    if (failNextScript) {
-      failNextScript = false
-      observeChunk(scriptPath)
-      await heldChunk
+    const response = await route.fetch()
+    if (failing && (await response.text()).includes('Zipclex')) {
+      failures += 1
       await route.abort('failed')
       return
     }
-
-    await route.continue()
+    await route.fulfill({ response })
   })
 
-  await createReadyRoom(page, roomName)
-  await expect(page.getByRole('heading', { name: 'Exportar' })).toHaveCount(0)
-  await page.setViewportSize({ width: 390, height: 844 })
+  await createRoom(page, roomName)
+  await configureRoom(page)
+  expect(failures).toBe(0)
+  await page
+    .getByRole('button', { name: 'Empezar partida', exact: true })
+    .click()
+  await expect(playerRows(page)).toHaveCount(2)
+  await expect.poll(() => failures).toBeGreaterThan(0)
+  await expect(page.getByText('Links para cada persona')).toHaveCount(0)
 
-  const roomTitle = page.getByRole('button', {
-    name: 'Información de la sala',
-  })
-  exportActivated = true
-  for (let interaction = 0; interaction < 7; interaction += 1) {
-    await roomTitle.click()
-  }
-
-  await expect(page.getByRole('heading', { name: 'Exportar' })).toBeVisible()
-  const loadingButton = page.getByRole('button', {
-    name: 'Preparando exportación...',
-  })
-  await expect(loadingButton).toBeDisabled({ timeout: 2000 })
-  const requestedChunkPath = await chunkRequest
-  expect(requestedChunkPath).toContain('/_next/static/chunks/')
-  expect(initialScriptPaths).not.toContain(requestedChunkPath)
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(390)
-
-  releaseChunk()
-  await expect(
-    page.getByText('No pudimos preparar la exportación.'),
-  ).toBeVisible()
-  await expect(
-    page.getByRole('button', { name: 'Reintentar exportación' }),
-  ).toBeVisible()
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(390)
-  await expect(page.getByTestId('player-row')).toHaveCount(2)
-
-  await page.unroute('**/_next/static/chunks/**')
-  await page.getByRole('button', { name: 'Reintentar exportación' }).click()
-
-  const downloadButton = page.getByRole('button', {
-    name: `${roomName}.xlsx`,
-  })
-  await expect(downloadButton).toBeEnabled()
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(390)
-
-  const downloads: string[] = []
-  page.on('download', download => downloads.push(download.suggestedFilename()))
-  const downloadPromise = page.waitForEvent('download')
-  await downloadButton.dblclick()
-  const download = await downloadPromise
-
-  expect(download.suggestedFilename()).toBe(`${roomName}.xlsx`)
-  const downloadPath = await download.path()
-  expect(downloadPath).not.toBeNull()
-  expect((await stat(downloadPath!)).size).toBeGreaterThan(0)
-  await expect(downloadButton).toBeEnabled()
-  expect(downloads).toEqual([`${roomName}.xlsx`])
-  const unexpectedDownload = await page
-    .waitForEvent('download', { timeout: 750 })
-    .then(
-      () => true,
-      error => {
-        if (!(error instanceof Error) || error.name !== 'TimeoutError') {
-          throw error
-        }
-        return false
-      },
-    )
-  expect(unexpectedDownload).toBe(false)
-  expect(downloads).toEqual([`${roomName}.xlsx`])
-  await expect(page.getByTestId('player-row')).toHaveCount(2)
+  failing = false
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect(downloadButton(page)).toBeVisible()
 })

@@ -75,7 +75,7 @@ test('a player changes the language without leaving the room or cards', async ({
     }),
   ).toBeVisible()
   await expect(
-    player.getByRole('heading', { name: 'Latest numbers' }),
+    player.getByRole('heading', { name: 'Called numbers' }),
   ).toBeVisible()
   await expect(player.getByTestId('bingo-card')).toHaveCount(2)
   for (const ticketId of ticketIds) {

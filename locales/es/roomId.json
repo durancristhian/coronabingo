@@ -9,16 +9,14 @@
   "play": "Jugar",
   "field-link-hint": "Comparte este link con quienes van a jugar.",
   "field-link": "Link a la sala",
-  "download-spreadsheet": "{{name}}.xlsx",
-  "spreadsheet-title": "Exportar",
-  "spreadsheet-description": "Descarga un archivo Excel con el nombre de la sala, la cantidad de personas y sus links para jugar.",
-  "spreadsheet-loading": "Preparando exportación...",
-  "spreadsheet-generating": "Generando archivo...",
-  "spreadsheet-load-error": "No pudimos preparar la exportación.",
-  "spreadsheet-retry": "Reintentar exportación",
+  "spreadsheet-title": "Links para cada persona",
+  "spreadsheet-description": "Descarga un Excel con el link y los cartones de cada persona, para enviarle el suyo por separado. Solo aparece en el navegador donde preparaste la sala.",
+  "spreadsheet-download": "Descargar planilla",
+  "spreadsheet-error": "No pudimos descargar la planilla. Inténtalo de nuevo.",
   "spreadsheet-room": "Sala",
   "spreadsheet-link": "Link",
   "spreadsheet-capacity": "Personas",
   "spreadsheet-admin": "Dirige el juego",
-  "spreadsheet-missing-host": "Elige a quien dirige en la preparación de la sala antes de exportar."
+  "spreadsheet-name": "Nombre",
+  "spreadsheet-cards": "Cartones"
 }
