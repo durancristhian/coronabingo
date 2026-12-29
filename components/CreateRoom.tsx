@@ -1,6 +1,6 @@
 import Router from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
-import React, { FormEvent, Fragment, useRef, useState } from 'react'
+import React, { FormEvent, Fragment, useEffect, useRef, useState } from 'react'
 import Button from '~/components/Button'
 import Heading from '~/components/Heading'
 import InputText from '~/components/InputText'
@@ -9,6 +9,11 @@ import useToast from '~/hooks/useToast'
 import { getRoomCreatedEventParams } from '~/utils/analyticsEvents'
 import { generateRoomCode } from '~/utils/generateRoomCode'
 import { logEvent as log } from '~/utils/gtag'
+import {
+  isReleaseReplaced,
+  savePendingRoom,
+  takePendingRoom,
+} from '~/utils/staleRelease'
 
 type RoomApi = typeof import('~/models/room')['default']
 let roomApiPromise: Promise<RoomApi> | null = null
@@ -32,16 +37,24 @@ export default function CreateRoom() {
   const [inProgress, setInProgress] = useState(false)
   const submitting = useRef(false)
 
-  const onSubmit = async (event: FormEvent) => {
-    event.preventDefault()
-
+  const createRoom = async (name: string, isResumed = false) => {
     if (!name || submitting.current) return
     submitting.current = true
     setInProgress(true)
 
     const toastId = createToast('index:create-room.saving', 'information')
     try {
-      const roomApi = await loadRoomApi()
+      let roomApi: RoomApi
+      try {
+        roomApi = await loadRoomApi()
+      } catch (error) {
+        // Resuming never reloads again, so this cannot become a loop.
+        if (isResumed || !(await isReleaseReplaced())) throw error
+        savePendingRoom(name)
+        window.location.reload()
+        return
+      }
+
       const { createdAt, roomId } = await roomApi.createRoom({
         code: generateRoomCode(),
         name,
@@ -58,6 +71,18 @@ export default function CreateRoom() {
       submitting.current = false
       setInProgress(false)
     }
+  }
+
+  useEffect(() => {
+    const pendingRoom = takePendingRoom()
+    if (!pendingRoom) return
+    setName(pendingRoom)
+    void createRoom(pendingRoom, true)
+  }, [])
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    void createRoom(name)
   }
 
   return (
