@@ -24,8 +24,12 @@ import { sendFeedback } from '~/utils/sendFeedback'
 const useBrowserLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect
 
+const FIELD_ID = 'feedback-text'
+
 // Set only when a page change removes the field while someone is typing.
 let interruptedSelection: [number, number] | null = null
+
+export const isWritingFeedback = () => document.activeElement?.id === FIELD_ID
 
 // Rendered by Layout, outside the page content: when the game starts, the
 // content above changes and this field stays mounted, focused and untouched.
@@ -110,7 +114,7 @@ export default function Feedback() {
         <Box>
           <label
             className="cb-field-label-text block"
-            htmlFor="feedback-text"
+            htmlFor={FIELD_ID}
             id="feedback-label"
           >
             {t('common:feedback.question')}
@@ -119,7 +123,7 @@ export default function Feedback() {
           <textarea
             aria-describedby="feedback-hint"
             className="cb-input cb-feedback-input border-2 mt-2 p-2 w-full"
-            id="feedback-text"
+            id={FIELD_ID}
             maxLength={FEEDBACK_MAX_LENGTH}
             onChange={event => {
               noteWriting(event.target.value)
