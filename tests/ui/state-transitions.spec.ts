@@ -3,9 +3,11 @@ import { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { firestorePort, projectId } from './environment'
 import {
+  addPlayer,
   configureRoom,
   createReadyRoom,
   createRoom,
+  restartFromSetup,
   startReadyRoom,
   testPlayerNames,
 } from './room-setup'
@@ -48,30 +50,15 @@ for (const online of [false, true]) {
   })
 }
 
-test('remote calls preserve unsaved room setup choices', async ({
-  page: setup,
-  playerPage: host,
-}) => {
-  await createReadyRoom(setup, 'Setup draft', { useOnlineCaller: true })
-  const lobbyPath = new URL(setup.url()).pathname
-  await host.goto(lobbyPath)
-  await openHost(host)
-  await setup.goto(`${lobbyPath}/admin`)
-  const spinner = setup.getByRole('checkbox', { name: 'Usar bolillero online' })
-  await spinner.uncheck()
-  await host.getByRole('button', { name: 'Próximo número' }).click()
-  await expect(host.getByTestId('called-number')).toHaveCount(1)
-  await expect(spinner).not.toBeChecked()
-})
-
 for (const locale of ['es', 'en']) {
   test(`${locale}: denied player deletion preserves the roster and permits retry`, async ({
     page,
     request,
   }) => {
-    await createReadyRoom(page, 'Denied removal')
-    const lobbyPath = new URL(page.url()).pathname
-    await page.goto(`${locale === 'en' ? '/en' : ''}${lobbyPath}/admin`)
+    await createRoom(page, 'Denied removal')
+    await configureRoom(page)
+    const setupPath = new URL(page.url()).pathname
+    await page.goto(`${locale === 'en' ? '/en' : ''}${setupPath}`)
     if (locale === 'en') await page.setViewportSize({ width: 390, height: 844 })
     const row = page
       .locator('#players-list > div')
@@ -130,14 +117,9 @@ for (const locale of ['es', 'en']) {
 test('replacing the host does not leave the room in preparation', async ({
   page,
 }) => {
-  const playerName = page.getByRole('textbox', {
-    name: 'Nombre *',
-    exact: true,
-  })
   const setupRows = page.locator('#players-list > div')
   const replaceHost = async (previous: string, next: string) => {
-    await playerName.fill(next)
-    await page.getByRole('button', { name: 'Agregar persona' }).click()
+    await addPlayer(page, next)
     await setupRows
       .filter({ hasText: previous })
       .getByRole('button', { name: 'Eliminar persona' })
@@ -159,37 +141,7 @@ test('replacing the host does not leave the room in preparation', async ({
   )
   await test.step('After the game started', async () => {
     await page.goBack()
+    await restartFromSetup(page)
     await replaceHost('Carla', 'Diego')
   })
-})
-
-test('unsaved setup choices do not change the running game', async ({
-  page,
-}) => {
-  const onlineCaller = page.getByRole('checkbox', {
-    name: 'Usar bolillero online',
-  })
-  await createReadyRoom(page, 'Opciones sin guardar')
-  await page.goBack()
-  await onlineCaller.check()
-  await page.goForward()
-
-  // The game started with a physical draw, so the host marks numbers.
-  await openHost(page)
-  await page
-    .locator('#ticket-numbers')
-    .getByRole('button', { name: '7', exact: true })
-    .click()
-  await expect(page.getByTestId('called-number')).toHaveText(['7'])
-
-  // Room setup still remembers the choice for the next start.
-  await page.goBack()
-  await expect(page.getByTestId('player-row')).toHaveCount(2)
-  await page.goBack()
-  await expect(onlineCaller).toBeChecked()
-  await startReadyRoom(page)
-  await openHost(page)
-  await expect(
-    page.getByRole('button', { name: 'Próximo número' }),
-  ).toBeEnabled()
 })

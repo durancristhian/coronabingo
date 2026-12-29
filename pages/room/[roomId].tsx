@@ -23,7 +23,11 @@ import { searchPlayers } from '~/utils/searchPlayers'
 
 export default function RoomId() {
   const { error: roomError, loading: roomLoading, room } = useRoom()
-  const { error: playersError, loading: playersLoading, players } = usePlayers()
+  const {
+    error: playersError,
+    loading: playersLoading,
+    players: everyone,
+  } = usePlayers()
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
 
@@ -69,8 +73,11 @@ export default function RoomId() {
     )
   }
 
+  // Someone added while the game was starting has no cards until the next one.
+  const players = everyone.filter(player => player.tickets)
+
   const renderPlayers = () => {
-    if (!room.readyToPlay || !players) {
+    if (!room.readyToPlay) {
       return <Loading message={t('roomId:not-ready')} />
     }
 

@@ -134,13 +134,15 @@ so drawings stay consistent; later releases redrew some, such as the pistol.
 
 PERF-10 is implemented in [PR #217](https://github.com/durancristhian/coronabingo/pull/217). Firestore no longer ships in the homepage's initial JavaScript. Equivalent builds before and after this change measured 233,957 and 146,119 gzip-9 bytes, a reduction of 87,838 bytes or 37.5%. This measures initial script bytes, not overall page speed; game routes still load the SDK.
 
-The homepage loads the room model and Firestore when the room-name field receives focus. Submitting shares that load, prevents duplicate submissions, and allows retry after a failed download. The shared contexts stay mounted to preserve room drafts; their data subscriptions load Firestore only when room/player IDs are needed. Game pages also import their data operations, so direct room links load the SDK with the route.
+The homepage loads the room model and Firestore when the room-name field receives focus. Submitting shares that load, prevents duplicate submissions, and allows retry after a failed download. The shared contexts stay mounted to preserve room state across navigation; their data subscriptions load Firestore only when room/player IDs are needed. Game pages also import their data operations, so direct room links load the SDK with the route.
 
 The [subscription lifetime helper](../utils/firestoreSubscription.ts) owns lazy loading, callback cancellation, and listener cleanup; providers own their snapshot reconciliation. Run `npm run test:unit` to check listener scope, cleanup, navigation during a pending import, stale callbacks, and import failures with real React and controlled database boundaries. CI also runs the ES/EN browser tests for cold-home loading, delayed downloads, failure recovery, and room creation.
 
 ## Game transitions
 
-The [room model](../models/room.tsx) owns atomic game start and shared per-game reset fields. Starting replaces player documents to clear prior card marks; restarting preserves room setup and advances the game number. The [room context](../contexts/Room.tsx) shows choices not yet started only in room setup; other screens show the saved game. Screens own pending feedback, analytics after acknowledgement, and navigation.
+The [room model](../models/room.tsx) owns atomic game start and shared per-game reset fields. Starting deals new cards and clears prior card marks; restarting preserves room setup and advances the game number.
+
+Room setup saves each person and choice as it is made. The [setup model](../models/setup.tsx) runs every change, including the start, in a transaction that fails while a game is in progress, so setup never alters a running game and only one device can start it. During a game the page offers only to go back or restart. A player without cards is not in the current game: the room list and spreadsheet leave them out until the next start. The [room](../contexts/Room.tsx) and [players](../contexts/Players.tsx) contexts show changes before Firestore confirms them, undo the rejected ones, and keep the confirmed ones when an older snapshot arrives late. Screens own pending feedback, analytics after acknowledgement, and navigation.
 
 ## Bingo cage
 
@@ -162,7 +164,7 @@ Submissions from any host other than Production reach the same form with a `[pru
 
 Run `npm run test:unit` for a single Vitest run or `npm run test:unit:watch` during development. Configuration lives in [vitest.config.mts](../vitest.config.mts); tests live in [tests/unit/](../tests/unit/). CI runs the suite before browser tests.
 
-React Testing Library exercises real components, hooks and providers in jsdom. Database, media, time and router boundaries are controlled; the default database adapter fails unless a test explicitly supplies one. No hosted Firebase configuration is needed. These tests cover room-code grants scoped to room/game, draft reconciliation, rejected deletion, called-number transitions, retired sounds, export preconditions, celebration accessible names and missing-room results.
+React Testing Library exercises real components, hooks and providers in jsdom. Database, media, time and router boundaries are controlled; the default database adapter fails unless a test explicitly supplies one. No hosted Firebase configuration is needed. These tests cover room-code grants scoped to room/game, rejected setup changes, closed setup during a game, called-number transitions, retired sounds, export preconditions, celebration accessible names and missing-room results.
 
 For a regression, first demonstrate the failing expectation, then correct the application and retain that expectation. Adapt fixtures when interfaces change; do not weaken the expected behavior to accommodate the defect. Isolated database doubles do not prove Firestore concurrency: retain the emulator journeys in [state-transitions.spec.ts](../tests/ui/state-transitions.spec.ts) and [room-code.spec.ts](../tests/ui/room-code.spec.ts).
 

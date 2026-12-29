@@ -77,28 +77,6 @@ test('only the browser that prepared the room offers the spreadsheet @mobile', a
   })
 })
 
-test('someone added without starting the game hides the spreadsheet', async ({
-  page,
-}) => {
-  await createReadyRoom(page, roomName)
-  await expect(downloadButton(page)).toBeVisible()
-  await page.goBack()
-  await page
-    .getByRole('textbox', { name: 'Nombre *', exact: true })
-    .fill('Carla')
-  await page.getByRole('button', { name: 'Agregar persona' }).click()
-  await page.goForward()
-  await expect(playerRows(page)).toHaveCount(3)
-  await expect(downloadButton(page)).toHaveCount(0)
-
-  await page.goBack()
-  await page
-    .getByRole('button', { name: 'Empezar partida', exact: true })
-    .click()
-  await expect(playerRows(page)).toHaveCount(3)
-  await expect(downloadButton(page)).toBeVisible()
-})
-
 test('a spreadsheet that cannot load stays hidden until the connection returns', async ({
   page,
 }) => {
