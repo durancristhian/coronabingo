@@ -13,6 +13,7 @@ import Modal from '~/components/Modal'
 import { PlayCircleIcon } from '~/components/icons'
 import { getTutorialEventParams } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
+import { isReleaseReplaced } from '~/utils/staleRelease'
 
 interface TutorialLoadingProps {
   error?: Error | null
@@ -22,6 +23,11 @@ interface TutorialLoadingProps {
 function TutorialLoading({ error, retry }: TutorialLoadingProps) {
   const { t } = useTranslation()
 
+  const onRetry = async () => {
+    if (await isReleaseReplaced()) window.location.reload()
+    else retry?.()
+  }
+
   if (error) {
     return (
       <div className="text-center" role="alert">
@@ -29,7 +35,7 @@ function TutorialLoading({ error, retry }: TutorialLoadingProps) {
         <button
           type="button"
           className="mt-4 focus:outline-none focus:shadow-outline font-medium text-blue-800 underline"
-          onClick={retry}
+          onClick={onRetry}
         >
           {t('index:tutorial-retry')}
         </button>
