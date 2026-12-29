@@ -774,6 +774,16 @@ html {
   padding-bottom: 0.25rem;
 }
 
+/* As tall as the balls that replace it, so the first one moves nothing. */
+.coronabingo-ui .cb-cage-empty {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  margin-top: 0.75rem;
+  min-height: 2.625rem;
+  text-align: center;
+}
+
 .coronabingo-ui .cb-cage-previous:focus-visible {
   border-radius: var(--cb-radius-control);
   box-shadow: 0 0 0 3px var(--cb-purple);
