@@ -55,8 +55,8 @@ jobs:
 
       - run: npm run test:ui-runner
 
-      - name: Install Chromium and system dependencies
-        run: npx playwright install --with-deps chromium
+      - name: Install browsers and system dependencies
+        run: npx playwright install --with-deps chromium webkit
 
       - name: Download Firestore emulator
         run: npx firebase setup:emulators:firestore

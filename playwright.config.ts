@@ -1,9 +1,22 @@
-import { defineConfig, devices } from '@playwright/test'
+import { existsSync } from 'node:fs'
+import { defineConfig, devices, webkit } from '@playwright/test'
 import { baseURL } from './tests/ui/environment'
 
 if (process.env.UI_TEST_RUNNER !== '1') {
   throw new Error('Use npm run ui-tests to prepare and isolate the services.')
 }
+
+// On recent Ubuntu this check rejects WebKit although it bundles the libraries.
+// A library that is really missing still fails at launch, with its name.
+process.env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = '1'
+
+// Phones run only the journeys tagged @mobile, to keep the suite short.
+const phone = (name: string, device: string) => ({
+  name,
+  grep: /@mobile/,
+  use: { ...devices[device] },
+})
+const runIphone = Boolean(process.env.CI) || existsSync(webkit.executablePath())
 
 export default defineConfig({
   testDir: './tests/ui',
@@ -25,5 +38,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium' }],
+  projects: [
+    { name: 'chromium', testIgnore: '**/mobile-room.spec.ts' },
+    phone('android', 'Pixel 7'),
+    ...(runIphone ? [phone('iphone', 'iPhone 15')] : []),
+  ],
 })

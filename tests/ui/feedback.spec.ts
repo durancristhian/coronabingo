@@ -29,7 +29,7 @@ async function openCards(page: Page, name: string) {
   await expect(page.getByTestId('bingo-card')).toHaveCount(2)
 }
 
-test('a comment started during the wait survives the game start and is sent', async ({
+test('a comment started during the wait survives the game start and is sent @mobile', async ({
   page: host,
   playerPage: player,
 }) => {
