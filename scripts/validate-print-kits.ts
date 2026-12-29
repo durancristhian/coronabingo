@@ -14,6 +14,7 @@ import {
   Language,
   languages,
   OTHER_SHEETS,
+  printedSteps,
   siteName,
 } from './print-kit'
 import { numbersOf } from './ticket-generator'
@@ -126,7 +127,7 @@ async function validateKit(language: Language, index: number) {
   for (const text of [
     kit['how-to-play'].title,
     kit.pdf.materials,
-    ...kit['how-to-play'].steps,
+    ...printedSteps(kit),
     `${kit.pdf['remote-question']} ${kit.pdf['remote-answer']} ${kit.shownUrl}`,
     `${kit.pdf['donation-question']} ${kit.pdf['donation-answer']} ${donation}`,
   ]) {

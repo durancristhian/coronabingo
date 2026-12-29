@@ -3,8 +3,6 @@ import esHome from '~/locales/es/index.json'
 import enHome from '~/locales/en/index.json'
 import esKit from '~/locales/es/printableKit.json'
 import enKit from '~/locales/en/printableKit.json'
-import esPlayer from '~/locales/es/playerId.json'
-import enPlayer from '~/locales/en/playerId.json'
 import { localizedPath, printableKitPath } from '~/utils/localizedPaths'
 import printKits from '~/utils/printKits.json'
 import {
@@ -38,11 +36,6 @@ function printableKitMarkdown(lang: string, links: string) {
     `## ${kit['how-to-play'].title}`,
     kit['how-to-play'].steps
       .map((step, index) => `${index + 1}. ${step}`)
-      .join('\n'),
-    `## ${kit.meanings.title}`,
-    kit.meanings.description,
-    Object.entries((en ? enPlayer : esPlayer).dreams)
-      .map(([number, meaning]) => `- ${number}: ${meaning}`)
       .join('\n'),
     `## ${kit.faq.title}`,
     ...[free, paper, repeated].map(

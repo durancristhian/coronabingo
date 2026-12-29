@@ -105,7 +105,6 @@ for (const lang of ['es', 'en'] as const) {
     }
     await expect(page).toHaveTitle(copy.title)
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
-    await expect(page.locator('.cb-kit-meanings li')).toHaveCount(90)
     for (const width of [320, 390, 768, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 800 })
       expect(

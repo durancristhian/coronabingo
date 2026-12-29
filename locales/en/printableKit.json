@@ -1,7 +1,6 @@
 {
   "title": "Free printable bingo cards",
   "intro": "Download one PDF with everything you need to play on paper: cards, numbers to draw and instructions.",
-  "sheets-alt": "Three sheets from the PDF: the instructions, the numbers 1 to 90 to cut out and six bingo cards.",
   "downloads": {
     "title": "How many cards do you need?",
     "button": "{{cards}} cards · {{sheets}} sheets",
@@ -17,15 +16,11 @@
     "steps": [
       "Cut out the cards and give each person as many as you like.",
       "Cut out the numbers and put them in the bag.",
-      "One person draws a slip, calls the number and leaves it on the table. The meaning is there in case they want to say it out loud.",
+      "One person draws a slip, calls the number and leaves it on the table.",
       "Everyone marks that number if it is on their cards.",
       "The first person to complete a row wins the line. The first to complete a card wins bingo.",
       "Before celebrating, check the card against the slips on the table."
     ]
-  },
-  "meanings": {
-    "title": "What each number means",
-    "description": "In Argentina, each number has a traditional meaning. The caller can say it out loud."
   },
   "faq": {
     "title": "Frequently asked questions",
@@ -39,12 +34,13 @@
     },
     "repeated": {
       "question": "Are any cards repeated?",
-      "answer": "No, all 1440 are different. Each download includes the cards from the smaller ones: if you need more, download a larger one and print only the new sheets."
+      "answer": "No, all the cards in a PDF are different. If you already printed 12 and need 24, download the 24-card PDF and print from sheet 5: the first four are the same ones you already have."
     }
   },
   "pdf": {
     "title": "Printable bingo kit",
     "materials": "You need scissors, a bag and something to mark with: dried beans or a pencil.",
+    "meaning-hint": "The meaning is there in case they want to say it out loud.",
     "remote-question": "Far apart?",
     "remote-answer": "Play online for free at",
     "donation-question": "Did you like it?",

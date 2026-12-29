@@ -167,7 +167,7 @@ npm run generate-print-kits # Needs the Liberation Sans font
 npm run validate-print-kits # Compares the 12 PDFs with the catalog, meanings and QR address
 ```
 
-The generator writes `public/print-kits/`, the list in [printKits.json](../utils/printKits.json) and the picture of the sheets. The same content gives the same bytes; changed content gets a new digest name, because these files are served `immutable`. Keep the previous files for pages already open. The PDFs are served with `X-Robots-Tag: noindex` so searches lead to the page. The printed QR must stay without parameters and its addresses must keep working.
+The generator writes `public/print-kits/` and the list in [printKits.json](../utils/printKits.json). The same content gives the same bytes; changed content gets a new digest name, because these files are served `immutable`. Keep the previous files for pages already open. The PDFs are served with `X-Robots-Tag: noindex` so searches lead to the page. The printed QR must stay without parameters and its addresses must keep working.
 
 `print_kit_downloaded` counts each click on a download with its `card_count`. GA4 needs that parameter registered as an event-scoped custom dimension to report it.
 
