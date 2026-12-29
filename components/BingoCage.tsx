@@ -80,15 +80,13 @@ export default function BingoCage({
           <h2 className="visually-hidden">{t('common:bingo-spinner')}</h2>
           <canvas ref={canvasRef} aria-hidden="true" />
           <div className="cb-cage-meaning" style={textArea(height)}>
-            {last ? (
+            {last && (
               <p>
                 <span className="visually-hidden" data-testid="called-number">
                   {last}
                 </span>{' '}
                 <strong>{dream}</strong>
               </p>
-            ) : (
-              <p className="text-gray-600">{t('playerId:no-numbers')}</p>
             )}
             {dream && (
               <Anchor
@@ -115,7 +113,12 @@ export default function BingoCage({
         </div>
       )}
       {children}
-      {!failed && (
+      {!failed && !last && (
+        <p className="cb-cage-empty text-gray-600">
+          {t('playerId:no-numbers')}
+        </p>
+      )}
+      {!failed && last && (
         <ol
           className="cb-cage-previous"
           aria-label={t('playerId:previous-numbers')}

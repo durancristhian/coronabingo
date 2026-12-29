@@ -57,9 +57,13 @@ for (const locale of ['es', 'en']) {
   }) => {
     await createRoom(page, 'Denied removal')
     await configureRoom(page)
-    const setupPath = new URL(page.url()).pathname
-    await page.goto(`${locale === 'en' ? '/en' : ''}${setupPath}`)
-    if (locale === 'en') await page.setViewportSize({ width: 390, height: 844 })
+    if (locale === 'en') {
+      await page
+        .getByRole('combobox', { name: 'Idioma', exact: true })
+        .selectOption('en')
+      await expect(page).toHaveURL(/\/en\/room\//)
+      await page.setViewportSize({ width: 390, height: 844 })
+    }
     const row = page
       .locator('#players-list > div')
       .filter({ hasText: testPlayerNames.player })

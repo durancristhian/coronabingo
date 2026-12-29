@@ -137,11 +137,39 @@ for (const locale of ['es', 'en']) {
         .selectOption('en')
       await expect(page).toHaveURL(/\/en\/room\//)
     }
+    const card = page.locator('.cb-game-last-numbers .cb-box')
+    const widths = [320, 390, 768, 1024, 1280]
+    const emptyHeights: number[] = []
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 800 })
+      const [cage, empty, box] = await Promise.all([
+        card.locator('canvas').boundingBox(),
+        card
+          .getByText(
+            locale === 'en'
+              ? 'No numbers yet.'
+              : 'No salieron números todavía.',
+          )
+          .boundingBox(),
+        card.boundingBox(),
+      ])
+      expect(empty!.y).toBeGreaterThanOrEqual(cage!.y + cage!.height)
+      emptyHeights.push(box!.height)
+      await testInfo.attach(`empty-cage-${locale}-${width}`, {
+        body: await card.screenshot({
+          path: testInfo.outputPath(`empty-${width}.png`),
+        }),
+        contentType: 'image/png',
+      })
+    }
     await page.locator('#next-number').click()
     await expect(numbers(page)).toHaveCount(1)
-    const card = page.locator('.cb-game-last-numbers .cb-box')
-    for (const width of [320, 390, 768, 1024, 1280]) {
+    for (const [index, width] of widths.entries()) {
       await page.setViewportSize({ width, height: 800 })
+      expect(
+        (await card.boundingBox())!.height,
+        `the first number moves nothing at ${width}px`,
+      ).toBeCloseTo(emptyHeights[index], 0)
       const outside = await card.evaluate(box => {
         const style = getComputedStyle(box)
         const bounds = box.getBoundingClientRect()

@@ -103,13 +103,17 @@ test('host and player create, play, reload and restart a room', async ({
       await host
         .getByRole('checkbox', { name: 'Usar bolillero online' })
         .check()
-      await host
-        .getByRole('button', { name: 'Empezar partida', exact: true })
-        .evaluate(button => {
-          const submit = button as HTMLButtonElement
-          submit.click()
-          submit.click()
-        })
+      const start = host.getByRole('button', {
+        name: 'Empezar partida',
+        exact: true,
+      })
+      // A scripted click does not wait for everyone to be saved.
+      await expect(start).toBeEnabled()
+      await start.evaluate(button => {
+        const submit = button as HTMLButtonElement
+        submit.click()
+        submit.click()
+      })
       await expect(
         host.getByRole('heading', { name: 'Información de la sala' }),
       ).toBeVisible()
@@ -291,13 +295,17 @@ test('host and player create, play, reload and restart a room', async ({
           name: 'Ocultar los significados de los números',
         })
         .check()
-      await host
-        .getByRole('button', { name: 'Empezar partida', exact: true })
-        .evaluate(button => {
-          const submit = button as HTMLButtonElement
-          submit.click()
-          submit.click()
-        })
+      const start = host.getByRole('button', {
+        name: 'Empezar partida',
+        exact: true,
+      })
+      // A scripted click does not wait for everyone to be saved.
+      await expect(start).toBeEnabled()
+      await start.evaluate(button => {
+        const submit = button as HTMLButtonElement
+        submit.click()
+        submit.click()
+      })
       await expect(
         host.getByRole('heading', { name: 'Información de la sala' }),
       ).toBeVisible()
