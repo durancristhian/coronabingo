@@ -75,9 +75,9 @@ test('the file lists every player under the same columns', async () => {
         ],
         row('Host', 'Host'),
         row(''),
-        row('Name', 'Cards', 'Link'),
-        row('Guest', '3 & 4', `${base}/guest`),
-        row('Host', '1 & 2', `${base}/host`),
+        row('Name', 'Cards', '', 'Link'),
+        row('Guest', '3', '4', `${base}/guest`),
+        row('Host', '1', '2', `${base}/host`),
       ],
     },
   })
