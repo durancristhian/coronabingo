@@ -84,6 +84,8 @@ for (const locale of ['es', 'en']) {
     }
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
+    // The person can be removed once saved; denying writes earlier rejects the add.
+    await expect(remove).toBeEnabled()
     try {
       await setRules(denied)
       await remove.click()
