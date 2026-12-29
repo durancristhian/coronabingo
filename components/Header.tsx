@@ -7,7 +7,8 @@ import Select from '~/components/Select'
 import i18n from '~/i18n.json'
 import { getLanguageChangedEventParams } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
-import { englishPaths, localizedPath } from '~/utils/localizedPaths'
+import { englishPaths } from '~/utils/localizedPaths'
+import { publicPath } from '~/utils/publicContent'
 
 const allLanguages = i18n.locales
 
@@ -23,29 +24,37 @@ export default function Header({ selectIcon }: { selectIcon?: ReactNode }) {
   const onLanguageChange = async (nextLanguage: string) => {
     if (nextLanguage === lang) return
 
-    const address = englishPaths[router.pathname]
-      ? // Keeps any query or fragment.
+    const logChange = () =>
+      log(
+        'language_changed',
+        getLanguageChangedEventParams({
+          fromLanguage: lang,
+          pathname: router.pathname,
+          toLanguage: nextLanguage,
+        }),
+      )
+
+    if (englishPaths[router.pathname]) {
+      // Vercel answers client navigations to a rewritten address with the whole
+      // page instead of its data, which leaves the screen empty. Load it instead,
+      // keeping any query or fragment.
+      logChange()
+      window.location.replace(
         router.asPath.replace(
           /^[^?#]*/,
-          localizedPath(router.pathname, nextLanguage),
-        )
-      : router.asPath
+          publicPath(router.pathname, nextLanguage),
+        ),
+      )
+      return
+    }
+
     const didNavigate = await router.replace(
       { pathname: router.pathname, query: router.query },
-      address,
+      router.asPath,
       { locale: nextLanguage },
     )
 
-    if (!didNavigate) return
-
-    log(
-      'language_changed',
-      getLanguageChangedEventParams({
-        fromLanguage: lang,
-        pathname: router.pathname,
-        toLanguage: nextLanguage,
-      }),
-    )
+    if (didNavigate) logChange()
   }
 
   const href = lang === i18n.defaultLocale ? '/' : `/${lang}`

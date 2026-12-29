@@ -93,7 +93,9 @@ The printable kit is the only page whose address changes with the language:
 `/cartones-de-bingo-para-imprimir` and `/en/printable-bingo-cards`.
 [localizedPaths](../utils/localizedPaths.ts) holds the English address, and
 `publicPath`, the language selector and analytics read it from there. The
-rewrite and redirects in `next.config.js` and the Proxy matcher repeat it.
+rewrite and redirects in `next.config.js` and the Proxy matcher repeat it. The
+language selector loads the other address in full: Vercel answers client
+navigations to a rewritten address with HTML instead of its data.
 
 Use `publicPath` for internal navigation in HTML and Markdown so links retain
 the current origin and language on localhost, Preview and Production. Reserve
