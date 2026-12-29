@@ -4,6 +4,7 @@ import React, { FormEvent, useState } from 'react'
 import Button from '~/components/Button'
 import InputText from '~/components/InputText'
 import Message from '~/components/Message'
+import NotAdded from '~/components/NotAdded'
 import PlayerSearch from '~/components/PlayerSearch'
 import { PlusIcon, TrashCanIcon } from '~/components/icons'
 import usePendingOperation from '~/hooks/usePendingOperation'
@@ -16,6 +17,7 @@ interface Props {
   adding: Player[]
   addPlayer: (room: Room, name: string) => Promise<void>
   isFormDisabled: boolean
+  notAdded: string[]
   onPendingChange?: (pending: boolean) => void
   players: Player[]
   room: Room
@@ -26,6 +28,7 @@ export default function Players({
   adding,
   addPlayer,
   isFormDisabled,
+  notAdded,
   onPendingChange,
   players: savedPlayers,
   room,
@@ -34,7 +37,6 @@ export default function Players({
   const { t } = useTranslation()
   const [name, setName] = useState('')
   const [search, setSearch] = useState('')
-  const [notAdded, setNotAdded] = useState<string[]>([])
   const [removeError, setRemoveError] = useState(false)
   const { pending, run } = usePendingOperation()
 
@@ -64,11 +66,9 @@ export default function Players({
 
     // The field stays free, so the next person can be added right away.
     addPlayer(room, newName).catch(() => {
-      setNotAdded(names => [...names, newName])
       setName(current => current || newName)
     })
 
-    setNotAdded(names => names.filter(item => item !== newName))
     setName('')
     // The filter could hide the person who was just added.
     setSearch('')
@@ -78,13 +78,7 @@ export default function Players({
 
   return (
     <div className="mt-8">
-      {!!notAdded.length && (
-        <div role="alert" className="mb-4">
-          <Message type="error">
-            {t('admin:players.add-error', { names: notAdded.join(', ') })}
-          </Message>
-        </div>
-      )}
+      <NotAdded names={notAdded} />
       {removeError && (
         <div role="alert" className="mb-4">
           <Message type="error">{t('admin:players.remove-error')}</Message>

@@ -64,7 +64,7 @@ const startGame = (room: Room, players: Player[], assignments: string[]) =>
     players.forEach((player, index) => {
       transaction.update(
         player.ref,
-        playerApi.prepareForGame(player, assignments[index]),
+        playerApi.prepareForGame(assignments[index]),
       )
     })
   })

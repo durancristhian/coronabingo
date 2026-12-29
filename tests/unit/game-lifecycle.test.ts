@@ -59,7 +59,7 @@ test('starting a game keeps the saved room and gives every player clean cards', 
     timesPlayed: 2,
   }
   const players = [
-    playerFixture('host', { tickets: '5,6', 5: [9, 10], 6: [20] }),
+    playerFixture('host', { tickets: '5,6' }),
     playerFixture('guest'),
   ]
 
@@ -82,13 +82,15 @@ test('starting a game keeps the saved room and gives every player clean cards', 
     },
   })
   // Updates: writing a whole player would restore someone removed meanwhile.
+  // Marks are removed by new card, so they do not depend on what this screen
+  // knows about the previous game.
   expect(writes.slice(1)).toEqual([
     {
       ref: players[0].ref,
       type: 'update',
       data: {
-        5: 'delete-field',
-        6: 'delete-field',
+        1: 'delete-field',
+        2: 'delete-field',
         selectedNumbers: [],
         tickets: '1,2',
       },
@@ -96,7 +98,12 @@ test('starting a game keeps the saved room and gives every player clean cards', 
     {
       ref: players[1].ref,
       type: 'update',
-      data: { selectedNumbers: [], tickets: '3,4' },
+      data: {
+        3: 'delete-field',
+        4: 'delete-field',
+        selectedNumbers: [],
+        tickets: '3,4',
+      },
     },
   ])
 })

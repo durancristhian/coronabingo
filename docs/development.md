@@ -142,7 +142,7 @@ The [subscription lifetime helper](../utils/firestoreSubscription.ts) owns lazy 
 
 The [room model](../models/room.tsx) owns atomic game start and shared per-game reset fields. Starting deals new cards and clears prior card marks; restarting preserves room setup and advances the game number.
 
-Room setup saves each person and choice as it is made. The [setup model](../models/setup.tsx) runs every change, including the start, in a transaction that fails while a game is in progress, so setup never alters a running game and only one device can start it. During a game the page offers only to go back or restart. A player without cards is not in the current game: the room list and spreadsheet leave them out until the next start. The [room](../contexts/Room.tsx) and [players](../contexts/Players.tsx) contexts show changes before Firestore confirms them and undo the rejected ones. Screens own pending feedback, analytics after acknowledgement, and navigation.
+Room setup saves each person and choice as it is made. The [setup model](../models/setup.tsx) runs every change, including the start, in a transaction that fails while a game is in progress, so setup never alters a running game and only one device can start it. During a game the page offers only to go back or restart. A player without cards is not in the current game: the room list and spreadsheet leave them out until the next start. The [room](../contexts/Room.tsx) and [players](../contexts/Players.tsx) contexts show changes before Firestore confirms them, undo the rejected ones, and keep the confirmed ones when an older snapshot arrives late. Screens own pending feedback, analytics after acknowledgement, and navigation.
 
 ## Bingo cage
 

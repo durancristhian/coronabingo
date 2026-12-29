@@ -34,13 +34,19 @@ async function expectDifferentCards(page: Page, people: number) {
 
 test('a reload keeps the people, the host and the options', async ({
   page,
+  playerPage: otherDevice,
 }) => {
   await createRoom(page, 'Sala recargada')
+  await otherDevice.goto(page.url())
   await configureRoom(page)
   await page.getByText('Ocultar los significados de los números').click()
   await saved(page, 2)
-  // The last choice is saved a moment after it shows.
-  await page.waitForTimeout(500)
+  // Choices show before they are saved: another device tells when they are.
+  await expect(
+    otherDevice.getByRole('checkbox', {
+      name: 'Ocultar los significados de los números',
+    }),
+  ).toBeChecked()
   await page.reload()
   await expect(setupRows(page)).toHaveCount(2)
   await expect(hostField(page).locator('option:checked')).toHaveText(
@@ -130,6 +136,13 @@ test('adding someone while another device starts never leaves half a player', as
   // Everyone listed can play, whether Carla arrived in time or not.
   const people = await roomRows(first).count()
   await expectDifferentCards(first, people)
+  // Left out, she either has a notice or is waiting for the next game.
+  await restartFromSetup(second)
+  await expect(
+    second
+      .getByText('No pudimos agregar a: Carla.')
+      .or(setupRows(second).filter({ hasText: 'Carla' })),
+  ).toBeVisible()
 })
 
 test('a game in progress closes the setup and a restart brings players back', async ({

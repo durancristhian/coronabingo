@@ -12,6 +12,7 @@ import { RoomContextData } from '~/interfaces/contexts/Room'
 import { RemoteData, REMOTE_DATA } from '~/interfaces/custom/RemoteData'
 import { Room, RoomBase, SetupChoices } from '~/interfaces/models/Room'
 import { subscribeToFirestore } from '~/utils/firestoreSubscription'
+import { isSettled } from '~/utils/isSettled'
 
 const RoomContext = createContext<RoomContextData>({
   state: { type: REMOTE_DATA.NOT_ASKED },
@@ -29,20 +30,18 @@ const RoomContextProvider = ({ children }: Props) => {
     : undefined
   const activeRoomId = useRef(roomId)
   activeRoomId.current = roomId
-  // Choices show at once and leave this list when Firestore has them.
+  // Choices show at once, and stay until a snapshot has them.
+  const [choicesByRoom, setChoicesByRoom] = useState<
+    Record<string, SetupChoices>
+  >({})
   const unsavedByRoom = useRef(new Map<string, SetupChoices>())
-  const saving = useRef(new Set<string>())
-  const [unsaved, setUnsaved] = useState<Record<string, SetupChoices>>({})
+  const savedAtByRoom = useRef(new Map<string, number>())
+  const writingByRoom = useRef(new Map<string, SetupChoices>())
   const [state, setState] = useState<RemoteData<Error, Room | null>>({
     type: REMOTE_DATA.NOT_ASKED,
   })
 
-  const setUnsavedChoices = (ownerRoomId: string, choices: SetupChoices) => {
-    unsavedByRoom.current.set(ownerRoomId, choices)
-    setUnsaved(previous => ({ ...previous, [ownerRoomId]: choices }))
-  }
-
-  const updateRoom = async (choices: SetupChoices) => {
+  const updateRoom: RoomContextData['updateRoom'] = async (choices, save) => {
     if (
       !roomId ||
       activeRoomId.current !== roomId ||
@@ -51,36 +50,35 @@ const RoomContextProvider = ({ children }: Props) => {
     )
       return
     const room = state.data
-    const pending = () => unsavedByRoom.current.get(roomId) || {}
-    setUnsavedChoices(roomId, { ...pending(), ...choices })
+    const unsaved = () => unsavedByRoom.current.get(roomId) || {}
+    unsavedByRoom.current.set(roomId, { ...unsaved(), ...choices })
+    setChoicesByRoom(previous => ({
+      ...previous,
+      [roomId]: { ...previous[roomId], ...choices },
+    }))
     // One write at a time: two in parallel could end in the older choice.
-    if (saving.current.has(roomId)) return
-    saving.current.add(roomId)
+    if (writingByRoom.current.has(roomId)) return
     try {
-      // Loaded when used, so the homepage does not download Firestore.
-      const { default: setupApi } = await import('~/models/setup')
-      while (Object.keys(pending()).length) {
-        const saved = pending()
-        await setupApi.saveChoices(room, saved)
-        setState(previous =>
-          previous.type === REMOTE_DATA.SUCCESS && previous.data?.id === roomId
-            ? { ...previous, data: { ...previous.data, ...saved } }
-            : previous,
-        )
-        setUnsavedChoices(
+      while (Object.keys(unsaved()).length) {
+        const saved = unsaved()
+        writingByRoom.current.set(roomId, saved)
+        await save(room, saved)
+        savedAtByRoom.current.set(roomId, Date.now())
+        unsavedByRoom.current.set(
           roomId,
           Object.fromEntries(
-            Object.entries(pending()).filter(
+            Object.entries(unsaved()).filter(
               ([key, value]) => saved[key as keyof SetupChoices] !== value,
             ),
           ),
         )
       }
     } catch (error) {
-      setUnsavedChoices(roomId, {})
+      unsavedByRoom.current.delete(roomId)
+      setChoicesByRoom(previous => ({ ...previous, [roomId]: {} }))
       throw error
     } finally {
-      saving.current.delete(roomId)
+      writingByRoom.current.delete(roomId)
     }
   }
 
@@ -109,6 +107,25 @@ const RoomContextProvider = ({ children }: Props) => {
         const room = { ...roomData, id: snapshot.id, ref: snapshot.ref }
 
         setState({ type: REMOTE_DATA.SUCCESS, data: room })
+        if (snapshot.metadata.fromCache) return
+        const unsaved = unsavedByRoom.current.get(roomId) || {}
+        const writing = writingByRoom.current.get(roomId) || {}
+        const isShown = ([key, value]: [string, unknown]) => {
+          const choice = key as keyof SetupChoices
+          // Its write has not begun: a match is only the value before it.
+          if (choice in unsaved && writing[choice] !== value) return true
+          return (
+            roomData[choice] !== value &&
+            (choice in unsaved ||
+              !isSettled(savedAtByRoom.current.get(roomId) || 0))
+          )
+        }
+        setChoicesByRoom(previous => ({
+          ...previous,
+          [roomId]: Object.fromEntries(
+            Object.entries(previous[roomId] || {}).filter(isShown),
+          ),
+        }))
       },
       error => {
         setState({ type: REMOTE_DATA.FAILURE, error })
@@ -120,8 +137,11 @@ const RoomContextProvider = ({ children }: Props) => {
   const visibleState = useMemo(() => {
     if (state.type !== REMOTE_DATA.SUCCESS || !state.data) return state
 
-    return { ...state, data: { ...state.data, ...unsaved[state.data.id] } }
-  }, [state, unsaved])
+    return {
+      ...state,
+      data: { ...state.data, ...choicesByRoom[state.data.id] },
+    }
+  }, [choicesByRoom, state])
 
   return (
     <RoomContext.Provider value={{ state: visibleState, updateRoom }}>

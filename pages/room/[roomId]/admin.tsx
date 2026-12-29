@@ -23,7 +23,7 @@ import useToast from '~/hooks/useToast'
 import { Emojis } from '~/interfaces/custom/Emojis'
 import { SetupChoices } from '~/interfaces/models/Room'
 import roomApi from '~/models/room'
-import { GameInProgressError } from '~/models/setup'
+import setupApi, { GameInProgressError } from '~/models/setup'
 import ticketsMetadata from '~/public/tickets-metadata.json'
 import { getRoomStartedEventParams } from '~/utils/analyticsEvents'
 import { getBaseUrl } from '~/utils/getBaseUrl'
@@ -40,6 +40,7 @@ export default function RoomAdmin() {
     loading: playersLoading,
     adding,
     addPlayer,
+    notAdded,
     players,
     removePlayer,
   } = usePlayers()
@@ -67,6 +68,17 @@ export default function RoomAdmin() {
   const { isActive, incrementInteractions } = useEasterEgg('useRoomExperiments')
 
   useEffect(scrollToTop, [])
+
+  const isAdding = !!adding.length
+
+  useEffect(() => {
+    if (!isAdding) return
+    // The browser asks before leaving: whoever is being saved would be lost.
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', warn)
+
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [isAdding])
 
   const roomId = room?.id
 
@@ -118,7 +130,7 @@ export default function RoomAdmin() {
   if (room.readyToPlay && !inProgress) {
     return (
       <Layout>
-        <GameInProgress room={room} />
+        <GameInProgress notAdded={notAdded} room={room} />
       </Layout>
     )
   }
@@ -127,7 +139,7 @@ export default function RoomAdmin() {
   const host = players.find(player => player.id === room.adminId)
 
   const choose = (choices: SetupChoices) => {
-    updateRoom(choices).catch(error => {
+    updateRoom(choices, setupApi.saveChoices).catch(error => {
       // The screen already explains that a game started.
       if (error instanceof GameInProgressError) return
       createToast('admin:error', 'error')
@@ -237,6 +249,7 @@ export default function RoomAdmin() {
               else playersBusy.current.delete(room.id)
               setPlayersPendingRooms(new Set(playersBusy.current))
             }}
+            notAdded={notAdded}
             players={players}
             room={room}
             removePlayer={removePlayer}

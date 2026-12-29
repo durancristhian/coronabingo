@@ -61,11 +61,12 @@ async function openSetup() {
     </Translation>
   )
   function Setup() {
-    const { adding, addPlayer, players, removePlayer } = usePlayers()
+    const { adding, addPlayer, notAdded, players, removePlayer } = usePlayers()
     return (
       <Players
         adding={adding}
         addPlayer={addPlayer}
+        notAdded={notAdded}
         players={players}
         removePlayer={removePlayer}
         room={room}
@@ -74,6 +75,13 @@ async function openSetup() {
     )
   }
   return {
+    cached: () =>
+      act(() =>
+        next({
+          metadata: { fromCache: true, hasPendingWrites: false },
+          docs: [],
+        }),
+      ),
     commits,
     fail: (error: Error) => act(() => fail(error)),
     hook: () => renderHook(() => usePlayers(), { wrapper }),
@@ -167,6 +175,83 @@ test('people who could not be saved are named and nothing typed is lost', async 
   // Adding one again leaves only the other to fix.
   add('Bruno')
   expect(screen.getByRole('alert')).toHaveTextContent(/: Carla\./)
+})
+
+test('a snapshot older than a confirmed change does not undo it', async () => {
+  const setup = await openSetup()
+  const { result } = setup.hook()
+  const names = () => result.current.players.map(player => player.name)
+  await setup.ready()
+  setup.snapshot('Alice', 'Bruno')
+  await act(async () => {
+    const removal = result.current.removePlayer(room, { id: 'Bruno' } as Player)
+    const addition = result.current.addPlayer(room, 'Carla')
+    setup.commits.forEach(commit => commit.resolve())
+    await Promise.all([removal, addition])
+  })
+  expect(names()).toEqual(['Alice', 'Carla'])
+  setup.snapshot('Alice', 'Bruno')
+  expect(names()).toEqual(['Alice', 'Carla'])
+  expect(result.current.adding).toEqual([])
+  // Losing the connection publishes the cache, which may be older too.
+  setup.cached()
+  expect(names()).toEqual(['Alice', 'Carla'])
+})
+
+test('someone added here and removed elsewhere leaves with a later snapshot', async () => {
+  const setup = await openSetup()
+  const { result } = setup.hook()
+  await setup.ready()
+  setup.snapshot('Alice')
+  await act(async () => {
+    const addition = result.current.addPlayer(room, 'Carla')
+    setup.commits[0].resolve()
+    await addition
+  })
+  expect(result.current.players).toHaveLength(2)
+  const now = Date.now()
+  vi.spyOn(Date, 'now').mockReturnValue(now + 6000)
+  setup.snapshot('Alice')
+  expect(result.current.players).toHaveLength(1)
+})
+
+test('a removal elsewhere counts even when our save is confirmed late', async () => {
+  const setup = await openSetup()
+  const { result } = setup.hook()
+  await setup.ready()
+  setup.snapshot('Alice')
+  let addition: Promise<void> | undefined
+  act(() => {
+    addition = result.current.addPlayer(room, 'Carla')
+  })
+  // The snapshot with her arrives before the confirmation.
+  setup.snapshot('Alice', `new-${newPlayers}`)
+  await act(async () => {
+    setup.commits[0].resolve()
+    await addition
+  })
+  setup.snapshot('Alice')
+  expect(result.current.players.map(player => player.name)).toEqual(['Alice'])
+})
+
+test('someone whose save fails after leaving the form is still named', async () => {
+  const setup = await openSetup()
+  const { result } = setup.hook()
+  await setup.ready()
+  setup.snapshot('Alice')
+  let addition = Promise.resolve()
+  act(() => {
+    addition = result.current.addPlayer(room, 'Bruno')
+  })
+  expect(result.current.adding).toHaveLength(1)
+  await act(async () => {
+    setup.commits[0].reject(new Error('Offline'))
+    await expect(addition).rejects.toThrow('Offline')
+  })
+  expect(result.current.notAdded).toEqual(['Bruno'])
+  // Added from another device meanwhile: nothing left to fix.
+  setup.snapshot('Alice', 'Bruno')
+  expect(result.current.notAdded).toEqual([])
 })
 
 test('blank and repeated names cannot be added', async () => {

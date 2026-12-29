@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { RoomContextProvider } from '~/contexts/Room'
 import useRoom from '~/hooks/useRoom'
+import setupApi from '~/models/setup'
 import { database } from './database'
 import { routerFixture, Translation } from './fixtures'
 
@@ -94,12 +95,21 @@ test('setup choices show at once, are saved in order and end in the last one', a
   room.snapshot(roomSnapshot())
   let first = Promise.resolve()
   act(() => {
-    first = room.result.current.updateRoom({ bingoSpinner: false })
+    first = room.result.current.updateRoom(
+      { bingoSpinner: false },
+      setupApi.saveChoices,
+    )
   })
   await waitFor(() => expect(commits).toHaveLength(1))
   act(() => {
-    void room.result.current.updateRoom({ adminId: 'new-host' })
-    void room.result.current.updateRoom({ bingoSpinner: true })
+    void room.result.current.updateRoom(
+      { adminId: 'new-host' },
+      setupApi.saveChoices,
+    )
+    void room.result.current.updateRoom(
+      { bingoSpinner: true },
+      setupApi.saveChoices,
+    )
   })
   // An unrelated update from another device does not undo what is on screen.
   room.snapshot(roomSnapshot({ name: 'Renamed' }))
@@ -118,6 +128,13 @@ test('setup choices show at once, are saved in order and end in the last one', a
     { bingoSpinner: false },
     { adminId: 'new-host', bingoSpinner: true },
   ])
+  // A snapshot from before the last change does not undo it either.
+  room.snapshot(roomSnapshot({ bingoSpinner: false }))
+  expect(room.result.current.room).toMatchObject({
+    adminId: 'new-host',
+    bingoSpinner: true,
+  })
+  room.snapshot(roomSnapshot({ adminId: 'new-host' }))
   // Once saved, other devices decide again.
   room.snapshot(roomSnapshot({ adminId: 'another-host' }))
   expect(room.result.current.room?.adminId).toBe('another-host')
@@ -132,11 +149,19 @@ test('a rejected setup choice returns to the saved one and can be retried', asyn
   room.snapshot(roomSnapshot())
   await act(async () => {
     await expect(
-      room.result.current.updateRoom({ bingoSpinner: false }),
+      room.result.current.updateRoom(
+        { bingoSpinner: false },
+        setupApi.saveChoices,
+      ),
     ).rejects.toThrow('Offline')
   })
   expect(room.result.current.room?.bingoSpinner).toBe(true)
-  await act(() => room.result.current.updateRoom({ bingoSpinner: false }))
+  await act(() =>
+    room.result.current.updateRoom(
+      { bingoSpinner: false },
+      setupApi.saveChoices,
+    ),
+  )
   expect(room.result.current.room?.bingoSpinner).toBe(false)
 })
 
@@ -167,4 +192,31 @@ test('a queued sound write is not exposed as a committed room command', async ()
     data: () => ({ ...base, soundToPlay: 'queued.mp3' }),
   })
   expect(room.result.current.room?.soundToPlay).toBe('queued.mp3')
+})
+
+test('a choice from another device wins even when ours is confirmed late', async () => {
+  let confirm!: () => void
+  database.runTransaction.mockImplementation(
+    () =>
+      new Promise<void>(resolve => {
+        confirm = resolve
+      }),
+  )
+  const room = subscribeRoom()
+  await room.ready()
+  room.snapshot(roomSnapshot())
+  let saving = Promise.resolve()
+  act(() => {
+    saving = room.result.current.updateRoom(
+      { adminId: 'new-host' },
+      setupApi.saveChoices,
+    )
+  })
+  room.snapshot(roomSnapshot({ adminId: 'new-host' }))
+  await act(async () => {
+    confirm()
+    await saving
+  })
+  room.snapshot(roomSnapshot({ adminId: 'another-host' }))
+  expect(room.result.current.room?.adminId).toBe('another-host')
 })

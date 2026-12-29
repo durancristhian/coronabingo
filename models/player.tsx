@@ -23,12 +23,10 @@ const excludeExtraFields = (player: Player): PlayerBase => {
   return playerValues
 }
 
-/** New cards, and no marks: those live in one field for each previous card. */
-const prepareForGame = (player: Player, tickets: string) => ({
+/** Marks live in one field per card, so a card dealt again must lose them. */
+const prepareForGame = (tickets: string) => ({
   ...Object.fromEntries(
-    Object.keys(player)
-      .filter(key => !Number.isNaN(Number(key)))
-      .map(ticketId => [ticketId, FieldValue.delete()]),
+    tickets.split(',').map(ticketId => [ticketId, FieldValue.delete()]),
   ),
   selectedNumbers: [],
   tickets,
