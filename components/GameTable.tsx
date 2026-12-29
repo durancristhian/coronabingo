@@ -105,7 +105,7 @@ export default function GameTable({ isAdmin, player, room }: Props) {
       </div>
       {streamerView ? null : (
         <div className="cb-game-cards">
-          <Tickets player={player} />
+          <Tickets player={player} version={room.ticketsVersion} />
         </div>
       )}
       <div className="cb-game-controls">

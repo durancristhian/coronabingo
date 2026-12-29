@@ -66,7 +66,6 @@
         "next": "16.3.6",
         "next-translate": "3.0.0",
         "next-translate-plugin": "3.0.0",
-        "pdf-parse": "^1.1.1",
         "postcss-import": "^12.0.1",
         "prettier": "^1.19.1",
         "promise-polyfill": "8.1.3",
