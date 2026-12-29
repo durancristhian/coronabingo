@@ -76,10 +76,14 @@ export default function RoomPlayer() {
     )
   }
 
-  if (!room.readyToPlay) {
+  // Without cards, someone joined too late for this game.
+  if (!room.readyToPlay || !player.tickets) {
     return (
       <Layout>
-        <Loading message={t('playerId:room-not-ready')} />
+        <Loading
+          message={t('playerId:room-not-ready')}
+          detail={t('playerId:room-not-ready-cards')}
+        />
       </Layout>
     )
   }

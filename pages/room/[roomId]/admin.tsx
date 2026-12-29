@@ -6,6 +6,7 @@ import Button from '~/components/Button'
 import Checkbox from '~/components/Checkbox'
 import Copy from '~/components/Copy'
 import Error from '~/components/Error'
+import GameInProgress from '~/components/GameInProgress'
 import Heading from '~/components/Heading'
 import InputText from '~/components/InputText'
 import Layout from '~/components/Layout'
@@ -17,16 +18,19 @@ import Select from '~/components/Select'
 import { PlayIcon } from '~/components/icons'
 import useEasterEgg from '~/hooks/useEasterEgg'
 import usePlayers from '~/hooks/usePlayers'
-import useRandomTickets from '~/hooks/useRandomTickets'
 import useRoom from '~/hooks/useRoom'
 import useToast from '~/hooks/useToast'
 import { Emojis } from '~/interfaces/custom/Emojis'
+import { SetupChoices } from '~/interfaces/models/Room'
 import roomApi from '~/models/room'
+import { GameInProgressError } from '~/models/setup'
+import ticketsMetadata from '~/public/tickets-metadata.json'
 import { getRoomStartedEventParams } from '~/utils/analyticsEvents'
 import { getBaseUrl } from '~/utils/getBaseUrl'
 import { isRoomOld } from '~/utils/isRoomOld'
 import { rememberPreparedRoom } from '~/utils/preparedRooms'
 import { scrollToTop } from '~/utils/scrollToTop'
+import { shuffleTickets } from '~/utils/shuffleTickets'
 import { logEvent as log } from '~/utils/gtag'
 
 export default function RoomAdmin() {
@@ -34,12 +38,12 @@ export default function RoomAdmin() {
   const {
     error: playersError,
     loading: playersLoading,
+    adding,
+    addPlayer,
     players,
-    setPlayers,
     removePlayer,
   } = usePlayers()
   const { error: roomError, loading: roomLoading, room, updateRoom } = useRoom()
-  const randomTickets = useRandomTickets()
   const router = useRouter()
   const activeRoomId = useRef<string | undefined>(undefined)
   activeRoomId.current = router.query.roomId?.toString()
@@ -110,6 +114,26 @@ export default function RoomAdmin() {
     )
   }
 
+  // This screen's own start keeps the form until it leaves for the room.
+  if (room.readyToPlay && !inProgress) {
+    return (
+      <Layout>
+        <GameInProgress room={room} />
+      </Layout>
+    )
+  }
+
+  // Another device may have removed whoever was chosen.
+  const host = players.find(player => player.id === room.adminId)
+
+  const choose = (choices: SetupChoices) => {
+    updateRoom(choices).catch(error => {
+      // The screen already explains that a game started.
+      if (error instanceof GameInProgressError) return
+      createToast('admin:error', 'error')
+    })
+  }
+
   const submitRoom = async () => {
     if (
       activeRoomId.current !== room.id ||
@@ -129,7 +153,7 @@ export default function RoomAdmin() {
     const toastId = createToast('admin:saving', 'information')
 
     try {
-      await roomApi.startGame(room, players, randomTickets)
+      await roomApi.startGame(room, players, shuffleTickets())
 
       if (!ownsCompletion()) {
         dismissToast(toastId)
@@ -150,9 +174,10 @@ export default function RoomAdmin() {
 
       updateToast('admin:success', 'success', toastId, 2000)
 
-      Router.push('/room/[roomId]', `/room/${room.id}`)
+      await Router.push('/room/[roomId]', `/room/${room.id}`)
     } catch (e) {
-      if (!ownsCompletion()) {
+      // Another device started first: this screen changes on its own.
+      if (!ownsCompletion() || e instanceof GameInProgressError) {
         dismissToast(toastId)
         return
       }
@@ -203,6 +228,8 @@ export default function RoomAdmin() {
           />
           <Copy content={`${getBaseUrl()}/room/${room.id}`} />
           <Players
+            adding={adding}
+            addPlayer={addPlayer}
             key={room.id}
             isFormDisabled={inProgress || playersPending}
             onPendingChange={pending => {
@@ -212,9 +239,7 @@ export default function RoomAdmin() {
             }}
             players={players}
             room={room}
-            setPlayers={setPlayers}
             removePlayer={removePlayer}
-            updateRoom={updateRoom}
           />
           <div className="mt-4">
             <Select
@@ -222,9 +247,9 @@ export default function RoomAdmin() {
               hint={t('admin:players.field-admin-hint')}
               id="adminId"
               label={t('admin:players.field-admin')}
-              onChange={value => updateRoom({ adminId: value })}
+              onChange={value => choose({ adminId: value })}
               options={players}
-              value={room.adminId}
+              value={host?.id || ''}
             />
           </div>
           <div className="mt-4">
@@ -233,7 +258,7 @@ export default function RoomAdmin() {
               id="bingo-spinner"
               label={t('admin:field-bingo-spinner')}
               onChange={value => {
-                updateRoom({ bingoSpinner: value })
+                choose({ bingoSpinner: value })
               }}
               value={room.bingoSpinner}
               disabled={inProgress || playersPending}
@@ -245,7 +270,7 @@ export default function RoomAdmin() {
               id="hide-numbers-meaning"
               label={t('admin:field-hide-dreams')}
               onChange={value => {
-                updateRoom({ hideNumbersMeaning: value })
+                choose({ hideNumbersMeaning: value })
               }}
               value={room.hideNumbersMeaning}
               disabled={inProgress || playersPending}
@@ -259,7 +284,7 @@ export default function RoomAdmin() {
                   id="activate-admin-code"
                   label={t('admin:field-admin-code')}
                   onChange={value => {
-                    updateRoom({ activateAdminCode: value })
+                    choose({ activateAdminCode: value })
                   }}
                   value={room.activateAdminCode}
                   disabled={inProgress || playersPending}
@@ -293,8 +318,10 @@ export default function RoomAdmin() {
               id="configure-room"
               className="w-full"
               disabled={
-                !room.adminId ||
+                !host ||
                 players.length < 2 ||
+                players.length > ticketsMetadata.maxPlayers ||
+                !!adding.length ||
                 inProgress ||
                 playersPending
               }

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { ReactNode } from 'react'
 import {
   act,
   fireEvent,
@@ -13,127 +13,24 @@ import Players from '~/components/Players'
 import { PlayersContextProvider } from '~/contexts/Players'
 import usePlayers from '~/hooks/usePlayers'
 import { Player } from '~/interfaces/models/Player'
+import { Room } from '~/interfaces/models/Room'
 import { roomFixture, routerFixture, Translation } from './fixtures'
 import { database } from './database'
 
-test('a denied player deletion keeps the player and offers a retry', async () => {
-  let snapshot!: (value: unknown) => void
-  let rejectDelete!: (error: Error) => void
-  const remove = vi
-    .fn()
-    .mockImplementationOnce(
-      () =>
-        new Promise<void>((_, reject) => {
-          rejectDelete = reject
-        }),
-    )
-    .mockResolvedValue(undefined)
-  const player = ({
-    id: 'host',
-    name: 'Alice',
-    tickets: '1,2',
-    ref: { delete: remove },
-  } as unknown) as Player
-  database.doc.mockReturnValue({
-    collection: () => ({
-      onSnapshot: (_options: unknown, next: typeof snapshot) => {
-        snapshot = next
-        return vi.fn()
-      },
-    }),
-  })
-  const updateRoom = vi.fn()
-  function Setup() {
-    const { players, setPlayers, removePlayer } = usePlayers()
-    return (
-      <Players
-        players={players}
-        setPlayers={setPlayers}
-        removePlayer={removePlayer}
-        room={roomFixture({ adminId: 'host' })}
-        updateRoom={updateRoom}
-        isFormDisabled={false}
-      />
-    )
-  }
-  render(
-    <Translation
-      router={routerFixture({
-        pathname: '/room/[roomId]/admin',
-        query: { roomId: 'a' },
-      })}
-    >
-      <PlayersContextProvider>
-        <Setup />
-      </PlayersContextProvider>
-    </Translation>,
-  )
-  await waitFor(() => expect(snapshot).toBeDefined())
-  act(() =>
-    snapshot({
-      metadata: { hasPendingWrites: false },
-      docs: [
-        {
-          exists: true,
-          id: player.id,
-          ref: player.ref,
-          data: () => ({ name: 'Alice', tickets: '1,2' }),
-        },
-      ],
-    }),
-  )
-  const aliceRemove = () => {
-    const row = screen.getByText('Alice').closest<HTMLElement>('.cb-player-row')
-    if (!row) throw new Error('Alice row is missing')
-    return within(row).getByRole('button', { name: 'Remove player' })
-  }
-  fireEvent.click(aliceRemove())
-  expect(screen.getByText('Alice')).toBeVisible()
-  // Firestore publishes a local deletion before the server accepts it.
-  act(() => snapshot({ metadata: { hasPendingWrites: true }, docs: [] }))
-  expect(screen.getByText('Alice')).toBeVisible()
-  // A deleted document may be absent from the query's mutated-key set.
-  act(() =>
-    snapshot({
-      metadata: { hasPendingWrites: false },
-      docs: [
-        {
-          exists: true,
-          id: 'other',
-          ref: {},
-          data: () => ({ name: 'Charlie', tickets: '3,4' }),
-        },
-      ],
-    }),
-  )
-  expect(screen.getByText('Alice')).toBeVisible()
-  expect(screen.getByText('Charlie')).toBeVisible()
-  await act(async () => {
-    rejectDelete(new Error('Permission denied'))
-  })
-  expect(screen.getByRole('alert')).toHaveTextContent(/couldn't remove/i)
-  expect(updateRoom).not.toHaveBeenCalled()
-  expect(aliceRemove()).toBeEnabled()
-  fireEvent.click(aliceRemove())
-  await waitFor(() =>
-    expect(screen.queryByText('Alice')).not.toBeInTheDocument(),
-  )
-  expect(screen.getByText('Charlie')).toBeVisible()
+let newPlayers = 0
+const room = roomFixture({
+  adminId: 'host',
+  id: 'a',
+  ref: ({
+    collection: () => ({ doc: () => ({ id: `new-${++newPlayers}` }) }),
+  } as unknown) as Room['ref'],
 })
 
-test('settling a removal preserves a failed roster subscription until a valid snapshot', async () => {
+/** Room setup with a controlled list and one controlled commit per change. */
+async function openSetup() {
   let next!: (value: unknown) => void
   let fail!: (error: Error) => void
-  let finish!: () => void
-  const deletion = new Promise<void>(resolve => {
-    finish = resolve
-  })
-  const player = ({
-    id: 'host',
-    name: 'Alice',
-    tickets: '1,2',
-    ref: { delete: () => deletion },
-  } as unknown) as Player
+  const commits: { reject: (error: Error) => void; resolve: () => void }[] = []
   database.doc.mockReturnValue({
     collection: () => ({
       onSnapshot: (
@@ -147,7 +44,13 @@ test('settling a removal preserves a failed roster subscription until a valid sn
       },
     }),
   })
-  const wrapper = ({ children }: { children: React.ReactNode }) => (
+  database.runTransaction.mockImplementation(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        commits.push({ reject, resolve })
+      }),
+  )
+  const wrapper = ({ children }: { children: ReactNode }) => (
     <Translation
       router={routerFixture({
         pathname: '/room/[roomId]/admin',
@@ -157,34 +60,146 @@ test('settling a removal preserves a failed roster subscription until a valid sn
       <PlayersContextProvider>{children}</PlayersContextProvider>
     </Translation>
   )
-  const { result } = renderHook(() => usePlayers(), { wrapper })
-  await waitFor(() => expect(next).toBeDefined())
-  act(() =>
-    next({
-      metadata: { hasPendingWrites: false },
-      docs: [
-        {
-          exists: true,
-          id: player.id,
-          ref: player.ref,
-          data: () => ({ name: 'Alice', tickets: '1,2' }),
-        },
-      ],
-    }),
+  function Setup() {
+    const { adding, addPlayer, players, removePlayer } = usePlayers()
+    return (
+      <Players
+        adding={adding}
+        addPlayer={addPlayer}
+        players={players}
+        removePlayer={removePlayer}
+        room={room}
+        isFormDisabled={false}
+      />
+    )
+  }
+  return {
+    commits,
+    fail: (error: Error) => act(() => fail(error)),
+    hook: () => renderHook(() => usePlayers(), { wrapper }),
+    ready: () => waitFor(() => expect(next).toBeDefined()),
+    show: () => render(<Setup />, { wrapper }),
+    snapshot: (...names: string[]) =>
+      act(() =>
+        next({
+          metadata: { hasPendingWrites: false },
+          docs: names.map(name => ({
+            exists: true,
+            id: name,
+            ref: {},
+            data: () => ({ name, tickets: '1,2' }),
+          })),
+        }),
+      ),
+  }
+}
+
+const row = (name: string) => {
+  const element = screen.getByText(name).closest<HTMLElement>('.cb-player-row')
+  if (!element) throw new Error(`${name} row is missing`)
+  return within(element)
+}
+const removeButton = (name: string) =>
+  row(name).getByRole('button', { name: 'Remove player' })
+const nameField = () => screen.getByRole('textbox', { name: 'Name *' })
+const add = (name: string) => {
+  fireEvent.change(nameField(), { target: { value: name } })
+  fireEvent.click(screen.getByRole('button', { name: 'Add player' }))
+}
+
+test('a denied player deletion keeps the player and offers a retry', async () => {
+  const setup = await openSetup()
+  setup.show()
+  await setup.ready()
+  setup.snapshot('Alice')
+  fireEvent.click(removeButton('Alice'))
+  await waitFor(() => expect(setup.commits).toHaveLength(1))
+  // Changes from other devices arrive while the deletion is on its way.
+  setup.snapshot('Alice', 'Charlie')
+  expect(screen.getByText('Alice')).toBeVisible()
+  await act(async () => {
+    setup.commits[0].reject(new Error('Permission denied'))
+  })
+  expect(screen.getByRole('alert')).toHaveTextContent(/couldn't remove/i)
+  expect(removeButton('Alice')).toBeEnabled()
+  fireEvent.click(removeButton('Alice'))
+  await waitFor(() => expect(setup.commits).toHaveLength(2))
+  await act(async () => setup.commits[1].resolve())
+  expect(screen.queryByText('Alice')).not.toBeInTheDocument()
+  expect(screen.getByText('Charlie')).toBeVisible()
+})
+
+test('several people can be added while the first is still being saved', async () => {
+  const setup = await openSetup()
+  setup.show()
+  await setup.ready()
+  setup.snapshot('Alice')
+  add('  Bruno ')
+  await waitFor(() => expect(screen.getByText('Bruno')).toBeInTheDocument())
+  expect(nameField()).toBeEnabled()
+  add('Carla')
+  await waitFor(() => expect(setup.commits).toHaveLength(2))
+  expect(row('Bruno').getByText('Saving...')).toBeInTheDocument()
+  expect(removeButton('Bruno')).toBeDisabled()
+  await act(async () => setup.commits.forEach(commit => commit.resolve()))
+  for (const name of ['Alice', 'Bruno', 'Carla']) {
+    expect(screen.getAllByText(name)).toHaveLength(1)
+    expect(removeButton(name)).toBeEnabled()
+  }
+  expect(screen.queryByText('Saving...')).not.toBeInTheDocument()
+})
+
+test('people who could not be saved are named and nothing typed is lost', async () => {
+  const setup = await openSetup()
+  setup.show()
+  await setup.ready()
+  setup.snapshot('Alice')
+  add('Bruno')
+  add('Carla')
+  await waitFor(() => expect(setup.commits).toHaveLength(2))
+  fireEvent.change(nameField(), { target: { value: 'Di' } })
+  await act(async () =>
+    setup.commits.forEach(commit => commit.reject(new Error('Offline'))),
   )
+  expect(screen.getByRole('alert')).toHaveTextContent('Bruno, Carla')
+  expect(nameField()).toHaveValue('Di')
+  expect(document.querySelectorAll('.cb-player-row')).toHaveLength(1)
+  // Adding one again leaves only the other to fix.
+  add('Bruno')
+  expect(screen.getByRole('alert')).toHaveTextContent(/: Carla\./)
+})
+
+test('blank and repeated names cannot be added', async () => {
+  const setup = await openSetup()
+  setup.show()
+  await setup.ready()
+  setup.snapshot('Alice')
+  const button = screen.getByRole('button', { name: 'Add player' })
+  for (const value of ['   ', ' Alice ']) {
+    fireEvent.change(nameField(), { target: { value } })
+    expect(button).toBeDisabled()
+  }
+})
+
+test('settling a removal preserves a failed roster subscription until a valid snapshot', async () => {
+  const setup = await openSetup()
+  const { result } = setup.hook()
+  await setup.ready()
+  setup.snapshot('Alice')
   let removal = Promise.resolve()
   act(() => {
-    removal = result.current.removePlayer(player)
+    removal = result.current.removePlayer(room, { id: 'Alice' } as Player)
   })
+  await waitFor(() => expect(setup.commits).toHaveLength(1))
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
-  act(() => fail(new Error('Listener permission denied')))
+  setup.fail(new Error('Listener permission denied'))
   expect(result.current.error).toBe(true)
   await act(async () => {
-    finish()
+    setup.commits[0].resolve()
     await removal
   })
   expect(result.current.error).toBe(true)
-  act(() => next({ metadata: { hasPendingWrites: false }, docs: [] }))
+  setup.snapshot()
   expect(result.current.error).toBe(false)
   expect(result.current.players).toEqual([])
 })

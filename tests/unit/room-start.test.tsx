@@ -5,24 +5,17 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import RoomAdmin from '~/pages/room/[roomId]/admin'
 import { RoomContextProvider } from '~/contexts/Room'
 import { PlayersContextProvider } from '~/contexts/Players'
+import { Room } from '~/interfaces/models/Room'
+import { GameInProgressError } from '~/models/setup'
 import { database } from './database'
 import { roomFixture, routerFixture, Translation } from './fixtures'
 
 const boundary = vi.hoisted(() => ({
-  batch: vi.fn(),
   createToast: vi.fn(),
   updateToast: vi.fn(),
   dismissToast: vi.fn(),
 }))
 vi.mock('~/hooks/useToast', () => ({ default: () => boundary }))
-vi.mock('~/utils/firebase', async () => {
-  const { database } = await import('./database')
-  return {
-    roomsRef: { doc: database.doc },
-    createBatch: boundary.batch,
-    Timestamp: { now: () => ({ toDate: () => new Date() }) },
-  }
-})
 
 function deferred() {
   let resolve!: () => void
@@ -36,7 +29,6 @@ function deferred() {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  boundary.batch.mockReset()
   vi.stubGlobal('scroll', vi.fn())
   boundary.createToast.mockImplementation(
     () => boundary.createToast.mock.calls.length,
@@ -100,22 +92,29 @@ async function setup(language: 'en' | 'es' = 'en') {
     await screen.findByText(`host ${id}`, { selector: 'p' })
   }
   await navigate('a')
+  const changeRoom = (id: string, changes: Partial<Room>) =>
+    act(() =>
+      listeners.get(id)?.({
+        exists: true,
+        id,
+        ref: { id },
+        metadata: { hasPendingWrites: false },
+        data: () =>
+          roomFixture({ id, adminId: `host-${id}`, code: 'code', ...changes }),
+      }),
+    )
   const start = () =>
     screen.getByRole('button', {
       name: language === 'en' ? 'Start game' : 'Empezar partida',
     })
-  return { navigate, start, unmount: view.unmount }
+  return { changeRoom, navigate, start, unmount: view.unmount }
 }
 
 function queueCommit() {
   const pending = deferred()
-  const batch = {
-    update: vi.fn(),
-    set: vi.fn(),
-    commit: vi.fn(() => pending.promise),
-  }
-  boundary.batch.mockReturnValueOnce(batch)
-  return { ...pending, batch }
+  const commit = vi.fn(() => pending.promise)
+  database.runTransaction.mockImplementationOnce(commit)
+  return { ...pending, commit }
 }
 
 for (const outcome of ['resolve', 'reject'] as const) {
@@ -123,7 +122,7 @@ for (const outcome of ['resolve', 'reject'] as const) {
     const a = queueCommit()
     const view = await setup()
     fireEvent.click(view.start())
-    expect(a.batch.commit).toHaveBeenCalledTimes(1)
+    expect(a.commit).toHaveBeenCalledTimes(1)
     await view.navigate('b')
     await act(async () => {
       if (outcome === 'resolve') a.resolve()
@@ -142,11 +141,11 @@ for (const outcome of ['resolve', 'reject'] as const) {
       fireEvent.click(view.start())
       fireEvent.click(view.start())
     })
-    expect(a.batch.commit).toHaveBeenCalledTimes(1)
+    expect(a.commit).toHaveBeenCalledTimes(1)
     await view.navigate('b')
     expect(view.start()).toBeEnabled()
     fireEvent.click(view.start())
-    expect(b.batch.commit).toHaveBeenCalledTimes(1)
+    expect(b.commit).toHaveBeenCalledTimes(1)
     await act(async () => {
       if (outcome === 'resolve') a.resolve()
       else a.reject(new Error('A failed'))
@@ -195,7 +194,7 @@ for (const language of ['en', 'es'] as const) {
     await view.navigate('a')
     expect(view.start()).toBeDisabled()
     fireEvent.click(view.start())
-    expect(a.batch.commit).toHaveBeenCalledTimes(1)
+    expect(a.commit).toHaveBeenCalledTimes(1)
     await act(async () => a.reject(new Error('Try again')))
     expect(view.start()).toBeEnabled()
     expect(boundary.updateToast).toHaveBeenCalledWith('admin:error', 'error', 1)
@@ -205,8 +204,65 @@ for (const language of ['en', 'es'] as const) {
       '/room/[roomId]',
       '/room/a',
     )
-    expect(retry.batch.update.mock.calls[0][0]).toEqual({ id: 'a' })
-    expect(retry.batch.set).toHaveBeenCalledTimes(2)
+    expect(retry.commit).toHaveBeenCalledTimes(1)
     expect(view.start()).toBeEnabled()
   })
 }
+
+test('setup closes while a game is in progress and reopens after the restart', async () => {
+  const view = await setup()
+  view.changeRoom('a', { readyToPlay: true })
+  expect(
+    screen.getByRole('heading', { name: 'A game is in progress' }),
+  ).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Start game' })).toBeNull()
+  expect(screen.queryByRole('textbox', { name: 'Name *' })).toBeNull()
+  view.changeRoom('a', { readyToPlay: false, timesPlayed: 2 })
+  expect(view.start()).toBeEnabled()
+})
+
+test('its own start never shows the closed setup on the way to the room', async () => {
+  const a = queueCommit()
+  const arrive = deferred()
+  vi.mocked(Router.push).mockReturnValueOnce(arrive.promise.then(() => true))
+  const view = await setup()
+  fireEvent.click(view.start())
+  view.changeRoom('a', { readyToPlay: true })
+  await act(async () => a.resolve())
+  expect(Router.push).toHaveBeenCalledTimes(1)
+  expect(view.start()).toBeDisabled()
+  await act(async () => arrive.resolve())
+})
+
+test('losing to another device that started first is not an error', async () => {
+  const a = queueCommit()
+  const view = await setup()
+  fireEvent.click(view.start())
+  view.changeRoom('a', { readyToPlay: true })
+  await act(async () => a.reject(new GameInProgressError()))
+  expect(boundary.updateToast).not.toHaveBeenCalled()
+  expect(boundary.dismissToast).toHaveBeenCalledWith(1)
+  expect(Router.push).not.toHaveBeenCalled()
+  expect(
+    screen.getByRole('heading', { name: 'A game is in progress' }),
+  ).toBeVisible()
+})
+
+test('a host removed from another device has to be chosen again', async () => {
+  const view = await setup()
+  view.changeRoom('a', { adminId: 'someone-removed' })
+  expect(screen.getByRole('combobox', { name: 'Host' })).toHaveValue('')
+  expect(view.start()).toBeDisabled()
+})
+
+test('a choice that cannot be saved is undone and says so', async () => {
+  const a = queueCommit()
+  await setup()
+  const spinner = () =>
+    screen.getByRole('checkbox', { name: 'Use online bingo caller' })
+  fireEvent.click(spinner())
+  expect(spinner()).not.toBeChecked()
+  await act(async () => a.reject(new Error('Offline')))
+  expect(spinner()).toBeChecked()
+  expect(boundary.createToast).toHaveBeenCalledWith('admin:error', 'error')
+})

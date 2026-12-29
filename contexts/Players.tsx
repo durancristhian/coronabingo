@@ -1,23 +1,19 @@
 import firebase from 'firebase/compat/app'
 import { useRouter } from 'next/router'
-import React, {
-  createContext,
-  ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import React, { createContext, ReactNode, useEffect, useState } from 'react'
 import { PlayersContextData } from '~/interfaces/contexts/Players'
 import { RemoteData, REMOTE_DATA } from '~/interfaces/custom/RemoteData'
 import { Player, PlayerBase } from '~/interfaces/models/Player'
+import { Room } from '~/interfaces/models/Room'
 import { subscribeToFirestore } from '~/utils/firestoreSubscription'
 
 const playerListRoutes = ['/room/[roomId]', '/room/[roomId]/admin']
 
 const PlayersContext = createContext<PlayersContextData>({
-  state: { type: REMOTE_DATA.NOT_ASKED },
-  setPlayers: () => void 0,
+  adding: [],
+  addPlayer: async () => undefined,
   removePlayer: async () => undefined,
+  state: { type: REMOTE_DATA.NOT_ASKED },
 })
 
 interface Props {
@@ -29,121 +25,70 @@ interface ScopedPlayersState {
   state: RemoteData<Error, Player[]>
 }
 
-const haveSamePlayerIds = (first: Player[], second: Player[]) => {
-  if (first.length !== second.length) {
-    return false
-  }
+const byName = (a: Player, b: Player) => a.name.localeCompare(b.name)
 
-  const secondIds = new Set(second.map(player => player.id))
-
-  return first.every(player => secondIds.has(player.id))
+// Loaded when used, so the homepage does not download Firestore.
+const loadModels = async () => {
+  const [player, setup] = await Promise.all([
+    import('~/models/player'),
+    import('~/models/setup'),
+  ])
+  return { playerApi: player.default, setupApi: setup.default }
 }
 
 const PlayersContextProvider = ({ children }: Props) => {
   const router = useRouter()
   const roomId = router.query.roomId?.toString()
   const shouldListenToPlayers = playerListRoutes.includes(router.pathname)
-  const activeScope = useRef({ roomId, shouldListenToPlayers })
-  activeScope.current = { roomId, shouldListenToPlayers }
-  const serverPlayersByRoom = useRef(new Map<string, Player[]>())
-  const removalsByRoom = useRef(new Map<string, Map<string, Player>>())
-  const draftsByRoom = useRef(new Map<string, Player[]>())
+  const [additions, setAdditions] = useState<Record<string, Player[]>>({})
   const [scopedState, setScopedState] = useState<ScopedPlayersState>({
     state: { type: REMOTE_DATA.NOT_ASKED },
   })
 
-  const publishPlayers = (ownerRoomId: string, fromSnapshot = false) => {
-    if (
-      activeScope.current.roomId !== ownerRoomId ||
-      !activeScope.current.shouldListenToPlayers
+  // Firestore confirms a change before its snapshot arrives: apply it now, and
+  // the next snapshot replaces the list anyway.
+  const changeSavedPlayers = (
+    ownerRoomId: string,
+    change: (players: Player[]) => Player[],
+  ) =>
+    setScopedState(previous =>
+      previous.roomId === ownerRoomId &&
+      previous.state.type === REMOTE_DATA.SUCCESS
+        ? {
+            ...previous,
+            state: { ...previous.state, data: change(previous.state.data) },
+          }
+        : previous,
     )
-      return
-    const base =
-      draftsByRoom.current.get(ownerRoomId) ||
-      serverPlayersByRoom.current.get(ownerRoomId) ||
-      []
-    const pending = removalsByRoom.current.get(ownerRoomId)
-    const players = [...base]
-    pending?.forEach(player => {
-      if (!players.some(item => item.id === player.id)) players.push(player)
-    })
-    setScopedState(previous => {
-      if (
-        !fromSnapshot &&
-        previous.roomId === ownerRoomId &&
-        previous.state.type === REMOTE_DATA.FAILURE
-      )
-        return previous
-      return {
-        roomId: ownerRoomId,
-        state: {
-          type: REMOTE_DATA.SUCCESS,
-          data: players.sort((a, b) => a.name.localeCompare(b.name)),
-        },
-      }
-    })
-  }
 
-  const removePlayer = async (player: Player) => {
-    if (
-      !roomId ||
-      activeScope.current.roomId !== roomId ||
-      !activeScope.current.shouldListenToPlayers
-    )
-      return
-    const pending =
-      removalsByRoom.current.get(roomId) || new Map<string, Player>()
-    pending.set(player.id, player)
-    removalsByRoom.current.set(roomId, pending)
+  const addPlayer = async (room: Room, name: string) => {
+    const { playerApi, setupApi } = await loadModels()
+    const player = playerApi.createPlayer(room, name)
+    const isOther = (item: Player) => item.id !== player.id
+
+    setAdditions(previous => ({
+      ...previous,
+      [room.id]: [...(previous[room.id] || []), player],
+    }))
     try {
-      await player.ref.delete()
-      const draft = draftsByRoom.current.get(roomId)
-      if (draft)
-        draftsByRoom.current.set(
-          roomId,
-          draft.filter(item => item.id !== player.id),
-        )
-      serverPlayersByRoom.current.set(
-        roomId,
-        (serverPlayersByRoom.current.get(roomId) || []).filter(
-          item => item.id !== player.id,
-        ),
+      await setupApi.addPlayer(room, player)
+      changeSavedPlayers(room.id, players =>
+        [...players.filter(isOther), player].sort(byName),
       )
-    } catch (error) {
-      // Rollback notifications can follow rejection; restore visibility now.
-      const server = serverPlayersByRoom.current.get(roomId) || []
-      if (!server.some(item => item.id === player.id))
-        serverPlayersByRoom.current.set(roomId, [...server, player])
-      throw error
     } finally {
-      pending.delete(player.id)
-      if (!pending.size) removalsByRoom.current.delete(roomId)
-      publishPlayers(roomId)
+      setAdditions(previous => ({
+        ...previous,
+        [room.id]: (previous[room.id] || []).filter(isOther),
+      }))
     }
   }
 
-  const sortAndSet = (players: Player[]) => {
-    if (
-      !roomId ||
-      !shouldListenToPlayers ||
-      activeScope.current.roomId !== roomId ||
-      !activeScope.current.shouldListenToPlayers
-    ) {
-      return
-    }
-
-    const sortedPlayers = [...players].sort((a, b) =>
-      a.name.localeCompare(b.name),
+  const removePlayer = async (room: Room, player: Player) => {
+    const { setupApi } = await loadModels()
+    await setupApi.removePlayer(room, player)
+    changeSavedPlayers(room.id, players =>
+      players.filter(item => item.id !== player.id),
     )
-
-    draftsByRoom.current.set(roomId, sortedPlayers)
-    setScopedState({
-      roomId,
-      state: {
-        type: REMOTE_DATA.SUCCESS,
-        data: sortedPlayers,
-      },
-    })
   }
 
   useEffect(() => {
@@ -177,15 +122,12 @@ const PlayersContextProvider = ({ children }: Props) => {
               ref: p.ref,
             }
           })
-          .sort((a, b) => a.name.localeCompare(b.name))
+          .sort(byName)
 
-        serverPlayersByRoom.current.set(roomId, players)
-        const draft = draftsByRoom.current.get(roomId)
-        if (draft && haveSamePlayerIds(draft, players))
-          draftsByRoom.current.delete(roomId)
-        // Query metadata may omit an in-flight deletion. Its promise,
-        // rather than row absence, owns the completion transition.
-        publishPlayers(roomId, true)
+        setScopedState({
+          roomId,
+          state: { type: REMOTE_DATA.SUCCESS, data: players },
+        })
       },
       error => {
         setScopedState({
@@ -201,15 +143,13 @@ const PlayersContextProvider = ({ children }: Props) => {
     roomId && shouldListenToPlayers && scopedState.roomId === roomId
       ? scopedState.state
       : { type: REMOTE_DATA.NOT_ASKED as const }
+  const saved = state.type === REMOTE_DATA.SUCCESS ? state.data : []
+  const adding = ((roomId && additions[roomId]) || []).filter(
+    player => !saved.some(item => item.id === player.id),
+  )
 
   return (
-    <PlayersContext.Provider
-      value={{
-        state,
-        setPlayers: sortAndSet,
-        removePlayer,
-      }}
-    >
+    <PlayersContext.Provider value={{ adding, addPlayer, removePlayer, state }}>
       {children}
     </PlayersContext.Provider>
   )

@@ -8,45 +8,49 @@ import PlayerSearch from '~/components/PlayerSearch'
 import { PlusIcon, TrashCanIcon } from '~/components/icons'
 import usePendingOperation from '~/hooks/usePendingOperation'
 import { Player } from '~/interfaces/models/Player'
-import { Room, RoomBase } from '~/interfaces/models/Room'
-import playerApi from '~/models/player'
+import { Room } from '~/interfaces/models/Room'
 import ticketsMetadata from '~/public/tickets-metadata.json'
 import { searchPlayers } from '~/utils/searchPlayers'
 
 interface Props {
+  adding: Player[]
+  addPlayer: (room: Room, name: string) => Promise<void>
   isFormDisabled: boolean
   onPendingChange?: (pending: boolean) => void
   players: Player[]
   room: Room
-  removePlayer: (player: Player) => Promise<void>
-  setPlayers: (array: Player[]) => void
-  updateRoom: (data: Partial<RoomBase>) => void
+  removePlayer: (room: Room, player: Player) => Promise<void>
 }
 
 export default function Players({
+  adding,
+  addPlayer,
   isFormDisabled,
   onPendingChange,
-  players,
+  players: savedPlayers,
   room,
-  setPlayers,
   removePlayer,
-  updateRoom,
 }: Props) {
   const { t } = useTranslation()
   const [name, setName] = useState('')
   const [search, setSearch] = useState('')
+  const [notAdded, setNotAdded] = useState<string[]>([])
   const [removeError, setRemoveError] = useState(false)
   const { pending, run } = usePendingOperation()
+
+  const players = [...savedPlayers, ...adding].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  )
+  const newName = name.trim()
+  const isCurrentNameRepeated = players.some(p => p.name === newName)
+  const isFull = players.length >= ticketsMetadata.maxPlayers
 
   const onRemovePlayer = (player: Player) => {
     void run(async () => {
       setRemoveError(false)
       onPendingChange?.(true)
       try {
-        await removePlayer(player)
-        if (room.adminId === player.id) {
-          updateRoom({ adminId: '' })
-        }
+        await removePlayer(room, player)
       } catch {
         setRemoveError(true)
       } finally {
@@ -58,43 +62,37 @@ export default function Players({
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
 
-    const { playerId, playerRef, playerData } = playerApi.createPlayer(room, {
-      name,
+    // The field stays free, so the next person can be added right away.
+    addPlayer(room, newName).catch(() => {
+      setNotAdded(names => [...names, newName])
+      setName(current => current || newName)
     })
 
-    setPlayers([
-      ...players,
-      {
-        id: playerId,
-        ref: playerRef,
-        ...playerData,
-      },
-    ])
-
+    setNotAdded(names => names.filter(item => item !== newName))
     setName('')
     // The filter could hide the person who was just added.
     setSearch('')
   }
 
-  const isCurrentNameRepeated =
-    Boolean(players.length) && players.some(p => p.name === name)
-
   const matches = searchPlayers(players, search)
 
   return (
     <div className="mt-8">
+      {!!notAdded.length && (
+        <div role="alert" className="mb-4">
+          <Message type="error">
+            {t('admin:players.add-error', { names: notAdded.join(', ') })}
+          </Message>
+        </div>
+      )}
       {removeError && (
-        <div role="alert">
+        <div role="alert" className="mb-4">
           <Message type="error">{t('admin:players.remove-error')}</Message>
         </div>
       )}
       <p className="flex items-center">
         <span className="mr-1">{t('admin:players.title')}</span>
-        <span
-          className={classnames([
-            players.length === ticketsMetadata.maxPlayers && 'text-red-600',
-          ])}
-        >
+        <span className={classnames([isFull && 'text-red-600'])}>
           {t('admin:players.amount', {
             amount: players.length,
             max: ticketsMetadata.maxPlayers,
@@ -104,11 +102,7 @@ export default function Players({
       <form onSubmit={onSubmit}>
         <fieldset
           className="min-w-0"
-          disabled={
-            players.length === ticketsMetadata.maxPlayers ||
-            isFormDisabled ||
-            pending
-          }
+          disabled={isFull || isFormDisabled || pending}
         >
           <div className="flex items-end">
             <div className="cb-player-field flex-auto">
@@ -126,7 +120,7 @@ export default function Players({
                 className="w-full"
                 color="green"
                 type="submit"
-                disabled={!name || isCurrentNameRepeated}
+                disabled={!newName || isCurrentNameRepeated}
                 iconLeft={<PlusIcon />}
               />
             </div>
@@ -161,6 +155,11 @@ export default function Players({
                     {t('admin:players.admin')}
                   </span>
                 )}
+                {adding.includes(player) && (
+                  <span className="cb-player-saving italic ml-4 text-gray-800 text-sm">
+                    {t('admin:players.saving')}
+                  </span>
+                )}
               </div>
               <div className="cb-player-actions">
                 <Button
@@ -168,7 +167,9 @@ export default function Players({
                   color="red"
                   id={`remove-player-${index + 1}`}
                   onClick={() => onRemovePlayer(player)}
-                  disabled={isFormDisabled || pending}
+                  disabled={
+                    isFormDisabled || pending || adding.includes(player)
+                  }
                   iconLeft={<TrashCanIcon />}
                 />
               </div>

@@ -2,6 +2,10 @@
   "success": "Sala lista para jugar.",
   "saving": "Preparando sala...",
   "title": "Preparar sala",
+  "in-progress": {
+    "title": "Hay una partida en curso",
+    "description": "Para cambiar quiénes juegan, quién dirige o las opciones, primero hay que reiniciar la partida."
+  },
   "error": "No pudimos guardar la sala. Intenta de nuevo.",
   "field-name": "Nombre de la sala",
   "field-link-hint": "Comparte este link con quienes van a jugar.",
@@ -19,7 +23,9 @@
     "remove-player": "Eliminar persona",
     "field-admin-hint": "Elige quién va a sacar o marcar los números para que todos los vean.",
     "field-admin": "Dirige el juego",
-    "remove-error": "No pudimos quitar a la persona. Inténtalo de nuevo."
+    "remove-error": "No pudimos quitar a la persona. Inténtalo de nuevo.",
+    "saving": "Guardando...",
+    "add-error": "No pudimos agregar a: {{names}}. Inténtalo de nuevo."
   },
   "field-hide-dreams-hint": "Los significados vienen de la quiniela argentina. Puedes ocultarlos si no los usan.",
   "field-hide-dreams": "Ocultar los significados de los números",

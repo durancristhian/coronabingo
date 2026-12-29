@@ -34,7 +34,7 @@ export default function Checkbox({
           ])}
           type="checkbox"
           id={id}
-          defaultChecked={value}
+          checked={value}
           onChange={event => onChange && onChange(event.target.checked)}
           disabled={disabled}
         />

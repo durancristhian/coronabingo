@@ -1,7 +1,7 @@
 import { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { readAnalyticsEvents } from './analytics'
-import { testPlayerNames } from './room-setup'
+import { restartFromSetup, testPlayerNames } from './room-setup'
 
 const names = {
   ...testPlayerNames,
@@ -390,9 +390,7 @@ test('host and player create, play, reload and restart a room', async ({
     'Deleting a persisted player updates their open card view',
     async () => {
       await navigateWithNextRouter(host, `${lobbyURL}/admin`)
-      await expect(
-        host.getByRole('heading', { name: 'Preparar sala' }),
-      ).toBeVisible()
+      await restartFromSetup(host)
       const playerRow = host
         .locator('#players-list > div')
         .filter({ hasText: names.replacement })

@@ -32,14 +32,12 @@ beforeEach(() => {
   exporter.mockReset().mockResolvedValue(undefined)
 })
 
-test('the download appears only when it can include everyone', async () => {
+test('the download appears only while a game has a host', async () => {
   rememberPreparedRoom(room.id)
   const view = render(tree())
   expect(await screen.findByRole('button', { name: 'Download' })).toBeVisible()
 
   view.rerender(tree([guest]))
-  expect(button()).not.toBeInTheDocument()
-  view.rerender(tree([guest, host, { ...guest, id: 'new', tickets: '' }]))
   expect(button()).not.toBeInTheDocument()
   view.rerender(tree([guest, host], { readyToPlay: false }))
   expect(button()).not.toBeInTheDocument()

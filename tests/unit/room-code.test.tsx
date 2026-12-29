@@ -14,7 +14,7 @@ test('host access belongs to one room and one game', () => {
       <RoomContext.Provider
         value={{
           state: { type: REMOTE_DATA.SUCCESS, data: room },
-          updateRoom: () => undefined,
+          updateRoom: async () => undefined,
         }}
       >
         {children}

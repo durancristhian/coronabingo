@@ -65,54 +65,79 @@ test('a failed room lookup remains a loading error', async () => {
   })
 })
 
-test('remote room updates retain unsaved setup choices while refreshing clean fields', async () => {
+const setupRoom = {
+  name: 'Room',
+  adminId: 'old-host',
+  bingoSpinner: true,
+  readyToPlay: false,
+  selectedNumbers: [],
+}
+const roomSnapshot = (changes = {}) => ({
+  exists: true,
+  id: 'a',
+  ref: {},
+  data: () => ({ ...setupRoom, ...changes }),
+})
+
+test('setup choices show at once, are saved in order and end in the last one', async () => {
+  const writes: unknown[] = []
+  const commits: (() => void)[] = []
+  database.runTransaction.mockImplementation(async operation => {
+    await operation({
+      get: async () => ({ data: () => setupRoom }),
+      update: (_ref: unknown, changes: unknown) => writes.push(changes),
+    })
+    await new Promise<void>(resolve => commits.push(resolve))
+  })
   const room = subscribeRoom()
-  room.open('/room/[roomId]/admin')
   await room.ready()
-  const snapshot = (changes = {}) => ({
-    exists: true,
-    id: 'a',
-    ref: {},
-    data: () => ({
-      name: 'Room',
-      adminId: 'old-host',
-      bingoSpinner: true,
-      selectedNumbers: [],
-      ...changes,
-    }),
+  room.snapshot(roomSnapshot())
+  let first = Promise.resolve()
+  act(() => {
+    first = room.result.current.updateRoom({ bingoSpinner: false })
   })
-  room.snapshot(snapshot())
-  act(() =>
-    room.result.current.updateRoom({
-      adminId: 'new-host',
-      bingoSpinner: false,
-    }),
-  )
-  room.snapshot(snapshot({ selectedNumbers: [7] }))
+  await waitFor(() => expect(commits).toHaveLength(1))
+  act(() => {
+    void room.result.current.updateRoom({ adminId: 'new-host' })
+    void room.result.current.updateRoom({ bingoSpinner: true })
+  })
+  // An unrelated update from another device does not undo what is on screen.
+  room.snapshot(roomSnapshot({ name: 'Renamed' }))
   expect(room.result.current.room).toMatchObject({
     adminId: 'new-host',
-    bingoSpinner: false,
-    selectedNumbers: [7],
-  })
-  // The other screens show the game as saved; setup keeps the choices.
-  room.open('/room/[roomId]')
-  expect(room.result.current.room).toMatchObject({
-    adminId: 'old-host',
     bingoSpinner: true,
-    selectedNumbers: [7],
+    name: 'Renamed',
   })
-  room.open('/room/[roomId]/admin')
-  expect(room.result.current.room).toMatchObject({
-    adminId: 'new-host',
-    bingoSpinner: false,
+  await act(async () => commits[0]())
+  await waitFor(() => expect(commits).toHaveLength(2))
+  await act(async () => {
+    commits[1]()
+    await first
   })
-  // After the draft is acknowledged, later remote changes become authoritative.
-  room.snapshot(snapshot({ adminId: 'new-host', bingoSpinner: false }))
-  room.snapshot(snapshot({ adminId: 'another-host', bingoSpinner: true }))
-  expect(room.result.current.room).toMatchObject({
-    adminId: 'another-host',
-    bingoSpinner: true,
+  expect(writes).toEqual([
+    { bingoSpinner: false },
+    { adminId: 'new-host', bingoSpinner: true },
+  ])
+  // Once saved, other devices decide again.
+  room.snapshot(roomSnapshot({ adminId: 'another-host' }))
+  expect(room.result.current.room?.adminId).toBe('another-host')
+})
+
+test('a rejected setup choice returns to the saved one and can be retried', async () => {
+  database.runTransaction
+    .mockRejectedValueOnce(new Error('Offline'))
+    .mockResolvedValueOnce(undefined)
+  const room = subscribeRoom()
+  await room.ready()
+  room.snapshot(roomSnapshot())
+  await act(async () => {
+    await expect(
+      room.result.current.updateRoom({ bingoSpinner: false }),
+    ).rejects.toThrow('Offline')
   })
+  expect(room.result.current.room?.bingoSpinner).toBe(true)
+  await act(() => room.result.current.updateRoom({ bingoSpinner: false }))
+  expect(room.result.current.room?.bingoSpinner).toBe(false)
 })
 
 test('a queued sound write is not exposed as a committed room command', async () => {

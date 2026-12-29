@@ -66,15 +66,7 @@ export default function DownloadSpreadsheet({ players, room }: Props) {
 
   const host = players.find(player => player.id === room.adminId)
 
-  // Someone added in room setup has no cards or working link until it starts.
-  if (
-    !zipcelx ||
-    !room.readyToPlay ||
-    !host ||
-    !players.every(player => player.tickets)
-  ) {
-    return null
-  }
+  if (!zipcelx || !room.readyToPlay || !host) return null
 
   const downloadSpreadsheet = async () => {
     if (isExporting.current) return

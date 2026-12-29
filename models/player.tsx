@@ -1,56 +1,42 @@
-import firebase from 'firebase/compat/app'
 import { Player, PlayerBase } from '~/interfaces/models/Player'
 import { Room } from '~/interfaces/models/Room'
-import { Timestamp } from '~/utils/firebase'
+import { FieldValue, Timestamp } from '~/utils/firebase'
 
-const defaultPlayerData: PlayerBase = {
-  tickets: '',
-  date: Timestamp.now(),
-  name: '',
-  selectedNumbers: [],
-}
+const createPlayer = (room: Room, name: string): Player => {
+  const ref = room.ref.collection('players').doc()
 
-const createPlayer = (
-  room: Room,
-  player: Partial<PlayerBase>,
-): {
-  playerId: string
-  playerRef: firebase.firestore.DocumentReference<
-    firebase.firestore.DocumentData
-  >
-  playerData: PlayerBase
-} => {
-  const playerRef = room.ref.collection('players').doc()
-  const playerId = playerRef.id
-  const playerData = Object.assign({}, defaultPlayerData, player, {
+  return {
+    id: ref.id,
+    ref,
+    // Without cards, someone is not in a game yet. Starting one deals them.
+    tickets: '',
     date: Timestamp.fromDate(new Date()),
-  })
-
-  return { playerId, playerRef, playerData }
+    name,
+    selectedNumbers: [],
+  }
 }
 
 const excludeExtraFields = (player: Player): PlayerBase => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { id, ref, ...playerValues } = player
 
-  return Object.entries(playerValues).reduce((values, [key, value]) => {
-    if (Number.isNaN(Number(key))) {
-      return { ...values, [key]: value }
-    }
-
-    return values
-  }, {} as PlayerBase)
+  return playerValues
 }
 
-const prepareForGame = (player: Player, tickets: string): PlayerBase => ({
-  ...defaultPlayerData,
-  ...excludeExtraFields(player),
-  tickets,
+/** New cards, and no marks: those live in one field for each previous card. */
+const prepareForGame = (player: Player, tickets: string) => ({
+  ...Object.fromEntries(
+    Object.keys(player)
+      .filter(key => !Number.isNaN(Number(key)))
+      .map(ticketId => [ticketId, FieldValue.delete()]),
+  ),
   selectedNumbers: [],
+  tickets,
 })
 
 const playerApi = {
   createPlayer,
+  excludeExtraFields,
   prepareForGame,
 }
 

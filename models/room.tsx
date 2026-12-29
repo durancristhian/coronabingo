@@ -1,13 +1,9 @@
 import { Player } from '~/interfaces/models/Player'
 import { Room, RoomBase } from '~/interfaces/models/Room'
 import playerApi from '~/models/player'
+import { changeSetup } from '~/models/setup'
 import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
-import {
-  createBatch,
-  roomsRef,
-  runTransaction,
-  Timestamp,
-} from '~/utils/firebase'
+import { roomsRef, runTransaction, Timestamp } from '~/utils/firebase'
 
 const defaultRoomData: RoomBase = {
   activateAdminCode: false,
@@ -41,13 +37,6 @@ const createRoom = async (room: Partial<RoomBase>) => {
   return { createdAt, roomId }
 }
 
-const excludeExtraFields = (room: Room): RoomBase => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { id, ref, ...roomValues } = room
-
-  return roomValues
-}
-
 const resetGameData = (): Pick<
   RoomBase,
   'selectedNumbers' | 'soundToPlay' | 'soundCommandId' | 'confettiType'
@@ -58,25 +47,41 @@ const resetGameData = (): Pick<
   confettiType: '',
 })
 
-const startGame = (room: Room, players: Player[], assignments: string[]) => {
-  const batch = createBatch()
-  batch.update(room.ref, {
-    ...defaultRoomData,
-    ...excludeExtraFields(room),
-    ...resetGameData(),
-    readyToPlay: true,
+const startGame = (room: Room, players: Player[], assignments: string[]) =>
+  changeSetup(room, (transaction, current) => {
+    transaction.update(room.ref, {
+      ...defaultRoomData,
+      ...current,
+      ...resetGameData(),
+      // What this screen shows, even if it is still being saved.
+      activateAdminCode: room.activateAdminCode,
+      adminId: room.adminId,
+      bingoSpinner: room.bingoSpinner,
+      hideNumbersMeaning: room.hideNumbersMeaning,
+      readyToPlay: true,
+    })
+    // Updating fails for someone removed meanwhile, instead of restoring them.
+    players.forEach((player, index) => {
+      transaction.update(
+        player.ref,
+        playerApi.prepareForGame(player, assignments[index]),
+      )
+    })
   })
-  players.forEach((player, index) => {
-    batch.set(player.ref, playerApi.prepareForGame(player, assignments[index]))
-  })
-  return batch.commit()
-}
 
 const restartGame = (room: Room) =>
-  room.ref.update({
-    ...resetGameData(),
-    readyToPlay: false,
-    timesPlayed: room.timesPlayed + 1,
+  runTransaction(async transaction => {
+    const snapshot = await transaction.get(room.ref)
+    const current = snapshot.data() as RoomBase | undefined
+    // Another device may have restarted it already, or even started the next.
+    if (!current?.readyToPlay || current.timesPlayed !== room.timesPlayed) {
+      return
+    }
+    transaction.update(room.ref, {
+      ...resetGameData(),
+      readyToPlay: false,
+      timesPlayed: room.timesPlayed + 1,
+    })
   })
 
 const changeCalledNumber = (room: Room, number?: number) =>
