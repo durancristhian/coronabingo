@@ -5,7 +5,7 @@ import Anchor from '~/components/Anchor'
 import Box from '~/components/Box'
 import { buttonClassName } from '~/components/Button'
 import Heading from '~/components/Heading'
-import { TrayArrowDownIcon } from '~/components/icons'
+import { PlusIcon, TrayArrowDownIcon } from '~/components/icons'
 import Layout from '~/components/Layout'
 import { getPrintKitDownloadedEventParams } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
@@ -20,11 +20,13 @@ export default function PrintableKit() {
 
   return (
     <Layout>
-      <Heading>{t('title')}</Heading>
+      <h1 className="cb-home-intro">{t('title')}</h1>
       <p className="cb-home-description">{t('intro')}</p>
       <div className="my-8">
         <Box>
-          <Heading type="h2">{t('downloads.title')}</Heading>
+          <Heading textAlign="center" type="h2">
+            {t('downloads.title')}
+          </Heading>
           <ul className="cb-kit-downloads mt-4">
             {printKits[en ? 'en' : 'es'].map(({ cards, file, sheets }) => (
               <li key={file}>
@@ -76,7 +78,8 @@ export default function PrintableKit() {
               className={buttonClassName('green', 'cb-kit-link')}
               href={publicPath('/', lang)}
             >
-              {t('online.button')}
+              <PlusIcon />
+              <span>{t('online.button')}</span>
             </a>
           </p>
         </section>
