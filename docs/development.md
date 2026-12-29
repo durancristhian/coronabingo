@@ -152,7 +152,7 @@ Room setup saves each person and choice as it is made. The [setup model](../mode
 
 ## Card catalogs
 
-Two catalogs coexist while games dealt with the earlier cards finish. `ticketsVersion` in the room says which one its current game uses: without it, [tickets.json](../public/tickets.json); with `2`, our own [tickets-v2.json](../public/tickets-v2.json). [useTickets](../hooks/useTickets.tsx) chooses the catalog and the player screen offers to reload when it does not know the version, instead of showing other numbers. Starting a game sets the version in the same write that deals the cards; for now it removes the field, so every new game uses the earlier cards.
+Two catalogs coexist while games dealt with the earlier cards finish. `ticketsVersion` in the room says which one its current game uses: without it, [tickets.json](../public/tickets.json); with `2`, our own [tickets-v2.json](../public/tickets-v2.json). [useTickets](../hooks/useTickets.tsx) chooses the catalog and the player screen offers to reload when it does not know the version, instead of showing other numbers. Starting a game sets the version in the same write that deals the cards, so a room moves to our own cards with its next game. To go back, make the start delete the field instead of leaving the `2` of the previous game; games already using our own cards keep working.
 
 Our own cards must never change: games in progress and printed cards depend on them. `npm run generate-tickets` recreates them from a fixed seed in about a minute. `npm run validate-tickets` checks both catalogs, the stricter rules of our own cards and their SHA-256.
 
