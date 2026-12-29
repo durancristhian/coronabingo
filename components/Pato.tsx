@@ -12,6 +12,7 @@ import {
 } from '~/utils/analyticsEvents'
 import { Sound, SOUNDS, SOUNDS_EXTRAS } from '~/utils/soundCatalog'
 import { logEvent as log } from '~/utils/gtag'
+import ignoreHeldEnter from '~/utils/ignoreHeldEnter'
 
 const emojis: { [key: string]: ReactNode } = {
   ar: <Emoji name="flag-ar" />,
@@ -28,6 +29,7 @@ export default function Pato({ extraSounds, room }: Props) {
   const { lang, t } = useTranslation()
   const { pending, run } = usePendingOperation()
 
+  const unavailable = !!room.soundToPlay || pending
   const sounds = extraSounds ? SOUNDS_EXTRAS : SOUNDS
 
   const playSound = async ({
@@ -76,10 +78,12 @@ export default function Pato({ extraSounds, room }: Props) {
                 <Button
                   id="play-sound"
                   aria-label={t('playerId:play-sound', { name })}
-                  disabled={!!room.soundToPlay || pending}
-                  onClick={() =>
-                    playSound({ analyticsCatalog, analyticsKey, url })
-                  }
+                  aria-disabled={unavailable}
+                  onClick={() => {
+                    if (!unavailable)
+                      playSound({ analyticsCatalog, analyticsKey, url })
+                  }}
+                  onKeyDown={ignoreHeldEnter}
                   iconLeft={<PlayCircleIcon />}
                 />
               </div>

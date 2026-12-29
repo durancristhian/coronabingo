@@ -9,6 +9,7 @@ import { Room } from '~/interfaces/models/Room'
 import roomApi from '~/models/room'
 import { getRoomRestartedEventParams } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
+import ignoreHeldEnter from '~/utils/ignoreHeldEnter'
 
 interface Props {
   room: Room
@@ -66,8 +67,9 @@ export default function Restart({ room }: Props) {
           aria-label={t('playerId:replay.confirm')}
           id="confirm"
           onClick={replay}
+          onKeyDown={ignoreHeldEnter}
           color="green"
-          disabled={inProgress}
+          aria-disabled={inProgress}
           iconLeft={<ArrowRotateLeftIcon />}
         >
           {t('playerId:replay.confirm')}
