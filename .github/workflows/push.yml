@@ -13,9 +13,61 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Report runtime versions
+        run: |
+          node --version
+          npm --version
+
+      - run: npm ci
+
+      - run: npm run lint:check
+
+      - run: npm run test:unit
+
+      - run: npm run test:ui-runner
+
+      # Sets demo configuration before compiling; prebuild validates locales.
+      - name: Build app for bundle analysis
+        run: npm run ui-tests:build
+        env:
+          ANALYZE_BUNDLE: '1'
+
+      - name: Upload bundle reports
+        if: always()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: bundle-reports
+          path: .next-ui-tests/analyze/*.html
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  # Each job builds the app and owns its server and emulator, so the suite still
+  # runs one test at a time against its own data.
+  ui:
+    name: ui (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+        include:
+          - shard: iphone
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -40,7 +92,7 @@ jobs:
           java -version
 
       - name: Restore Next.js test build cache
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           path: ${{ github.workspace }}/.next-ui-tests/cache
           key: ${{ runner.os }}-ui-nextjs-${{ hashFiles('.nvmrc', 'package-lock.json') }}-${{ github.sha }}
@@ -49,12 +101,6 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run lint:check
-
-      - run: npm run test:unit
-
-      - run: npm run test:ui-runner
-
       - name: Install browsers and system dependencies
         run: npx playwright install --with-deps chromium webkit
 
@@ -62,20 +108,30 @@ jobs:
         run: npx firebase setup:emulators:firestore
 
       # Sets demo configuration before compiling; prebuild validates locales.
-      - name: Build app for UI tests and bundle analysis
+      - name: Build app for UI tests
         run: npm run ui-tests:build
-        env:
-          ANALYZE_BUNDLE: '1'
 
-      # Reuses the isolated environment embedded in the build above.
+      # Every build is equivalent, so one of them is enough to feed the cache.
+      - name: Save Next.js test build cache
+        if: matrix.shard == 1
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ${{ github.workspace }}/.next-ui-tests/cache
+          key: ${{ runner.os }}-ui-nextjs-${{ hashFiles('.nvmrc', 'package-lock.json') }}-${{ github.sha }}
+
+      # Reuses the isolated environment embedded in the build above. The weights
+      # are the tests per shard that even out their duration. They only balance:
+      # with any values, each test runs in exactly one shard.
       - name: Run host and player regression
-        run: npm run ui-tests:ci
+        run: npm run ui-tests:ci -- ${{ matrix.shard == 'iphone' && '--project=iphone' || format('--project=chromium --project=android --shard={0}/6', matrix.shard) }}
+        env:
+          PWTEST_SHARD_WEIGHTS: ${{ matrix.shard != 'iphone' && '53:19:25:21:23:16' || '' }}
 
       - name: Upload UI test evidence
         if: always()
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: ui-test-evidence
+          name: ui-test-evidence-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
@@ -83,12 +139,18 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Upload bundle reports
-        if: always()
-        uses: actions/upload-artifact@v7.0.1
-        with:
-          name: bundle-reports
-          path: .next-ui-tests/analyze/*.html
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 14
+  # `main` requires this check by name. It reports even when a job is cancelled,
+  # because GitHub accepts a skipped required check. Add every new job to `needs`.
+  build:
+    if: always()
+    needs: [checks, ui]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Require every job to succeed
+        run: |
+          echo "$RESULTS"
+          jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
+        env:
+          RESULTS: ${{ toJSON(needs) }}

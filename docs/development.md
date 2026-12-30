@@ -182,7 +182,7 @@ Submissions from any host other than Production reach the same form with a `[pru
 
 ## Unit and isolated component tests
 
-Run `npm run test:unit` for a single Vitest run or `npm run test:unit:watch` during development. Configuration lives in [vitest.config.mts](../vitest.config.mts); tests live in [tests/unit/](../tests/unit/). CI runs the suite before browser tests.
+Run `npm run test:unit` for a single Vitest run or `npm run test:unit:watch` during development. Configuration lives in [vitest.config.mts](../vitest.config.mts); tests live in [tests/unit/](../tests/unit/). CI runs the suite in its `checks` job.
 
 React Testing Library exercises real components, hooks and providers in jsdom. Database, media, time and router boundaries are controlled; the default database adapter fails unless a test explicitly supplies one. No hosted Firebase configuration is needed. These tests cover room-code grants scoped to room/game, rejected setup changes, closed setup during a game, called-number transitions, retired sounds, export preconditions, celebration accessible names and missing-room results.
 
@@ -256,15 +256,17 @@ The runner automatically reserves five available loopback ports for Next.js, Fir
 
 Startup waits for the owned emulator to announce readiness and checks a unique response header from the app. An unexpected service exit aborts the suite, including during Playwright. A port taken during service startup fails safely; rerun the command to select new ports. Existing services are never reused or stopped.
 
-Run `npm run test:ui-runner` for fast setup and runner regression checks. For UI changes, use the canonical [responsive verification reference](../.better-web-ui.md#responsive-verification). CI runs these before the browser suite.
+Run `npm run test:ui-runner` for fast setup and runner regression checks. For UI changes, use the canonical [responsive verification reference](../.better-web-ui.md#responsive-verification). CI runs these in its `checks` job.
 
 On a lock error, inspect `.ui-tests-lock/owner.json` and verify its process and services have exited before removing the lock directory. If Java is missing, put Java 21+ on `PATH`, or set `JAVA_HOME` to an installation outside `PATH`, such as a JDK the runner does not detect.
 
 The runner stops its services on completion, failure, or Ctrl-C. Data is not exported. Tests use one worker and zero retries. Failures retain screenshots, traces, and reports in `test-results/` and `playwright-report/`; emulator logs are in `tests/ui/*-debug.log`.
 
-### CI build reuse
+### CI jobs and build reuse
 
-To reproduce the sequence in [.github/workflows/push.yml](../.github/workflows/push.yml):
+[.github/workflows/push.yml](../.github/workflows/push.yml) runs `checks` and the browser suite in parallel. The suite is split into shards, plus one job for `iphone`; each builds the app and owns its services. `PWTEST_SHARD_WEIGHTS` evens out their duration: when one shard becomes clearly slower, move tests from its weight to a neighbor's. A new Playwright project needs its own entry there. `main` requires only the `build` job, which fails unless every other job succeeds.
+
+To reproduce the sequence locally:
 
 ```bash
 npm run lint:check
@@ -272,7 +274,7 @@ ANALYZE_BUNDLE=1 npm run ui-tests:build
 npm run ui-tests:ci
 ```
 
-`ui-tests:ci` requires an unchanged build from `ui-tests:build` in the same checkout. The build marker retains the selected ports, demo project, and server identity because Next.js embeds them during compilation. The runner reserves those ports again before serving. If any are occupied, it fails without touching their owner; use `npm run ui-tests:production` to select new ports and rebuild. Test output and TypeScript caches use `.next-ui-tests/`, separate from normal builds. CI uploads available test evidence even on failure and bundle reports from `.next-ui-tests/analyze/`, retained for 14 days.
+`ui-tests:ci` requires an unchanged build from `ui-tests:build` in the same checkout. The build marker retains the selected ports, demo project, and server identity because Next.js embeds them during compilation. The runner reserves those ports again before serving. If any are occupied, it fails without touching their owner; use `npm run ui-tests:production` to select new ports and rebuild. Test output and TypeScript caches use `.next-ui-tests/`, separate from normal builds. CI uploads available test evidence for each shard even on failure and bundle reports from `.next-ui-tests/analyze/`, retained for 14 days.
 
 ## Search metadata
 
