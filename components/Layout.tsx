@@ -25,6 +25,8 @@ const skipToContent = (event: MouseEvent) => {
 }
 
 interface Props {
+  /** Full-width sections below the content. */
+  bands?: ReactNode
   children: ReactNode
   /** The page has its own main heading, so the brand is not one. */
   hasOwnTitle?: boolean
@@ -34,6 +36,7 @@ interface Props {
 }
 
 export default function Layout({
+  bands,
   children,
   hasOwnTitle = false,
   hideFeedback = false,
@@ -100,8 +103,9 @@ export default function Layout({
       >
         <div className="cb-page-content px-4 py-8">
           <Container size={type}>{renderContent()}</Container>
-          {showFeedback && <Feedback />}
         </div>
+        {bands}
+        {showFeedback && <Feedback />}
       </main>
       <Footer />
     </div>

@@ -1,7 +1,7 @@
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment } from 'react'
+import React from 'react'
 import Anchor from '~/components/Anchor'
-import Heading from '~/components/Heading'
+import Band from '~/components/Band'
 
 interface NewsPost {
   id: string
@@ -79,11 +79,11 @@ export default function News() {
   })
 
   return (
-    <Fragment>
-      <Heading textAlign="center" type="h2">
+    <Band color="shell" id="news">
+      <h2 className="cb-band-title" id="news-title">
         {t('common:news')}
-      </Heading>
-      <ul className="flex flex-wrap justify-center items-start my-4 -mx-2">
+      </h2>
+      <ul className="cb-news">
         {NEWS_POSTS.map(post => {
           const alt = [
             t('common:news-post', {
@@ -96,7 +96,7 @@ export default function News() {
           ].join(' ')
 
           return (
-            <li key={post.id} className="m-2">
+            <li key={post.id}>
               <Anchor
                 href={`https://twitter.com/i/web/status/${post.id}`}
                 id={`news-${post.id}`}
@@ -116,6 +116,6 @@ export default function News() {
           )
         })}
       </ul>
-    </Fragment>
+    </Band>
   )
 }

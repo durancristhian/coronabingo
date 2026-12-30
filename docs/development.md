@@ -100,10 +100,10 @@ navigations to a rewritten address with HTML instead of its data.
 Use `publicPath` for internal navigation in HTML and Markdown so links retain
 the current origin and language on localhost, Preview and Production. Reserve
 `publicUrl` for canonical identity metadata; sitemap and llms.txt discovery URLs
-remain absolute. The shared footer groups project navigation and participation
-links below the news, wrapping into stacked groups on narrow screens.
+remain absolute. The shared footer groups play,
+project and participation links, two groups per row on narrow screens.
 
-The footer news are static images of X posts in `public/news/`, listed with
+The home page news are static images of X posts in `public/news/`, listed with
 their localized alt text in [News](../components/News.tsx); the page loads
 nothing from X. They were rendered once with `@xeet/core@0.1.0`, installed
 outside the repository; the unscoped `xeet` package is unrelated. To add or

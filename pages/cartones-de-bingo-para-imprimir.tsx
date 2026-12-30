@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import Anchor from '~/components/Anchor'
 import Box from '~/components/Box'
 import { buttonClassName } from '~/components/Button'
+import Faq from '~/components/Faq'
 import Heading from '~/components/Heading'
 import { PlusIcon, TrayArrowDownIcon } from '~/components/icons'
 import Layout from '~/components/Layout'
@@ -19,7 +20,19 @@ export default function PrintableKit() {
   const steps = t<string[]>('how-to-play.steps', {}, { returnObjects: true })
 
   return (
-    <Layout hasOwnTitle>
+    <Layout
+      bands={
+        <Faq
+          questions={['free', 'paper', 'repeated'].map(id => ({
+            answer: t(`faq.${id}.answer`),
+            id,
+            question: t(`faq.${id}.question`),
+          }))}
+          title={t('faq.title')}
+        />
+      }
+      hasOwnTitle
+    >
       <h1 className="cb-home-intro">{t('title')}</h1>
       <p className="cb-home-description">{t('intro')}</p>
       <div className="my-8">
@@ -69,8 +82,8 @@ export default function PrintableKit() {
           </p>
         </Box>
       </div>
-      <div className="cb-home-help">
-        <section className="cb-home-section">
+      <div className="cb-kit-sections">
+        <section className="cb-kit-section">
           <Heading type="h2">{t('online.title')}</Heading>
           <p>{t('online.description')}</p>
           <p>
@@ -83,24 +96,13 @@ export default function PrintableKit() {
             </a>
           </p>
         </section>
-        <section className="cb-home-section">
+        <section className="cb-kit-section">
           <Heading type="h2">{t('how-to-play.title')}</Heading>
-          <ol className="cb-home-steps">
+          <ol className="cb-kit-steps">
             {steps.map(step => (
               <li key={step}>{step}</li>
             ))}
           </ol>
-        </section>
-        <section className="cb-home-section">
-          <Heading type="h2">{t('faq.title')}</Heading>
-          <dl className="cb-home-faq">
-            {['free', 'paper', 'repeated'].map(question => (
-              <div key={question}>
-                <dt>{t(`faq.${question}.question`)}</dt>
-                <dd>{t(`faq.${question}.answer`)}</dd>
-              </div>
-            ))}
-          </dl>
         </section>
       </div>
     </Layout>

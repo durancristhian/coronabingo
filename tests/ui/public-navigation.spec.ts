@@ -1,19 +1,4 @@
 import { test, expect } from './fixtures'
-import { Locator } from '@playwright/test'
-
-async function expectProjectRhythm(project: Locator) {
-  const centers = await project.locator('a').evaluateAll(links =>
-    links.map(link => {
-      const range = document.createRange()
-      range.selectNodeContents(link)
-      const rect = range.getBoundingClientRect()
-      return rect.y + rect.height / 2
-    }),
-  )
-  const steps = centers.slice(1).map((center, index) => center - centers[index])
-  expect(steps).toHaveLength(4)
-  expect(Math.max(...steps) - Math.min(...steps)).toBeLessThanOrEqual(1)
-}
 
 for (const lang of ['es', 'en']) {
   const prefix = lang === 'en' ? '/en' : ''
@@ -75,22 +60,28 @@ for (const lang of ['es', 'en']) {
   }, testInfo) => {
     await page.goto(`${prefix}/contact`)
     const footer = page.locator('footer')
-    const project = footer.locator('section[aria-labelledby="footer-project"]')
-    const participate = footer.locator(
-      'nav[aria-labelledby="footer-participate"]',
-    )
-    await expect(project.locator('h3')).toHaveText(
-      lang === 'es' ? 'El proyecto' : 'The project',
-    )
-    await expect(participate.locator('h3')).toHaveText(
-      lang === 'es' ? 'Participa' : 'Get involved',
-    )
+    const group = (id: string) =>
+      footer.locator(`nav[aria-labelledby="footer-${id}"]`)
+    const play = group('play')
+    const project = group('project')
+    const participate = group('participate')
+    for (const [nav, title] of [
+      [play, lang === 'es' ? 'Jugar' : 'Play'],
+      [project, lang === 'es' ? 'El proyecto' : 'The project'],
+      [participate, lang === 'es' ? 'Participa' : 'Get involved'],
+    ] as const)
+      await expect(nav.getByRole('heading')).toHaveText(title)
     for (const name of ['about', 'contact', 'privacy'])
       await expect(project.locator(`a[href="${prefix}/${name}"]`)).toHaveCount(
         1,
       )
     await expect(
-      project.getByRole('link', {
+      play.getByRole('link', {
+        name: lang === 'es' ? 'Crear una sala' : 'Create a room',
+      }),
+    ).toHaveAttribute('href', prefix || '/')
+    await expect(
+      play.getByRole('link', {
         name: lang === 'es' ? 'Cartones para imprimir' : 'Printable cards',
       }),
     ).toHaveAttribute(
@@ -113,47 +104,38 @@ for (const lang of ['es', 'en']) {
     for (const width of [320, 768, 1024, 1280]) {
       await page.setViewportSize({ width, height: 800 })
       await footer.scrollIntoViewIfNeeded()
-      const first = (await project.boundingBox())!
-      const second = (await participate.boundingBox())!
-      if (width < 1024) {
-        expect(Math.abs(first.x - second.x)).toBeLessThan(1)
-        expect(second.y).toBeGreaterThanOrEqual(first.y + first.height)
+      const [first, second, third] = await Promise.all(
+        [play, project, participate].map(async nav => {
+          const box = await nav.boundingBox()
+          if (!box) throw new Error('A footer group is missing')
+          return box
+        }),
+      )
+      // Two columns on a phone, one row with every group on a computer.
+      expect(Math.abs(first.y - second.y)).toBeLessThan(1)
+      expect(second.x).toBeGreaterThan(first.x + first.width)
+      if (width < 900) {
+        expect(Math.abs(first.x - third.x)).toBeLessThan(1)
+        expect(third.y).toBeGreaterThanOrEqual(second.y + second.height)
       } else {
-        expect(Math.abs(first.y - second.y)).toBeLessThan(1)
-        expect(second.x).toBeGreaterThan(first.x + first.width)
+        expect(Math.abs(first.y - third.y)).toBeLessThan(1)
       }
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= window.innerWidth,
         ),
       ).toBe(true)
-      for (const link of await footer.locator('.cb-footer-list a').all())
+      for (const link of await footer.getByRole('link').all())
         expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
-      await expectProjectRhythm(project)
       if (width === 320 || width === 1280)
         await footer.screenshot({
           path: testInfo.outputPath(`footer-${lang}-${width}.png`),
         })
     }
-    const firstLink = project.locator(`nav a[href="${prefix}/about"]`)
+    const firstLink = project.locator(`a[href="${prefix}/about"]`)
     await firstLink.focus()
     await expect(firstLink).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(new RegExp(`${prefix}/about$`))
-  })
-
-  test.describe(`${lang} touch footer`, () => {
-    test.use({ hasTouch: true })
-    test('creator and navigation share the same row spacing', async ({
-      page,
-    }) => {
-      await page.goto(`${prefix}/contact`)
-      for (const width of [320, 1280]) {
-        await page.setViewportSize({ width, height: 800 })
-        await expectProjectRhythm(
-          page.locator('footer section[aria-labelledby="footer-project"]'),
-        )
-      }
-    })
   })
 }

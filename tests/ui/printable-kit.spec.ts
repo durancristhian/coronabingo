@@ -81,7 +81,9 @@ for (const lang of ['es', 'en'] as const) {
       },
     ])
     await expect(
-      page.getByRole('link', { name: copy.create[0], exact: true }),
+      page
+        .getByRole('main')
+        .getByRole('link', { name: copy.create[0], exact: true }),
     ).toHaveAttribute('href', copy.create[1])
   })
 
@@ -126,8 +128,14 @@ for (const lang of ['es', 'en'] as const) {
 
   test(`${lang} home and game screens link to the kit`, async ({ page }) => {
     await page.goto(lang === 'es' ? '/' : '/en')
-    await page
-      .locator('.cb-home-faq')
+    const answer = page.locator('.cb-faq').locator('details', {
+      hasText:
+        lang === 'es'
+          ? '¿Puedo jugar sin pantallas?'
+          : 'Can I play without screens?',
+    })
+    await answer.locator('summary').click()
+    await answer
       .getByRole('link', {
         name: lang === 'es' ? 'cartones para imprimir' : 'printable cards',
       })
