@@ -266,6 +266,13 @@ html {
   grid-column: 1 / -1;
 }
 
+/* A phone with its text at 200%. */
+@media (max-width: 239px) {
+  .coronabingo-ui .cb-footer-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .coronabingo-ui .cb-footer-brand,
 .coronabingo-ui .cb-footer-title {
   font-family: var(--cb-font-heading);

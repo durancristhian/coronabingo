@@ -263,3 +263,15 @@ for (const language of ['es', 'en'] as const) {
     }
   })
 }
+
+test('a phone with its text at 200% shows no page wider than the screen', async ({
+  page,
+}) => {
+  for (const url of ['/', '/en', '/cartones-de-bingo-para-imprimir']) {
+    await page.goto(url)
+    for (const width of [201, 268]) {
+      await page.setViewportSize({ width, height: 420 })
+      await expectNoOverflow(page)
+    }
+  }
+})

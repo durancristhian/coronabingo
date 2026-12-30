@@ -73,7 +73,7 @@ export default function Header({ isHeading = true, selectIcon }: Props) {
   return (
     <header className="cb-header bg-white px-4 py-2 shadow">
       <Container size="large">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between">
           {isHeading ? (
             <Heading type="h1">{brand}</Heading>
           ) : (
