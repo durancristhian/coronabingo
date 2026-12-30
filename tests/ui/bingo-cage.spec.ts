@@ -26,6 +26,51 @@ const cageResults = async (page: Page) =>
   (await readAnalyticsEvents(page))
     .filter(event => event.eventName === 'bingo_cage_result')
     .map(event => event.eventParams)
+/** Stops the room's updates, as while Firestore waits to connect again. */
+async function silenceUpdates(page: Page) {
+  await page.addInitScript(() => {
+    const { prototype } = XMLHttpRequest
+    const { open } = prototype
+    const name = 'onreadystatechange'
+    const native = Object.getOwnPropertyDescriptor(prototype, name)!
+    const updates = new WeakSet<XMLHttpRequest>()
+    prototype.open = function(this: XMLHttpRequest, ...args: unknown[]) {
+      if (args[0] === 'GET' && String(args[1]).includes('/Listen/channel')) {
+        updates.add(this)
+      }
+      return Reflect.apply(open, this, args)
+    } as typeof open
+    Object.defineProperty(prototype, name, {
+      ...native,
+      set(handler: XMLHttpRequest['onreadystatechange']) {
+        native.set!.call(
+          this,
+          handler &&
+            function(this: XMLHttpRequest, event: Event) {
+              const { dataset } = document.documentElement
+              const deliver = () => handler.call(this, event)
+              if (!updates.has(this) || dataset.updates !== 'silent') {
+                return deliver()
+              }
+              dataset.updatesHeld = 'true'
+              addEventListener('updates-return', deliver, { once: true })
+            },
+        )
+      },
+    })
+  })
+  return {
+    start: () =>
+      page.evaluate(() => {
+        document.documentElement.dataset.updates = 'silent'
+      }),
+    end: () =>
+      page.evaluate(() => {
+        delete document.documentElement.dataset.updates
+        dispatchEvent(new Event('updates-return'))
+      }),
+  }
+}
 const context = {
   schema_version: 'v1',
   spinner_mode: 'online',
@@ -72,6 +117,42 @@ test('impatient taps draw one number and the keyboard can go on @mobile', async 
 
   await player.reload()
   await expect(numbers(player)).toHaveText(called)
+})
+
+test('the host sees each saved number while the room sends no updates', async ({
+  page: host,
+  playerPage: player,
+}) => {
+  const updates = await silenceUpdates(host)
+  await startGame(host, player, true)
+  await updates.start()
+
+  const next = host.locator('#next-number')
+  for (let count = 1; count <= 2; count++) {
+    await next.click()
+    await expect(numbers(player)).toHaveCount(count)
+    await expect(numbers(host)).toHaveCount(count)
+    await expect(next).toHaveAttribute('aria-disabled', 'false')
+  }
+  const called = await numbers(player).allTextContents()
+  await expect(numbers(host)).toHaveText(called)
+
+  // The silence depends on how the SDK connects: without it this proves nothing.
+  await expect(host.locator('html')).toHaveAttribute('data-updates-held')
+  await host.evaluate(() => {
+    const { dataset } = document.documentElement
+    new MutationObserver(() => {
+      const shown = document.querySelectorAll('[data-testid=called-number]')
+      if (shown.length < 2) dataset.numberHidden = 'true'
+    }).observe(document.body, { childList: true, subtree: true })
+  })
+  await updates.end()
+  await next.click()
+  await expect(numbers(player)).toHaveCount(3)
+  await expect(numbers(host)).toHaveText(
+    await numbers(player).allTextContents(),
+  )
+  await expect(host.locator('html')).not.toHaveAttribute('data-number-hidden')
 })
 
 test('a browser without canvas and one with reduced motion keep playing', async ({
