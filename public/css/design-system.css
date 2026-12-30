@@ -38,7 +38,9 @@ html {
   --cb-text-intro: clamp(2.2rem, 1.675rem + 2.1vw, 3.25rem);
   --cb-focus-ring: oklch(0.491 0.241 292.581);
   --cb-focus-edge: oklch(1 0 none);
-  background: var(--cb-canvas);
+  /* Dots of #f8e6bf, light enough to read over them. */
+  background: var(--cb-canvas)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' fill='%23f8e6bf'%3E%3Ccircle cx='7' cy='7' r='2.6'/%3E%3Ccircle cx='21' cy='21' r='2.6'/%3E%3C/svg%3E");
   color: var(--cb-ink);
   font-variant-numeric: tabular-nums;
   min-height: 100%;
@@ -86,30 +88,12 @@ html {
   pointer-events: none;
 }
 
-.coronabingo-ui .cb-layout {
-  background: var(--cb-canvas);
-  color: var(--cb-ink);
-}
-
-/* Dots of #f8e6bf, light enough to read over them. */
-.coronabingo-ui .cb-layout-main {
-  background: var(--cb-canvas)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' fill='%23f8e6bf'%3E%3Ccircle cx='7' cy='7' r='2.6'/%3E%3Ccircle cx='21' cy='21' r='2.6'/%3E%3C/svg%3E");
-}
-
 /* What is about Coronabingo and not about the game stands on lilac. */
 .coronabingo-ui .cb-band {
+  background: var(--cb-purple-soft);
   border-top: 2px solid var(--cb-line);
   line-height: 1.6;
   padding: clamp(2.5rem, 6vw, 4rem) var(--cb-page-gutter);
-}
-
-.coronabingo-ui .cb-band--lilac {
-  background: var(--cb-purple-soft);
-}
-
-.coronabingo-ui .cb-band--shell {
-  background: var(--cb-shell);
 }
 
 .coronabingo-ui .cb-band-content {
@@ -175,23 +159,6 @@ html {
   padding: 0 1rem 1rem;
 }
 
-.coronabingo-ui .cb-news {
-  align-items: flex-start;
-  display: flex;
-  gap: 1rem;
-  margin: 1.25rem calc(var(--cb-page-gutter) * -1) 0;
-  overflow-x: auto;
-  padding: 0.375rem var(--cb-page-gutter) 0.5rem;
-  scroll-padding-inline: var(--cb-page-gutter);
-  scroll-snap-type: x proximity;
-}
-
-.coronabingo-ui .cb-news li {
-  flex: none;
-  max-inline-size: 100%;
-  scroll-snap-align: start;
-}
-
 @media (min-width: 900px) {
   .coronabingo-ui .cb-band--split {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -237,11 +204,6 @@ html {
   border-radius: 0.2rem;
 }
 
-/* Matches the rounded-lg image it wraps. */
-.coronabingo-ui .cb-image-link {
-  border-radius: 0.5rem;
-}
-
 .coronabingo-ui .cb-language-select {
   min-width: 8.5rem;
 }
@@ -250,8 +212,7 @@ html {
   background: var(--cb-shell);
   border-top: 2px solid var(--cb-line);
   color: var(--cb-ink);
-  padding: 2.25rem var(--cb-page-gutter)
-    max(2rem, env(safe-area-inset-bottom));
+  padding: 2.25rem var(--cb-page-gutter) max(2rem, env(safe-area-inset-bottom));
 }
 
 .coronabingo-ui .cb-footer-content {
