@@ -38,6 +38,10 @@ npm run dev -- --port 3124
 
 Open [localhost:3124](http://localhost:3124). Routes live in `pages/`; translations are in `locales/es` and `locales/en`. Spanish is the default. Existing `/es/…` and `/en/…` links remain accepted; generated Spanish navigation URLs are unprefixed.
 
+[`_app`](../pages/_app.tsx) carries the common and room texts in both languages. A page that uses another locale file declares it with `export const getStaticProps = loadPageTranslations('index')`; without it, the page shows raw keys such as `index:title`.
+
+Room screens have no `getServerSideProps` or `getInitialProps`, so one static file per screen and language serves every room and no function runs. Their texts stay in `_app` so that moving between screens downloads no more code: Next.js reloads the page when that code takes over 3.8 seconds. A room tab opened before a release can keep running the older code, so a release that changes the stored data must stay compatible with it.
+
 ### Installed references
 
 After setup, discover the relevant Pages Router guide in this checkout's installed Next.js package. For example:

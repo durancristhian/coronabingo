@@ -8,7 +8,6 @@ const tsconfig = require('./tsconfig.json')
 const tsPaths = tsconfig.compilerOptions.paths
 const { locales, defaultLocale, localeDetection } = require('./i18n.json')
 
-const nextTranslate = require('next-translate-plugin')
 const uiTests = process.env.UI_TESTS === '1'
 let uiTestId
 if (uiTests) {
@@ -155,4 +154,4 @@ const nextConfig = {
   },
 }
 
-module.exports = withBundleAnalyzer(nextTranslate(nextConfig))
+module.exports = withBundleAnalyzer(nextConfig)
