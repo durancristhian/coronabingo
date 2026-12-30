@@ -260,7 +260,7 @@ Run `npm run test:ui-runner` for fast setup and runner regression checks. For UI
 
 On a lock error, inspect `.ui-tests-lock/owner.json` and verify its process and services have exited before removing the lock directory. If Java is missing, put Java 21+ on `PATH`, or set `JAVA_HOME` to an installation outside `PATH`, such as a JDK the runner does not detect.
 
-The runner stops its services on completion, failure, or Ctrl-C. Data is not exported. Tests use zero retries and one worker, or two in CI. Failures retain screenshots, traces, and reports in `test-results/` and `playwright-report/`; emulator logs are in `tests/ui/*-debug.log`.
+The runner stops its services on completion, failure, or Ctrl-C. Data is not exported. Tests use zero retries and one worker, or two in CI, so a test must only change its own rooms: reject writes with [denied-writes.ts](../tests/ui/denied-writes.ts) instead of replacing the emulator rules. Failures retain screenshots, traces, and reports in `test-results/` and `playwright-report/`; emulator logs are in `tests/ui/*-debug.log`.
 
 ### CI jobs and build reuse
 

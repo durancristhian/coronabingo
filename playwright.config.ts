@@ -22,7 +22,8 @@ export default defineConfig({
   testDir: './tests/ui',
   testMatch: '**/*.spec.ts',
   fullyParallel: false,
-  // Tests create their own rooms, so files can run at once. CI has 4 cores.
+  // Files run at once in CI, which has 4 cores, against the same emulator:
+  // a test must only change its own rooms.
   workers: process.env.CI ? 2 : 1,
   retries: 0,
   forbidOnly: Boolean(process.env.CI),
