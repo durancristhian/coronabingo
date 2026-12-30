@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react'
+import { render, waitFor } from '@testing-library/react'
 import React from 'react'
-import { beforeEach, expect, test, vi } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 const router = vi.hoisted(() => ({ prefetch: vi.fn() }))
 
@@ -34,13 +34,52 @@ test('asks for a screen once, also after updates and visits', async () => {
   expect(router.prefetch.mock.calls).toEqual([['/room/[roomId]']])
 })
 
-test('does not ask when the browser cannot store the code', async () => {
-  supportsPrefetch(false)
-  const PrefetchPage = await loadPrefetchPage()
+describe('without link prefetch', () => {
+  const scripts = () =>
+    Array.from(document.querySelectorAll('script')).map(script =>
+      script.getAttribute('src'),
+    )
 
-  render(<PrefetchPage route="/room/[roomId]" />)
+  beforeEach(() => {
+    supportsPrefetch(false)
+    return () => {
+      delete window.__BUILD_MANIFEST
+      document.querySelectorAll('script').forEach(script => script.remove())
+    }
+  })
 
-  expect(router.prefetch).not.toHaveBeenCalled()
+  test('adds the missing scripts of the screen, and removes a failed one', async () => {
+    window.__BUILD_MANIFEST = {
+      '/room/[roomId]': ['a.js', 'b.js', 'pages/room/[roomId]-1.js', 'c.css'],
+    }
+    const present = document.createElement('script')
+    present.setAttribute('src', '/_next/a.js')
+    document.body.append(present)
+    const PrefetchPage = await loadPrefetchPage()
+
+    render(<PrefetchPage route="/room/[roomId]" />)
+
+    const page = '/_next/pages/room/%5BroomId%5D-1.js'
+    await waitFor(() =>
+      expect(scripts()).toEqual(['/_next/a.js', '/_next/b.js', page]),
+    )
+    expect(router.prefetch).not.toHaveBeenCalled()
+
+    document
+      .querySelector('script[src="/_next/b.js"]')
+      ?.dispatchEvent(new Event('error'))
+    expect(scripts()).toEqual(['/_next/a.js', page])
+  })
+
+  test('does nothing when Next.js does not list the scripts', async () => {
+    const PrefetchPage = await loadPrefetchPage()
+
+    render(<PrefetchPage route="/room/[roomId]" />)
+    await new Promise(resolve => setTimeout(resolve, 10))
+
+    expect(scripts()).toEqual([])
+    expect(router.prefetch).not.toHaveBeenCalled()
+  })
 })
 
 test('a failure is not reported', async () => {

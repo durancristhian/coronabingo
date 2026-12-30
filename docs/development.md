@@ -149,7 +149,9 @@ The [subscription lifetime helper](../utils/firestoreSubscription.ts) owns lazy 
 
 [PrefetchPage](../components/PrefetchPage.tsx) downloads the code of the screen that comes next: room setup once the room name has focus and the room model has loaded, the list from setup, and the cards from the list of a room that can be played. Render it only where the current screen is already usable, so it never delays it.
 
-It asks for each screen once per page load. Asking again after a failed download, or asking at all in a browser without link prefetch such as Safari, makes Next.js remember the failure and reload the page when someone opens that screen. Next.js skips prefetches in development, with data saver and on 2G.
+It asks for each screen once per page load. Asking again after a failed download makes Next.js remember the failure and reload the page when someone opens that screen. Next.js skips prefetches in development, with data saver and on 2G.
+
+Safari has no link prefetch, and there Next.js would remember even the first failure. `PrefetchPage` adds the route's script tags itself, taking them from `window.__BUILD_MANIFEST`, and removes the ones that fail. This relies on two internals of Next.js's `route-loader.js`: that list, and that it skips a script already in the page. Without the list nothing is downloaded early. The `iphone` run of [prefetch.spec.ts](../tests/ui/prefetch.spec.ts) checks both after an upgrade. Do not use `<link rel="preload">`: WebKit keeps a failed one in memory, even across a reload, and the screen never opens. `fetch()` downloads twice in private tabs and delays an early tap.
 
 ## Game transitions
 
@@ -158,6 +160,8 @@ The [room model](../models/room.tsx) owns atomic game start and shared per-game 
 In a physical draw the host's [number board](../components/PhysicalDrawBoard.tsx) shows each tap at once and saves them one by one, in order. The room model still decides the list, and each tap says how its number must end, so a repeated save changes nothing. A failed save removes every unsaved tap and shows the error. After ten seconds without a save the board does the same but keeps trying, because a lost connection can say nothing for a minute. A saved number that the room does not bring within ten seconds also stops showing, because another host may have undone it before this device received it.
 
 Room setup saves each person and choice as it is made. The [setup model](../models/setup.tsx) runs every change, including the start, in a transaction that fails while a game is in progress, so setup never alters a running game and only one device can start it. During a game the page offers only to go back or restart. A player without cards is not in the current game: the room list and spreadsheet leave them out until the next start. The [room](../contexts/Room.tsx) and [players](../contexts/Players.tsx) contexts show changes before Firestore confirms them, undo the rejected ones, and keep the confirmed ones when an older snapshot arrives late. Screens own pending feedback, analytics after acknowledgement, and navigation. A confirmed start can reach the device that made it a moment later, so room setup waits for it, up to three seconds, before opening the room page, which would still say that the room is being prepared.
+
+Card marks also show before Firestore confirms them. [useCardMarks](../hooks/useCardMarks.ts) keeps each unconfirmed one in local storage, tied to the room, player, game number and dealt cards, and sends it again after a reload, so a visible mark is always saved or kept in that browser. If storage refuses the copy, the mark shows only once it is saved. After a confirmation the next confirmed snapshot decides, so another device's change wins.
 
 ## Card catalogs
 
