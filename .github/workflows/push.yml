@@ -115,17 +115,21 @@ jobs:
 
       - run: npm ci --no-audit --prefer-offline
 
+      # These do not depend on each other. Waiting for each process by its ID
+      # fails the step if any of them fails; a bare `wait` would not.
       # The runner image already has the system libraries of Chromium, and a
       # missing one fails at launch. WebKit needs many more, from apt.
-      - name: Install browser
-        run: npx playwright install ${{ matrix.shard == 'iphone' && '--with-deps webkit' || '--only-shell chromium' }}
-
-      - name: Download Firestore emulator
-        run: npx firebase setup:emulators:firestore
-
-      # Sets demo configuration before compiling; prebuild validates locales.
-      - name: Build app for UI tests
-        run: npm run ui-tests:build
+      # The build sets demo configuration first; prebuild validates locales.
+      - name: Install browser and Firestore emulator, and build app
+        run: |
+          npx playwright install $BROWSER & browser=$!
+          npx firebase setup:emulators:firestore & emulator=$!
+          npm run ui-tests:build & build=$!
+          wait "$browser"
+          wait "$emulator"
+          wait "$build"
+        env:
+          BROWSER: ${{ matrix.shard == 'iphone' && '--with-deps webkit' || '--only-shell chromium' }}
 
       # Every build is equivalent, so one of them is enough to feed the cache.
       - name: Save Next.js test build cache
