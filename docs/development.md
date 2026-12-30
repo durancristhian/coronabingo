@@ -149,7 +149,9 @@ The [subscription lifetime helper](../utils/firestoreSubscription.ts) owns lazy 
 
 [PrefetchPage](../components/PrefetchPage.tsx) downloads the code of the screen that comes next: room setup once the room name has focus and the room model has loaded, the list from setup, and the cards from the list of a room that can be played. Render it only where the current screen is already usable, so it never delays it.
 
-It asks for each screen once per page load. Asking again after a failed download, or asking at all in a browser without link prefetch such as Safari, makes Next.js remember the failure and reload the page when someone opens that screen. Next.js skips prefetches in development, with data saver and on 2G.
+It asks for each screen once per page load. Asking again after a failed download makes Next.js remember the failure and reload the page when someone opens that screen. Next.js skips prefetches in development, with data saver and on 2G.
+
+Safari has no link prefetch, and there Next.js would remember even the first failure. `PrefetchPage` adds the route's script tags itself, taking them from `window.__BUILD_MANIFEST`, and removes the ones that fail. This relies on two internals of Next.js's `route-loader.js`: that list, and that it skips a script already in the page. Without the list nothing is downloaded early. The `iphone` run of [prefetch.spec.ts](../tests/ui/prefetch.spec.ts) checks both after an upgrade. Do not use `<link rel="preload">`: WebKit keeps a failed one in memory, even across a reload, and the screen never opens. `fetch()` downloads twice in private tabs and delays an early tap.
 
 ## Game transitions
 
