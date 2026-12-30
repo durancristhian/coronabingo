@@ -139,6 +139,12 @@ The homepage loads the room model and Firestore when the room-name field receive
 
 The [subscription lifetime helper](../utils/firestoreSubscription.ts) owns lazy loading, callback cancellation, and listener cleanup; providers own their snapshot reconciliation. Run `npm run test:unit` to check listener scope, cleanup, navigation during a pending import, stale callbacks, and import failures with real React and controlled database boundaries. CI also runs the ES/EN browser tests for cold-home loading, delayed downloads, failure recovery, and room creation.
 
+## Loading the next screen
+
+[PrefetchPage](../components/PrefetchPage.tsx) downloads the code of the screen that comes next: room setup once the room name has focus and the room model has loaded, the list from setup, and the cards from the list of a room that can be played. Render it only where the current screen is already usable, so it never delays it.
+
+It asks for each screen once per page load. Asking again after a failed download, or asking at all in a browser without link prefetch such as Safari, makes Next.js remember the failure and reload the page when someone opens that screen. Next.js skips prefetches in development, with data saver and on 2G.
+
 ## Game transitions
 
 The [room model](../models/room.tsx) owns atomic game start and shared per-game reset fields. Starting deals new cards and clears prior card marks; restarting preserves room setup and advances the game number.
