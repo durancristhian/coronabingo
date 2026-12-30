@@ -115,8 +115,10 @@ jobs:
 
       - run: npm ci --no-audit --prefer-offline
 
-      - name: Install browsers and system dependencies
-        run: npx playwright install --with-deps chromium webkit
+      # The runner image already has the system libraries of Chromium, and a
+      # missing one fails at launch. WebKit needs many more, from apt.
+      - name: Install browser
+        run: npx playwright install ${{ matrix.shard == 'iphone' && '--with-deps webkit' || '--only-shell chromium' }}
 
       - name: Download Firestore emulator
         run: npx firebase setup:emulators:firestore
