@@ -166,7 +166,7 @@ The generator writes `public/print-kits/` and the list in [printKits.json](../ut
 
 ## Bingo cage
 
-[GameTable](../components/GameTable.tsx) shows a drawn number only when its ball leaves the cage, so everything on the screen that names called numbers reads `revealed` from [useBingoCage](../hooks/useBingoCage.ts) instead of the room. The exception is the host's board in a physical draw, which confirms each mark at once. Corrections, reloads, hidden tabs, reduced motion and all but the newest of several simultaneous numbers skip the animation. One draw is accepted at a time, from the tap until its number is visible.
+[GameTable](../components/GameTable.tsx) shows a drawn number only when its ball leaves the cage, so everything on the screen that names called numbers reads `revealed` from [useBingoCage](../hooks/useBingoCage.ts) instead of the room. The exception is the host's board in a physical draw, which confirms each mark at once. Corrections, reloads, hidden tabs, reduced motion and all but the newest of several simultaneous numbers skip the animation. One draw is accepted at a time, from the tap until its number is visible. The host's screen shows a draw as soon as it is saved, even if the room's updates are late; [useCalledNumbers](../hooks/useCalledNumbers.ts) decides when the room is only behind and when it wins.
 
 The [physics](../utils/bingoCage/physics.ts) and the [Canvas 2D renderer](../utils/bingoCage/renderer.ts) are our own to avoid shipping a 3D library to every player. The loop stops when nothing moves.
 
