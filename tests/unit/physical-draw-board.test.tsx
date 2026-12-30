@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
-import { beforeEach, expect, test, vi } from 'vitest'
+import { createRoot } from 'react-dom/client'
+import { beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 import GameTable from '~/components/GameTable'
+import PhysicalDrawBoard from '~/components/PhysicalDrawBoard'
 import { Player } from '~/interfaces/models/Player'
 import { Room } from '~/interfaces/models/Room'
 import { database } from './database'
@@ -199,6 +201,66 @@ test('numbers from two hosts are all kept, whichever arrives first', async () =>
   expect(pressed()).toEqual([7, 9])
   game.show({ selectedNumbers: [8, 7, 9] })
   expect(pressed()).toEqual([7, 8, 9])
+})
+
+test('a save confirmed right after the room renders stays shown', async () => {
+  // `act`, or a quick render, would leave no moment between it and its effects.
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', false)
+  const confirm: ((numbers: number[]) => void)[] = []
+  database.runTransaction.mockImplementation(
+    () => new Promise(resolve => confirm.push(resolve)),
+  )
+  const SlowDevice = () => {
+    const start = performance.now()
+    while (performance.now() - start < 10);
+    return null
+  }
+  const container = document.createElement('div')
+  const root = createRoot(container)
+  const show = (selectedNumbers: number[]) =>
+    root.render(
+      <Translation>
+        <PhysicalDrawBoard
+          room={roomFixture({
+            readyToPlay: true,
+            bingoSpinner: false,
+            selectedNumbers,
+          })}
+        />
+        <SlowDevice />
+      </Translation>,
+    )
+  const isPressed = (number: number) =>
+    container
+      .querySelectorAll('button')
+      [number - 1]?.getAttribute('aria-pressed') === 'true'
+  const settle = () => new Promise(resolve => setTimeout(resolve, 60))
+  const click = (number: number) =>
+    container
+      .querySelectorAll('button')
+      [number - 1].dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  document.body.append(container)
+  onTestFinished(() => {
+    root.unmount()
+    container.remove()
+  })
+
+  show([])
+  await settle()
+  click(7)
+  click(8)
+  await settle()
+  confirm[0]([7])
+  await settle()
+
+  // Runs once the room is on screen and before its effects.
+  const observer = new MutationObserver(() => {
+    if (isPressed(9)) confirm[1]([8, 9, 7])
+  })
+  observer.observe(container, { attributes: true, subtree: true })
+  show([9, 7])
+  await settle()
+  expect([7, 8, 9].map(isPressed)).toEqual([true, true, true])
 })
 
 test('both hosts calling the same number leave it called', async () => {

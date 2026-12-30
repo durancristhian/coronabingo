@@ -1,5 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, useEffect, useRef, useState } from 'react'
+import React, { Fragment, useRef, useState } from 'react'
 import Message from '~/components/Message'
 import SelectedNumbers from '~/components/SelectedNumbers'
 import { Room } from '~/interfaces/models/Room'
@@ -53,10 +53,9 @@ export default function PhysicalDrawBoard({ room }: { room: Room }) {
       ...saved.older,
     ].some(numbers => same(inRoom, numbers))
 
-  // Once the room catches up or moves on, only the room decides.
-  useEffect(() => {
-    if (!isRoomBehind) setSaved(undefined)
-  }, [isRoomBehind, saved])
+  // Once the room catches up or moves on, only the room decides. Not in an
+  // effect, which could run late and forget a save confirmed meanwhile.
+  if (saved && !isRoomBehind) setSaved(undefined)
 
   const called = unsaved.reduce(
     (numbers, tap) =>
