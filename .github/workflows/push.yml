@@ -64,8 +64,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # Each job builds the app and owns its server and emulator, so the suite still
-  # runs one test at a time against its own data.
+  # Each job builds the app and owns its server and emulator.
   ui:
     name: ui (${{ matrix.shard }})
     runs-on: ubuntu-latest
