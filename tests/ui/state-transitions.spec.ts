@@ -1,5 +1,6 @@
 import { Page } from '@playwright/test'
 import { withDeniedWrites } from './denied-writes'
+import { firestorePort, projectId } from './environment'
 import { test, expect } from './fixtures'
 import {
   addPlayer,
@@ -99,6 +100,84 @@ for (const locale of ['es', 'en']) {
     await expect(
       page.getByText(
         locale === 'en' ? "This room doesn't exist." : 'La sala no existe.',
+      ),
+    ).toBeVisible()
+  })
+}
+
+test('a failed connection keeps loading until the database answers @mobile', async ({
+  page,
+}) => {
+  await createReadyRoom(page, 'Conexión fallida')
+  const roomUrl = page.url()
+  await openHost(page)
+  const cardsUrl = page.url()
+  let failing = false
+  let failures = 0
+  await page.route(
+    url => url.port === String(firestorePort),
+    route => {
+      if (!failing) return route.fallback()
+      failures++
+      return route.abort('connectionfailed')
+    },
+  )
+  const missingRoom = page.getByText('La sala no existe.')
+
+  for (const [url, answer] of [
+    [roomUrl, page.getByRole('heading', { name: 'Información de la sala' })],
+    [cardsUrl, page.getByTestId('bingo-card').first()],
+    [
+      `${roomUrl}/admin`,
+      page.getByRole('heading', { name: 'Hay una partida en curso' }),
+    ],
+    [`${roomUrl}-missing`, missingRoom],
+    [`${roomUrl}/missing`, page.getByText('No encontramos a esta persona')],
+  ] as const) {
+    failing = true
+    await page.goto(url, { waitUntil: 'commit' })
+    // Only this page counts. When it retries, it knows that it is offline.
+    failures = 0
+    await expect.poll(() => failures).toBeGreaterThan(1)
+    await expect(page.getByText('Cargando...', { exact: true })).toBeVisible()
+    await expect(missingRoom).toHaveCount(0)
+    failing = false
+    await expect(answer).toBeVisible()
+  }
+})
+
+for (const removed of ['room', 'person'] as const) {
+  test(`a ${removed} removed while the connection is lost is noticed on reconnection`, async ({
+    page,
+    request,
+  }) => {
+    await createReadyRoom(page, 'Conexión perdida')
+    await openHost(page)
+    const [, roomId, playerId] = new URL(page.url()).pathname
+      .slice(1)
+      .split('/')
+    const cards = page.getByTestId('bingo-card')
+    let failures = 0
+    page.on('requestfailed', failed => {
+      if (new URL(failed.url()).port === String(firestorePort)) failures++
+    })
+
+    await page.context().setOffline(true)
+    await expect.poll(() => failures).toBeGreaterThan(1)
+    const record = removed === 'room' ? roomId : `${roomId}/players/${playerId}`
+    const deleted = await request.delete(
+      `http://127.0.0.1:${firestorePort}/v1/projects/${projectId}/databases/(default)/documents/rooms/${record}`,
+      { headers: { Authorization: 'Bearer owner' } },
+    )
+    expect(deleted.ok()).toBeTruthy()
+    await expect(cards).toHaveCount(2)
+
+    await page.context().setOffline(false)
+    await expect(
+      page.getByText(
+        removed === 'room'
+          ? 'La sala no existe.'
+          : 'No encontramos a esta persona',
       ),
     ).toBeVisible()
   })
