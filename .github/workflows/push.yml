@@ -115,10 +115,10 @@ jobs:
 
       - run: npm ci --no-audit --prefer-offline
 
-      # The runner image has the system libraries of Chromium, and WebKit bundles
-      # its own, so nothing comes from apt. A missing one fails at launch.
+      # The runner image already has the system libraries of Chromium, and a
+      # missing one fails at launch. WebKit needs many more, from apt.
       - name: Install browser
-        run: npx playwright install --only-shell ${{ matrix.shard == 'iphone' && 'webkit' || 'chromium' }}
+        run: npx playwright install ${{ matrix.shard == 'iphone' && '--with-deps webkit' || '--only-shell chromium' }}
 
       - name: Download Firestore emulator
         run: npx firebase setup:emulators:firestore
