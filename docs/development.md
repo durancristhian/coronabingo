@@ -118,7 +118,9 @@ Import long-lived graphics from `assets/` instead of serving them from `public/`
 The webpack rule in [next.config.js](../next.config.js) publishes imported files
 as separate `/_next/static/media/<name>.<hash>.<ext>` URLs, which Next serves
 `immutable`, so changed bytes get a new URL. `public/` files are revalidated on
-every visit unless a header rule marks a content-versioned name `immutable`.
+every visit unless a header rule marks a content-versioned name `immutable` or
+covers `sounds/`, `background-cells/` or `cursor/`. Browsers keep those three for
+up to 7 days, so a file whose content changes needs a new name.
 
 [Emoji](../components/Emoji.tsx) renders `assets/emojis/<name>.svg` for each
 key in [emojiLabels.json](../utils/emojiLabels.json), imported in

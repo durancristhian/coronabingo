@@ -70,6 +70,11 @@ it('minimizes URLs through the application-configured SDK and local transport', 
       status_code: 403,
     },
   })
+  window.dispatchEvent(
+    Object.assign(new window.Event('unhandledrejection'), {
+      reason: 'Object Not Found Matching Id:2, MethodName:update, ParamCount:4',
+    }),
+  )
   Sentry.captureException(new Error('Synthetic diagnostic failure'))
   await Sentry.flush(2000)
   expect(events).toHaveLength(1)
