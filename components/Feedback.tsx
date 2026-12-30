@@ -108,7 +108,7 @@ export default function Feedback() {
       : t('common:feedback.send')
 
   return (
-    <Band className="cb-band--split" color="lilac" id="feedback">
+    <Band className="cb-band--split" id="feedback">
       <div>
         <h2 className="cb-band-title" id="feedback-title">
           <label htmlFor={FIELD_ID}>{t('common:feedback.question')}</label>

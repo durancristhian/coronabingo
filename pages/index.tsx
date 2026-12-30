@@ -2,7 +2,7 @@ import classnames from 'classnames'
 import Trans from 'next-translate/Trans'
 import useTranslation from 'next-translate/useTranslation'
 import dynamic from 'next/dynamic'
-import React, { Fragment, ReactElement, useState } from 'react'
+import React, { ReactElement, useState } from 'react'
 import Anchor from '~/components/Anchor'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
@@ -12,7 +12,6 @@ import Heading from '~/components/Heading'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Modal from '~/components/Modal'
-import News from '~/components/News'
 import { PlayCircleIcon } from '~/components/icons'
 import { getTutorialEventParams } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
@@ -93,26 +92,23 @@ export default function Index() {
   return (
     <Layout
       bands={
-        <Fragment>
-          <Faq
-            questions={['free', 'join', 'draw', 'remote', 'printable'].map(
-              id => ({
-                answer: faqLinks[id] ? (
-                  <Trans
-                    i18nKey={`index:faq.${id}.answer`}
-                    components={[faqLinks[id]]}
-                  />
-                ) : (
-                  t(`index:faq.${id}.answer`)
-                ),
-                id,
-                question: t(`index:faq.${id}.question`),
-              }),
-            )}
-            title={t('index:faq.title')}
-          />
-          <News />
-        </Fragment>
+        <Faq
+          questions={['free', 'join', 'draw', 'remote', 'printable'].map(
+            id => ({
+              answer: faqLinks[id] ? (
+                <Trans
+                  i18nKey={`index:faq.${id}.answer`}
+                  components={[faqLinks[id]]}
+                />
+              ) : (
+                t(`index:faq.${id}.answer`)
+              ),
+              id,
+              question: t(`index:faq.${id}.question`),
+            }),
+          )}
+          title={t('index:faq.title')}
+        />
       }
       hasOwnTitle
       type="large"

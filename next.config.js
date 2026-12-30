@@ -59,16 +59,6 @@ const nextConfig = {
       ],
     },
     {
-      // Content-versioned news images: publish changed bytes under a new filename.
-      source: '/news/:asset',
-      headers: [
-        {
-          key: 'Cache-Control',
-          value: 'public, max-age=31536000, immutable',
-        },
-      ],
-    },
-    {
       // Search engines should list the page of the kit, not each PDF.
       source: '/print-kits/:asset',
       headers: [

@@ -83,7 +83,7 @@ export default function Layout({
   }
 
   return (
-    <div className="cb-layout bg-gray-200 flex flex-col min-h-screen">
+    <div className="cb-layout flex flex-col min-h-screen">
       <a
         className="cb-skip-link"
         href={`#${CONTENT_ID}`}
