@@ -88,6 +88,7 @@ export default function RoomCode({ roomCode }: Props) {
       </div>
       <Button
         aria-label={t('common:room-code.submit')}
+        color="green"
         id="submit-code"
         disabled={emojiCode.some(e => !Boolean(e))}
         className="w-full"

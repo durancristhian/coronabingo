@@ -35,6 +35,8 @@ export default function CreateRoom() {
   const { createToast, updateToast } = useToast()
   const [name, setName] = useState('')
   const [inProgress, setInProgress] = useState(false)
+  const [nameMissing, setNameMissing] = useState(false)
+  const nameField = useRef<HTMLInputElement>(null)
   const submitting = useRef(false)
 
   const createRoom = async (name: string, isResumed = false) => {
@@ -82,6 +84,11 @@ export default function CreateRoom() {
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
+    if (!name.trim()) {
+      setNameMissing(true)
+      nameField.current?.focus()
+      return
+    }
     void createRoom(name)
   }
 
@@ -94,9 +101,14 @@ export default function CreateRoom() {
       </div>
       <form onSubmit={onSubmit}>
         <InputText
+          error={nameMissing ? t('index:create-room.name-missing') : undefined}
           id="name"
+          inputRef={nameField}
           label={t('index:create-room.field-name')}
-          onChange={setName}
+          onChange={value => {
+            setNameMissing(false)
+            setName(value)
+          }}
           onFocus={() => {
             // Preload on intent; submission reports failures and can retry.
             void loadRoomApi().catch(() => undefined)
@@ -109,7 +121,7 @@ export default function CreateRoom() {
             aria-label={t('index:create-room.field-submit')}
             className="w-full"
             color="green"
-            disabled={!name || inProgress}
+            disabled={inProgress}
             type="submit"
             id="create-room"
             iconLeft={<PlusIcon />}

@@ -11,7 +11,8 @@
     "error": "No pudimos crear la sala. Intenta de nuevo.",
     "success": "Sala creada. Ahora puedes prepararla.",
     "field-name": "Nombre de la sala *",
-    "field-submit": "Crear sala"
+    "field-submit": "Crear sala",
+    "name-missing": "Escribe un nombre para la sala."
   },
   "tutorial-open-video": "Abrir video",
   "description": "Juega gratis, sin registro ni descargas. Crea una sala y comparte los cartones para jugar juntos.",

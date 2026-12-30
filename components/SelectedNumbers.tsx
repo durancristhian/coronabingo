@@ -51,7 +51,7 @@ export default function SelectedNumbers({
 
   return (
     <Fragment>
-      <div className="italic mb-4 text-gray-600 text-xs md:text-sm">
+      <div className="mb-4 text-gray-600 text-sm">
         <p>{t('playerId:no-bingo-spinner-description')}</p>
       </div>
       <div className="cb-number-board" id="ticket-numbers">

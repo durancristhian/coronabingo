@@ -68,7 +68,7 @@ export default function Restart({ room }: Props) {
           id="confirm"
           onClick={replay}
           onKeyDown={ignoreHeldEnter}
-          color="green"
+          color="red"
           aria-disabled={inProgress}
           iconLeft={<ArrowRotateLeftIcon />}
         >
