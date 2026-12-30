@@ -116,7 +116,7 @@ export default function DownloadSpreadsheet({ players, room }: Props) {
   return (
     <div className="mt-8">
       <Heading type="h3">{t('roomId:spreadsheet-title')}</Heading>
-      <p className="italic mt-2 text-gray-800 text-xs md:text-sm">
+      <p className="mt-2 text-gray-800 text-sm">
         {t('roomId:spreadsheet-description')}
       </p>
       <div className="mt-4">
@@ -124,7 +124,6 @@ export default function DownloadSpreadsheet({ players, room }: Props) {
           aria-label={t('roomId:spreadsheet-download')}
           id="download-spreadsheet"
           onClick={downloadSpreadsheet}
-          color="green"
           iconLeft={<TrayArrowDownIcon />}
         >
           {t('roomId:spreadsheet-download')}

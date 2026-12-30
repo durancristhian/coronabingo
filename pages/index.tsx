@@ -1,15 +1,18 @@
+import classnames from 'classnames'
 import Trans from 'next-translate/Trans'
 import useTranslation from 'next-translate/useTranslation'
 import dynamic from 'next/dynamic'
-import React, { ReactElement, useState } from 'react'
+import React, { Fragment, ReactElement, useState } from 'react'
 import Anchor from '~/components/Anchor'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
 import CreateRoom from '~/components/CreateRoom'
+import Faq from '~/components/Faq'
 import Heading from '~/components/Heading'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Modal from '~/components/Modal'
+import News from '~/components/News'
 import { PlayCircleIcon } from '~/components/icons'
 import { getTutorialEventParams } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
@@ -56,6 +59,12 @@ const TutorialVideo = dynamic(() => import('~/components/TutorialVideo'), {
   loading: TutorialLoading,
 })
 
+const steps = [
+  { color: 'bg-yellow-300', id: 'prepare' },
+  { color: 'bg-green-300', id: 'share' },
+  { color: 'bg-red-300', id: 'play' },
+]
+
 export default function Index() {
   const { t, lang } = useTranslation()
   const [showModal, setShowModal] = useState(false)
@@ -82,58 +91,74 @@ export default function Index() {
   }
 
   return (
-    <Layout hasOwnTitle>
-      <h1 className="cb-home-intro">{t('index:intro')}</h1>
-      <p className="cb-home-description">{t('index:description')}</p>
-      <div className="cb-home-card my-8">
+    <Layout
+      bands={
+        <Fragment>
+          <Faq
+            questions={['free', 'join', 'draw', 'remote', 'printable'].map(
+              id => ({
+                answer: faqLinks[id] ? (
+                  <Trans
+                    i18nKey={`index:faq.${id}.answer`}
+                    components={[faqLinks[id]]}
+                  />
+                ) : (
+                  t(`index:faq.${id}.answer`)
+                ),
+                id,
+                question: t(`index:faq.${id}.question`),
+              }),
+            )}
+            title={t('index:faq.title')}
+          />
+          <News />
+        </Fragment>
+      }
+      hasOwnTitle
+      type="large"
+    >
+      <div className="cb-home-hero">
+        <div>
+          <h1 className="cb-home-intro">{t('index:intro')}</h1>
+          <p className="cb-home-description">{t('index:description')}</p>
+        </div>
         <Box>
           <CreateRoom />
         </Box>
       </div>
-      <div className="cb-home-help">
-        <section className="cb-home-section">
-          <Heading type="h2">{t('index:how-to-play.title')}</Heading>
-          <Button
-            aria-label={t('index:how-to-play-button')}
-            className="cb-home-tutorial"
-            id="watch-tutorial"
-            onClick={openTutorial}
-            iconLeft={<PlayCircleIcon />}
-          >
-            {t('index:how-to-play-button')}
-          </Button>
-          <ol className="cb-home-steps">
-            {['prepare', 'share', 'play'].map(step => (
-              <li key={step}>
+      <section aria-labelledby="how-to-play-title" className="cb-how-to-play">
+        <h2 className="cb-band-title" id="how-to-play-title">
+          {t('index:how-to-play.title')}
+        </h2>
+        <ol className="cb-steps">
+          {steps.map(({ color, id }, index) => (
+            <li className="cb-step" key={id}>
+              <span
+                aria-hidden="true"
+                className={classnames('cb-step-ball', color)}
+              >
+                <span>{index + 1}</span>
+              </span>
+              <div>
                 <Heading type="h3">
-                  {t(`index:how-to-play.${step}.title`)}
+                  {t(`index:how-to-play.${id}.title`)}
                 </Heading>
-                <p>{t(`index:how-to-play.${step}.description`)}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <section className="cb-home-section">
-          <Heading type="h2">{t('index:faq.title')}</Heading>
-          <dl className="cb-home-faq">
-            {['free', 'join', 'draw', 'remote', 'printable'].map(question => (
-              <div key={question}>
-                <dt>{t(`index:faq.${question}.question`)}</dt>
-                <dd>
-                  {faqLinks[question] ? (
-                    <Trans
-                      i18nKey={`index:faq.${question}.answer`}
-                      components={[faqLinks[question]]}
-                    />
-                  ) : (
-                    t(`index:faq.${question}.answer`)
-                  )}
-                </dd>
+                <p className="mt-1">
+                  {t(`index:how-to-play.${id}.description`)}
+                </p>
               </div>
-            ))}
-          </dl>
-        </section>
-      </div>
+            </li>
+          ))}
+        </ol>
+        <Button
+          aria-label={t('index:how-to-play-button')}
+          id="watch-tutorial"
+          onClick={openTutorial}
+          iconLeft={<PlayCircleIcon />}
+        >
+          {t('index:how-to-play-button')}
+        </Button>
+      </section>
       <Modal
         id="modal-how-to-play"
         isOpen={showModal}

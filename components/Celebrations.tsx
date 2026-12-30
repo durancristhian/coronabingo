@@ -60,7 +60,6 @@ export default function Celebrations({ room }: Props) {
                 : t(`playerId:show-${ct}`)
             }
             id={`click-${ct}`}
-            color={ct === room.confettiType ? 'red' : 'green'}
             aria-disabled={pending}
             onClick={() => updateCelebration(ct)}
             onKeyDown={ignoreHeldEnter}

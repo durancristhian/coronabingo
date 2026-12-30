@@ -61,6 +61,22 @@ test('each control shows a focus ring that stands out', async ({ page }) => {
   }
 })
 
+test('creating a room without a name says what is missing', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const name = page.getByRole('textbox', { name: 'Nombre de la sala *' })
+  const create = page.getByRole('button', { name: 'Crear sala' })
+  await create.click()
+  await expect(name).toBeFocused()
+  await expect(name).toHaveAccessibleDescription(
+    'Escribe un nombre para la sala.',
+  )
+  await name.fill('Sala')
+  await expect(name).toHaveAccessibleDescription('')
+  await expect(page).toHaveURL(/\/$/)
+})
+
 test('each page has one main heading', async ({ page }) => {
   for (const [path, heading] of [
     ['/', /./],

@@ -43,7 +43,7 @@ export default function Checkbox({
       {hint && (
         <p
           id={`${id}-hint`}
-          className="cb-field-hint italic mt-2 text-gray-800 md:text-sm"
+          className="cb-field-hint mt-2 text-gray-800 text-sm"
         >
           {hint}
         </p>

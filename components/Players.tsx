@@ -208,12 +208,12 @@ export default function Players({
                 <div className="cb-player-details flex flex-auto items-center">
                   <p className="cb-player-name">{player.name}</p>
                   {player.id === room.adminId && (
-                    <span className="cb-badge border-2 font-medium ml-4 px-2 py-1 text-xs">
+                    <span className="cb-badge border-2 font-medium ml-4 px-2 py-1 text-sm">
                       {t('admin:players.admin')}
                     </span>
                   )}
                   {adding.includes(player) && (
-                    <span className="cb-player-saving italic ml-4 text-gray-800 text-sm">
+                    <span className="cb-player-saving ml-4 text-gray-800 text-sm">
                       {t('admin:players.saving')}
                     </span>
                   )}
@@ -223,7 +223,7 @@ export default function Players({
                     aria-label={t('admin:players.remove-player', {
                       name: player.name,
                     })}
-                    color="red"
+                    color="quiet"
                     id={`remove-player-${index + 1}`}
                     onClick={() => onRemovePlayer(player)}
                     disabled={

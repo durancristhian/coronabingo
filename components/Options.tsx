@@ -22,7 +22,7 @@ interface Props {
 
 interface Option {
   buttonId: string
-  color: 'green' | 'red' | 'yellow'
+  color: 'red' | 'yellow'
   content: ReactNode
   Icon: React.ComponentType<{ className?: string }>
   label: string
@@ -50,7 +50,7 @@ export default function Options({ isAdmin, room }: Props) {
     options.push(
       {
         buttonId: 'celebrations',
-        color: 'green',
+        color: 'yellow',
         content: <Celebrations room={room} />,
         Icon: FaceSmileIcon,
         label: t('playerId:celebrations'),
@@ -58,7 +58,7 @@ export default function Options({ isAdmin, room }: Props) {
       },
       {
         buttonId: 'sounds',
-        color: 'green',
+        color: 'yellow',
         content: <Pato extraSounds={isActive} room={room} />,
         Icon: SpeakerWavesIcon,
         label: t('playerId:sounds'),

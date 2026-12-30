@@ -1,10 +1,12 @@
 import classnames from 'classnames'
 import React, { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 
+/** What each color means is in .better-web-ui.md. */
 const BUTTON_COLORS = {
-  green: ['bg-green-300', 'focus:bg-green-500', 'text-green-800'],
-  red: ['bg-red-300', 'focus:bg-red-500', 'text-red-800'],
-  yellow: ['bg-yellow-300', 'focus:bg-yellow-500', 'text-yellow-800'],
+  green: 'cb-button--green',
+  quiet: 'cb-button--quiet',
+  red: 'cb-button--red',
+  yellow: 'cb-button--yellow',
 }
 
 /** Shared with links that look like buttons. */
@@ -14,12 +16,10 @@ export const buttonClassName = (
 ) =>
   classnames([
     'cb-button',
-    `cb-button--${color}`,
-    'font-medium h-12 px-4 py-2 rounded text-center uppercase',
+    'h-12 px-4 py-2 text-center',
     'duration-150 ease-in-out transition',
-    'disabled:opacity-50',
+    BUTTON_COLORS[color],
     className,
-    [...BUTTON_COLORS[color]],
   ])
 
 interface Props {
@@ -28,7 +28,7 @@ interface Props {
   'aria-label': string
   children?: ReactNode
   className?: string
-  color?: 'green' | 'red' | 'yellow'
+  color?: keyof typeof BUTTON_COLORS
   disabled?: boolean
   iconLeft: ReactNode
   iconRight?: ReactNode
@@ -61,13 +61,9 @@ export default function Button({
       disabled={disabled}
       onClick={onClick}
     >
-      <span className="flex items-center justify-center w-full">
+      <span className="cb-button-content">
         {iconLeft}
-        {children && (
-          <span className={classnames(['min-w-0 ml-4', iconRight && 'mr-4'])}>
-            {children}
-          </span>
-        )}
+        {children && <span className="min-w-0">{children}</span>}
         {iconRight}
       </span>
     </button>

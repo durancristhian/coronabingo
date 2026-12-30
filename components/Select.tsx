@@ -74,7 +74,7 @@ export default function Select({
       {hint && (
         <p
           id={`${id}-hint`}
-          className="cb-field-hint italic mt-1 text-gray-800 text-xs md:text-sm"
+          className="cb-field-hint mt-1 text-gray-800 text-sm"
         >
           {hint}
         </p>

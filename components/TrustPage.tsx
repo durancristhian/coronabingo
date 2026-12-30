@@ -26,7 +26,10 @@ export default function TrustPage({ page }: { page: TrustPageName }) {
             <ul>
               {publicLinks(lang).map(link => (
                 <li key={link.url}>
-                  <a className="cb-text-link" href={link.url}>
+                  <a
+                    className="cb-text-link cb-prose-link font-medium underline"
+                    href={link.url}
+                  >
                     {link.label}
                   </a>
                 </li>
