@@ -26,7 +26,7 @@ for (const locale of ['es', 'en'] as const) {
     })
     await page.goto(locale === 'en' ? '/en' : '/')
 
-    const links = page.locator('footer ul a:has(img)')
+    const links = page.locator('.cb-news a')
     await expect(links).toHaveCount(postIds.length)
     for (const [index, id] of postIds.entries()) {
       const link = links.nth(index)
@@ -69,14 +69,14 @@ for (const locale of ['es', 'en'] as const) {
     )
   })
 
-  test(`${locale}: news posts fit a 320px screen without horizontal scroll`, async ({
+  test(`${locale}: each news post fits a 320px screen, and only the list scrolls sideways`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 640 })
     await page.goto(locale === 'en' ? '/en' : '/')
-    const images = page.locator('footer ul img')
-    await images.last().scrollIntoViewIfNeeded()
+    const images = page.locator('.cb-news img')
     for (const image of await images.all()) {
+      await image.scrollIntoViewIfNeeded()
       const box = await image.boundingBox()
       expect(box?.x).toBeGreaterThanOrEqual(0)
       expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320)
@@ -84,5 +84,9 @@ for (const locale of ['es', 'en'] as const) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(320)
+    // The news belong to the home page only.
+    await page.goto(locale === 'en' ? '/en/about' : '/about')
+    await expect(page.locator('footer')).toBeVisible()
+    await expect(images).toHaveCount(0)
   })
 }

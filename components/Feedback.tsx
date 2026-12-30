@@ -1,9 +1,8 @@
 import useTranslation from 'next-translate/useTranslation'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Anchor from '~/components/Anchor'
-import Box from '~/components/Box'
+import Band from '~/components/Band'
 import Button from '~/components/Button'
-import Container from '~/components/Container'
 import Message from '~/components/Message'
 import { PlayIcon, SpeechBubbleIcon } from '~/components/icons'
 import useRoom from '~/hooks/useRoom'
@@ -109,79 +108,75 @@ export default function Feedback() {
       : t('common:feedback.send')
 
   return (
-    <section className="cb-feedback mt-8" aria-labelledby="feedback-label">
-      <Container size="medium">
-        <Box>
-          <label
-            className="cb-field-label-text block"
-            htmlFor={FIELD_ID}
-            id="feedback-label"
+    <Band className="cb-band--split" color="lilac" id="feedback">
+      <div>
+        <h2 className="cb-band-title" id="feedback-title">
+          <label htmlFor={FIELD_ID}>{t('common:feedback.question')}</label>
+        </h2>
+        <p className="mt-1">{t('common:feedback.read-by')}</p>
+      </div>
+      <div>
+        <textarea
+          aria-describedby="feedback-hint"
+          className="cb-input cb-feedback-input border-2 p-2 w-full"
+          id={FIELD_ID}
+          maxLength={FEEDBACK_MAX_LENGTH}
+          onChange={event => {
+            noteWriting(event.target.value)
+            setFeedback({ status: 'idle', text: event.target.value })
+          }}
+          readOnly={status === 'sending'}
+          ref={field}
+          rows={3}
+          value={text}
+        />
+        <p className="cb-field-hint mt-1 text-sm" id="feedback-hint">
+          {t('common:feedback.hint')}{' '}
+          <Anchor href={publicPath('/privacy', lang)} id="feedback-privacy">
+            {t('common:feedback.privacy')}
+          </Anchor>
+        </p>
+        <div aria-live="polite">
+          {gameStarted && status !== 'sent' && (
+            <p className="mt-4">{t('common:feedback.game-started')}</p>
+          )}
+          {status === 'sent' && (
+            <div className="mt-4">
+              <Message type="success">{t('common:feedback.sent')}</Message>
+            </div>
+          )}
+          {status === 'error' && (
+            <div className="mt-4">
+              <Message type="error">{t('common:feedback.error')}</Message>
+            </div>
+          )}
+        </div>
+        <div className="cb-feedback-actions flex flex-wrap mt-4">
+          <Button
+            aria-label={sendLabel}
+            iconLeft={<SpeechBubbleIcon />}
+            id="feedback-send"
+            onClick={send}
           >
-            {t('common:feedback.question')}
-          </label>
-          <p className="mt-1">{t('common:feedback.read-by')}</p>
-          <textarea
-            aria-describedby="feedback-hint"
-            className="cb-input cb-feedback-input border-2 mt-2 p-2 w-full"
-            id={FIELD_ID}
-            maxLength={FEEDBACK_MAX_LENGTH}
-            onChange={event => {
-              noteWriting(event.target.value)
-              setFeedback({ status: 'idle', text: event.target.value })
-            }}
-            readOnly={status === 'sending'}
-            ref={field}
-            rows={3}
-            value={text}
-          />
-          <p className="cb-field-hint mt-1 text-sm" id="feedback-hint">
-            {t('common:feedback.hint')}{' '}
-            <Anchor href={publicPath('/privacy', lang)} id="feedback-privacy">
-              {t('common:feedback.privacy')}
-            </Anchor>
-          </p>
-          <div aria-live="polite">
-            {gameStarted && status !== 'sent' && (
-              <p className="mt-4">{t('common:feedback.game-started')}</p>
-            )}
-            {status === 'sent' && (
-              <div className="mt-4">
-                <Message type="success">{t('common:feedback.sent')}</Message>
-              </div>
-            )}
-            {status === 'error' && (
-              <div className="mt-4">
-                <Message type="error">{t('common:feedback.error')}</Message>
-              </div>
-            )}
-          </div>
-          <div className="cb-feedback-actions flex flex-wrap mt-4">
+            {sendLabel}
+          </Button>
+          {gameStarted && (
             <Button
-              aria-label={sendLabel}
-              iconLeft={<SpeechBubbleIcon />}
-              id="feedback-send"
-              onClick={send}
+              aria-label={t('common:feedback.go-to-game')}
+              color="green"
+              iconLeft={<PlayIcon />}
+              id="feedback-go-to-game"
+              onClick={() => {
+                stopKeeping.current?.()
+                setGameStarted(false)
+                scrollToTop()
+              }}
             >
-              {sendLabel}
+              {t('common:feedback.go-to-game')}
             </Button>
-            {gameStarted && (
-              <Button
-                aria-label={t('common:feedback.go-to-game')}
-                color="green"
-                iconLeft={<PlayIcon />}
-                id="feedback-go-to-game"
-                onClick={() => {
-                  stopKeeping.current?.()
-                  setGameStarted(false)
-                  scrollToTop()
-                }}
-              >
-                {t('common:feedback.go-to-game')}
-              </Button>
-            )}
-          </div>
-        </Box>
-      </Container>
-    </section>
+          )}
+        </div>
+      </div>
+    </Band>
   )
 }

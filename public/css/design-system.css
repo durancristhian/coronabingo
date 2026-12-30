@@ -34,6 +34,7 @@ html {
   --cb-shadow-control: 3px 3px 0 var(--cb-line);
   --cb-shadow-surface: 5px 5px 0 var(--cb-line);
   --cb-surface-padding: clamp(1rem, 3vw, 1.5rem);
+  --cb-page-gutter: 1rem;
   --cb-text-intro: clamp(2.2rem, 1.675rem + 2.1vw, 3.25rem);
   --cb-focus-ring: oklch(0.491 0.241 292.581);
   --cb-focus-edge: oklch(1 0 none);
@@ -86,8 +87,111 @@ html {
   color: var(--cb-ink);
 }
 
+/* Dots of #f8e6bf, light enough to read over them. */
 .coronabingo-ui .cb-layout-main {
-  background: var(--cb-canvas);
+  background: var(--cb-canvas)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' fill='%23f8e6bf'%3E%3Ccircle cx='7' cy='7' r='2.6'/%3E%3Ccircle cx='21' cy='21' r='2.6'/%3E%3C/svg%3E");
+}
+
+/* What is about Coronabingo and not about the game stands on lilac. */
+.coronabingo-ui .cb-band {
+  border-top: 2px solid var(--cb-line);
+  line-height: 1.6;
+  padding: clamp(2.5rem, 6vw, 4rem) var(--cb-page-gutter);
+}
+
+.coronabingo-ui .cb-band--lilac {
+  background: var(--cb-purple-soft);
+}
+
+.coronabingo-ui .cb-band--shell {
+  background: var(--cb-shell);
+}
+
+.coronabingo-ui .cb-band-content {
+  margin-inline: auto;
+  max-inline-size: 72rem;
+}
+
+.coronabingo-ui .cb-band--split {
+  display: grid;
+  gap: 1.5rem 4rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.coronabingo-ui .cb-band-title {
+  font-family: var(--cb-font-heading);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.coronabingo-ui .cb-faq {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.coronabingo-ui .cb-faq-item {
+  background: var(--cb-surface);
+  border: 2px solid var(--cb-line);
+  border-radius: var(--cb-radius-control);
+}
+
+.coronabingo-ui .cb-faq-question {
+  align-items: center;
+  border-radius: calc(var(--cb-radius-control) - 2px);
+  cursor: pointer;
+  display: flex;
+  font-weight: 700;
+  gap: 1rem;
+  justify-content: space-between;
+  list-style: none;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+}
+
+.coronabingo-ui .cb-faq-question::-webkit-details-marker {
+  display: none;
+}
+
+.coronabingo-ui .cb-faq-question svg {
+  flex: none;
+  font-size: 1.25rem;
+  transition: transform 0.2s;
+}
+
+.coronabingo-ui .cb-faq-item[open] .cb-faq-question svg {
+  transform: rotate(180deg);
+}
+
+.coronabingo-ui .cb-faq-answer {
+  max-inline-size: 65ch;
+  padding: 0 1rem 1rem;
+}
+
+.coronabingo-ui .cb-news {
+  align-items: flex-start;
+  display: flex;
+  gap: 1rem;
+  margin: 1.25rem calc(var(--cb-page-gutter) * -1) 0;
+  overflow-x: auto;
+  padding: 0.375rem var(--cb-page-gutter) 0.5rem;
+  scroll-padding-inline: var(--cb-page-gutter);
+  scroll-snap-type: x proximity;
+}
+
+.coronabingo-ui .cb-news li {
+  flex: none;
+  max-inline-size: 100%;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 900px) {
+  .coronabingo-ui .cb-band--split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
 }
 
 .coronabingo-ui .cb-page-content {
@@ -134,63 +238,73 @@ html {
 .coronabingo-ui .cb-footer {
   background: var(--cb-shell);
   border-top: 2px solid var(--cb-line);
-  box-shadow: none;
   color: var(--cb-ink);
-  padding-bottom: max(2rem, env(safe-area-inset-bottom));
-  padding-top: 2rem;
+  padding: 2.25rem var(--cb-page-gutter)
+    max(2rem, env(safe-area-inset-bottom));
 }
 
-.coronabingo-ui .cb-footer-meta {
-  border-block-start: 2px solid var(--cb-line-subtle);
-  margin-block-start: 1.5rem;
-  padding-block-start: 1.5rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 2rem 3rem;
+.coronabingo-ui .cb-footer-content {
+  display: grid;
+  gap: 1.5rem 2rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-inline: auto;
+  max-inline-size: 72rem;
 }
 
-.cb-footer-group {
-  flex: 1 1 24rem;
-  min-inline-size: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
+.coronabingo-ui .cb-footer-about {
+  grid-column: 1 / -1;
 }
 
-.cb-footer-list {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.25rem;
+.coronabingo-ui .cb-footer-brand,
+.coronabingo-ui .cb-footer-title {
+  font-family: var(--cb-font-heading);
+  font-weight: 700;
 }
 
-.cb-footer-list .cb-text-link {
-  display: inline-flex;
+.coronabingo-ui .cb-footer-brand {
+  font-size: 1.25rem;
+}
+
+.coronabingo-ui .cb-footer .cb-text-link {
   align-items: center;
-  min-block-size: 2.75rem;
+  display: inline-flex;
   font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.cb-footer-action {
-  display: inline-flex;
-  align-items: center;
   gap: 0.5rem;
-}
-
-.cb-footer-credit {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  column-gap: 0.25rem;
   min-block-size: 2.75rem;
 }
 
-.cb-footer-action svg {
-  flex-shrink: 0;
+.coronabingo-ui .cb-footer-title {
+  margin-block-end: 0.25rem;
+}
+
+.coronabingo-ui .cb-footer-list .cb-text-link {
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.coronabingo-ui .cb-footer-list .cb-text-link:hover {
+  text-decoration: underline;
+}
+
+.coronabingo-ui .cb-footer-list svg {
+  flex: none;
+}
+
+.coronabingo-ui .cb-footer-credit {
+  align-items: center;
+  column-gap: 0.25rem;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+@media (min-width: 900px) {
+  .coronabingo-ui .cb-footer-content {
+    grid-template-columns: 2fr repeat(3, 1fr);
+  }
+
+  .coronabingo-ui .cb-footer-about {
+    grid-column: auto;
+  }
 }
 
 .coronabingo-ui .cb-heading {
@@ -491,7 +605,66 @@ html {
   margin-block-start: 1rem;
 }
 
-.coronabingo-ui .cb-home-help {
+.coronabingo-ui .cb-home-hero {
+  align-items: center;
+  display: grid;
+  gap: 2rem 4rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.coronabingo-ui .cb-how-to-play {
+  line-height: 1.6;
+  margin-block-start: clamp(2.5rem, 6vw, 4rem);
+}
+
+.coronabingo-ui .cb-steps {
+  display: grid;
+  gap: 1.5rem 2rem;
+  margin-block: 1.5rem 2rem;
+}
+
+.coronabingo-ui .cb-step {
+  display: grid;
+  gap: 0.75rem 1rem;
+  grid-template-columns: 3rem minmax(0, 1fr);
+}
+
+.coronabingo-ui .cb-step-ball {
+  block-size: 3rem;
+  border: 2px solid var(--cb-line);
+  border-radius: 50%;
+  display: grid;
+  inline-size: 3rem;
+  place-items: center;
+}
+
+.coronabingo-ui .cb-step-ball > span {
+  background: var(--cb-surface);
+  block-size: 2rem;
+  border-radius: 50%;
+  display: grid;
+  font-weight: 700;
+  inline-size: 2rem;
+  place-items: center;
+}
+
+@media (min-width: 900px) {
+  .coronabingo-ui .cb-home-hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 1.5rem 1rem;
+  }
+
+  .coronabingo-ui .cb-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .coronabingo-ui .cb-step {
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.coronabingo-ui .cb-kit-sections {
   display: flex;
   flex-direction: column;
   gap: 2.5rem;
@@ -499,34 +672,19 @@ html {
   margin-block-start: clamp(2.5rem, 6vw, 4rem);
 }
 
-.coronabingo-ui .cb-home-section {
+.coronabingo-ui .cb-kit-section {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-.coronabingo-ui .cb-home-tutorial {
-  align-self: flex-start;
-  max-inline-size: 100%;
-}
-
-.coronabingo-ui .cb-home-steps {
+.coronabingo-ui .cb-kit-steps {
   list-style-type: decimal;
   padding-inline-start: 1.5rem;
 }
 
-.coronabingo-ui .cb-home-steps > li + li {
+.coronabingo-ui .cb-kit-steps > li + li {
   margin-block-start: 1.25rem;
-}
-
-.coronabingo-ui .cb-home-faq {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.coronabingo-ui .cb-home-faq dt {
-  font-weight: 700;
 }
 
 .coronabingo-ui .cb-kit-downloads {
@@ -698,6 +856,11 @@ html {
   border-color: var(--cb-line);
   color: var(--cb-ink);
   min-height: 2.75rem;
+}
+
+/* The first row draws the top line: one on the grid would stick out by a hair. */
+.coronabingo-ui .cb-ticket-grid > :nth-child(-n + 9) {
+  border-top-width: 2px;
 }
 
 .coronabingo-ui .cb-ticket-cell--selected {
@@ -950,12 +1113,8 @@ html {
   border-top: 2px solid var(--cb-line);
 }
 
-.coronabingo-ui .cb-background-option:nth-child(odd) {
+.coronabingo-ui .cb-background-option {
   background: var(--cb-surface);
-}
-
-.coronabingo-ui .cb-background-option:nth-child(even) {
-  background: var(--cb-yellow-soft);
 }
 
 .coronabingo-ui .cb-background-option.bg-green-200 {
@@ -992,6 +1151,8 @@ html {
 }
 
 .coronabingo-ui .cb-modal-body {
+  border-radius: 0 0 calc(var(--cb-radius-surface) - 2px)
+    calc(var(--cb-radius-surface) - 2px);
   min-block-size: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1073,9 +1234,13 @@ html {
 }
 
 @media (max-width: 639px) {
+  .coronabingo-ui {
+    --cb-page-gutter: 0.875rem;
+  }
+
   .coronabingo-ui .cb-page-content {
-    padding-left: 0.875rem;
-    padding-right: 0.875rem;
+    padding-left: var(--cb-page-gutter);
+    padding-right: var(--cb-page-gutter);
   }
 
   .coronabingo-ui .cb-box {

@@ -83,7 +83,7 @@ export default function Tickets({ player, version }: Props) {
             <p className="font-semibold uppercase" id={`ticket-${ticket.id}`}>
               {t('common:ticket', { count: 1, ticketId: ticket.id })}
             </p>
-            <div className="cb-ticket-grid border-l-2 border-t-2 border-gray-900 flex flex-wrap mt-2">
+            <div className="cb-ticket-grid border-l-2 border-gray-900 flex flex-wrap mt-2">
               <Cells
                 ticketNumbers={ticket.numbers}
                 selectedNumbers={player[ticket.id]}
