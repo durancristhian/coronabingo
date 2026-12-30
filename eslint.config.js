@@ -194,6 +194,26 @@ module.exports = [
       'react/prop-types': [2],
       'react/react-in-jsx-scope': [2],
       'react/require-render-return': [2],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/firestore/pipelines', '**/firestore/lite/pipelines'],
+              message: 'next.config.js leaves out the code that they need.',
+            },
+          ],
+        },
+      ],
+      // The rule above does not see import(), which is how the app loads
+      // Firestore.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'ImportExpression[source.value=/firestore.*pipelines$/]',
+          message: 'next.config.js leaves out the code that they need.',
+        },
+      ],
       '@typescript-eslint/no-restricted-types': [
         'error',
         {

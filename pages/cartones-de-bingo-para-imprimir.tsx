@@ -10,8 +10,11 @@ import { PlusIcon, TrayArrowDownIcon } from '~/components/icons'
 import Layout from '~/components/Layout'
 import { getPrintKitDownloadedEventParams } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
+import { loadPageTranslations } from '~/utils/pageTranslations'
 import printKits from '~/utils/printKits.json'
 import { donationUrl, printKitUrl, publicPath } from '~/utils/publicContent'
+
+export const getStaticProps = loadPageTranslations('printableKit')
 
 export default function PrintableKit() {
   const { t, lang } = useTranslation('printableKit')

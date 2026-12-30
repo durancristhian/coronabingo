@@ -8,7 +8,6 @@ const tsconfig = require('./tsconfig.json')
 const tsPaths = tsconfig.compilerOptions.paths
 const { locales, defaultLocale, localeDetection } = require('./i18n.json')
 
-const nextTranslate = require('next-translate-plugin')
 const uiTests = process.env.UI_TESTS === '1'
 let uiTestId
 if (uiTests) {
@@ -127,7 +126,7 @@ const nextConfig = {
     /* Other */
     URL: process.env.URL,
   },
-  webpack: config => {
+  webpack: (config, { isServer }) => {
     /*
       Convert tsconfig path
       { '@components/*': [ './src/components/*' ] }
@@ -142,6 +141,16 @@ const nextConfig = {
       config.resolve.alias[newKey] = join(__dirname, value)
     })
 
+    // Firestore ships a regular-expression engine and a Buffer polyfill that
+    // only pipeline queries and the server need. Players never download them.
+    if (!isServer) {
+      const unused = join(__dirname, 'utils/firestoreUnusedModules.js')
+      config.module.rules.push({
+        test: /[\\/]@firebase[\\/]firestore[\\/]dist[\\/]/,
+        resolve: { alias: { re2js$: unused, buffer$: unused } },
+      })
+    }
+
     // Imported files are published as separate content-hashed URLs, which
     // Next serves as immutable; inlining them would grow the JavaScript.
     config.module.rules.push({
@@ -155,4 +164,4 @@ const nextConfig = {
   },
 }
 
-module.exports = withBundleAnalyzer(nextTranslate(nextConfig))
+module.exports = withBundleAnalyzer(nextConfig)
