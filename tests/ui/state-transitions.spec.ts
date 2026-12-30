@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs'
 import { Page } from '@playwright/test'
+import { withDeniedWrites } from './denied-writes'
 import { test, expect } from './fixtures'
-import { firestorePort, projectId } from './environment'
 import {
   addPlayer,
   configureRoom,
@@ -70,24 +69,11 @@ for (const locale of ['es', 'en']) {
     const remove = row.getByRole('button', {
       name: locale === 'en' ? /^Remove / : /^Eliminar a /,
     })
-    const rules = readFileSync('tests/ui/firestore.rules', 'utf8')
-    const denied = rules.replace(
-      'match /players/{playerId} {\n        allow read, write: if true;',
-      'match /players/{playerId} {\n        allow read: if true;\n        allow write: if false;',
-    )
-    const rulesURL = `http://127.0.0.1:${firestorePort}/emulator/v1/projects/${projectId}:securityRules`
-    const setRules = async (content: string) => {
-      const response = await request.put(rulesURL, {
-        data: { rules: { files: [{ name: 'firestore.rules', content }] } },
-      })
-      expect(response.ok()).toBeTruthy()
-    }
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     // The person can be removed once saved; denying writes earlier rejects the add.
     await expect(remove).toBeEnabled()
-    try {
-      await setRules(denied)
+    await withDeniedWrites(page, request, 'players', async () => {
       await remove.click()
       await expect(
         page.getByRole('alert').filter({
@@ -97,9 +83,7 @@ for (const locale of ['es', 'en']) {
       await expect(row).toBeVisible()
       await expect(remove).toBeEnabled()
       expect(errors).toEqual([])
-    } finally {
-      await setRules(rules)
-    }
+    })
     await remove.click()
     await expect(row).toHaveCount(0)
     // Absence during a loading/error screen is not a completed deletion.

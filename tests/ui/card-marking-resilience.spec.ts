@@ -1,6 +1,5 @@
-import { firestorePort, projectId } from './environment'
-import { readFileSync } from 'node:fs'
 import { Page } from '@playwright/test'
+import { withDeniedWrites } from './denied-writes'
 import { test, expect } from './fixtures'
 import { createReadyRoom, testPlayerNames } from './room-setup'
 
@@ -227,25 +226,12 @@ test('a rejected card write shows a retry message without confirming the mark', 
   await openPlayerCards(player)
   const errors: string[] = []
   player.on('pageerror', error => errors.push(error.message))
-  const rulesURL = `http://127.0.0.1:${firestorePort}/emulator/v1/projects/${projectId}:securityRules`
-  const rules = readFileSync('tests/ui/firestore.rules', 'utf8')
-  const deniedRules = rules.replace(
-    'match /players/{playerId} {\n        allow read, write: if true;',
-    'match /players/{playerId} {\n        allow read: if true;\n        allow write: if false;',
-  )
-  const setRules = async (content: string) => {
-    const response = await request.put(rulesURL, {
-      data: { rules: { files: [{ name: 'firestore.rules', content }] } },
-    })
-    expect(response.ok()).toBeTruthy()
-  }
   const mark = player
     .getByTestId('bingo-card')
     .first()
     .getByRole('button')
     .first()
-  try {
-    await setRules(deniedRules)
+  await withDeniedWrites(player, request, 'players', async () => {
     await mark.click()
     await expect(
       player
@@ -254,9 +240,7 @@ test('a rejected card write shows a retry message without confirming the mark', 
     ).toContainText('No pudimos guardar esta marca.')
     await expect(mark).toHaveAttribute('aria-pressed', 'false')
     expect(errors).toEqual([])
-  } finally {
-    await setRules(rules)
-  }
+  })
   await mark.click()
   await expect(mark).toHaveAttribute('aria-pressed', 'true')
   await expect(

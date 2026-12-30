@@ -41,6 +41,8 @@ const bodyFont = Atkinson_Hyperlegible_Next({
 if (process.env.NODE_ENV === 'production' && process.env.SENTRY_DSN) {
   Sentry.init({
     dsn: process.env.SENTRY_DSN,
+    // Link scanners built on CefSharp (Outlook's, reportedly) reject promises with this; the app never does.
+    ignoreErrors: ['Object Not Found Matching Id:'],
     beforeSend: minimizeSentryEvent,
     beforeBreadcrumb: minimizeSentryBreadcrumb,
   })

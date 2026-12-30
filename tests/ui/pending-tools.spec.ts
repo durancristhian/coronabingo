@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs'
 import { readAnalyticsEvents } from './analytics'
-import { firestorePort, projectId } from './environment'
+import { withDeniedWrites } from './denied-writes'
 import { test, expect } from './fixtures'
 import { createReadyRoom, testPlayerNames } from './room-setup'
 
@@ -24,18 +23,6 @@ for (const locale of ['es', 'en']) {
       .click()
     await expect(page.getByTestId('bingo-card')).toHaveCount(2)
 
-    const rulesURL = `http://127.0.0.1:${firestorePort}/emulator/v1/projects/${projectId}:securityRules`
-    const rules = readFileSync('tests/ui/firestore.rules', 'utf8')
-    const deniedRules = rules.replace(
-      'match /rooms/{roomId} {\n      allow read, write: if true;',
-      'match /rooms/{roomId} {\n      allow read: if true;\n      allow write: if false;',
-    )
-    const setRules = async (content: string) => {
-      const response = await request.put(rulesURL, {
-        data: { rules: { files: [{ name: 'firestore.rules', content }] } },
-      })
-      expect(response.ok()).toBeTruthy()
-    }
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
 
@@ -56,16 +43,13 @@ for (const locale of ['es', 'en']) {
           event => event.eventName === eventName,
         )
       const previousErrors = errors.length
-      try {
-        await setRules(deniedRules)
+      await withDeniedWrites(page, request, 'room', async () => {
         await button.click()
         await expect.poll(() => errors.length).toBe(previousErrors + 1)
         expect(errors[previousErrors]).toMatch(/permission|insufficient/i)
         await expect(button).toBeEnabled()
         expect(await events()).toEqual([])
-      } finally {
-        await setRules(rules)
-      }
+      })
 
       try {
         await page.context().setOffline(true)
@@ -137,25 +121,11 @@ for (const locale of ['es', 'en']) {
     })
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
-    const rulesURL = `http://127.0.0.1:${firestorePort}/emulator/v1/projects/${projectId}:securityRules`
-    const rules = readFileSync('tests/ui/firestore.rules', 'utf8')
-    const setRules = async (content: string) => {
-      const response = await request.put(rulesURL, {
-        data: { rules: { files: [{ name: 'firestore.rules', content }] } },
-      })
-      expect(response.ok()).toBeTruthy()
-    }
     const restarts = async () =>
       (await readAnalyticsEvents(page)).filter(
         event => event.eventName === 'room_restarted',
       )
-    try {
-      await setRules(
-        rules.replace(
-          'match /rooms/{roomId} {\n      allow read, write: if true;',
-          'match /rooms/{roomId} {\n      allow read: if true;\n      allow write: if false;',
-        ),
-      )
+    await withDeniedWrites(page, request, 'room', async () => {
       await button.click()
       await expect(dialog.getByRole('alert')).toHaveText(
         locale === 'en'
@@ -168,9 +138,7 @@ for (const locale of ['es', 'en']) {
       await expect(playerPage.getByTestId('bingo-card')).toHaveCount(2)
       expect(await restarts()).toEqual([])
       expect(errors).toEqual([])
-    } finally {
-      await setRules(rules)
-    }
+    })
     try {
       await page.context().setOffline(true)
       await button.evaluate(element => {

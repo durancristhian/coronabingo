@@ -13,9 +13,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -24,8 +24,73 @@ jobs:
         uses: actions/setup-node@v7.0.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: package-lock.json
+          package-manager-cache: false
+
+      # Falls back to the downloads of an earlier lockfile, which most releases
+      # change; setup-node only accepts an exact match. This job saves the cache.
+      - name: Restore npm downloads
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package-lock.json') }}
+          restore-keys: ${{ runner.os }}-npm-
+
+      - name: Report runtime versions
+        run: |
+          node --version
+          npm --version
+
+      - run: npm ci --no-audit --prefer-offline
+
+      - run: npm run lint:check
+
+      - run: npm run test:unit
+
+      - run: npm run test:ui-runner
+
+      # Sets demo configuration before compiling; prebuild validates locales.
+      - name: Build app for bundle analysis
+        run: npm run ui-tests:build
+        env:
+          ANALYZE_BUNDLE: '1'
+
+      - name: Upload bundle reports
+        if: always()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: bundle-reports
+          path: .next-ui-tests/analyze/*.html
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  # Each job builds the app and owns its server and emulator.
+  ui:
+    name: ui (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        include:
+          - shard: iphone
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.0.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Restore npm downloads
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package-lock.json') }}
+          restore-keys: ${{ runner.os }}-npm-
 
       - name: Set up Java for Firestore
         uses: actions/setup-java@v5
@@ -40,42 +105,73 @@ jobs:
           java -version
 
       - name: Restore Next.js test build cache
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           path: ${{ github.workspace }}/.next-ui-tests/cache
           key: ${{ runner.os }}-ui-nextjs-${{ hashFiles('.nvmrc', 'package-lock.json') }}-${{ github.sha }}
           restore-keys: |
             ${{ runner.os }}-ui-nextjs-${{ hashFiles('.nvmrc', 'package-lock.json') }}-
 
-      - run: npm ci
+      - run: npm ci --no-audit --prefer-offline
 
-      - run: npm run lint:check
+      # Ubuntu's mirror sometimes stalls for minutes. With the packages cached,
+      # apt only downloads the ones that changed, and retries when it stalls.
+      - name: Restore WebKit system packages
+        if: matrix.shard == 'iphone'
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/apt-archives/*.deb
+          key: ${{ runner.os }}-webkit-apt-${{ hashFiles('package-lock.json') }}
+          restore-keys: ${{ runner.os }}-webkit-apt-
 
-      - run: npm run test:unit
+      - name: Configure apt to use the restored packages
+        if: matrix.shard == 'iphone'
+        run: |
+          mkdir -p ~/apt-archives/partial
+          sudo tee /etc/apt/apt.conf.d/99-ci-cache <<EOF
+          Dir::Cache::archives "$HOME/apt-archives";
+          APT::Keep-Downloaded-Packages "true";
+          Acquire::Retries "3";
+          Acquire::http::Timeout "10";
+          EOF
 
-      - run: npm run test:ui-runner
-
-      - name: Install browsers and system dependencies
-        run: npx playwright install --with-deps chromium webkit
-
-      - name: Download Firestore emulator
-        run: npx firebase setup:emulators:firestore
-
-      # Sets demo configuration before compiling; prebuild validates locales.
-      - name: Build app for UI tests and bundle analysis
-        run: npm run ui-tests:build
+      # These do not depend on each other. Waiting for each process by its ID
+      # fails the step if any of them fails; a bare `wait` would not.
+      # The runner image already has the system libraries of Chromium, and a
+      # missing one fails at launch. WebKit needs many more, from apt.
+      # The build sets demo configuration first; prebuild validates locales.
+      - name: Install browser and Firestore emulator, and build app
+        run: |
+          npx playwright install $BROWSER & browser=$!
+          npx firebase setup:emulators:firestore & emulator=$!
+          npm run ui-tests:build & build=$!
+          wait "$browser"
+          wait "$emulator"
+          wait "$build"
         env:
-          ANALYZE_BUNDLE: '1'
+          BROWSER: ${{ matrix.shard == 'iphone' && '--with-deps webkit' || '--only-shell chromium' }}
 
-      # Reuses the isolated environment embedded in the build above.
+      # Every build is equivalent, so one of them is enough to feed the cache.
+      - name: Save Next.js test build cache
+        if: matrix.shard == 1
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ${{ github.workspace }}/.next-ui-tests/cache
+          key: ${{ runner.os }}-ui-nextjs-${{ hashFiles('.nvmrc', 'package-lock.json') }}-${{ github.sha }}
+
+      # Reuses the isolated environment embedded in the build above. The weights
+      # are the tests per shard that even out their duration. They only balance:
+      # with any values, each test runs in exactly one shard.
       - name: Run host and player regression
-        run: npm run ui-tests:ci
+        run: npm run ui-tests:ci -- ${{ matrix.shard == 'iphone' && '--project=iphone' || format('--project=chromium --project=android --shard={0}/8', matrix.shard) }}
+        env:
+          PWTEST_SHARD_WEIGHTS: ${{ matrix.shard != 'iphone' && '51:15:13:18:7:21:22:10' || '' }}
 
       - name: Upload UI test evidence
         if: always()
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: ui-test-evidence
+          name: ui-test-evidence-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
@@ -83,12 +179,18 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Upload bundle reports
-        if: always()
-        uses: actions/upload-artifact@v7.0.1
-        with:
-          name: bundle-reports
-          path: .next-ui-tests/analyze/*.html
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 14
+  # `main` requires this check by name. It reports even when a job is cancelled,
+  # because GitHub accepts a skipped required check. Add every new job to `needs`.
+  build:
+    if: always()
+    needs: [checks, ui]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Require every job to succeed
+        run: |
+          echo "$RESULTS"
+          jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
+        env:
+          RESULTS: ${{ toJSON(needs) }}

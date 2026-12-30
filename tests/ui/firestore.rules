@@ -2,10 +2,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Test rules only. This is not a copy of the deployed security rules.
+    // `denied-writes.ts` creates the documents that reject writes to one room.
     match /rooms/{roomId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow write: if !exists(/databases/$(database)/documents/deniedRoomWrites/$(roomId));
       match /players/{playerId} {
-        allow read, write: if true;
+        allow read: if true;
+        allow write: if !exists(/databases/$(database)/documents/deniedPlayerWrites/$(roomId));
       }
     }
   }
