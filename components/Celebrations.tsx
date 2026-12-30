@@ -69,9 +69,9 @@ export default function Celebrations({ room }: Props) {
             }
           >
             {ct === room.confettiType ? (
-              <span className="block truncate">{t(`playerId:hide-${ct}`)}</span>
+              <Fragment>{t(`playerId:hide-${ct}`)}</Fragment>
             ) : (
-              <span className="block truncate">{t(`playerId:show-${ct}`)}</span>
+              <Fragment>{t(`playerId:show-${ct}`)}</Fragment>
             )}
           </Button>
         </div>

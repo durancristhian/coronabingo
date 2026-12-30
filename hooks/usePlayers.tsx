@@ -14,12 +14,8 @@ export default function usePlayers() {
 
   return {
     adding,
-    addPlayer: async (room: Room, name: string) => {
-      const player = playerApi.createPlayer(room, name)
-      await addPlayer(room, player, setupApi.addPlayer)
-
-      return player
-    },
+    addPlayer: (room: Room, name: string) =>
+      addPlayer(room, playerApi.createPlayer(room, name), setupApi.addPlayer),
     error: state.type === REMOTE_DATA.FAILURE,
     loading:
       state.type === REMOTE_DATA.NOT_ASKED ||

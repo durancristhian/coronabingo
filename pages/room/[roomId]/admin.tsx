@@ -271,7 +271,6 @@ export default function RoomAdmin() {
             addPlayer={addPlayer}
             key={room.id}
             isFormDisabled={inProgress || playersPending}
-            onHostRestored={({ id }) => choose({ adminId: id })}
             onPendingChange={pending => {
               if (pending) playersBusy.current.add(room.id)
               else playersBusy.current.delete(room.id)

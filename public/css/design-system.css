@@ -58,9 +58,13 @@ html {
   outline-offset: 2px;
 }
 
-/* They take the focus from code, as the start of what follows. */
-.coronabingo-ui .cb-layout-main:focus,
-.coronabingo-ui .cb-list:focus {
+/* The browser would leave its own ring after a click or a tap. */
+.coronabingo-ui :focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* It takes the focus from the skip link, as the start of what follows. */
+.coronabingo-ui .cb-layout-main:focus {
   outline: none;
 }
 
@@ -194,7 +198,14 @@ html {
   }
 }
 
+/* The bands below stay next to the footer on short pages. */
+.coronabingo-ui .cb-layout-main {
+  display: flex;
+  flex-direction: column;
+}
+
 .coronabingo-ui .cb-page-content {
+  flex: 1 0 auto;
   padding-bottom: clamp(3rem, 7vw, 5rem);
   padding-top: clamp(2rem, 5vw, 3.5rem);
 }
@@ -338,6 +349,8 @@ html {
   color: var(--cb-ink);
   font-size: 1.0625rem;
   font-weight: 700;
+  line-height: 1.25;
+  min-height: 3rem;
   min-width: 3rem;
   transform: translate(0, 0);
 }
@@ -697,10 +710,8 @@ html {
   align-items: center;
   display: inline-flex;
   gap: 0.75rem;
-  height: auto;
   justify-content: center;
   max-inline-size: 100%;
-  min-height: 3rem;
   text-wrap: balance;
 }
 
@@ -771,6 +782,11 @@ html {
   min-height: 3.75rem;
 }
 
+/* People have a colored row of their own: the host's. */
+.coronabingo-ui .cb-list-row:not(.cb-player-row):nth-child(even) {
+  background: var(--cb-yellow-soft);
+}
+
 .coronabingo-ui .cb-player-field,
 .coronabingo-ui .cb-player-details {
   min-inline-size: 0;
@@ -804,22 +820,6 @@ html {
   }
 }
 
-.coronabingo-ui .cb-text-button {
-  color: var(--cb-ink);
-  flex: none;
-  font-weight: 700;
-  margin-inline-start: 1rem;
-  min-block-size: 3rem;
-  text-decoration: underline;
-  text-decoration-color: var(--cb-yellow-strong);
-  text-decoration-thickness: 0.12em;
-  text-underline-offset: 0.2em;
-}
-
-.coronabingo-ui .cb-undo-row {
-  background: var(--cb-surface-muted);
-}
-
 .coronabingo-ui .cb-player-actions {
   flex: none;
   margin-inline-start: 1rem;
@@ -833,7 +833,8 @@ html {
   background: var(--cb-green-soft);
 }
 
-.coronabingo-ui .cb-list-row--active {
+.coronabingo-ui .cb-list-row--active,
+.coronabingo-ui .cb-list-row--active:not(.cb-player-row):nth-child(even) {
   background: var(--cb-yellow);
   box-shadow: inset 0.35rem 0 0 var(--cb-line);
 }
@@ -1117,6 +1118,10 @@ html {
   background: var(--cb-surface);
 }
 
+.coronabingo-ui .cb-background-option:nth-child(even) {
+  background: var(--cb-yellow-soft);
+}
+
 .coronabingo-ui .cb-background-option.bg-green-200 {
   background: var(--cb-green-soft);
 }
@@ -1209,8 +1214,7 @@ html {
   background-color: var(--cb-green-soft);
 }
 
-.coronabingo-ui .bg-green-300,
-.coronabingo-ui .bg-green-400 {
+.coronabingo-ui .bg-green-300 {
   background-color: var(--cb-green);
 }
 
@@ -1226,11 +1230,14 @@ html {
   background-color: var(--cb-purple);
 }
 
-.coronabingo-ui .text-yellow-800,
-.coronabingo-ui .text-green-800,
-.coronabingo-ui .text-red-800,
 .coronabingo-ui .text-blue-800 {
   color: var(--cb-ink);
+}
+
+@media (max-width: 374px) {
+  .coronabingo-ui .cb-number-board {
+    font-size: 0.875rem;
+  }
 }
 
 @media (max-width: 639px) {
