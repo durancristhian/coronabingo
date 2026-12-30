@@ -48,6 +48,14 @@ const nextConfig = {
           },
         ]
       : []),
+    // A file whose content changes needs a new name: browsers keep the old one
+    // for up to 7 days.
+    ...['/sounds/:path*', '/background-cells/:path*', '/cursor/:asset'].map(
+      source => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
+      }),
+    ),
     {
       // Content-versioned asset: publish changed bytes under a new filename.
       source: '/background-cells/coronavirus.28e4692f.webp',

@@ -461,3 +461,26 @@ test('host celebration and sound reach another player context', async ({
   expect(eventPayload).not.toContain(roomId)
   expect(eventPayload).not.toContain(soundPath)
 })
+
+test('sounds, backgrounds and cursors stay in the browser for a week', async ({
+  request,
+}) => {
+  const week = 'public, max-age=604800'
+  for (const [path, cacheControl] of [
+    ['/sounds/cardi-b/coronavirus.mp3', week],
+    ['/background-cells/kun-aguero.jpg', week],
+    ['/cursor/poroto-md.png', week],
+    [
+      '/background-cells/coronavirus.28e4692f.webp',
+      'public, max-age=31536000, immutable',
+    ],
+  ]) {
+    const response = await request.get(path)
+    expect(response.status(), path).toBe(200)
+    expect(response.headers()['cache-control'], path).toBe(cacheControl)
+  }
+
+  const missing = await request.get('/sounds/missing.mp3')
+  expect(missing.status()).toBe(404)
+  expect(missing.headers()['cache-control']).not.toContain('max-age=604800')
+})
