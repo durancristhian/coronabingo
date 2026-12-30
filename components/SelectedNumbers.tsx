@@ -5,17 +5,13 @@ import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
 import ignoreHeldEnter from '~/utils/ignoreHeldEnter'
 
 interface Props {
-  /** The host records the balls of a physical cage here. */
-  editable: boolean
-  onSelectNumber: (n: number) => void
-  pending?: boolean
+  /** With it, the host records the balls of a physical cage here. */
+  onSelectNumber?: (n: number) => void
   selectedNumbers: number[]
 }
 
 export default function SelectedNumbers({
-  editable,
   onSelectNumber,
-  pending = false,
   selectedNumbers,
 }: Props) {
   const { t } = useTranslation()
@@ -28,7 +24,7 @@ export default function SelectedNumbers({
       called && 'cb-number-board-cell--called font-medium',
     ])
 
-  if (!editable) {
+  if (!onSelectNumber) {
     return (
       <ol className="cb-number-board" id="ticket-numbers">
         {TICKET_NUMBERS.map(n => {
@@ -62,11 +58,7 @@ export default function SelectedNumbers({
             key={n}
             aria-pressed={selectedNumbers.includes(n)}
             className={cellClassName(selectedNumbers.includes(n))}
-            // Unlike `disabled`, it keeps the focus for the next number.
-            aria-disabled={pending}
-            onClick={() => {
-              if (!pending) onSelectNumber(n)
-            }}
+            onClick={() => onSelectNumber(n)}
             onKeyDown={ignoreHeldEnter}
           >
             <span className="cb-number-board-number">{n}</span>

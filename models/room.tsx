@@ -86,7 +86,11 @@ const restartGame = (room: Room) =>
     })
   })
 
-const changeCalledNumber = (room: Room, number?: number) =>
+/**
+ * Returns the numbers it saved, or nothing when the room ignored the change.
+ * A physical draw says how the number must end, so repeating it is harmless.
+ */
+const changeCalledNumber = (room: Room, number?: number, called = true) =>
   runTransaction(async transaction => {
     const snapshot = await transaction.get(room.ref)
     const current = snapshot.data() as RoomBase | undefined
@@ -106,11 +110,13 @@ const changeCalledNumber = (room: Room, number?: number) =>
       numbers = [next, ...selected]
     } else {
       if (number === undefined || !TICKET_NUMBERS.includes(number)) return
-      numbers = selected.includes(number)
-        ? selected.filter(value => value !== number)
-        : [number, ...selected]
+      if (selected.includes(number) === called) return selected
+      numbers = called
+        ? [number, ...selected]
+        : selected.filter(value => value !== number)
     }
     transaction.update(room.ref, { selectedNumbers: numbers })
+    return numbers
   })
 
 const clearSound = (room: Room) =>

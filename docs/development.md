@@ -145,9 +145,17 @@ Firestore's browser build also imports a regular-expression engine and a `Buffer
 
 The [subscription lifetime helper](../utils/firestoreSubscription.ts) owns lazy loading, callback cancellation, and listener cleanup; providers own their snapshot reconciliation. Run `npm run test:unit` to check listener scope, cleanup, navigation during a pending import, stale callbacks, and import failures with real React and controlled database boundaries. CI also runs the ES/EN browser tests for cold-home loading, delayed downloads, failure recovery, and room creation.
 
+## Loading the next screen
+
+[PrefetchPage](../components/PrefetchPage.tsx) downloads the code of the screen that comes next: room setup once the room name has focus and the room model has loaded, the list from setup, and the cards from the list of a room that can be played. Render it only where the current screen is already usable, so it never delays it.
+
+It asks for each screen once per page load. Asking again after a failed download, or asking at all in a browser without link prefetch such as Safari, makes Next.js remember the failure and reload the page when someone opens that screen. Next.js skips prefetches in development, with data saver and on 2G.
+
 ## Game transitions
 
 The [room model](../models/room.tsx) owns atomic game start and shared per-game reset fields. Starting deals new cards and clears prior card marks; restarting preserves room setup and advances the game number.
+
+In a physical draw the host's [number board](../components/PhysicalDrawBoard.tsx) shows each tap at once and saves them one by one, in order. The room model still decides the list, and each tap says how its number must end, so a repeated save changes nothing. A failed save removes every unsaved tap and shows the error. After ten seconds without a save the board does the same but keeps trying, because a lost connection can say nothing for a minute. A saved number that the room does not bring within ten seconds also stops showing, because another host may have undone it before this device received it.
 
 Room setup saves each person and choice as it is made. The [setup model](../models/setup.tsx) runs every change, including the start, in a transaction that fails while a game is in progress, so setup never alters a running game and only one device can start it. During a game the page offers only to go back or restart. A player without cards is not in the current game: the room list and spreadsheet leave them out until the next start. The [room](../contexts/Room.tsx) and [players](../contexts/Players.tsx) contexts show changes before Firestore confirms them, undo the rejected ones, and keep the confirmed ones when an older snapshot arrives late. Screens own pending feedback, analytics after acknowledgement, and navigation. A confirmed start can reach the device that made it a moment later, so room setup waits for it, up to three seconds, before opening the room page, which would still say that the room is being prepared.
 
@@ -174,7 +182,7 @@ The generator writes `public/print-kits/` and the list in [printKits.json](../ut
 
 ## Bingo cage
 
-[GameTable](../components/GameTable.tsx) shows a drawn number only when its ball leaves the cage, so everything on the screen that names called numbers reads `revealed` from [useBingoCage](../hooks/useBingoCage.ts) instead of the room. The exception is the host's board in a physical draw, which confirms each mark at once. Corrections, reloads, hidden tabs, reduced motion and all but the newest of several simultaneous numbers skip the animation. One draw is accepted at a time, from the tap until its number is visible.
+[GameTable](../components/GameTable.tsx) shows a drawn number only when its ball leaves the cage, so everything on the screen that names called numbers reads `revealed` from [useBingoCage](../hooks/useBingoCage.ts) instead of the room. The exception is the host's board in a physical draw, which confirms each mark at once. Corrections, reloads, hidden tabs, reduced motion and all but the newest of several simultaneous numbers skip the animation. One draw is accepted at a time, from the tap until its number is visible. The host's screen shows a draw as soon as it is saved, even if the room's updates are late; [useCalledNumbers](../hooks/useCalledNumbers.ts) decides when the room is only behind and when it wins.
 
 The [physics](../utils/bingoCage/physics.ts) and the [Canvas 2D renderer](../utils/bingoCage/renderer.ts) are our own to avoid shipping a 3D library to every player. The loop stops when nothing moves.
 

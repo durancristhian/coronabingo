@@ -5,6 +5,7 @@ import BingoCage from '~/components/BingoCage'
 import useBingoCage, { CageResult } from '~/hooks/useBingoCage'
 import { Drum } from '~/utils/bingoCage/physics'
 import { arrange } from '~/utils/bingoCage/stage'
+import dreamIllustrations from '~/utils/dreamIllustrations'
 import { Translation } from './fixtures'
 
 const results: CageResult[] = []
@@ -14,13 +15,14 @@ let boxWidth = 300
 
 interface ScreenProps {
   called: number[]
+  hideMeaning?: boolean
   large?: boolean
 }
 
-function Screen({ called, large = false }: ScreenProps) {
+function Screen({ called, hideMeaning = false, large = false }: ScreenProps) {
   cage = useBingoCage({
     called,
-    dream: true,
+    dream: !hideMeaning,
     large,
     onResult: result => results.push(result),
   })
@@ -29,15 +31,15 @@ function Screen({ called, large = false }: ScreenProps) {
       canvasRef={cage.canvasRef}
       failed={cage.failed}
       height={cage.height}
-      hideNumbersMeaning={false}
+      hideNumbersMeaning={hideMeaning}
       revealed={cage.revealed}
     />
   )
 }
 
-const page = (called: number[]) => (
+const page = (called: number[], hideMeaning = false) => (
   <Translation language="es">
-    <Screen called={called} />
+    <Screen called={called} hideMeaning={hideMeaning} />
   </Translation>
 )
 const wait = (time: number) => act(() => vi.advanceTimersByTimeAsync(time))
@@ -52,6 +54,20 @@ const drawing = (overrides = {}) =>
     get: (target, key: string) => target[key] || (() => undefined),
     set: () => true,
   })
+
+/** Images created outside the page, by address. */
+const trackImages = () => {
+  const requested: string[] = []
+  vi.stubGlobal(
+    'Image',
+    class {
+      set src(value: string) {
+        requested.push(value)
+      }
+    },
+  )
+  return requested
+}
 
 beforeEach(() => {
   results.length = 0
@@ -92,6 +108,44 @@ test('a called number stays hidden until its ball arrives', async () => {
 
   await wait(3000)
   expect(vi.getTimerCount(), 'The loop sleeps when nothing moves').toBe(0)
+})
+
+test('the illustration downloads while its ball travels, off the page', async () => {
+  const requested = trackImages()
+  const view = render(page([8, 7]))
+  expect(requested).toEqual([])
+
+  view.rerender(page([4, 3, 8, 7]))
+  expect(requested, 'Only the newest').toEqual([dreamIllustrations[4]])
+  await wait(1000)
+  view.rerender(page([4, 3, 8, 7]))
+  expect(document.documentElement.innerHTML).not.toContain(
+    dreamIllustrations[4],
+  )
+  await wait(1200)
+  expect(view.container.querySelector('img')?.getAttribute('src')).toBe(
+    dreamIllustrations[4],
+  )
+  view.rerender(page([8, 7]))
+  expect(requested, 'Once per number').toHaveLength(1)
+})
+
+test('no illustration downloads early when nothing hides the wait or meanings are hidden', async () => {
+  const requested = trackImages()
+  const hidden = render(page([7], true))
+  hidden.rerender(page([50, 7], true))
+  await wait(2200)
+  expect(shown()).toEqual([50, 7])
+  hidden.unmount()
+
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
+  const still = render(page([7]))
+  still.rerender(page([50, 7]))
+  still.unmount()
+
+  canvas(null)
+  render(page([7])).rerender(page([50, 7]))
+  expect(requested).toEqual([])
 })
 
 test('other room updates do not restart a ball on its way', async () => {

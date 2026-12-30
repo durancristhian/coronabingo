@@ -4,6 +4,7 @@ import React, { FormEvent, Fragment, useEffect, useRef, useState } from 'react'
 import Button from '~/components/Button'
 import Heading from '~/components/Heading'
 import InputText from '~/components/InputText'
+import { prefetchPage } from '~/components/PrefetchPage'
 import { PlusIcon } from '~/components/icons'
 import useToast from '~/hooks/useToast'
 import { getRoomCreatedEventParams } from '~/utils/analyticsEvents'
@@ -114,7 +115,10 @@ export default function CreateRoom() {
           }}
           onFocus={() => {
             // Preload on intent; submission reports failures and can retry.
-            void loadRoomApi().catch(() => undefined)
+            // Room setup waits its turn: creating the room needs the model first.
+            void loadRoomApi()
+              .then(() => prefetchPage('/room/[roomId]/admin'))
+              .catch(() => undefined)
           }}
           value={name}
           disabled={inProgress}

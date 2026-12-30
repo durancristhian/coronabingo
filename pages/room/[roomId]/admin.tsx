@@ -13,6 +13,7 @@ import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Message from '~/components/Message'
 import Players from '~/components/Players'
+import PrefetchPage from '~/components/PrefetchPage'
 import RoomCodeCell from '~/components/RoomCodeCell'
 import Select from '~/components/Select'
 import { PlayIcon } from '~/components/icons'
@@ -239,6 +240,7 @@ export default function RoomAdmin() {
 
   return (
     <Layout>
+      <PrefetchPage route="/room/[roomId]" />
       <Box>
         <div className="mb-4">
           <Heading textAlign="center" type="h2">

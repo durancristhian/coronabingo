@@ -8,9 +8,11 @@ import Heading from '~/components/Heading'
 import { ChevronsLeftIcon, ChevronsRightIcon } from '~/components/icons'
 import Message from '~/components/Message'
 import Options from '~/components/Options'
+import PhysicalDrawBoard from '~/components/PhysicalDrawBoard'
 import SelectedNumbers from '~/components/SelectedNumbers'
 import Tickets from '~/components/Tickets'
 import useBingoCage from '~/hooks/useBingoCage'
+import useCalledNumbers from '~/hooks/useCalledNumbers'
 import usePendingOperation from '~/hooks/usePendingOperation'
 import { Player } from '~/interfaces/models/Player'
 import { Room } from '~/interfaces/models/Room'
@@ -29,7 +31,7 @@ export default function GameTable({ isAdmin, player, room }: Props) {
   const { lang, t } = useTranslation()
   const [drawError, setDrawError] = useState(false)
   const { pending, run } = usePendingOperation()
-  const called = room.selectedNumbers || []
+  const { called, showSaved } = useCalledNumbers(room)
   const streamerView = isAdmin && room.streamerView
   const cage = useBingoCage({
     called,
@@ -46,13 +48,13 @@ export default function GameTable({ isAdmin, player, room }: Props) {
       ),
   })
   const drawsOnline = isAdmin && room.bingoSpinner
-  const marksBoard = isAdmin && !room.bingoSpinner
 
   const changeCalledNumber = (number?: number) => {
     void run(async () => {
       setDrawError(false)
       try {
-        await roomApi.changeCalledNumber(room, number)
+        const numbers = await roomApi.changeCalledNumber(room, number)
+        if (numbers) showSaved(numbers)
       } catch {
         setDrawError(true)
         cage.release()
@@ -115,14 +117,11 @@ export default function GameTable({ isAdmin, player, room }: Props) {
             {t('playerId:called-numbers')}
           </Heading>
           <div className="mt-4">
-            {marksBoard && error}
-            <SelectedNumbers
-              editable={marksBoard}
-              onSelectNumber={changeCalledNumber}
-              pending={pending}
-              // Whoever marks a physical ball sees the mark at once.
-              selectedNumbers={marksBoard ? called : cage.revealed}
-            />
+            {isAdmin && !room.bingoSpinner ? (
+              <PhysicalDrawBoard key={room.timesPlayed} room={room} />
+            ) : (
+              <SelectedNumbers selectedNumbers={cage.revealed} />
+            )}
           </div>
         </Box>
         <div className="mt-4">
