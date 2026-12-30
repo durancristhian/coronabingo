@@ -123,6 +123,15 @@ export default function PageMetadata() {
       ) : (
         <meta name="robots" content="noindex" key="robots" />
       )}
+      {/* No crossOrigin: Firestore sends credentialed requests, so an anonymous
+          preconnect would open a second connection that is never used. */}
+      {pathname.startsWith('/room/') && process.env.UI_TESTS !== '1' && (
+        <link
+          rel="preconnect"
+          href="https://firestore.googleapis.com"
+          key="firestore-preconnect"
+        />
+      )}
     </Head>
   )
 }
