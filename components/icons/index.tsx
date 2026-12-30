@@ -138,16 +138,6 @@ export function InfoCircleIcon(props: IconProps) {
   )
 }
 
-export function LinkIcon(props: IconProps) {
-  return (
-    <IconBase {...props}>
-      <path d="M9 7H7a5 5 0 0 0 0 10h2" />
-      <path d="M15 7h2a5 5 0 0 1 0 10h-2" />
-      <path d="M8 12h8" />
-    </IconBase>
-  )
-}
-
 export function NodesIcon(props: IconProps) {
   return (
     <IconBase {...props}>

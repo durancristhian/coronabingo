@@ -65,9 +65,7 @@ export default function Select({
               top: '50%',
             }}
           >
-            <span aria-hidden="true" className="cb-select-icon">
-              {icon}
-            </span>
+            <span aria-hidden="true">{icon}</span>
           </div>
         </div>
       </label>

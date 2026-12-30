@@ -120,12 +120,14 @@ export default function CreateRoom() {
           disabled={inProgress}
         />
         <div className="mt-8">
+          {/* Sent before the page is ready, the form would reload it. A
+              disabled first submit button also stops the Enter key. */}
+          {!ready && <button disabled hidden type="submit" />}
           <Button
             aria-label={t('index:create-room.field-submit')}
             className="w-full"
             color="green"
             disabled={inProgress}
-            // Sent before the page is ready, the form would reload it.
             type={ready ? 'submit' : 'button'}
             id="create-room"
             iconLeft={<PlusIcon />}
