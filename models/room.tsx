@@ -3,12 +3,7 @@ import { Room, RoomBase } from '~/interfaces/models/Room'
 import playerApi from '~/models/player'
 import { changeSetup } from '~/models/setup'
 import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
-import {
-  FieldValue,
-  roomsRef,
-  runTransaction,
-  Timestamp,
-} from '~/utils/firebase'
+import { roomsRef, runTransaction, Timestamp } from '~/utils/firebase'
 
 const defaultRoomData: RoomBase = {
   activateAdminCode: false,
@@ -64,8 +59,8 @@ const startGame = (room: Room, players: Player[], assignments: string[]) =>
       bingoSpinner: room.bingoSpinner,
       hideNumbersMeaning: room.hideNumbersMeaning,
       readyToPlay: true,
-      // Deals the earlier cards, whatever the previous game used.
-      ticketsVersion: FieldValue.delete(),
+      // Our own cards, dealt in this same write.
+      ticketsVersion: 2,
     })
     // Updating fails for someone removed meanwhile, instead of restoring them.
     players.forEach((player, index) => {
