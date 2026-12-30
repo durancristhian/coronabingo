@@ -1,12 +1,15 @@
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, useRef, useState } from 'react'
+import React, { Fragment, useEffect, useRef, useState } from 'react'
 import Message from '~/components/Message'
 import SelectedNumbers from '~/components/SelectedNumbers'
 import { Room } from '~/interfaces/models/Room'
 import roomApi from '~/models/room'
 
-/** Well over what a slow connection needs to save one tap. */
-const UNSAVED_AFTER = 10000
+/**
+ * Well over what a slow connection needs to save one tap or to bring it back.
+ * After it, the board shows what the room says.
+ */
+const TRUST_FOR = 10000
 
 interface Tap {
   number: number
@@ -57,6 +60,16 @@ export default function PhysicalDrawBoard({ room }: { room: Room }) {
   // effect, which could run late and forget a save confirmed meanwhile.
   if (saved && !isRoomBehind) setSaved(undefined)
 
+  // The room never brings our list if another host undoes it at once.
+  useEffect(() => {
+    if (!saved) return
+    const timer = window.setTimeout(
+      () => setSaved(current => (current === saved ? undefined : current)),
+      TRUST_FOR,
+    )
+    return () => window.clearTimeout(timer)
+  }, [saved])
+
   const called = unsaved.reduce(
     (numbers, tap) =>
       tap.called ? [...numbers, tap.number] : without(numbers, tap.number),
@@ -72,7 +85,7 @@ export default function PhysicalDrawBoard({ room }: { room: Room }) {
       overdue.current = 0
       setUnsaved([])
       setError(true)
-    }, UNSAVED_AFTER)
+    }, TRUST_FOR)
   }
 
   const showSaved = (tap: Tap, before: number[], numbers: number[]) => {

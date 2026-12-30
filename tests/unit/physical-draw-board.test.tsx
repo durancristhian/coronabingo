@@ -182,6 +182,27 @@ test('a correction wins even if our tap is confirmed after it', async () => {
   noneIsPressed()
 })
 
+test('a number undone elsewhere before the room brought it does not stay called', async () => {
+  vi.useFakeTimers()
+  const game = openBoard([4])
+  tap(7)
+  await saves[0].confirm()
+  // Our number and its correction arrive as one update, with the old list.
+  game.show({ selectedNumbers: [4] })
+  act(() => void vi.advanceTimersByTime(9900))
+  expect(pressed()).toEqual([4, 7])
+  act(() => void vi.advanceTimersByTime(200))
+  expect(pressed()).toEqual([4])
+  expect(screen.queryByRole('alert')).toBeNull()
+
+  // If it was only late, asking again keeps it called.
+  tap(7)
+  await saves[1].confirm()
+  expect(server.selectedNumbers).toEqual([7, 4])
+  game.show()
+  expect(pressed()).toEqual([4, 7])
+})
+
 test('a newer room is not hidden when it arrives before our confirmation', async () => {
   const game = openBoard()
   tap(7)
