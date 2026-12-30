@@ -86,6 +86,7 @@ const restartGame = (room: Room) =>
     })
   })
 
+/** Returns the numbers it saved, or nothing when the room ignored the change. */
 const changeCalledNumber = (room: Room, number?: number) =>
   runTransaction(async transaction => {
     const snapshot = await transaction.get(room.ref)
@@ -111,6 +112,7 @@ const changeCalledNumber = (room: Room, number?: number) =>
         : [number, ...selected]
     }
     transaction.update(room.ref, { selectedNumbers: numbers })
+    return numbers
   })
 
 const clearSound = (room: Room) =>

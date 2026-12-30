@@ -11,6 +11,7 @@ import Options from '~/components/Options'
 import SelectedNumbers from '~/components/SelectedNumbers'
 import Tickets from '~/components/Tickets'
 import useBingoCage from '~/hooks/useBingoCage'
+import useCalledNumbers from '~/hooks/useCalledNumbers'
 import usePendingOperation from '~/hooks/usePendingOperation'
 import { Player } from '~/interfaces/models/Player'
 import { Room } from '~/interfaces/models/Room'
@@ -29,7 +30,7 @@ export default function GameTable({ isAdmin, player, room }: Props) {
   const { lang, t } = useTranslation()
   const [drawError, setDrawError] = useState(false)
   const { pending, run } = usePendingOperation()
-  const called = room.selectedNumbers || []
+  const { called, showSaved } = useCalledNumbers(room)
   const streamerView = isAdmin && room.streamerView
   const cage = useBingoCage({
     called,
@@ -52,7 +53,8 @@ export default function GameTable({ isAdmin, player, room }: Props) {
     void run(async () => {
       setDrawError(false)
       try {
-        await roomApi.changeCalledNumber(room, number)
+        const numbers = await roomApi.changeCalledNumber(room, number)
+        if (numbers) showSaved(numbers)
       } catch {
         setDrawError(true)
         cage.release()
