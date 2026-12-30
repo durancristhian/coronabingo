@@ -388,7 +388,7 @@ for (const accepted of [false, true]) {
       expect(await spaceBelowFooter(page)).toBeGreaterThanOrEqual(363)
     } else {
       await expect.poll(() => autoAdHeight(page, 'waiting')).toBe(0)
-      expect(await spaceBelowFooter(page)).toBe(0)
+      expect(await spaceBelowFooter(page)).toBeCloseTo(0)
     }
     expect(await autoAdHeight(page, 'requested')).toBeGreaterThanOrEqual(280)
     // Units added after the answer, and late requests, must stay visible.

@@ -1272,3 +1272,14 @@ html {
 .cb-public-prose > * + * {
   margin-block-start: 1rem;
 }
+
+/* Long words and addresses would widen a narrow page. */
+.cb-public-prose {
+  overflow-wrap: anywhere;
+}
+
+.coronabingo-ui .cb-prose-link {
+  align-content: center;
+  display: inline-block;
+  max-inline-size: 100%;
+}

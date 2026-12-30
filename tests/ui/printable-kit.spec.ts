@@ -81,7 +81,9 @@ for (const lang of ['es', 'en'] as const) {
       },
     ])
     await expect(
-      page.getByRole('link', { name: copy.create[0], exact: true }),
+      page
+        .getByRole('main')
+        .getByRole('link', { name: copy.create[0], exact: true }),
     ).toHaveAttribute('href', copy.create[1])
   })
 
