@@ -4,6 +4,7 @@ import { AnalyticsCageFailure } from '~/interfaces/analytics/Events'
 import { Drum } from '~/utils/bingoCage/physics'
 import { createRenderer } from '~/utils/bingoCage/renderer'
 import { arrange, getCageHeight } from '~/utils/bingoCage/stage'
+import dreamIllustrations from '~/utils/dreamIllustrations'
 
 export type CageResult = 'animated' | 'reduced_motion' | AnalyticsCageFailure
 
@@ -251,6 +252,8 @@ export default function useBingoCage(options: Options) {
       drum.snap(before)
       show(before)
     }
+    // The ball's trip hides the download. Kept off the page: it names the number.
+    if (dream) new Image().src = dreamIllustrations[called[0]]
     drum.draw(called[0], () => {
       show(called)
       report('animated')
