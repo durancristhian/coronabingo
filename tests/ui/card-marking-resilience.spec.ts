@@ -1,5 +1,6 @@
 import { Page } from '@playwright/test'
 import { withDeniedWrites } from './denied-writes'
+import { firestorePort } from './environment'
 import { test, expect } from './fixtures'
 import { createReadyRoom, testPlayerNames } from './room-setup'
 
