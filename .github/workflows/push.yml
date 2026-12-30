@@ -115,6 +115,27 @@ jobs:
 
       - run: npm ci --no-audit --prefer-offline
 
+      # Ubuntu's mirror sometimes stalls for minutes. With the packages cached,
+      # apt only downloads the ones that changed, and retries when it stalls.
+      - name: Restore WebKit system packages
+        if: matrix.shard == 'iphone'
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/apt-archives/*.deb
+          key: ${{ runner.os }}-webkit-apt-${{ hashFiles('package-lock.json') }}
+          restore-keys: ${{ runner.os }}-webkit-apt-
+
+      - name: Configure apt to use the restored packages
+        if: matrix.shard == 'iphone'
+        run: |
+          mkdir -p ~/apt-archives/partial
+          sudo tee /etc/apt/apt.conf.d/99-ci-cache <<EOF
+          Dir::Cache::archives "$HOME/apt-archives";
+          APT::Keep-Downloaded-Packages "true";
+          Acquire::Retries "3";
+          Acquire::http::Timeout "10";
+          EOF
+
       # These do not depend on each other. Waiting for each process by its ID
       # fails the step if any of them fails; a bare `wait` would not.
       # The runner image already has the system libraries of Chromium, and a
