@@ -24,10 +24,21 @@ test('physical draws add at the front and allow correcting a called number', asy
     selectedNumbers: [9, 4],
   })
   const stored = storedRoom(room)
-  await roomApi.changeCalledNumber(room, 9)
+  await roomApi.changeCalledNumber(room, 9, false)
   expect(stored.read().selectedNumbers).toEqual([4])
   await roomApi.changeCalledNumber(room, 7)
   expect(stored.read().selectedNumbers).toEqual([7, 4])
+})
+
+test('repeating a physical call or correction never undoes it', async () => {
+  const room = roomFixture({ readyToPlay: true, bingoSpinner: false })
+  const stored = storedRoom(room)
+  expect(await roomApi.changeCalledNumber(room, 7, true)).toEqual([7])
+  expect(await roomApi.changeCalledNumber(room, 7, true)).toEqual([7])
+  expect(stored.read().selectedNumbers).toEqual([7])
+  await roomApi.changeCalledNumber(room, 7, false)
+  await roomApi.changeCalledNumber(room, 7, false)
+  expect(stored.read().selectedNumbers).toEqual([])
 })
 
 test('the last online draw reaches exactly 90 and exhaustion is a no-op', async () => {
