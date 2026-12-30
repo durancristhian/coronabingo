@@ -1,5 +1,6 @@
 import { Page } from '@playwright/test'
 import { withDeniedWrites } from './denied-writes'
+import { firestorePort } from './environment'
 import { test, expect } from './fixtures'
 import { createReadyRoom, testPlayerNames } from './room-setup'
 
@@ -83,6 +84,53 @@ test('two tabs retain concurrent marks and a new game starts unmarked', async ({
   ).toHaveCount(0)
 })
 
+test('unconfirmed marks show at once, survive a reload and can be undone @mobile', async ({
+  page: host,
+  playerPage: player,
+}) => {
+  await createReadyRoom(host, 'Marcas sin confirmar')
+  await player.goto(host.url())
+  await openPlayerCards(player)
+  const buttons = player
+    .getByTestId('bingo-card')
+    .first()
+    .getByRole('button')
+  const unsaved = () =>
+    player.evaluate(
+      () =>
+        Object.keys(localStorage).filter(key =>
+          key.startsWith('coronabingo:unsaved-mark:'),
+        ).length,
+    )
+
+  // The app loads, but nothing reaches the database.
+  const database = new RegExp(`:${firestorePort}/`)
+  await player.context().route(database, route => route.abort())
+  await player.context().setOffline(true)
+  await buttons.nth(0).click()
+  await buttons.nth(1).click()
+  await buttons.nth(1).click()
+  await expect(buttons.nth(0)).toHaveAttribute('aria-pressed', 'true')
+  await expect(buttons.nth(1)).toHaveAttribute('aria-pressed', 'false')
+  expect(await unsaved()).toBe(2)
+
+  await player.context().setOffline(false)
+  await player.reload()
+  await player.context().unroute(database)
+  await expect(buttons.nth(0)).toHaveAttribute('aria-pressed', 'true')
+  await expect(buttons.nth(1)).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(unsaved).toBe(0)
+
+  // Another browser only knows what the database has.
+  await host.goto(player.url())
+  const saved = host
+    .getByTestId('bingo-card')
+    .first()
+    .getByRole('button')
+  await expect(saved.nth(0)).toHaveAttribute('aria-pressed', 'true')
+  await expect(saved.nth(1)).toHaveAttribute('aria-pressed', 'false')
+})
+
 for (const locale of ['es', 'en']) {
   test(`${locale}: a queued mark cannot revive a removed player`, async ({
     page: host,
@@ -105,7 +153,7 @@ for (const locale of ['es', 'en']) {
       .getByRole('button')
       .first()
     await mark.click()
-    await expect(mark).toHaveAttribute('aria-pressed', 'false')
+    await expect(mark).toHaveAttribute('aria-pressed', 'true')
 
     await openPlayerCards(host, testPlayerNames.host)
     await host.locator('#reboot-game:visible').click()

@@ -24,7 +24,11 @@ vi.mock('~/utils/firebase', async () => {
   return {
     roomsRef: { doc: database.doc },
     runTransaction: database.runTransaction,
-    FieldValue: { delete: () => 'delete-field' },
+    FieldValue: {
+      arrayRemove: (value: unknown) => ({ remove: value }),
+      arrayUnion: (value: unknown) => ({ union: value }),
+      delete: () => 'delete-field',
+    },
     Timestamp: {
       now: () => ({ toDate: () => new Date('2026-11-06T00:00:00Z') }),
       fromDate: (date: Date) => ({ toDate: () => date }),
