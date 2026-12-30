@@ -9,7 +9,7 @@ test('number board keeps ten numbers per row across responsive widths', async ({
   await page
     .getByTestId('player-row')
     .filter({ hasText: testPlayerNames.host })
-    .getByRole('button', { name: 'Jugar', exact: true })
+    .getByRole('button', { name: /^Jugar/ })
     .click()
   const board = page.locator('#ticket-numbers:visible')
   await expect(board.getByRole('button')).toHaveCount(90)
@@ -97,12 +97,12 @@ for (const locale of ['es', 'en']) {
     await player
       .getByTestId('player-row')
       .filter({ hasText: testPlayerNames.player })
-      .getByRole('button', { name: 'Jugar', exact: true })
+      .getByRole('button', { name: /^Jugar/ })
       .click()
     await host
       .getByTestId('player-row')
       .filter({ hasText: testPlayerNames.host })
-      .getByRole('button', { name: 'Jugar', exact: true })
+      .getByRole('button', { name: /^Jugar/ })
       .click()
     for (const page of [host, player]) {
       await expect(page.getByTestId('bingo-card')).toHaveCount(2)
@@ -175,7 +175,7 @@ for (const locale of ['es', 'en']) {
     for (const width of [320, 1023, 1024, 1280]) {
       await host.setViewportSize({ width, height: 800 })
       await expect(host.locator('#ticket-numbers')).toBeVisible()
-      await expect(host.locator('#ticket-numbers button')).toHaveCount(90)
+      await expect(host.locator('#ticket-numbers > *')).toHaveCount(90)
       const layout = await host.locator('.cb-game-table').evaluate(table => {
         const bounds = table.getBoundingClientRect()
         const parent = table.parentElement!.getBoundingClientRect()

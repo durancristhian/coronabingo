@@ -51,10 +51,12 @@ export default function BackgroundCells() {
           return (
             <button
               key={analyticsKey}
+              type="button"
+              aria-pressed={isActive}
               className={classnames([
                 'cb-background-option',
                 'flex items-center justify-between w-full',
-                'focus:outline-none focus:bg-gray-400 hover:bg-gray-400',
+                'focus:bg-gray-400 hover:bg-gray-400',
                 'duration-150 ease-in-out transition',
                 isActive
                   ? 'bg-green-200'

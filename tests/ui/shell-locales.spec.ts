@@ -16,7 +16,7 @@ async function readAssignedTicketIds(page: Page, name: string) {
 async function openPlayerCards(page: Page, name: string) {
   const assigned = await readAssignedTicketIds(page, name)
   const row = page.getByTestId('player-row').filter({ hasText: name })
-  await row.getByRole('button', { name: 'Jugar', exact: true }).click()
+  await row.getByRole('button', { name: /^Jugar/ }).click()
   await expect(
     page.getByRole('heading', { name: `Hola ${name},` }),
   ).toBeVisible()

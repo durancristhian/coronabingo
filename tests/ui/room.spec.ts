@@ -41,7 +41,7 @@ async function expectAssignedCards(
 async function openCards(page: Page, name: string) {
   const row = page.getByTestId('player-row').filter({ hasText: name })
   const assigned = await readAssignedTicketIds(page, name)
-  await row.getByRole('button', { name: 'Jugar', exact: true }).click()
+  await row.getByRole('button', { name: /^Jugar/ }).click()
   await expectAssignedCards(page, name, assigned)
 
   return assigned
@@ -275,11 +275,9 @@ test('host and player create, play, reload and restart a room', async ({
     'Room setup replaces a player and changes the host before the next game',
     async () => {
       const removedPlayer = host
-        .locator('#players-list > div')
+        .locator('#players-list .cb-player-row')
         .filter({ hasText: names.player })
-      await removedPlayer
-        .getByRole('button', { name: 'Eliminar persona' })
-        .click()
+      await removedPlayer.getByRole('button', { name: /^Eliminar a/ }).click()
       await expect(
         host.locator('#players-list').getByText(names.player, { exact: true }),
       ).toHaveCount(0)
@@ -400,10 +398,10 @@ test('host and player create, play, reload and restart a room', async ({
       await navigateWithNextRouter(host, `${lobbyURL}/admin`)
       await restartFromSetup(host)
       const playerRow = host
-        .locator('#players-list > div')
+        .locator('#players-list .cb-player-row')
         .filter({ hasText: names.replacement })
       await expect(playerRow).toHaveCount(1)
-      await playerRow.getByRole('button', { name: 'Eliminar persona' }).click()
+      await playerRow.getByRole('button', { name: /^Eliminar a/ }).click()
       await expect(
         player.getByText(
           'No encontramos a esta persona en la sala. Revisa el link que usaste para entrar.',

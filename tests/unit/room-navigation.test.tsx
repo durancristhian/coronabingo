@@ -97,7 +97,7 @@ test('a deletion finishing after navigation cannot change the next room', async 
     })
   }
   await load('a')
-  fireEvent.click(screen.getByRole('button', { name: 'Remove player' }))
+  fireEvent.click(screen.getByRole('button', { name: /^Remove / }))
   router = routerFixture({
     pathname: '/room/[roomId]/admin',
     query: { roomId: 'b' },
@@ -108,7 +108,7 @@ test('a deletion finishing after navigation cannot change the next room', async 
   const spinner = () =>
     screen.getByRole('checkbox', { name: 'Use online bingo caller' })
   expect(spinner()).toBeEnabled()
-  fireEvent.click(screen.getByRole('button', { name: 'Remove player' }))
+  fireEvent.click(screen.getByRole('button', { name: /^Remove / }))
   expect(spinner()).toBeDisabled()
   router = routerFixture({
     pathname: '/room/[roomId]/admin',

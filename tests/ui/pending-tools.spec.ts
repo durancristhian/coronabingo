@@ -19,8 +19,7 @@ for (const locale of ['es', 'en']) {
       .getByTestId('player-row')
       .filter({ hasText: testPlayerNames.host })
       .getByRole('button', {
-        name: locale === 'en' ? 'Play' : 'Jugar',
-        exact: true,
+        name: locale === 'en' ? /^Play/ : /^Jugar/,
       })
       .click()
     await expect(page.getByTestId('bingo-card')).toHaveCount(2)
@@ -117,8 +116,7 @@ for (const locale of ['es', 'en']) {
       .getByTestId('player-row')
       .filter({ hasText: testPlayerNames.player })
       .getByRole('button', {
-        name: locale === 'en' ? 'Play' : 'Jugar',
-        exact: true,
+        name: locale === 'en' ? /^Play/ : /^Jugar/,
       })
       .click()
     if (locale === 'en') await page.goto(`/en${lobbyPath}`)
@@ -126,8 +124,7 @@ for (const locale of ['es', 'en']) {
       .getByTestId('player-row')
       .filter({ hasText: testPlayerNames.host })
       .getByRole('button', {
-        name: locale === 'en' ? 'Play' : 'Jugar',
-        exact: true,
+        name: locale === 'en' ? /^Play/ : /^Jugar/,
       })
       .click()
     await expect(page.getByTestId('bingo-card')).toHaveCount(2)

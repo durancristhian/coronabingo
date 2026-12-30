@@ -632,7 +632,7 @@ test('host draws and player marks do not refresh filled ads', async ({
     await page
       .getByTestId('player-row')
       .filter({ hasText: name })
-      .getByRole('button', { name: 'Jugar', exact: true })
+      .getByRole('button', { name: /^Jugar/ })
       .click()
     await expect(page.getByTestId('bingo-card')).toHaveCount(2)
     await expect(page.locator(`${ad} iframe`)).toHaveCount(1)

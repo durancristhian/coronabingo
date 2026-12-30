@@ -15,7 +15,7 @@ async function expectNoHorizontalOverflow(page: Page) {
 async function openCards(page: Page, name: string) {
   const row = page.getByTestId('player-row').filter({ hasText: name })
 
-  await row.getByRole('button', { name: 'Jugar', exact: true }).click()
+  await row.getByRole('button', { name: /^Jugar/ }).click()
   await expect(
     page.getByRole('heading', { name: new RegExp(`Hola ${name},`) }),
   ).toBeVisible()

@@ -16,7 +16,7 @@ async function openHost(page: Page) {
   await page
     .getByTestId('player-row')
     .filter({ hasText: testPlayerNames.host })
-    .getByRole('button', { name: 'Jugar', exact: true })
+    .getByRole('button', { name: /^Jugar/ })
     .click()
   await expect(page.getByTestId('bingo-card')).toHaveCount(2)
 }
@@ -65,10 +65,10 @@ for (const locale of ['es', 'en']) {
       await page.setViewportSize({ width: 390, height: 844 })
     }
     const row = page
-      .locator('#players-list > div')
+      .locator('#players-list .cb-player-row')
       .filter({ hasText: testPlayerNames.player })
     const remove = row.getByRole('button', {
-      name: locale === 'en' ? 'Remove player' : 'Eliminar persona',
+      name: locale === 'en' ? /^Remove / : /^Eliminar a /,
     })
     const rules = readFileSync('tests/ui/firestore.rules', 'utf8')
     const denied = rules.replace(
@@ -103,9 +103,9 @@ for (const locale of ['es', 'en']) {
     await remove.click()
     await expect(row).toHaveCount(0)
     // Absence during a loading/error screen is not a completed deletion.
-    await expect(page.locator('#players-list > div')).toHaveCount(1)
+    await expect(page.locator('#players-list .cb-player-row')).toHaveCount(1)
     await page.reload()
-    await expect(page.locator('#players-list > div')).toHaveCount(1)
+    await expect(page.locator('#players-list .cb-player-row')).toHaveCount(1)
   })
 
   test(`${locale}: missing room shows its specific message`, async ({
@@ -123,12 +123,12 @@ for (const locale of ['es', 'en']) {
 test('replacing the host does not leave the room in preparation', async ({
   page,
 }) => {
-  const setupRows = page.locator('#players-list > div')
+  const setupRows = page.locator('#players-list .cb-player-row')
   const replaceHost = async (previous: string, next: string) => {
     await addPlayer(page, next)
     await setupRows
       .filter({ hasText: previous })
-      .getByRole('button', { name: 'Eliminar persona' })
+      .getByRole('button', { name: /^Eliminar a/ })
       .click()
     await expect(setupRows).toHaveCount(2)
     await page

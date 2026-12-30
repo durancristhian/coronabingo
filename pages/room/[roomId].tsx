@@ -122,7 +122,7 @@ export default function RoomId() {
               </div>
               <div className="cb-player-actions">
                 <Button
-                  aria-label={t('roomId:play')}
+                  aria-label={t('roomId:play-as', { name: player.name })}
                   color="green"
                   id={`play${index + 1}`}
                   disabled={!room.readyToPlay}

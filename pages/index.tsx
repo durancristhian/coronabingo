@@ -36,7 +36,7 @@ function TutorialLoading({ error, retry }: TutorialLoadingProps) {
         <p>{t('index:tutorial-load-error')}</p>
         <button
           type="button"
-          className="mt-4 focus:outline-none focus:shadow-outline font-medium text-blue-800 underline"
+          className="mt-4 font-medium text-blue-800 underline"
           onClick={onRetry}
         >
           {t('index:tutorial-retry')}
@@ -82,8 +82,8 @@ export default function Index() {
   }
 
   return (
-    <Layout>
-      <p className="cb-home-intro">{t('index:intro')}</p>
+    <Layout hasOwnTitle>
+      <h1 className="cb-home-intro">{t('index:intro')}</h1>
       <p className="cb-home-description">{t('index:description')}</p>
       <div className="cb-home-card my-8">
         <Box>

@@ -10,7 +10,7 @@ import {
 
 const search = (page: Page) =>
   page.getByRole('textbox', { name: 'Buscar por nombre', exact: true })
-const setupRows = (page: Page) => page.locator('#players-list > div')
+const setupRows = (page: Page) => page.locator('#players-list .cb-player-row')
 const roomRows = (page: Page) => page.getByTestId('player-row')
 
 async function chooseHost(page: Page, name: string) {
@@ -51,7 +51,7 @@ test('searching filters both lists without changing the room', async ({
       await expect(setupRows(host)).toHaveCount(4)
 
       await search(host).fill('carla')
-      await host.getByRole('button', { name: 'Eliminar persona' }).click()
+      await host.getByRole('button', { name: /^Eliminar a/ }).click()
       await expect(host.getByText('No encontramos ese nombre.')).toBeVisible()
       await expect(host.getByText('3 de 720')).toBeVisible()
       await expect(search(host)).toHaveValue('carla')

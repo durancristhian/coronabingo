@@ -18,5 +18,6 @@
   "spreadsheet-capacity": "Players",
   "spreadsheet-admin": "Host",
   "spreadsheet-name": "Name",
-  "spreadsheet-cards": "Cards"
+  "spreadsheet-cards": "Cards",
+  "play-as": "Play as {{name}}"
 }

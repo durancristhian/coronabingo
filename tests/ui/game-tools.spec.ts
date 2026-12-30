@@ -10,7 +10,7 @@ async function openPlayerCards(
 ) {
   const playerRow = page.getByTestId('player-row').filter({ hasText: name })
   await playerRow
-    .getByRole('button', { name: playButtonName, exact: true })
+    .getByRole('button', { name: new RegExp(`^${playButtonName}`) })
     .click()
   await expect(page.getByTestId('bingo-card')).toHaveCount(2)
 }

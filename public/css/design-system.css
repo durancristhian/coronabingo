@@ -48,6 +48,39 @@ html {
   color: var(--cb-ink);
 }
 
+/* One ring for every control. The card cells below need their own, because the
+   next cell would cover it. */
+.coronabingo-ui
+  :is(a, button, input, select, textarea, summary, [tabindex='0']):focus-visible,
+.coronabingo-ui .cb-room-code-cell:focus-within {
+  outline: 3px solid var(--cb-focus-ring);
+  outline-offset: 2px;
+}
+
+/* They take the focus from code, as the start of what follows. */
+.coronabingo-ui .cb-layout-main:focus,
+.coronabingo-ui .cb-list:focus {
+  outline: none;
+}
+
+.coronabingo-ui .cb-skip-link {
+  background: var(--cb-yellow);
+  border: 2px solid var(--cb-line);
+  border-radius: var(--cb-radius-control);
+  color: var(--cb-ink);
+  font-weight: 600;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  padding: 0.625rem 1rem;
+  position: absolute;
+  z-index: 50;
+}
+
+.coronabingo-ui .cb-skip-link:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
 .coronabingo-ui .cb-layout {
   background: var(--cb-canvas);
   color: var(--cb-ink);
@@ -87,21 +120,11 @@ html {
 .coronabingo-ui .cb-brand:focus-visible,
 .coronabingo-ui .cb-text-link:focus-visible {
   border-radius: 0.2rem;
-  box-shadow: 0 0 0 3px var(--cb-purple);
-  outline: none;
 }
 
 /* Matches the rounded-lg image it wraps. */
 .coronabingo-ui .cb-image-link {
   border-radius: 0.5rem;
-}
-
-.coronabingo-ui .cb-image-link:focus {
-  outline: none;
-}
-
-.coronabingo-ui .cb-image-link:focus-visible {
-  box-shadow: 0 0 0 3px var(--cb-purple);
 }
 
 .coronabingo-ui .cb-language-select {
@@ -224,24 +247,16 @@ html {
 }
 
 .coronabingo-ui .cb-button:hover:not(:disabled):not([aria-disabled='true']),
-.coronabingo-ui .cb-option-tab:hover,
+.coronabingo-ui .cb-option-button:hover,
 .coronabingo-ui .cb-rounded-action:hover .cb-rounded-action-icon {
   filter: brightness(0.98);
 }
 
 .coronabingo-ui .cb-button:active:not(:disabled):not([aria-disabled='true']),
-.coronabingo-ui .cb-option-tab:active,
+.coronabingo-ui .cb-option-button:active,
 .coronabingo-ui .cb-rounded-action:active .cb-rounded-action-icon {
   box-shadow: 1px 1px 0 var(--cb-line);
   transform: translate(2px, 2px);
-}
-
-.coronabingo-ui .cb-button:focus-visible,
-.coronabingo-ui .cb-option-tab:focus-visible,
-.coronabingo-ui .cb-rounded-action:focus-visible,
-.coronabingo-ui .cb-modal-close:focus-visible {
-  box-shadow: var(--cb-shadow-control), 0 0 0 3px var(--cb-purple);
-  outline: none;
 }
 
 .coronabingo-ui .cb-button:disabled,
@@ -250,10 +265,6 @@ html {
   cursor: not-allowed;
   filter: saturate(0.55);
   opacity: 0.55;
-}
-
-.coronabingo-ui .cb-button[aria-disabled='true']:focus-visible {
-  box-shadow: 1px 1px 0 var(--cb-line-muted), 0 0 0 3px var(--cb-purple);
 }
 
 .coronabingo-ui .cb-field-label-text {
@@ -275,13 +286,6 @@ html {
 .coronabingo-ui .cb-input:hover,
 .coronabingo-ui .cb-select:hover {
   border-color: var(--cb-line);
-}
-
-.coronabingo-ui .cb-input:focus,
-.coronabingo-ui .cb-select:focus {
-  border-color: var(--cb-line);
-  box-shadow: 0 0 0 3px var(--cb-purple);
-  outline: none;
 }
 
 .coronabingo-ui .cb-input--readonly,
@@ -351,10 +355,6 @@ html {
   height: 1.25rem;
   min-width: 1.25rem;
   width: 1.25rem;
-}
-
-.coronabingo-ui .cb-checkbox:focus-within {
-  box-shadow: 0 0 0 3px var(--cb-purple);
 }
 
 .coronabingo-ui .cb-banner {
@@ -602,6 +602,23 @@ html {
   }
 }
 
+.coronabingo-ui .cb-text-button {
+  color: var(--cb-ink);
+  flex: none;
+  font-weight: 700;
+  margin-inline-start: 1rem;
+  min-block-size: 3rem;
+  text-decoration: underline;
+  text-decoration-color: var(--cb-yellow-strong);
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.coronabingo-ui .cb-undo-row,
+.coronabingo-ui .cb-undo-row:nth-child(even) {
+  background: var(--cb-surface-muted);
+}
+
 .coronabingo-ui .cb-player-actions {
   flex: none;
   margin-inline-start: 1rem;
@@ -693,7 +710,7 @@ html {
   color: var(--cb-ink);
 }
 
-.coronabingo-ui .cb-number-board-cell--called span {
+.coronabingo-ui .cb-number-board-cell--called .cb-number-board-number {
   align-items: center;
   background: var(--cb-green);
   border: 1px solid var(--cb-line);
@@ -820,8 +837,6 @@ html {
 
 .coronabingo-ui .cb-cage-previous:focus-visible {
   border-radius: var(--cb-radius-control);
-  box-shadow: 0 0 0 3px var(--cb-purple);
-  outline: none;
 }
 
 .coronabingo-ui .cb-cage-previous li {
@@ -847,11 +862,11 @@ html {
   width: 1.625rem;
 }
 
-.coronabingo-ui .cb-option-tabs {
+.coronabingo-ui .cb-options {
   gap: 0.5rem;
 }
 
-.coronabingo-ui .cb-option-tab {
+.coronabingo-ui .cb-option-button {
   border: 2px solid var(--cb-line);
   border-radius: 999px;
   box-shadow: var(--cb-shadow-control);
@@ -939,6 +954,8 @@ html {
   min-block-size: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Leaves room for the focus ring of the first control. */
+  padding-block-start: 0.375rem;
   padding-inline: var(--cb-surface-padding);
   padding-block-end: var(--cb-surface-padding);
   scrollbar-gutter: stable;

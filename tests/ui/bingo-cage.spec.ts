@@ -9,7 +9,7 @@ async function openCards(page: Page, name: string) {
   await page
     .getByTestId('player-row')
     .filter({ hasText: name })
-    .getByRole('button', { name: 'Jugar', exact: true })
+    .getByRole('button', { name: /^Jugar/ })
     .click()
   await expect(page.getByTestId('bingo-card')).toHaveCount(2)
 }
@@ -120,8 +120,12 @@ test('physical balls also leave the cage and corrections remove them', async ({
   await mark('50')
   await expect(numbers(player)).toHaveText(['7'])
   await expect(numbers(host)).toHaveText(['7'])
+  // The player reads the board, so each called number says so.
+  const board = player.locator('#ticket-numbers')
+  await expect(board.getByRole('listitem')).toHaveCount(90)
+  await expect(board.getByRole('button')).toHaveCount(0)
   await expect(player.locator('.cb-number-board-cell--called')).toHaveText([
-    '7',
+    '7 salió',
   ])
 })
 
