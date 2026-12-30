@@ -73,7 +73,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
         include:
           - shard: iphone
 
@@ -137,9 +137,9 @@ jobs:
       # are the tests per shard that even out their duration. They only balance:
       # with any values, each test runs in exactly one shard.
       - name: Run host and player regression
-        run: npm run ui-tests:ci -- ${{ matrix.shard == 'iphone' && '--project=iphone' || format('--project=chromium --project=android --shard={0}/6', matrix.shard) }}
+        run: npm run ui-tests:ci -- ${{ matrix.shard == 'iphone' && '--project=iphone' || format('--project=chromium --project=android --shard={0}/8', matrix.shard) }}
         env:
-          PWTEST_SHARD_WEIGHTS: ${{ matrix.shard != 'iphone' && '53:19:25:21:23:16' || '' }}
+          PWTEST_SHARD_WEIGHTS: ${{ matrix.shard != 'iphone' && '51:15:13:18:7:21:22:10' || '' }}
 
       - name: Upload UI test evidence
         if: always()
