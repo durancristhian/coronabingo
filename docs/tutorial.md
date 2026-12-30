@@ -24,7 +24,7 @@ The existing `tutorial_begin`, `tutorial_complete`, `tutorial_opened` and `tutor
 
 `utils/tutorials.ts` maps locales to MP4, JPEG poster and WebVTT assets in `public/tutorials/`. Filenames contain the first 12 hex characters of the file's SHA-256 digest. The dedicated path receives `Cache-Control: public, max-age=31536000, immutable` through `next.config.js`; other assets and pages retain their existing policy. MP4 files contain their metadata before media data for progressive playback and support byte-range requests.
 
-Publish changed content under a new digest filename and update the mapping. Never overwrite a cached filename. Preserve existing versioned assets when publishing later revisions so cached pages can still load their referenced videos. Native controls and the player replace the previous YouTube dependency.
+Publish changed content under a new digest filename and update the mapping. Never overwrite a cached filename. Keep the current cut and, after a release, the previous one only while pages opened before it may still be in use; then remove it. Native controls and the player replace the previous YouTube dependency.
 
 The current cuts are v09, which show the refreshed interface; both languages share the composition, with localized text and their own application recordings. Captures, render sources and detailed QA remain in the primary checkout's ignored `research/onetake-video/`. Music is original synthesized audio; fonts use their existing open font licenses. No third-party music recording was added.
 
