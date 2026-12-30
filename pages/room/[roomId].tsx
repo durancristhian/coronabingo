@@ -13,6 +13,7 @@ import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Message from '~/components/Message'
 import PlayerSearch from '~/components/PlayerSearch'
+import PrefetchPage from '~/components/PrefetchPage'
 import { PlayIcon } from '~/components/icons'
 import usePlayers from '~/hooks/usePlayers'
 import useRoom from '~/hooks/useRoom'
@@ -85,6 +86,7 @@ export default function RoomId() {
 
     return (
       <Fragment>
+        <PrefetchPage route="/room/[roomId]/[playerId]" />
         <Heading type="h3">
           {t('roomId:people', { count: players.length })}
         </Heading>
