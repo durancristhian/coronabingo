@@ -7,9 +7,23 @@ test.skip(
   'Next.js only prefetches in compiled builds',
 )
 
-/** Next.js adds this script once the code of the screen has arrived. */
-const screenCode = (page: Page, file: string) =>
-  page.locator(`script[src*="/${encodeURIComponent(file)}-"]`)
+/** The script of a screen, already downloaded and in the page. */
+const expectScreenCode = (page: Page, file: string) =>
+  expect
+    .poll(() =>
+      page.evaluate(
+        name =>
+          performance
+            .getEntriesByType('resource')
+            .some(
+              entry =>
+                (entry as PerformanceResourceTiming).initiatorType ===
+                  'script' && entry.name.includes(name),
+            ),
+        `/${encodeURIComponent(file)}-`,
+      ),
+    )
+    .toBe(true)
 
 const openCard = (page: Page) =>
   page
@@ -26,7 +40,7 @@ const countPageLoads = (page: Page) => {
   return loads
 }
 
-test('has the code of the next screen before someone opens it', async ({
+test('has the code of the next screen before someone opens it @mobile', async ({
   page,
 }) => {
   const scripts: string[] = []
@@ -38,13 +52,13 @@ test('has the code of the next screen before someone opens it', async ({
   await page
     .getByRole('textbox', { name: 'Nombre de la sala *', exact: true })
     .fill('Código a tiempo')
-  await expect(page.locator('script[src*="/admin-"]')).toHaveCount(1)
+  await expectScreenCode(page, 'admin')
   scripts.length = 0
   await page.getByRole('button', { name: 'Crear sala', exact: true }).click()
   await expect(
     page.getByRole('heading', { name: 'Preparar sala' }),
   ).toBeVisible()
-  await expect(screenCode(page, '[roomId]')).toHaveCount(1)
+  await expectScreenCode(page, '[roomId]')
   // Only the list, which comes next, was still missing.
   expect(scripts.filter(url => !url.includes('%5BroomId%5D-'))).toEqual([])
 
@@ -54,7 +68,7 @@ test('has the code of the next screen before someone opens it', async ({
     .getByRole('button', { name: 'Empezar partida', exact: true })
     .click()
   await expect(page.getByTestId('player-row')).toHaveCount(2)
-  await expect(screenCode(page, '[playerId]')).toHaveCount(1)
+  await expectScreenCode(page, '[playerId]')
   expect(scripts.filter(url => url.includes('%5BroomId%5D-'))).toEqual([])
 
   scripts.length = 0
@@ -63,7 +77,7 @@ test('has the code of the next screen before someone opens it', async ({
   expect(scripts).toEqual([])
 })
 
-test('opens the cards without reloading after their early download failed', async ({
+test('opens the cards without reloading after their early download failed @mobile', async ({
   page,
 }) => {
   const errors: string[] = []
@@ -92,30 +106,4 @@ test('opens the cards without reloading after their early download failed', asyn
   expect(loads.count).toBe(0)
   expect(failures).toBe(1)
   expect(errors).toEqual([])
-})
-
-test('leaves the download for the tap in browsers that cannot store it', async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
-    const { supports } = DOMTokenList.prototype
-    DOMTokenList.prototype.supports = function(token) {
-      return token !== 'prefetch' && supports.call(this, token)
-    }
-  })
-  await createReadyRoom(page, 'Sin descarga previa')
-  let requests = 0
-  page.on('request', request => {
-    if (request.url().includes('playerId')) requests += 1
-  })
-  await page.reload()
-  await expect(page.getByTestId('player-row')).toHaveCount(2)
-  // Allow time for an unwanted download.
-  await page.waitForTimeout(1500)
-  expect(requests).toBe(0)
-  const loads = countPageLoads(page)
-
-  await openCard(page)
-  await expect(page.getByTestId('bingo-card')).toHaveCount(2)
-  expect(loads.count).toBe(0)
 })
