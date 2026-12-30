@@ -100,7 +100,7 @@ for (const language of ['es', 'en'] as const) {
       await page
         .getByTestId('player-row')
         .filter({ hasText: 'Ana' })
-        .getByRole('button', { name: en ? 'Play' : 'Jugar', exact: true })
+        .getByRole('button', { name: en ? /^Play/ : /^Jugar/ })
         .click()
       await expect(page.getByTestId('bingo-card')).toHaveCount(2)
       for (const id of [
@@ -128,7 +128,7 @@ for (const language of ['es', 'en'] as const) {
       await playerPage
         .getByTestId('player-row')
         .filter({ hasText: 'Bruno' })
-        .getByRole('button', { name: en ? 'Play' : 'Jugar', exact: true })
+        .getByRole('button', { name: en ? /^Play/ : /^Jugar/ })
         .click()
       await expect(playerPage.getByTestId('bingo-card')).toHaveCount(2)
       const playerTrigger = playerPage.locator('#configure-empty-cells:visible')
@@ -183,7 +183,7 @@ for (const language of ['es', 'en'] as const) {
     await page
       .getByTestId('player-row')
       .filter({ hasText: testPlayerNames.host })
-      .getByRole('button', { name: en ? 'Play' : 'Jugar', exact: true })
+      .getByRole('button', { name: en ? /^Play/ : /^Jugar/ })
       .click()
     await expect(page.getByTestId('bingo-card')).toHaveCount(2)
     const dialog = page.getByRole('dialog')

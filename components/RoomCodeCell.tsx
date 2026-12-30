@@ -28,7 +28,6 @@ export default function RoomCodeCell({
             isChecked && 'cb-room-code-cell--checked',
             highlighted && 'cb-room-code-cell--highlighted',
             'bg-gray-100 block border-2 border-gray-300 flex items-center justify-center h-24 py-4 rounded text-center text-xl md:text-2xl',
-            'focus-within:outline-none focus-within:shadow-outline',
             'duration-150 ease-in-out transition',
             emoji && 'cursor-pointer',
             index > 2 && 'mt-4',

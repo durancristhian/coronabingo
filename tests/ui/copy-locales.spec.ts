@@ -102,7 +102,7 @@ for (const language of ['es', 'en'] as const) {
       await page
         .getByTestId('player-row')
         .filter({ hasText: 'Ana' })
-        .getByRole('button', { name: text.play, exact: true })
+        .getByRole('button', { name: new RegExp(`^${text.play}`) })
         .click()
       await expect(page.getByTestId('bingo-card')).toHaveCount(2)
       await capture('cards')

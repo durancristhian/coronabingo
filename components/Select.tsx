@@ -35,12 +35,13 @@ export default function Select({
         {label && <span className="cb-field-label-text mb-1">{label}</span>}
         <div className="cb-select-wrap relative">
           <select
+            aria-describedby={hint ? `${id}-hint` : undefined}
             id={id}
             aria-label={ariaLabel || label}
             className={classnames([
               'cb-select',
               'appearance-none bg-white border-2 border-gray-300 h-12 p-2 pr-6 rounded w-full',
-              'focus:border-gray-600 focus:outline-none focus:shadow-outline hover:border-gray-500',
+              'hover:border-gray-500',
               'duration-150 ease-in-out transition',
               'disabled:opacity-50',
             ])}
@@ -64,14 +65,17 @@ export default function Select({
               top: '50%',
             }}
           >
-            <span aria-hidden="true" className="text-gray-500">
+            <span aria-hidden="true" className="cb-select-icon">
               {icon}
             </span>
           </div>
         </div>
       </label>
       {hint && (
-        <p className="cb-field-hint italic mt-1 text-gray-800 text-xs md:text-sm">
+        <p
+          id={`${id}-hint`}
+          className="cb-field-hint italic mt-1 text-gray-800 text-xs md:text-sm"
+        >
           {hint}
         </p>
       )}

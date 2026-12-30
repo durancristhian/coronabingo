@@ -242,14 +242,9 @@ export default function RoomAdmin() {
       <Box>
         <div className="mb-4">
           <Heading textAlign="center" type="h2">
-            <span
-              id="room-title"
-              onClick={incrementInteractions}
-              role="button"
-              tabIndex={0}
-              onKeyPress={incrementInteractions}
-              className="cursor-text focus:outline-none outline-none"
-            >
+            {/* Hidden extra: announcing it as a control would only mislead. */}
+            {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+            <span id="room-title" onClick={incrementInteractions}>
               {t('admin:title')}
             </span>
           </Heading>
@@ -276,6 +271,7 @@ export default function RoomAdmin() {
             addPlayer={addPlayer}
             key={room.id}
             isFormDisabled={inProgress || playersPending}
+            onHostRestored={({ id }) => choose({ adminId: id })}
             onPendingChange={pending => {
               if (pending) playersBusy.current.add(room.id)
               else playersBusy.current.delete(room.id)

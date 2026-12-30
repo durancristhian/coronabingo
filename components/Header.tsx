@@ -12,7 +12,12 @@ import { publicPath } from '~/utils/publicContent'
 
 const allLanguages = i18n.locales
 
-export default function Header({ selectIcon }: { selectIcon?: ReactNode }) {
+interface Props {
+  isHeading?: boolean
+  selectIcon?: ReactNode
+}
+
+export default function Header({ isHeading = true, selectIcon }: Props) {
   const { t, lang } = useTranslation()
   const router = useRouter()
 
@@ -59,18 +64,21 @@ export default function Header({ selectIcon }: { selectIcon?: ReactNode }) {
 
   const href = lang === i18n.defaultLocale ? '/' : `/${lang}`
 
+  const brand = (
+    <a href={href} className="cb-brand duration-150 ease-in-out transition">
+      Coronabingo
+    </a>
+  )
+
   return (
     <header className="cb-header bg-white px-4 py-2 shadow">
       <Container size="large">
         <div className="flex items-center justify-between">
-          <Heading type="h1">
-            <a
-              href={href}
-              className="cb-brand duration-150 ease-in-out focus:outline-none focus:shadow-outline outline-none transition"
-            >
-              Coronabingo
-            </a>
-          </Heading>
+          {isHeading ? (
+            <Heading type="h1">{brand}</Heading>
+          ) : (
+            <p className="text-xl md:text-2xl">{brand}</p>
+          )}
           <div className="cb-language-select">
             <Select
               icon={selectIcon}

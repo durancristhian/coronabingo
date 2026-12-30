@@ -103,8 +103,8 @@ for (const locale of ['es', 'en']) {
 // Replay the first divergent node captured on Production: Auto ads inserts a
 // sibling before the layout content. The stubbed SDK below runs this mutation.
 const insertAutoAd = `
-  window.__hydOriginalHeading = document.querySelector('header h1');
-  const target = document.querySelector('main.cb-layout > .cb-layout-main');
+  window.__hydOriginalHeading = document.querySelector('header .cb-brand');
+  const target = document.querySelector('.cb-layout > .cb-layout-main');
   if (!target) throw new Error('Auto-ad replay target is missing');
   const ad = document.createElement('div');
   ad.className = 'google-auto-placed';
@@ -146,7 +146,7 @@ for (const locale of ['es', 'en']) {
     expect(errors).toEqual([])
     expect(
       await page.evaluate(
-        "window.__hydOriginalHeading === document.querySelector('header h1')",
+        "window.__hydOriginalHeading === document.querySelector('header .cb-brand')",
       ),
     ).toBe(true)
   })

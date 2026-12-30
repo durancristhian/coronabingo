@@ -26,11 +26,7 @@ export default function Anchor({
       className={classnames(
         variant === 'image'
           ? ['cb-image-link', 'block']
-          : [
-              'cb-text-link',
-              'focus:outline-none focus:shadow-outline font-medium text-blue-800 underline',
-              display,
-            ],
+          : ['cb-text-link', 'font-medium text-blue-800 underline', display],
       )}
     >
       {children}

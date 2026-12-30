@@ -19,7 +19,7 @@ export default function PrintableKit() {
   const steps = t<string[]>('how-to-play.steps', {}, { returnObjects: true })
 
   return (
-    <Layout>
+    <Layout hasOwnTitle>
       <h1 className="cb-home-intro">{t('title')}</h1>
       <p className="cb-home-description">{t('intro')}</p>
       <div className="my-8">

@@ -1,6 +1,6 @@
 import { useRouter } from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
-import React, { ReactNode, useEffect, useState } from 'react'
+import React, { MouseEvent, ReactNode, useEffect, useState } from 'react'
 import Banner from '~/components/Banner'
 import Feedback, { isWritingFeedback } from '~/components/Feedback'
 import Footer from '~/components/Footer'
@@ -16,9 +16,18 @@ import Container from './Container'
 import { logEvent as log } from '~/utils/gtag'
 
 const version = pkg.version
+const CONTENT_ID = 'content'
+
+// Without changing the address, which analytics and the language menu read.
+const skipToContent = (event: MouseEvent) => {
+  event.preventDefault()
+  document.getElementById(CONTENT_ID)?.focus()
+}
 
 interface Props {
   children: ReactNode
+  /** The page has its own main heading, so the brand is not one. */
+  hasOwnTitle?: boolean
   hideFeedback?: boolean
   loading?: boolean
   type?: 'medium' | 'large'
@@ -26,6 +35,7 @@ interface Props {
 
 export default function Layout({
   children,
+  hasOwnTitle = false,
   hideFeedback = false,
   loading = false,
   type = 'medium',
@@ -70,19 +80,30 @@ export default function Layout({
   }
 
   return (
-    <main className="cb-layout bg-gray-200 flex flex-col min-h-screen">
+    <div className="cb-layout bg-gray-200 flex flex-col min-h-screen">
+      <a
+        className="cb-skip-link"
+        href={`#${CONTENT_ID}`}
+        onClick={skipToContent}
+      >
+        {t('common:skip-to-content')}
+      </a>
       {isStaging && (
         <Banner type="emphasis">{t('common:staging', { version })}</Banner>
       )}
-      <Header />
+      <Header isHeading={!hasOwnTitle} />
       <Ads />
-      <div className="cb-layout-main flex-auto min-h-650px">
+      <main
+        className="cb-layout-main flex-auto min-h-650px"
+        id={CONTENT_ID}
+        tabIndex={-1}
+      >
         <div className="cb-page-content px-4 py-8">
           <Container size={type}>{renderContent()}</Container>
           {showFeedback && <Feedback />}
         </div>
-      </div>
+      </main>
       <Footer />
-    </main>
+    </div>
   )
 }

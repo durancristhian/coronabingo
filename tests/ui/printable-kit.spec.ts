@@ -142,7 +142,7 @@ for (const lang of ['es', 'en'] as const) {
     await page
       .getByTestId('player-row')
       .first()
-      .getByRole('button', { name: 'Jugar', exact: true })
+      .getByRole('button', { name: /^Jugar/ })
       .click()
     await expect(page.getByTestId('bingo-card')).toHaveCount(2)
     await expect(footerLink).toHaveAttribute('href', copy.path)

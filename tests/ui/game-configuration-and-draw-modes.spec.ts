@@ -7,7 +7,7 @@ const allButLastNumber = Array.from({ length: 89 }, (_, index) => index + 1)
 
 async function openCards(page: Page, name: string) {
   const playerRow = page.getByTestId('player-row').filter({ hasText: name })
-  await playerRow.getByRole('button', { name: 'Jugar', exact: true }).click()
+  await playerRow.getByRole('button', { name: /^Jugar/ }).click()
   await expect(
     page.getByRole('heading', { name: new RegExp(`Hola ${name},`) }),
   ).toBeVisible()
@@ -62,10 +62,10 @@ test('the host manually synchronizes a draw and a player cannot change it', asyn
     name: '7',
     exact: true,
   })
-  const playerNumber = player.locator('#ticket-numbers').getByRole('button', {
-    name: '7',
-    exact: true,
-  })
+  const playerNumber = player
+    .locator('#ticket-numbers')
+    .getByRole('listitem')
+    .nth(6)
 
   await expect(
     host.getByRole('button', { name: 'Próximo número' }),

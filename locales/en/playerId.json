@@ -153,5 +153,6 @@
     "89": "Rat",
     "90": "Fear"
   },
-  "draw-error": "We couldn't save the called number. Try again."
+  "draw-error": "We couldn't save the called number. Try again.",
+  "number-is-called": "called"
 }

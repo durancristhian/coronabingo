@@ -33,11 +33,12 @@ export default function InputText({
       <label htmlFor={id} className="cb-field-label flex flex-col">
         <span className="cb-field-label-text">{label}</span>
         <input
+          aria-describedby={hint ? `${id}-hint` : undefined}
           type={type}
           className={classnames([
             'cb-input',
             'border-2 border-gray-300 h-12 mt-1 p-2 rounded',
-            'focus:border-gray-600 focus:outline-none focus:shadow-outline hover:border-gray-500',
+            'hover:border-gray-500',
             'duration-150 ease-in-out transition',
             readonly && 'cb-input--readonly bg-gray-200',
             'disabled:opacity-50',
@@ -53,7 +54,10 @@ export default function InputText({
         />
       </label>
       {hint && (
-        <p className="cb-field-hint italic mt-1 text-gray-800 text-xs md:text-sm">
+        <p
+          id={`${id}-hint`}
+          className="cb-field-hint italic mt-1 text-gray-800 text-xs md:text-sm"
+        >
           {hint}
         </p>
       )}

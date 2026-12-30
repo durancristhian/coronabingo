@@ -13,7 +13,7 @@ export default function TrustPage({ page }: { page: TrustPageName }) {
   const { lang } = useTranslation()
   const content = trustContent(lang)[page]
   return (
-    <Layout>
+    <Layout hasOwnTitle>
       <Box>
         <article className="cb-public-prose">
           <Heading>{content.title}</Heading>
