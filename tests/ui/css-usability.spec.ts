@@ -178,11 +178,11 @@ for (const language of ['es', 'en'] as const) {
       await page.setViewportSize({ width, height: 844 })
       await expectNoOverflow(page)
       const bounds = await row
-        .getByRole('button', { name: text.play, exact: true })
+        .getByRole('button', { name: new RegExp(`^${text.play}`) })
         .boundingBox()
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width)
     }
-    await row.getByRole('button', { name: text.play, exact: true }).click()
+    await row.getByRole('button', { name: new RegExp(`^${text.play}`) }).click()
     const card = page.getByTestId('bingo-card').first()
     await expect(card).toBeVisible()
     for (const width of [320, 390, 1280]) {
@@ -263,3 +263,15 @@ for (const language of ['es', 'en'] as const) {
     }
   })
 }
+
+test('a phone with its text at 200% shows no page wider than the screen', async ({
+  page,
+}) => {
+  for (const url of ['/', '/en', '/cartones-de-bingo-para-imprimir']) {
+    await page.goto(url)
+    for (const width of [201, 268]) {
+      await page.setViewportSize({ width, height: 420 })
+      await expectNoOverflow(page)
+    }
+  }
+})

@@ -42,12 +42,6 @@
     "submit": "Ingresar"
   },
   "coronabingo-twitter": "Twitter",
-  "news": "Coronabingo y las noticias",
-  "news-post": "Post de {{name}} (@{{handle}}) del {{date}}: «{{text}}».",
-  "news-media-canal-siete": "Incluye un video de 3 minutos y 45 segundos.",
-  "news-media-corona-bingo": "Incluye un enlace a la grabación en Google Drive y cita otro post de @corona_bingo: «{{quote}}», con una foto de @DuranCristhian hablando frente a una notebook.",
-  "news-media-clarin": "Incluye un enlace a la nota en clarin.com, cuya imagen muestra cartones de Coronabingo junto a una videollamada grupal.",
-  "news-media-la-nacion": "Incluye un enlace a la nota en lanacion.com.ar.",
   "loading": "Cargando...",
   "error": "No pudimos cargar la información. Intenta recargar la página.",
   "reload": "Recargar",
@@ -68,5 +62,9 @@
   "footer-participate": "Participa",
   "seo-printable-kit-title": "Cartones de bingo para imprimir gratis en PDF | Coronabingo",
   "seo-printable-kit-description": "Descarga gratis cartones de bingo de 90 números para imprimir, con los números para sortear y las instrucciones. De 12 a 1440 cartones en un PDF.",
-  "printable-kit": "Cartones para imprimir"
+  "printable-kit": "Cartones para imprimir",
+  "skip-to-content": "Saltar al contenido",
+  "tagline": "Bingo online con amigos y familia.",
+  "create-room": "Crear una sala",
+  "footer-play": "Jugar"
 }

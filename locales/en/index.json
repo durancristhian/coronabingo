@@ -11,7 +11,8 @@
     "error": "We couldn't create the room. Try again.",
     "success": "Room created. You can now set it up.",
     "field-name": "Room name *",
-    "field-submit": "Create room"
+    "field-submit": "Create room",
+    "name-missing": "Enter a name for the room."
   },
   "tutorial-open-video": "Open video",
   "description": "Play for free, with no sign-up or downloads. Create a room and share the bingo cards to play together.",

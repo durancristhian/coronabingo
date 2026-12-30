@@ -20,7 +20,7 @@
     "field-name": "Name *",
     "admin": "Host",
     "add-player": "Add player",
-    "remove-player": "Remove player",
+    "remove-player": "Remove {{name}}",
     "field-admin-hint": "Choose who will draw or mark the numbers for everyone to see.",
     "field-admin": "Host",
     "remove-error": "We couldn't remove the player. Try again.",

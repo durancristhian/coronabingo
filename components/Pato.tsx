@@ -89,7 +89,7 @@ export default function Pato({ extraSounds, room }: Props) {
               </div>
               <div className="flex flex-auto items-center">
                 <p className="flex items-center">
-                  <span>{emojis[language]}</span>
+                  <span className="flex-none">{emojis[language]}</span>
                   <span className="ml-4">{name}</span>
                 </p>
               </div>

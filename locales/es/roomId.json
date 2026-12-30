@@ -18,5 +18,6 @@
   "spreadsheet-capacity": "Personas",
   "spreadsheet-admin": "Dirige el juego",
   "spreadsheet-name": "Nombre",
-  "spreadsheet-cards": "Cartones"
+  "spreadsheet-cards": "Cartones",
+  "play-as": "Jugar como {{name}}"
 }

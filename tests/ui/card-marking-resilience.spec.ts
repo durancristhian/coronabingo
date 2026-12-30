@@ -10,7 +10,7 @@ async function openPlayerCards(
   playButton = 'Jugar',
 ) {
   const row = page.getByTestId('player-row').filter({ hasText: name })
-  await row.getByRole('button', { name: playButton, exact: true }).click()
+  await row.getByRole('button', { name: new RegExp(`^${playButton}`) }).click()
   await expect(page.getByTestId('bingo-card')).toHaveCount(2)
 }
 
@@ -118,9 +118,9 @@ for (const locale of ['es', 'en']) {
       host.getByRole('heading', { name: 'Preparar sala' }),
     ).toBeVisible()
     await host
-      .locator('#players-list > div')
+      .locator('#players-list .cb-player-row')
       .filter({ hasText: testPlayerNames.player })
-      .getByRole('button', { name: 'Eliminar persona' })
+      .getByRole('button', { name: /^Eliminar a/ })
       .click()
     await expect(
       host

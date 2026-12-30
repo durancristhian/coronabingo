@@ -5,7 +5,7 @@ import { testPlayerNames } from './room-setup'
 async function openPlayerLink(page: Page, name: string) {
   const row = page.getByTestId('player-row').filter({ hasText: name })
 
-  await row.getByRole('button', { name: 'Jugar', exact: true }).click()
+  await row.getByRole('button', { name: /^Jugar/ }).click()
 }
 
 async function openCards(page: Page, name: string) {

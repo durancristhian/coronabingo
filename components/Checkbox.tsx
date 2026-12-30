@@ -25,10 +25,10 @@ export default function Checkbox({
         className="cb-checkbox cursor-pointer flex items-center"
       >
         <input
+          aria-describedby={hint ? `${id}-hint` : undefined}
           className={classnames([
             'cb-checkbox-input',
             'block p-2',
-            'focus:outline-none focus:shadow-outline',
             'duration-150 ease-in-out transition',
             'disabled:opacity-50',
           ])}
@@ -41,7 +41,10 @@ export default function Checkbox({
         <span className="cb-checkbox-label flex-auto pl-4 py-2">{label}</span>
       </label>
       {hint && (
-        <p className="cb-field-hint italic mt-2 text-gray-800 md:text-sm">
+        <p
+          id={`${id}-hint`}
+          className="cb-field-hint mt-2 text-gray-800 text-sm"
+        >
           {hint}
         </p>
       )}

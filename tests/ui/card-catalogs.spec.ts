@@ -27,7 +27,7 @@ async function openPlayer(page: Page, roomURL: string, name: string) {
   await page
     .getByTestId('player-row')
     .filter({ hasText: name })
-    .getByRole('button', { name: 'Jugar', exact: true })
+    .getByRole('button', { name: /^Jugar/ })
     .click()
   await expect(page.getByTestId('bingo-card')).toHaveCount(2)
 }

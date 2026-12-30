@@ -13,7 +13,7 @@ import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Message from '~/components/Message'
 import PlayerSearch from '~/components/PlayerSearch'
-import { LinkIcon } from '~/components/icons'
+import { PlayIcon } from '~/components/icons'
 import usePlayers from '~/hooks/usePlayers'
 import useRoom from '~/hooks/useRoom'
 import { getBaseUrl } from '~/utils/getBaseUrl'
@@ -88,7 +88,7 @@ export default function RoomId() {
         <Heading type="h3">
           {t('roomId:people', { count: players.length })}
         </Heading>
-        <p className="italic mt-2 text-gray-800 text-xs md:text-sm">
+        <p className="mt-2 text-gray-800 text-sm">
           {t('roomId:list-description')}
         </p>
         <PlayerSearch
@@ -110,11 +110,11 @@ export default function RoomId() {
               <div className="cb-player-details flex flex-auto flex-wrap items-center">
                 <p className="cb-player-name">{player.name}</p>
                 {player.id === room.adminId && (
-                  <span className="cb-badge border-2 font-medium ml-4 px-2 py-1 text-xs">
+                  <span className="cb-badge border-2 font-medium ml-4 px-2 py-1 text-sm">
                     {t('roomId:is-admin')}
                   </span>
                 )}
-                <p className="italic mt-2 text-gray-800 text-sm w-full">
+                <p className="mt-2 text-gray-800 text-sm w-full">
                   {t('common:ticket_other', {
                     ticketId: player.tickets.split(',').join(' & '),
                   })}
@@ -122,7 +122,7 @@ export default function RoomId() {
               </div>
               <div className="cb-player-actions">
                 <Button
-                  aria-label={t('roomId:play')}
+                  aria-label={t('roomId:play-as', { name: player.name })}
                   color="green"
                   id={`play${index + 1}`}
                   disabled={!room.readyToPlay}
@@ -134,7 +134,7 @@ export default function RoomId() {
                       `/room/${room.id}/${player.id}`,
                     )
                   }}
-                  iconLeft={<LinkIcon />}
+                  iconLeft={<PlayIcon />}
                 >
                   {t('roomId:play')}
                 </Button>

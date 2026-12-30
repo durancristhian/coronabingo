@@ -35,6 +35,9 @@ export default function CreateRoom() {
   const { createToast, updateToast } = useToast()
   const [name, setName] = useState('')
   const [inProgress, setInProgress] = useState(false)
+  const [nameMissing, setNameMissing] = useState(false)
+  const nameField = useRef<HTMLInputElement>(null)
+  const [ready, setReady] = useState(false)
   const submitting = useRef(false)
 
   const createRoom = async (name: string, isResumed = false) => {
@@ -73,6 +76,8 @@ export default function CreateRoom() {
     }
   }
 
+  useEffect(() => setReady(true), [])
+
   useEffect(() => {
     const pendingRoom = takePendingRoom()
     if (!pendingRoom) return
@@ -82,6 +87,11 @@ export default function CreateRoom() {
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
+    if (!name.trim()) {
+      setNameMissing(true)
+      nameField.current?.focus()
+      return
+    }
     void createRoom(name)
   }
 
@@ -94,9 +104,14 @@ export default function CreateRoom() {
       </div>
       <form onSubmit={onSubmit}>
         <InputText
+          error={nameMissing ? t('index:create-room.name-missing') : undefined}
           id="name"
+          inputRef={nameField}
           label={t('index:create-room.field-name')}
-          onChange={setName}
+          onChange={value => {
+            setNameMissing(false)
+            setName(value)
+          }}
           onFocus={() => {
             // Preload on intent; submission reports failures and can retry.
             void loadRoomApi().catch(() => undefined)
@@ -105,12 +120,15 @@ export default function CreateRoom() {
           disabled={inProgress}
         />
         <div className="mt-8">
+          {/* Sent before the page is ready, the form would reload it. A
+              disabled first submit button also stops the Enter key. */}
+          {!ready && <button disabled hidden type="submit" />}
           <Button
             aria-label={t('index:create-room.field-submit')}
             className="w-full"
             color="green"
-            disabled={!name || inProgress}
-            type="submit"
+            disabled={inProgress}
+            type={ready ? 'submit' : 'button'}
             id="create-room"
             iconLeft={<PlusIcon />}
           >

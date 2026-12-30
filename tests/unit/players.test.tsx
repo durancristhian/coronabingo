@@ -108,7 +108,7 @@ const row = (name: string) => {
   return within(element)
 }
 const removeButton = (name: string) =>
-  row(name).getByRole('button', { name: 'Remove player' })
+  row(name).getByRole('button', { name: /^Remove / })
 const nameField = () => screen.getByRole('textbox', { name: 'Name *' })
 const add = (name: string) => {
   fireEvent.change(nameField(), { target: { value: name } })

@@ -388,7 +388,7 @@ for (const accepted of [false, true]) {
       expect(await spaceBelowFooter(page)).toBeGreaterThanOrEqual(363)
     } else {
       await expect.poll(() => autoAdHeight(page, 'waiting')).toBe(0)
-      expect(await spaceBelowFooter(page)).toBe(0)
+      expect(await spaceBelowFooter(page)).toBeCloseTo(0)
     }
     expect(await autoAdHeight(page, 'requested')).toBeGreaterThanOrEqual(280)
     // Units added after the answer, and late requests, must stay visible.
@@ -632,7 +632,7 @@ test('host draws and player marks do not refresh filled ads', async ({
     await page
       .getByTestId('player-row')
       .filter({ hasText: name })
-      .getByRole('button', { name: 'Jugar', exact: true })
+      .getByRole('button', { name: /^Jugar/ })
       .click()
     await expect(page.getByTestId('bingo-card')).toHaveCount(2)
     await expect(page.locator(`${ad} iframe`)).toHaveCount(1)

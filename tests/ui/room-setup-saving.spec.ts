@@ -11,7 +11,7 @@ import {
 } from './room-setup'
 
 const preparingNotice = 'Están preparando la sala.'
-const setupRows = (page: Page) => page.locator('#players-list > div')
+const setupRows = (page: Page) => page.locator('#players-list .cb-player-row')
 const roomRows = (page: Page) => page.getByTestId('player-row')
 const hostField = (page: Page) =>
   page.getByRole('combobox', { name: 'Dirige el juego', exact: true })
@@ -148,7 +148,7 @@ test('two devices prepare the same room and only one of them starts it', async (
 
   await setupRows(first)
     .filter({ hasText: 'Bruno' })
-    .getByRole('button', { name: 'Eliminar persona' })
+    .getByRole('button', { name: /^Eliminar a/ })
     .click()
   await expect(setupRows(second)).toHaveCount(3)
   await expect(hostField(second)).toHaveValue('')
@@ -221,7 +221,7 @@ test('a game in progress closes the setup and a restart brings players back', as
   await player.goto(host.url())
   await roomRows(player)
     .filter({ hasText: testPlayerNames.player })
-    .getByRole('button', { name: 'Jugar', exact: true })
+    .getByRole('button', { name: /^Jugar/ })
     .click()
   await expect(player.getByTestId('bingo-card')).toHaveCount(2)
   const playerURL = player.url()

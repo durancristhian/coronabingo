@@ -66,7 +66,7 @@ export default function RoomPlayer() {
             <p>{t('playerId:unexisting-player')}</p>
             <Link
               href={`/room/${room.id}`}
-              className="cb-text-link inline-block mt-2 font-medium text-blue-800 underline focus:outline-none focus:shadow-outline"
+              className="cb-text-link inline-block mt-2 font-medium text-blue-800 underline"
             >
               {t('playerId:back-to-room')}
             </Link>

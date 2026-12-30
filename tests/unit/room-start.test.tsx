@@ -345,7 +345,7 @@ test('the browser asks before leaving until every setup change is settled', asyn
   await settle(2, new Error('offline'))
   expect(asks()).toBe(false)
 
-  fireEvent.click(screen.getAllByRole('button', { name: 'Remove player' })[1])
+  fireEvent.click(screen.getAllByRole('button', { name: /^Remove / })[1])
   expect(asks()).toBe(true)
   await settle(3)
   expect(asks()).toBe(false)

@@ -13,6 +13,7 @@ const copy = {
     start: 'Empezar partida',
     lobby: 'Información de la sala',
     play: 'Jugar',
+    remote: '¿Podemos jugar a distancia?',
     restart: 'Reiniciar partida',
     consequence: 'Se borrarán los números que salieron',
     close: 'Cerrar',
@@ -30,6 +31,7 @@ const copy = {
     start: 'Start game',
     lobby: 'Room information',
     play: 'Play',
+    remote: 'Can we play remotely?',
     restart: 'Restart game',
     consequence: 'This clears the called numbers',
     close: 'Close',
@@ -48,6 +50,8 @@ for (const language of ['es', 'en'] as const) {
       await expect(
         page.getByRole('combobox', { name: text.language, exact: true }),
       ).toHaveValue(language)
+      // Answers other than the first start closed.
+      await page.locator('summary', { hasText: text.remote }).click()
       await expect(
         page.getByRole('link', { name: 'Google Meet' }),
       ).toHaveAttribute('href', 'https://meet.google.com/')
@@ -102,7 +106,7 @@ for (const language of ['es', 'en'] as const) {
       await page
         .getByTestId('player-row')
         .filter({ hasText: 'Ana' })
-        .getByRole('button', { name: text.play, exact: true })
+        .getByRole('button', { name: new RegExp(`^${text.play}`) })
         .click()
       await expect(page.getByTestId('bingo-card')).toHaveCount(2)
       await capture('cards')
