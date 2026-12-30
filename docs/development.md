@@ -38,6 +38,10 @@ npm run dev -- --port 3124
 
 Open [localhost:3124](http://localhost:3124). Routes live in `pages/`; translations are in `locales/es` and `locales/en`. Spanish is the default. Existing `/es/…` and `/en/…` links remain accepted; generated Spanish navigation URLs are unprefixed.
 
+[`_app`](../pages/_app.tsx) carries the common and room texts in both languages. A page that uses another locale file declares it with `export const getStaticProps = loadPageTranslations('index')`; without it, the page shows raw keys such as `index:title`.
+
+Room screens have no `getServerSideProps` or `getInitialProps`, so one static file per screen and language serves every room and no function runs. Their texts stay in `_app` so that moving between screens downloads no more code: Next.js reloads the page when that code takes over 3.8 seconds. A room tab opened before a release can keep running the older code, so a release that changes the stored data must stay compatible with it.
+
 ### Installed references
 
 After setup, discover the relevant Pages Router guide in this checkout's installed Next.js package. For example:
@@ -136,6 +140,8 @@ so drawings stay consistent; later releases redrew some, such as the pistol.
 PERF-10 is implemented in [PR #217](https://github.com/durancristhian/coronabingo/pull/217). Firestore no longer ships in the homepage's initial JavaScript. Equivalent builds before and after this change measured 233,957 and 146,119 gzip-9 bytes, a reduction of 87,838 bytes or 37.5%. This measures initial script bytes, not overall page speed; game routes still load the SDK.
 
 The homepage loads the room model and Firestore when the room-name field receives focus. Submitting shares that load, prevents duplicate submissions, and allows retry after a failed download. A home page opened before a release cannot load that code, because Vercel stops serving the previous files. [staleRelease](../utils/staleRelease.ts) recognizes it by the 404 of the build's own manifest: the page then reloads once and resumes creating the room with the same name. Retrying the tutorial makes the same check and reloads only in that case. The shared contexts stay mounted to preserve room state across navigation; their data subscriptions load Firestore only when room/player IDs are needed. Game pages also import their data operations, so direct room links load the SDK with the route.
+
+Firestore's browser build also imports a regular-expression engine and a `Buffer` polyfill that only pipeline queries and the server use. A webpack rule in [next.config.js](../next.config.js) replaces both, only for Firestore, with [firestoreUnusedModules](../utils/firestoreUnusedModules.js). Firestore catches errors from that engine and returns fewer results, so a mistake here would be silent: lint rejects importing pipelines, a unit test checks the installed Firebase still uses both only there, and the loading browser test checks the engine is not downloaded. Remove the rule before adopting pipelines.
 
 The [subscription lifetime helper](../utils/firestoreSubscription.ts) owns lazy loading, callback cancellation, and listener cleanup; providers own their snapshot reconciliation. Run `npm run test:unit` to check listener scope, cleanup, navigation during a pending import, stale callbacks, and import failures with real React and controlled database boundaries. CI also runs the ES/EN browser tests for cold-home loading, delayed downloads, failure recovery, and room creation.
 

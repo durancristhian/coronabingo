@@ -32,6 +32,8 @@ for (const locale of ['es', 'en'] as const) {
       const labels = copy[locale]
       const roomName = `PERF-10 ${locale} ${mode}`
       const sdkRequests: { path: string; at: number }[] = []
+      // Firestore's regular-expression engine, left out in next.config.js.
+      const regexEngine: string[] = []
       let release!: () => void
       const held = new Promise<void>(resolve => {
         release = resolve
@@ -42,6 +44,9 @@ for (const locale of ['es', 'en'] as const) {
         const requestedAt = Date.now()
         const response = await route.fetch()
         const body = await response.text()
+        if (body.includes('error parsing regexp')) {
+          regexEngine.push(new URL(route.request().url()).pathname)
+        }
         if (body.includes('Could not reach Cloud Firestore backend.')) {
           sdkRequests.push({
             path: new URL(route.request().url()).pathname,
@@ -111,6 +116,7 @@ for (const locale of ['es', 'en'] as const) {
         page.getByRole('heading', { name: labels.setup, exact: true }),
       ).toBeVisible()
       const readyAt = Date.now()
+      expect(regexEngine).toHaveLength(0)
       const roomResponse = await request.get(
         `http://127.0.0.1:${firestorePort}/v1/projects/${projectId}/databases/(default)/documents/rooms?pageSize=1000`,
       )

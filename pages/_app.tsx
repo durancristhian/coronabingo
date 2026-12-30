@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/browser'
+import I18nProvider from 'next-translate/I18nProvider'
 import App from 'next/app'
 import {
   Atkinson_Hyperlegible_Next,
@@ -6,7 +7,7 @@ import {
 } from 'next/font/google'
 import Head from 'next/head'
 import Router from 'next/router'
-import React, { Fragment } from 'react'
+import React from 'react'
 import { ToastContainer } from 'react-toastify'
 import PageMetadata from '~/components/PageMetadata'
 import Providers from '~/contexts'
@@ -16,6 +17,7 @@ import { ErrorInfo } from '~/interfaces/custom/ErrorInfo'
 import pkg from '~/package.json'
 import '~/polyfills/promise-finally'
 import '~/public/css/styles.css'
+import { appTranslations } from '~/utils/appTranslations'
 import { pageview, updateAnalyticsPageContext } from '~/utils/gtag'
 import {
   minimizeSentryBreadcrumb,
@@ -90,10 +92,14 @@ export default class Coronabingo extends App {
   }
 
   render() {
-    const { Component, pageProps } = this.props
+    const { Component, pageProps, router } = this.props
+    const language = router.locale === 'en' ? 'en' : 'es'
 
     return (
-      <Fragment>
+      <I18nProvider
+        lang={language}
+        namespaces={{ ...appTranslations[language], ...pageProps.namespaces }}
+      >
         <Head>
           <style>{`
             :root {
@@ -116,7 +122,7 @@ export default class Coronabingo extends App {
           </Providers>
         </AdScriptProvider>
         <ToastContainer />
-      </Fragment>
+      </I18nProvider>
     )
   }
 }

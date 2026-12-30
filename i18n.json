@@ -1,14 +1,5 @@
 {
   "locales": ["es", "en"],
   "defaultLocale": "es",
-  "localeDetection": false,
-  "pages": {
-    "*": ["common"],
-    "/": ["index"],
-    "/cartones-de-bingo-para-imprimir": ["printableKit"],
-    "/kitchen-sink": ["playerId"],
-    "/room/[roomId]": ["roomId"],
-    "/room/[roomId]/admin": ["admin", "playerId"],
-    "/room/[roomId]/[playerId]": ["playerId"]
-  }
+  "localeDetection": false
 }

@@ -16,6 +16,7 @@ import { PlayCircleIcon } from '~/components/icons'
 import { getTutorialEventParams } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
 import { printableKitPath } from '~/utils/localizedPaths'
+import { loadPageTranslations } from '~/utils/pageTranslations'
 import { publicPath } from '~/utils/publicContent'
 import { isReleaseReplaced } from '~/utils/staleRelease'
 
@@ -63,6 +64,8 @@ const steps = [
   { color: 'bg-green-300', id: 'share' },
   { color: 'bg-red-300', id: 'play' },
 ]
+
+export const getStaticProps = loadPageTranslations('index')
 
 export default function Index() {
   const { t, lang } = useTranslation()
