@@ -18,7 +18,6 @@ import { roomFixture, routerFixture, Translation } from './fixtures'
 import { database } from './database'
 
 let newPlayers = 0
-const hostRestored = vi.fn()
 const room = roomFixture({
   adminId: 'host',
   id: 'a',
@@ -68,7 +67,6 @@ async function openSetup() {
         adding={adding}
         addPlayer={addPlayer}
         notAdded={notAdded}
-        onHostRestored={hostRestored}
         players={players}
         removePlayer={removePlayer}
         room={room}
@@ -137,36 +135,6 @@ test('a denied player deletion keeps the player and offers a retry', async () =>
   await act(async () => setup.commits[1].resolve())
   expect(screen.queryByText('Alice')).not.toBeInTheDocument()
   expect(screen.getByText('Charlie')).toBeVisible()
-})
-
-test('removing someone can be undone, also for the host', async () => {
-  const setup = await openSetup()
-  setup.show()
-  await setup.ready()
-  setup.snapshot('host', 'Zoe')
-  fireEvent.click(removeButton('host'))
-  await waitFor(() => expect(setup.commits).toHaveLength(1))
-  await act(async () => setup.commits[0].resolve())
-  const undo = screen.getByRole('button', { name: 'Undo' })
-  expect(undo).toHaveFocus()
-  expect(undo).toHaveAccessibleDescription('You removed host.')
-  fireEvent.click(undo)
-  await waitFor(() => expect(setup.commits).toHaveLength(2))
-  expect(document.activeElement).toHaveAttribute('id', 'players-list')
-  await act(async () => setup.commits[1].resolve())
-  expect(screen.getByText('host')).toBeVisible()
-  expect(hostRestored).toHaveBeenCalledWith(
-    expect.objectContaining({ name: 'host' }),
-  )
-  expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
-
-  // It is only for the last change: another one takes it away.
-  fireEvent.click(removeButton('Zoe'))
-  await waitFor(() => expect(setup.commits).toHaveLength(3))
-  await act(async () => setup.commits[2].resolve())
-  expect(screen.getByRole('button', { name: 'Undo' })).toBeVisible()
-  add('Bruno')
-  expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
 })
 
 test('several people can be added while the first is still being saved', async () => {
@@ -252,7 +220,7 @@ test('a removal elsewhere counts even when our save is confirmed late', async ()
   const { result } = setup.hook()
   await setup.ready()
   setup.snapshot('Alice')
-  let addition: Promise<unknown> | undefined
+  let addition: Promise<void> | undefined
   act(() => {
     addition = result.current.addPlayer(room, 'Carla')
   })
@@ -271,7 +239,7 @@ test('someone whose save fails after leaving the form is still named', async () 
   const { result } = setup.hook()
   await setup.ready()
   setup.snapshot('Alice')
-  let addition: Promise<unknown> = Promise.resolve()
+  let addition = Promise.resolve()
   act(() => {
     addition = result.current.addPlayer(room, 'Bruno')
   })

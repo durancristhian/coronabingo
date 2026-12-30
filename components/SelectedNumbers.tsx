@@ -2,6 +2,7 @@ import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
 import React, { Fragment } from 'react'
 import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
+import ignoreHeldEnter from '~/utils/ignoreHeldEnter'
 
 interface Props {
   /** The host records the balls of a physical cage here. */
@@ -61,8 +62,12 @@ export default function SelectedNumbers({
             key={n}
             aria-pressed={selectedNumbers.includes(n)}
             className={cellClassName(selectedNumbers.includes(n))}
-            disabled={pending}
-            onClick={() => onSelectNumber(n)}
+            // Unlike `disabled`, it keeps the focus for the next number.
+            aria-disabled={pending}
+            onClick={() => {
+              if (!pending) onSelectNumber(n)
+            }}
+            onKeyDown={ignoreHeldEnter}
           >
             <span className="cb-number-board-number">{n}</span>
           </button>

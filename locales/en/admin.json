@@ -25,9 +25,7 @@
     "field-admin": "Host",
     "remove-error": "We couldn't remove the player. Try again.",
     "saving": "Saving...",
-    "add-error": "We couldn't add: {{names}}. Try again.",
-    "removed": "You removed {{name}}.",
-    "undo-remove": "Undo"
+    "add-error": "We couldn't add: {{names}}. Try again."
   },
   "field-hide-dreams-hint": "The meanings come from Argentina's quiniela lottery. Hide them if you don't use them.",
   "field-hide-dreams": "Hide number meanings",

@@ -16,7 +16,7 @@ export const buttonClassName = (
 ) =>
   classnames([
     'cb-button',
-    'h-12 px-4 py-2 text-center',
+    'px-4 py-2 text-center',
     'duration-150 ease-in-out transition',
     BUTTON_COLORS[color],
     className,

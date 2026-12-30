@@ -65,7 +65,11 @@ export default function InputText({
         />
       </label>
       {error && (
-        <p id={`${id}-error`} className="cb-field-error mt-1 text-sm">
+        <p
+          id={`${id}-error`}
+          className="cb-field-error mt-1 text-sm"
+          role="alert"
+        >
           {error}
         </p>
       )}

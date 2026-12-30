@@ -61,6 +61,20 @@ test('each control shows a focus ring that stands out', async ({ page }) => {
   }
 })
 
+test('a click leaves no ring behind', async ({ page }) => {
+  await page.goto('/')
+  for (const control of [
+    page.locator('#create-room'),
+    page.locator('.cb-faq-question').nth(1),
+  ]) {
+    await control.click()
+    await page.mouse.move(0, 0)
+    if ((await control.getAttribute('id')) !== 'create-room')
+      await expect(control).toBeFocused()
+    await expect(control).toHaveCSS('outline-style', 'none')
+  }
+})
+
 test('creating a room without a name says what is missing', async ({
   page,
 }) => {

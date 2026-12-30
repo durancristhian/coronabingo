@@ -37,6 +37,7 @@ export default function CreateRoom() {
   const [inProgress, setInProgress] = useState(false)
   const [nameMissing, setNameMissing] = useState(false)
   const nameField = useRef<HTMLInputElement>(null)
+  const [ready, setReady] = useState(false)
   const submitting = useRef(false)
 
   const createRoom = async (name: string, isResumed = false) => {
@@ -74,6 +75,8 @@ export default function CreateRoom() {
       setInProgress(false)
     }
   }
+
+  useEffect(() => setReady(true), [])
 
   useEffect(() => {
     const pendingRoom = takePendingRoom()
@@ -122,7 +125,8 @@ export default function CreateRoom() {
             className="w-full"
             color="green"
             disabled={inProgress}
-            type="submit"
+            // Sent before the page is ready, the form would reload it.
+            type={ready ? 'submit' : 'button'}
             id="create-room"
             iconLeft={<PlusIcon />}
           >
