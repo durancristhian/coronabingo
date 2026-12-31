@@ -26,7 +26,12 @@ export const minimizeSentryUrl = (value: string): string => {
       /^(\/(?:es|en))?(\/(about|privacy|contact))?$/.test(path)
     )
       return path
-    if (/^\/_next\/static\/[a-zA-Z0-9_./[\]-]+\.(js|css)$/.test(path))
+    // Next.js encodes the brackets of a route, and stacks add :line:column.
+    if (
+      /^\/_next\/static\/([a-zA-Z0-9_./[\]-]|%5[BD])+\.(js|css)(:\d+){0,2}$/.test(
+        path,
+      )
+    )
       return path
     return '[url]'
   } catch {
