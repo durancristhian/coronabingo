@@ -2,6 +2,8 @@ import useTranslation from 'next-translate/useTranslation'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import React, { Fragment } from 'react'
+import imageEn from '~/assets/social/coronabingo-en.jpg'
+import imageEs from '~/assets/social/coronabingo-es.jpg'
 import { printableKitPath } from '~/utils/localizedPaths'
 import {
   applicationSchema,
@@ -20,10 +22,17 @@ const pages: Record<string, string> = {
   '/room/[roomId]/[playerId]': 'player',
 }
 
+const social = {
+  en: { image: imageEn, locale: 'en_US', otherLocale: 'es_AR' },
+  es: { image: imageEs, locale: 'es_AR', otherLocale: 'en_US' },
+}
+
 export default function PageMetadata() {
   const { t, lang } = useTranslation('common')
   const { pathname } = useRouter()
   const page = pages[pathname]
+  const { image, locale, otherLocale } = social[lang === 'en' ? 'en' : 'es']
+  const imageUrl = `${siteOrigin}${image}`
   const isHome = pathname === '/'
   const isTrust = trustPaths.some(path => pathname === `/${path}`)
   const isPublic = isHome || isTrust || pathname === printableKitPath
@@ -60,10 +69,23 @@ export default function PageMetadata() {
             content="Coronabingo"
             key="og:site_name"
           />
+          <meta property="og:locale" content={locale} key="og:locale" />
           <meta
-            property="og:image"
-            content={`${siteOrigin}/social.jpg`}
-            key="og:image"
+            property="og:locale:alternate"
+            content={otherLocale}
+            key="og:locale:alternate"
+          />
+          <meta property="og:image" content={imageUrl} key="og:image" />
+          <meta property="og:image:width" content="1200" key="og:image:width" />
+          <meta
+            property="og:image:height"
+            content="630"
+            key="og:image:height"
+          />
+          <meta
+            property="og:image:alt"
+            content={t('social-image-alt')}
+            key="og:image:alt"
           />
           <meta
             name="twitter:card"
@@ -76,11 +98,7 @@ export default function PageMetadata() {
             content={description}
             key="twitter:description"
           />
-          <meta
-            name="twitter:image"
-            content={`${siteOrigin}/social.jpg`}
-            key="twitter:image"
-          />
+          <meta name="twitter:image" content={imageUrl} key="twitter:image" />
         </Fragment>
       )}
       {isHome && (

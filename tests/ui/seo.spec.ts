@@ -34,6 +34,14 @@ async function readMetadata(page: Page, html?: string) {
       ogTitle: contents('meta[property="og:title"]', 'content'),
       ogDescription: contents('meta[property="og:description"]', 'content'),
       ogUrl: contents('meta[property="og:url"]', 'content'),
+      ogLocale: contents('meta[property="og:locale"]', 'content'),
+      ogImage: contents('meta[property="og:image"]', 'content'),
+      ogImageSize: [
+        ...contents('meta[property="og:image:width"]', 'content'),
+        ...contents('meta[property="og:image:height"]', 'content'),
+      ],
+      ogImageAlt: contents('meta[property="og:image:alt"]', 'content'),
+      twitterImage: contents('meta[name="twitter:image"]', 'content'),
       twitterTitle: contents('meta[name="twitter:title"]', 'content'),
       twitterDescription: contents(
         'meta[name="twitter:description"]',
@@ -116,6 +124,61 @@ for (const locale of ['es', 'en']) {
     }
   })
 }
+
+test('pages share the image of the language in its address', async ({
+  page,
+}) => {
+  const images: string[] = []
+  for (const [locale, prefix] of [
+    ['es', ''],
+    ['en', '/en'],
+  ]) {
+    const kit =
+      locale === 'es'
+        ? '/cartones-de-bingo-para-imprimir'
+        : '/en/printable-bingo-cards'
+    const paths = [
+      prefix || '/',
+      kit,
+      `${prefix}/about`,
+      `/${locale}/room/seo-private-room`, // As shared from the game.
+      `${prefix}/room/seo-private-room/seo-private-player`,
+    ]
+    for (const path of paths) {
+      const response = await page.goto(path)
+      const metadata = await readMetadata(page, await response!.text())
+      expect(metadata.ogImage).toEqual([
+        expect.stringMatching(
+          new RegExp(
+            `^${origin}/_next/static/media/coronabingo-${locale}\\.\\w+\\.jpg$`,
+          ),
+        ),
+      ])
+      expect(metadata.twitterImage).toEqual(metadata.ogImage)
+      expect(metadata.ogLocale).toEqual([locale === 'es' ? 'es_AR' : 'en_US'])
+      expect(metadata.ogImageSize).toEqual(['1200', '630'])
+      expect(metadata.ogImageAlt).toEqual([
+        expect.stringContaining(locale === 'es' ? '¿Jugamos' : "Let's play"),
+      ])
+      images.push(metadata.ogImage[0]!)
+    }
+  }
+
+  const [spanish, english, ...others] = [...new Set(images)]
+  expect(others).toEqual([])
+  for (const url of [spanish, english]) {
+    // The address names Production: ask this server for the same file.
+    const size = await page.evaluate(async path => {
+      const response = await fetch(path)
+      const blob = await response.blob()
+      const { height, width } = await createImageBitmap(blob)
+      return { height, kilobytes: blob.size / 1024, type: blob.type, width }
+    }, new URL(url).pathname)
+    expect(size).toMatchObject({ height: 630, type: 'image/jpeg', width: 1200 })
+    // WhatsApp asks for less than this.
+    expect(size.kilobytes).toBeLessThan(600)
+  }
+})
 
 test('creating a room replaces homepage metadata and browser back restores it', async ({
   page,
