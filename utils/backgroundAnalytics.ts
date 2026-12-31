@@ -10,9 +10,6 @@ export interface BackgroundAnalyticsValue {
   backgroundSource: AnalyticsBackgroundSource
 }
 
-const valuesMatch = (left: string[] | string, right: string[] | string) =>
-  left.toString() === right.toString()
-
 export const getBackgroundAnalyticsValue = (
   backgroundCell: Cell,
 ): BackgroundAnalyticsValue => {
@@ -26,7 +23,7 @@ export const getBackgroundAnalyticsValue = (
   const preset = BACKGROUND_CELL_VALUES.find(
     option =>
       option.type === backgroundCell.type &&
-      valuesMatch(option.value, backgroundCell.value),
+      option.value.toString() === backgroundCell.value.toString(),
   )
 
   return {

@@ -88,9 +88,7 @@ export interface AnalyticsEventMap {
     page_type: AnalyticsPageType
     to_language: AnalyticsLanguage
   }
-  no_local_storage_support: AnalyticsEventContext & {
-    description: string
-  }
+  no_local_storage_support: AnalyticsEventContext
   player_card_opened: AnalyticsEventContext & {
     background_key: AnalyticsBackgroundKey
     background_source: AnalyticsBackgroundSource
@@ -130,11 +128,6 @@ export interface AnalyticsEventMap {
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventMap
-
-export type AnalyticsLog = <EventName extends AnalyticsEventName>(
-  eventName: EventName,
-  eventParams: AnalyticsEventMap[EventName],
-) => void
 
 export type CapturedAnalyticsEvent = {
   [EventName in AnalyticsEventName]: {

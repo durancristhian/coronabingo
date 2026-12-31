@@ -1,7 +1,6 @@
 import assert from 'assert'
 import { runInNewContext } from 'vm'
 import { getAnalyticsInitializationScript } from '../utils/analyticsPageContext'
-import { AnalyticsLog } from '../interfaces/analytics/Events'
 import {
   getAnalyticsPageType,
   getBackgroundSelectedEventParams,
@@ -218,7 +217,7 @@ assert.deepStrictEqual(getTutorialEventParams('en'), {
   ui_language: 'en',
 })
 
-const validateAnalyticsTypes = (log: AnalyticsLog) => {
+const validateAnalyticsTypes = (log: typeof logEvent) => {
   // @ts-expect-error Room names are not part of the room_created contract.
   log('room_created', { ...roomCreatedParams, description: 'private name' })
   // @ts-expect-error Spinner values must use the closed analytics vocabulary.

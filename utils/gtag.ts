@@ -26,18 +26,12 @@ let configuredPageContext:
 
 const getTracking = () => {
   const trackingId = process.env.GA_TRACKING_ID
-  if (
-    typeof window === 'undefined' ||
-    !trackingId?.startsWith('G-') ||
-    typeof (window as AnalyticsWindow).gtag !== 'function'
-  ) {
+  if (typeof window === 'undefined' || !trackingId?.startsWith('G-')) {
     return undefined
   }
 
-  return {
-    gtag: (window as AnalyticsWindow).gtag,
-    trackingId,
-  }
+  const { gtag } = window as AnalyticsWindow
+  return typeof gtag === 'function' ? { gtag, trackingId } : undefined
 }
 
 const withoutQueryOrHash = (pathname: string) =>
@@ -83,7 +77,7 @@ export const updateAnalyticsPageContext = (url?: string): void => {
     const context = getEventPageContext(location)
     if (context === configuredPageContext) return
 
-    tracking.gtag?.('config', tracking.trackingId, {
+    tracking.gtag('config', tracking.trackingId, {
       ...context,
       send_page_view: false,
       update: true,
@@ -107,7 +101,7 @@ export const pageview = ({
   updateAnalyticsPageContext(location)
   if (location === previousLocation) return
 
-  tracking.gtag?.('event', 'page_view', {
+  tracking.gtag('event', 'page_view', {
     send_to: tracking.trackingId,
     page_location: location,
     page_title: document.title,
@@ -153,7 +147,7 @@ export const logEvent = <EventName extends AnalyticsEventName>(
   if (!tracking) return
 
   try {
-    tracking.gtag?.('event', eventName, {
+    tracking.gtag('event', eventName, {
       ...eventParams,
       send_to: tracking.trackingId,
       ...getEventPageContext(),
