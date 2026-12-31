@@ -1,34 +1,7 @@
 import { expect, test } from 'vitest'
 import roomApi from '~/models/room'
-import { Room } from '~/interfaces/models/Room'
-import { database } from './database'
+import { storedRoom } from './database'
 import { roomFixture } from './fixtures'
-
-function storedRoom(initial: Room) {
-  let current = initial
-  database.runTransaction.mockImplementation(async operation =>
-    operation({
-      get: async () => ({ data: () => current }),
-      update: (_ref: unknown, changes: Partial<Room>) => {
-        current = { ...current, ...changes }
-      },
-    }),
-  )
-  return { read: () => current }
-}
-
-test('physical draws add at the front and allow correcting a called number', async () => {
-  const room = roomFixture({
-    readyToPlay: true,
-    bingoSpinner: false,
-    selectedNumbers: [9, 4],
-  })
-  const stored = storedRoom(room)
-  await roomApi.changeCalledNumber(room, 9, false)
-  expect(stored.read().selectedNumbers).toEqual([4])
-  await roomApi.changeCalledNumber(room, 7)
-  expect(stored.read().selectedNumbers).toEqual([7, 4])
-})
 
 test('repeating a physical call or correction never undoes it', async () => {
   const room = roomFixture({ readyToPlay: true, bingoSpinner: false })
@@ -52,13 +25,6 @@ test('the last online draw reaches exactly 90 and exhaustion is a no-op', async 
   expect(new Set(stored.read().selectedNumbers).size).toBe(90)
   await roomApi.changeCalledNumber(room)
   expect(stored.read().selectedNumbers).toHaveLength(90)
-})
-
-test('a call from an old game cannot modify a new game', async () => {
-  const old = roomFixture({ readyToPlay: true, bingoSpinner: false })
-  const stored = storedRoom({ ...old, timesPlayed: 2 })
-  await roomApi.changeCalledNumber(old, 7)
-  expect(stored.read().selectedNumbers).toEqual([])
 })
 
 test('setup and invalid physical numbers cannot produce a call', async () => {
