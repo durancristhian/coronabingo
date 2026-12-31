@@ -15,6 +15,7 @@ module.exports = [
       'playwright-report/**',
       'test-results/**',
       'research/**',
+      'next-env.d.ts',
       '.now/**',
       '.vscode/**',
     ],
