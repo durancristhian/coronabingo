@@ -17,10 +17,13 @@ export type AnalyticsBackgroundKey =
   | 'yellow'
 export type AnalyticsBackgroundSource = 'custom_url' | 'preset'
 export type AnalyticsPageType =
+  | 'about'
+  | 'contact'
   | 'home'
   | 'not_found'
   | 'player_card'
   | 'printable_kit'
+  | 'privacy'
   | 'room_lobby'
   | 'room_setup'
 export type AnalyticsCageFailure =

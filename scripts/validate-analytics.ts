@@ -192,6 +192,9 @@ assert.strictEqual(
   getAnalyticsPageType('/cartones-de-bingo-para-imprimir'),
   'printable_kit',
 )
+assert.strictEqual(getAnalyticsPageType('/about'), 'about')
+assert.strictEqual(getAnalyticsPageType('/contact'), 'contact')
+assert.strictEqual(getAnalyticsPageType('/privacy'), 'privacy')
 assert.strictEqual(getAnalyticsPageType('/404'), 'not_found')
 assert.deepStrictEqual(
   getLanguageChangedEventParams({

@@ -110,6 +110,9 @@ export const getNoLocalStorageEventParams = (
 
 const pageTypesByPathname: Record<string, AnalyticsPageType> = {
   '/': 'home',
+  '/about': 'about',
+  '/contact': 'contact',
+  '/privacy': 'privacy',
   [printableKitPath]: 'printable_kit',
   '/room/[roomId]': 'room_lobby',
   '/room/[roomId]/[playerId]': 'player_card',
