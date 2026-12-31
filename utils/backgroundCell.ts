@@ -23,7 +23,7 @@ const COLORS: Record<string, string> = {
 
 // Several links can share the field. A comma separates them only before another
 // address or at the end, because links have commas too. JPEG data starts with /9j/.
-const LINK_SEPARATOR = /,\s*(?=["']?(?:https?:|\/(?!9j\/))|$)/i
+const LINK_SEPARATOR = /,[\s,]*(?=["']?(?:https?:|data:|\/(?!9j\/))|$)/i
 
 /** Quoted so CSS accepts any character. A link may already come in quotes. */
 const customImage = (link: string) =>

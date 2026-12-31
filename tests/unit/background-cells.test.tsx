@@ -82,6 +82,15 @@ test('links with commas can take turns too', () => {
   expect(images().slice(0, 3)).toEqual([withComma, b, withComma])
 })
 
+test.each(['data:image/png;base64,iVBORw0KGgo=', b])(
+  'a link and an extra comma can come before %s',
+  link => {
+    openCard()
+    type(`${a},,${link}`)
+    expect(images().slice(0, 3)).toEqual([a, link, a])
+  },
+)
+
 test.each([
   ['several links', [a, ` ${b}`, '//x.test/c.png'], [a, b, '//x.test/c.png']],
   ['links in quotes', [`"${a}"`, `"${b}"`], [a, b]],
