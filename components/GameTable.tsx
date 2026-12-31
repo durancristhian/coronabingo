@@ -50,11 +50,11 @@ export default function GameTable({ isAdmin, player, room }: Props) {
   })
   const drawsOnline = isAdmin && room.bingoSpinner
 
-  const changeCalledNumber = (number?: number) => {
+  const changeCalledNumber = () => {
     void run(async () => {
       setDrawError(false)
       try {
-        const numbers = await roomApi.changeCalledNumber(room, number)
+        const numbers = await roomApi.changeCalledNumber(room)
         if (numbers) showSaved(numbers)
       } catch {
         setDrawError(true)

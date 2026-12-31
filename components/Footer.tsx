@@ -65,7 +65,7 @@ export default function Footer() {
             </Anchor>
           </p>
           {/* The menu in the header is not a link, so search engines cannot follow it. */}
-          {publicPages.includes(router?.pathname) && (
+          {publicPages.includes(router.pathname) && (
             <a
               className="cb-text-link underline"
               href={publicPath(router.pathname, otherLanguage)}

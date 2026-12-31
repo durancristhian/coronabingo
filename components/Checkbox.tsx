@@ -29,7 +29,7 @@ export default function Checkbox({
           type="checkbox"
           id={id}
           checked={value}
-          onChange={event => onChange && onChange(event.target.checked)}
+          onChange={event => onChange(event.target.checked)}
           disabled={disabled}
         />
         <span className="flex-auto pl-4 py-2">{label}</span>

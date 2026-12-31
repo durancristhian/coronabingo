@@ -53,7 +53,7 @@ export default function Layout({
   const showFeedback =
     !hideFeedback &&
     // The room context keeps the last room after leaving it.
-    router?.pathname.startsWith('/room/') &&
+    router.pathname.startsWith('/room/') &&
     localStorageSupport &&
     room &&
     !room.locked &&

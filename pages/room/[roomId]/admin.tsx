@@ -5,12 +5,10 @@ import Box from '~/components/Box'
 import Button from '~/components/Button'
 import Checkbox from '~/components/Checkbox'
 import Copy from '~/components/Copy'
-import Error from '~/components/Error'
 import GameInProgress from '~/components/GameInProgress'
 import Heading from '~/components/Heading'
 import InputText from '~/components/InputText'
 import Layout from '~/components/Layout'
-import Loading from '~/components/Loading'
 import Message from '~/components/Message'
 import Players from '~/components/Players'
 import PrefetchPage from '~/components/PrefetchPage'
@@ -28,18 +26,14 @@ import setupApi, { GameInProgressError } from '~/models/setup'
 import ticketsMetadata from '~/public/tickets-metadata.json'
 import { getRoomStartedEventParams } from '~/utils/analyticsEvents'
 import { getBaseUrl } from '~/utils/getBaseUrl'
-import { isRoomOld } from '~/utils/isRoomOld'
 import { rememberPreparedRoom } from '~/utils/preparedRooms'
+import { renderUnavailableRoom } from '~/utils/renderUnavailableRoom'
 import { scrollToTop } from '~/utils/scrollToTop'
 import { shuffleTickets } from '~/utils/shuffleTickets'
 import { logEvent as log } from '~/utils/gtag'
 
 /** After this, leave for the room even if its start has not arrived here. */
 const START_ARRIVAL_TIMEOUT = 3000
-
-interface PendingStart {
-  onArrival: () => void
-}
 
 export default function RoomAdmin() {
   const { lang, t } = useTranslation()
@@ -63,7 +57,7 @@ export default function RoomAdmin() {
   const activeRoomId = useRef<string | undefined>(undefined)
   activeRoomId.current = router.query.roomId?.toString()
   const mounted = useRef(false)
-  const pendingStarts = useRef(new Map<string, PendingStart>())
+  const pendingStarts = useRef(new Map<string, () => void>())
   const [pendingRooms, setPendingRooms] = useState(new Set<string>())
   const inProgress = !!room && pendingRooms.has(room.id)
 
@@ -101,40 +95,16 @@ export default function RoomAdmin() {
   }, [roomId])
 
   useEffect(() => {
-    if (room?.readyToPlay) pendingStarts.current.get(room.id)?.onArrival()
+    if (room?.readyToPlay) pendingStarts.current.get(room.id)?.()
   }, [room])
 
-  if (roomLoading || playersLoading) {
-    return (
-      <Layout loading>
-        <Loading />
-      </Layout>
-    )
-  }
-
-  if (roomError || playersError) {
-    return (
-      <Layout>
-        <Error />
-      </Layout>
-    )
-  }
-
-  if (!room) {
-    return (
-      <Layout>
-        <Message type="error">{t('common:unexisting-room')}</Message>
-      </Layout>
-    )
-  }
-
-  if (isRoomOld(room)) {
-    return (
-      <Layout>
-        <Message type="error">{t('common:outdated-room')}</Message>
-      </Layout>
-    )
-  }
+  const unavailable = renderUnavailableRoom(
+    t,
+    roomLoading || playersLoading,
+    roomError || playersError,
+    room,
+  )
+  if (unavailable || !room) return unavailable
 
   if (room.locked) {
     return (
@@ -172,16 +142,12 @@ export default function RoomAdmin() {
     )
       return
 
-    const operation: PendingStart = { onArrival: () => undefined }
     const arrival = new Promise<void>(resolve => {
-      operation.onArrival = resolve
+      pendingStarts.current.set(room.id, resolve)
     })
-    pendingStarts.current.set(room.id, operation)
     setPendingRooms(new Set(pendingStarts.current.keys()))
     const ownsCompletion = () =>
-      mounted.current &&
-      activeRoomId.current === room.id &&
-      pendingStarts.current.get(room.id) === operation
+      mounted.current && activeRoomId.current === room.id
 
     const toastId = createToast('admin:saving', 'information')
 
@@ -229,11 +195,9 @@ export default function RoomAdmin() {
       updateToast('admin:error', 'error', toastId)
     } finally {
       // Settle only this room's operation, even after navigation or a revisit.
-      if (pendingStarts.current.get(room.id) === operation) {
-        pendingStarts.current.delete(room.id)
-        if (mounted.current) {
-          setPendingRooms(new Set(pendingStarts.current.keys()))
-        }
+      pendingStarts.current.delete(room.id)
+      if (mounted.current) {
+        setPendingRooms(new Set(pendingStarts.current.keys()))
       }
     }
   }
@@ -251,128 +215,126 @@ export default function RoomAdmin() {
             </span>
           </Heading>
         </div>
-        <Fragment>
-          <InputText
-            id="room-name"
-            label={t('admin:field-name')}
-            value={room.name}
-            readonly
-            onFocus={event => event.target.select()}
+        <InputText
+          id="room-name"
+          label={t('admin:field-name')}
+          value={room.name}
+          readonly
+          onFocus={event => event.target.select()}
+        />
+        <InputText
+          hint={t('admin:field-link-hint')}
+          id="url"
+          label={t('admin:field-link')}
+          value={`${getBaseUrl()}/room/${room.id}`}
+          readonly
+          onFocus={event => event.target.select()}
+        />
+        <Copy content={`${getBaseUrl()}/room/${room.id}`} />
+        <Players
+          adding={adding}
+          addPlayer={addPlayer}
+          key={room.id}
+          isFormDisabled={inProgress || playersPending}
+          onPendingChange={pending => {
+            if (pending) playersBusy.current.add(room.id)
+            else playersBusy.current.delete(room.id)
+            setPlayersPendingRooms(new Set(playersBusy.current))
+          }}
+          notAdded={notAdded}
+          players={players}
+          room={room}
+          removePlayer={removePlayer}
+        />
+        <div className="mt-4">
+          <Select
+            disabled={!players.length || inProgress || playersPending}
+            hint={t('admin:players.field-admin-hint')}
+            id="adminId"
+            label={t('admin:players.field-admin')}
+            onChange={value => choose({ adminId: value })}
+            options={players}
+            value={host?.id || ''}
           />
-          <InputText
-            hint={t('admin:field-link-hint')}
-            id="url"
-            label={t('admin:field-link')}
-            value={`${getBaseUrl()}/room/${room.id}`}
-            readonly
-            onFocus={event => event.target.select()}
-          />
-          <Copy content={`${getBaseUrl()}/room/${room.id}`} />
-          <Players
-            adding={adding}
-            addPlayer={addPlayer}
-            key={room.id}
-            isFormDisabled={inProgress || playersPending}
-            onPendingChange={pending => {
-              if (pending) playersBusy.current.add(room.id)
-              else playersBusy.current.delete(room.id)
-              setPlayersPendingRooms(new Set(playersBusy.current))
+        </div>
+        <div className="mt-4">
+          <Checkbox
+            hint={t('admin:field-bingo-spinner-hint')}
+            id="bingo-spinner"
+            label={t('admin:field-bingo-spinner')}
+            onChange={value => {
+              choose({ bingoSpinner: value })
             }}
-            notAdded={notAdded}
-            players={players}
-            room={room}
-            removePlayer={removePlayer}
+            value={room.bingoSpinner}
+            disabled={inProgress || playersPending}
           />
-          <div className="mt-4">
-            <Select
-              disabled={!players.length || inProgress || playersPending}
-              hint={t('admin:players.field-admin-hint')}
-              id="adminId"
-              label={t('admin:players.field-admin')}
-              onChange={value => choose({ adminId: value })}
-              options={players}
-              value={host?.id || ''}
-            />
-          </div>
-          <div className="mt-4">
-            <Checkbox
-              hint={t('admin:field-bingo-spinner-hint')}
-              id="bingo-spinner"
-              label={t('admin:field-bingo-spinner')}
-              onChange={value => {
-                choose({ bingoSpinner: value })
-              }}
-              value={room.bingoSpinner}
-              disabled={inProgress || playersPending}
-            />
-          </div>
-          <div className="mt-4">
-            <Checkbox
-              hint={t('admin:field-hide-dreams-hint')}
-              id="hide-numbers-meaning"
-              label={t('admin:field-hide-dreams')}
-              onChange={value => {
-                choose({ hideNumbersMeaning: value })
-              }}
-              value={room.hideNumbersMeaning}
-              disabled={inProgress || playersPending}
-            />
-          </div>
-          {isActive && (
-            <Fragment>
+        </div>
+        <div className="mt-4">
+          <Checkbox
+            hint={t('admin:field-hide-dreams-hint')}
+            id="hide-numbers-meaning"
+            label={t('admin:field-hide-dreams')}
+            onChange={value => {
+              choose({ hideNumbersMeaning: value })
+            }}
+            value={room.hideNumbersMeaning}
+            disabled={inProgress || playersPending}
+          />
+        </div>
+        {isActive && (
+          <Fragment>
+            <div className="mt-4">
+              <Checkbox
+                hint={t('admin:field-admin-code-hint')}
+                id="activate-admin-code"
+                label={t('admin:field-admin-code')}
+                onChange={value => {
+                  choose({ activateAdminCode: value })
+                }}
+                value={room.activateAdminCode}
+                disabled={inProgress || playersPending}
+              />
+            </div>
+            {room.activateAdminCode && (
               <div className="mt-4">
-                <Checkbox
-                  hint={t('admin:field-admin-code-hint')}
-                  id="activate-admin-code"
-                  label={t('admin:field-admin-code')}
-                  onChange={value => {
-                    choose({ activateAdminCode: value })
-                  }}
-                  value={room.activateAdminCode}
-                  disabled={inProgress || playersPending}
-                />
-              </div>
-              {room.activateAdminCode && (
-                <div className="mt-4">
-                  <p>{t('admin:room-code')}</p>
-                  <div className="flex flex-wrap justify-between mt-1">
-                    {room.code.split(',').map((emoji, index) => {
-                      return (
-                        <RoomCodeCell
-                          highlighted
-                          emoji={emoji as keyof Emojis}
-                          index={index}
-                          isChecked={false}
-                          key={index}
-                          onClick={() => void 0}
-                        />
-                      )
-                    })}
-                  </div>
+                <p>{t('admin:room-code')}</p>
+                <div className="flex flex-wrap justify-between mt-1">
+                  {room.code.split(',').map((emoji, index) => {
+                    return (
+                      <RoomCodeCell
+                        highlighted
+                        emoji={emoji as keyof Emojis}
+                        index={index}
+                        isChecked={false}
+                        key={index}
+                        onClick={() => void 0}
+                      />
+                    )
+                  })}
                 </div>
-              )}
-            </Fragment>
-          )}
-          <div className="mt-8">
-            <Button
-              color="green"
-              id="configure-room"
-              className="w-full"
-              disabled={
-                !host ||
-                players.length < 2 ||
-                players.length > ticketsMetadata.maxPlayers ||
-                !!adding.length ||
-                inProgress ||
-                playersPending
-              }
-              onClick={submitRoom}
-              iconLeft={<PlayIcon />}
-            >
-              {t('admin:field-submit')}
-            </Button>
-          </div>
-        </Fragment>
+              </div>
+            )}
+          </Fragment>
+        )}
+        <div className="mt-8">
+          <Button
+            color="green"
+            id="configure-room"
+            className="w-full"
+            disabled={
+              !host ||
+              players.length < 2 ||
+              players.length > ticketsMetadata.maxPlayers ||
+              !!adding.length ||
+              inProgress ||
+              playersPending
+            }
+            onClick={submitRoom}
+            iconLeft={<PlayIcon />}
+          >
+            {t('admin:field-submit')}
+          </Button>
+        </div>
       </Box>
     </Layout>
   )
