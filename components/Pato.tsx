@@ -33,10 +33,9 @@ export default function Pato({ extraSounds, room }: Props) {
   const sounds = extraSounds ? SOUNDS_EXTRAS : SOUNDS
 
   const playSound = async ({
-    analyticsCatalog,
     analyticsKey,
     url,
-  }: Pick<Sound, 'analyticsCatalog' | 'analyticsKey' | 'url'>) => {
+  }: Pick<Sound, 'analyticsKey' | 'url'>) => {
     return run(async () => {
       await room.ref.update({
         soundToPlay: url,
@@ -53,7 +52,9 @@ export default function Pato({ extraSounds, room }: Props) {
           ),
           language: lang,
           playNumber: room.timesPlayed,
-          soundCatalog: analyticsCatalog,
+          soundCatalog: SOUNDS.some(sound => sound.url === url)
+            ? 'standard'
+            : 'extra',
           soundKey: analyticsKey,
         }),
       )
@@ -62,7 +63,7 @@ export default function Pato({ extraSounds, room }: Props) {
 
   return (
     <div className="cb-list border-gray-300 border-t-2 -mx-4">
-      {sounds.map(({ analyticsCatalog, analyticsKey, language, name, url }) => {
+      {sounds.map(({ analyticsKey, language, name, url }) => {
         return (
           <div
             key={analyticsKey}
@@ -78,8 +79,7 @@ export default function Pato({ extraSounds, room }: Props) {
                 aria-label={t('playerId:play-sound', { name })}
                 aria-disabled={unavailable}
                 onClick={() => {
-                  if (!unavailable)
-                    playSound({ analyticsCatalog, analyticsKey, url })
+                  if (!unavailable) playSound({ analyticsKey, url })
                 }}
                 onKeyDown={ignoreHeldEnter}
                 iconLeft={<PlayCircleIcon />}

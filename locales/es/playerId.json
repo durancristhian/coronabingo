@@ -40,11 +40,11 @@
     "pikachu": "Pikachu",
     "pokemon": "Pokemon",
     "cremona": "Cremona",
-    "covid-19": "COVID-19",
+    "covid_19": "COVID-19",
     "clippy": "Clippy",
-    "ghana-pallbearers": "Ghaneses del ataúd",
+    "ghana_pallbearers": "Ghaneses del ataúd",
     "frameworks": "Frameworks",
-    "kun-aguero": "Kun Agüero"
+    "kun_aguero": "Kun Agüero"
   },
   "dreams-link": "¿Qué es esto?",
   "play-sound": "Reproducir {{name}}",

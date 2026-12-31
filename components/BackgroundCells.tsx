@@ -44,7 +44,7 @@ export default function BackgroundCells() {
   return (
     <Fragment>
       <div className="mt-4">
-        {BACKGROUND_CELL_VALUES.map(({ analyticsKey, key, type, value }) => {
+        {BACKGROUND_CELL_VALUES.map(({ analyticsKey, type, value }) => {
           const appearance = getBackgroundCellAppearance({ type, value })
           const isActive =
             backgroundCell.type === type &&
@@ -77,7 +77,9 @@ export default function BackgroundCells() {
                 style={appearance.style}
               ></div>
               <div className="flex flex-auto items-center mx-4">
-                <p className="text-center truncate">{t(key)}</p>
+                <p className="text-center truncate">
+                  {t(`playerId:backgrounds.${analyticsKey}`)}
+                </p>
               </div>
               <div className="mr-4">
                 {isActive && <CheckIcon className="text-xl" />}
