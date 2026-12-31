@@ -151,6 +151,13 @@ jobs:
         env:
           BROWSER: ${{ matrix.shard == 'iphone' && '--with-deps webkit' || '--only-shell chromium' }}
 
+      # The `checks` job skips these tests because it has no browser.
+      - name: Test the interactive browser
+        if: matrix.shard == 1
+        run: node --test tests/runner/interactive-browser.test.js
+        env:
+          CI_BROWSER_INSTALLED: '1'
+
       # Every build is equivalent, so one of them is enough to feed the cache.
       - name: Save Next.js test build cache
         if: matrix.shard == 1

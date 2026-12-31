@@ -7,13 +7,15 @@ const { test } = require('node:test')
 const { chromium } = require('@playwright/test')
 const { openInteractiveBrowser } = require('../../scripts/ui-test-runtime')
 
+// CI installs only the headless shell, which executablePath() does not find.
+const skip =
+  !process.env.CI_BROWSER_INSTALLED &&
+  !existsSync(chromium.executablePath()) &&
+  'Install Chromium to run browser isolation checks'
+
 test(
   'interactive browser confines requests and popups to owned origins and closes with its last tab',
-  {
-    skip:
-      !existsSync(chromium.executablePath()) &&
-      'Install Chromium to run browser isolation checks',
-  },
+  { skip },
   async t => {
     let foreignHits = 0
     async function serve(handler) {
@@ -98,10 +100,7 @@ test(
 for (const signal of ['SIGINT', 'SIGTERM']) {
   test(
     `interactive browser leaves ${signal} cleanup to its owning runner`,
-    {
-      skip: !existsSync(chromium.executablePath()) && 'Install Chromium',
-      timeout: 15_000,
-    },
+    { skip, timeout: 15_000 },
     async t => {
       const child = spawn(
         process.execPath,
