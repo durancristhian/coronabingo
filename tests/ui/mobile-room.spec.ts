@@ -1,16 +1,6 @@
 import { Page } from '@playwright/test'
-import { test, expect } from './fixtures'
+import { test, expect, expectNoHorizontalOverflow } from './fixtures'
 import { configureRoom, startReadyRoom, testPlayerNames } from './room-setup'
-
-async function expectNoHorizontalOverflow(page: Page) {
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
-      ),
-    )
-    .toBe(true)
-}
 
 async function openCards(page: Page, name: string) {
   const row = page.getByTestId('player-row').filter({ hasText: name })

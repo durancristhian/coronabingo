@@ -1,19 +1,7 @@
 import { Page } from '@playwright/test'
 import { readAnalyticsEvents } from './analytics'
 import { test, expect } from './fixtures'
-import { createReadyRoom, testPlayerNames } from './room-setup'
-
-async function openPlayerCards(
-  page: Page,
-  name: string,
-  playButtonName = 'Jugar',
-) {
-  const playerRow = page.getByTestId('player-row').filter({ hasText: name })
-  await playerRow
-    .getByRole('button', { name: new RegExp(`^${playButtonName}`) })
-    .click()
-  await expect(page.getByTestId('bingo-card')).toHaveCount(2)
-}
+import { createReadyRoom, openCards, testPlayerNames } from './room-setup'
 
 async function replaceAudio(page: Page) {
   await page.evaluate(() => {
@@ -70,7 +58,7 @@ test('a player keeps the optimized empty-cell background after reload', async ({
     .filter(Boolean)
     .pop()
   await player.goto(lobbyUrl)
-  await openPlayerCards(player, testPlayerNames.player)
+  await openCards(player, testPlayerNames.player)
 
   const expectedCardOpenedEvent = {
     eventName: 'player_card_opened',
@@ -83,11 +71,7 @@ test('a player keeps the optimized empty-cell background after reload', async ({
     },
   }
   await expect
-    .poll(async () =>
-      (await readAnalyticsEvents(player)).filter(
-        event => event.eventName === 'player_card_opened',
-      ),
-    )
+    .poll(() => readAnalyticsEvents(player, 'player_card_opened'))
     .toEqual([expectedCardOpenedEvent])
 
   const playerId = new URL(player.url()).pathname.split('/').pop()
@@ -113,11 +97,7 @@ test('a player keeps the optimized empty-cell background after reload', async ({
       .locator('[style*="coronavirus.28e4692f.webp"]'),
   ).toHaveCount(24)
   await expect
-    .poll(async () =>
-      (await readAnalyticsEvents(player)).filter(
-        event => event.eventName === 'player_card_opened',
-      ),
-    )
+    .poll(() => readAnalyticsEvents(player, 'player_card_opened'))
     .toEqual([expectedCardOpenedEvent])
   await expect
     .poll(() =>
@@ -145,11 +125,7 @@ test('a player keeps the optimized empty-cell background after reload', async ({
   await blueOption.click()
 
   await expect
-    .poll(async () =>
-      (await readAnalyticsEvents(player)).filter(
-        event => event.eventName === 'background_selected',
-      ),
-    )
+    .poll(() => readAnalyticsEvents(player, 'background_selected'))
     .toEqual([
       {
         eventName: 'background_selected',
@@ -167,11 +143,7 @@ test('a player keeps the optimized empty-cell background after reload', async ({
   await player.locator('#background').press('Tab')
 
   await expect
-    .poll(async () =>
-      (await readAnalyticsEvents(player)).filter(
-        event => event.eventName === 'background_selected',
-      ),
-    )
+    .poll(() => readAnalyticsEvents(player, 'background_selected'))
     .toEqual([
       {
         eventName: 'background_selected',
@@ -206,11 +178,7 @@ test('a player keeps the optimized empty-cell background after reload', async ({
     .toEqual({ type: 'img', value: 'coronavirus.gif' })
 
   await expect
-    .poll(async () =>
-      (await readAnalyticsEvents(player)).filter(
-        event => event.eventName === 'background_selected',
-      ),
-    )
+    .poll(() => readAnalyticsEvents(player, 'background_selected'))
     .toEqual([
       {
         eventName: 'background_selected',
@@ -264,7 +232,7 @@ test('an English mobile player records the observed and selected background', as
 
   await player.setViewportSize({ width: 390, height: 844 })
   await player.goto(lobbyUrl.toString())
-  await openPlayerCards(player, testPlayerNames.player, 'Play')
+  await openCards(player, testPlayerNames.player, 'Play')
 
   await player.locator('#configure-empty-cells:visible').click()
   const backgrounds = player.getByRole('dialog', {
@@ -306,8 +274,8 @@ test('host celebration and sound reach another player context', async ({
   const lobbyURL = host.url()
 
   await player.goto(lobbyURL)
-  await openPlayerCards(player, testPlayerNames.player)
-  await openPlayerCards(host, testPlayerNames.host)
+  await openCards(player, testPlayerNames.player)
+  await openCards(host, testPlayerNames.host)
   await replaceAudio(host)
   await replaceAudio(player)
 
@@ -323,10 +291,7 @@ test('host celebration and sound reach another player context', async ({
   await expect(player.locator('.confetti-base')).toHaveCount(20)
 
   await expect
-    .poll(async () => {
-      const events = await readAnalyticsEvents(host)
-      return events.filter(event => event.eventName === 'celebration_used')
-    })
+    .poll(() => readAnalyticsEvents(host, 'celebration_used'))
     .toEqual([
       {
         eventName: 'celebration_used',
@@ -350,10 +315,7 @@ test('host celebration and sound reach another player context', async ({
   await expect(player.locator('.balloon')).toHaveCount(25)
 
   await expect
-    .poll(async () => {
-      const events = await readAnalyticsEvents(host)
-      return events.filter(event => event.eventName === 'celebration_used')
-    })
+    .poll(() => readAnalyticsEvents(host, 'celebration_used'))
     .toEqual([
       {
         eventName: 'celebration_used',
@@ -396,10 +358,7 @@ test('host celebration and sound reach another player context', async ({
     .toContainEqual(expect.stringContaining(soundPath))
 
   await expect
-    .poll(async () => {
-      const events = await readAnalyticsEvents(host)
-      return events.filter(event => event.eventName === 'sound_used')
-    })
+    .poll(() => readAnalyticsEvents(host, 'sound_used'))
     .toEqual([
       {
         eventName: 'sound_used',
@@ -424,10 +383,7 @@ test('host celebration and sound reach another player context', async ({
     .click()
 
   await expect
-    .poll(async () => {
-      const events = await readAnalyticsEvents(host)
-      return events.filter(event => event.eventName === 'sound_used')
-    })
+    .poll(() => readAnalyticsEvents(host, 'sound_used'))
     .toEqual([
       {
         eventName: 'sound_used',

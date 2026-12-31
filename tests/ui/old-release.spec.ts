@@ -1,7 +1,7 @@
 import { Page } from '@playwright/test'
 import { readAnalyticsEvents } from './analytics'
-import { firestorePort, projectId } from './environment'
 import { test, expect } from './fixtures'
+import { countRooms } from './room-setup'
 
 const copy = {
   es: {
@@ -64,16 +64,6 @@ async function replaceRelease(
 
 const firestoreCode = 'Could not reach Cloud Firestore backend.'
 
-async function countRooms(page: Page, name: string) {
-  const response = await page.request.get(
-    `http://127.0.0.1:${firestorePort}/v1/projects/${projectId}/databases/(default)/documents/rooms?pageSize=1000`,
-  )
-  expect(response.ok()).toBe(true)
-  const rooms: { fields: { name: { stringValue: string } } }[] =
-    (await response.json()).documents || []
-  return rooms.filter(room => room.fields.name.stringValue === name).length
-}
-
 for (const locale of ['es', 'en'] as const) {
   test(`creates the room from a home page opened before a release: ${locale}`, async ({
     page,
@@ -91,11 +81,7 @@ for (const locale of ['es', 'en'] as const) {
     ).toBeVisible()
     expect(release.documents).toBe(1)
     expect(await countRooms(page, roomName)).toBe(1)
-    expect(
-      (await readAnalyticsEvents(page)).filter(
-        event => event.eventName === 'room_created',
-      ),
-    ).toHaveLength(1)
+    expect(await readAnalyticsEvents(page, 'room_created')).toHaveLength(1)
 
     // The pending room is used once: going home again starts empty.
     await page.goto(copy[locale].path)

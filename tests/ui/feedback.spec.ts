@@ -5,29 +5,14 @@ import {
   configureRoom,
   createReadyRoom,
   createRoom,
+  openCards,
+  restartGame,
   startReadyRoom,
   testPlayerNames,
 } from './room-setup'
 
 const field = (page: Page) =>
   page.getByRole('textbox', { name: '¿Qué cambiarías de Coronabingo?' })
-
-async function restart(host: Page) {
-  await host.getByRole('button', { name: 'Reiniciar partida' }).click()
-  await host.locator('#confirm').click()
-  await expect(
-    host.getByRole('heading', { name: 'Preparar sala' }),
-  ).toBeVisible()
-}
-
-async function openCards(page: Page, name: string) {
-  await page
-    .getByTestId('player-row')
-    .filter({ hasText: name })
-    .getByRole('button', { name: /^Jugar/ })
-    .click()
-  await expect(page.getByTestId('bingo-card')).toHaveCount(2)
-}
 
 test('a comment started during the wait survives the game start and is sent @mobile', async ({
   page: host,
@@ -37,7 +22,7 @@ test('a comment started during the wait survives the game start and is sent @mob
   await player.goto(host.url())
   await openCards(player, testPlayerNames.player)
   await openCards(host, testPlayerNames.host)
-  await restart(host)
+  await restartGame(host)
 
   await test.step('The start returns the writer to the field', async () => {
     await expect(player.getByText('Están preparando la sala.')).toBeVisible()
@@ -88,9 +73,7 @@ test('a comment started during the wait survives the game start and is sent @mob
     })
     await expect(player.getByText('Tu comentario ya llegó.')).toBeVisible()
     await expect(field(player)).toHaveValue('')
-    const events = (await readAnalyticsEvents(player)).filter(
-      event => event.eventName === 'feedback_submitted',
-    )
+    const events = await readAnalyticsEvents(player, 'feedback_submitted')
     expect(events.map(event => event.eventParams)).toEqual(
       ['failed', 'sent'].map(result => ({
         result,
@@ -106,10 +89,7 @@ test('a comment started during the wait survives the game start and is sent @mob
 test('a host writing during setup continues in the room', async ({ page }) => {
   await page.goto('/')
   await expect(field(page)).toHaveCount(0)
-  await page
-    .getByRole('textbox', { name: 'Nombre de la sala *', exact: true })
-    .fill('Sala nueva')
-  await page.getByRole('button', { name: 'Crear sala', exact: true }).click()
+  await createRoom(page, 'Sala nueva')
   await configureRoom(page)
   await field(page).fill('Preparar la sala')
   await startReadyRoom(page)
@@ -144,7 +124,7 @@ test('the field waits for each screen to load unless someone is writing', async 
   await page.goBack()
   await openCards(page, testPlayerNames.host)
   await expect(field(page)).toBeVisible()
-  await restart(page)
+  await restartGame(page)
   await expect(field(page)).toBeVisible()
   await expect(page.locator('body')).not.toHaveAttribute(
     'data-field-while-loading',
@@ -178,11 +158,7 @@ test('returning to the homepage from a room hides the field', async ({
 test('a host who erased the comment is not taken to the field', async ({
   page,
 }) => {
-  await page.goto('/')
-  await page
-    .getByRole('textbox', { name: 'Nombre de la sala *', exact: true })
-    .fill('Sala sin comentario')
-  await page.getByRole('button', { name: 'Crear sala', exact: true }).click()
+  await createRoom(page, 'Sala sin comentario')
   await configureRoom(page)
   await field(page).fill('Nada')
   await field(page).fill('')

@@ -1,6 +1,6 @@
 import { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
-import { createReadyRoom, testPlayerNames } from './room-setup'
+import { createReadyRoom, openCards, testPlayerNames } from './room-setup'
 
 const scriptURL =
   'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6231280485856921'
@@ -629,12 +629,7 @@ test('host draws and player marks do not refresh filled ads', async ({
     [host, testPlayerNames.host],
     [player, testPlayerNames.player],
   ] as const) {
-    await page
-      .getByTestId('player-row')
-      .filter({ hasText: name })
-      .getByRole('button', { name: /^Jugar/ })
-      .click()
-    await expect(page.getByTestId('bingo-card')).toHaveCount(2)
+    await openCards(page, name)
     await expect(page.locator(`${ad} iframe`)).toHaveCount(1)
   }
   const hostRequests = Number(

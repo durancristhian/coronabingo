@@ -1,5 +1,5 @@
 import { readAnalyticsEvents } from './analytics'
-import { test, expect } from './fixtures'
+import { test, expect, expectNoHorizontalOverflow } from './fixtures'
 
 for (const lang of ['es', 'en']) {
   const prefix = lang === 'en' ? '/en' : ''
@@ -121,11 +121,7 @@ for (const lang of ['es', 'en']) {
       } else {
         expect(Math.abs(first.y - third.y)).toBeLessThan(1)
       }
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= window.innerWidth,
-        ),
-      ).toBe(true)
+      await expectNoHorizontalOverflow(page)
       for (const link of await footer.getByRole('link').all())
         expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
       if (width === 320 || width === 1280)
@@ -163,9 +159,5 @@ test('each public page links to its other language from the footer', async ({
       await expect(page).toHaveURL(new URL(to, page.url()).href)
       await expect(page.locator('html')).toHaveAttribute('lang', lang)
     }
-  expect(
-    (await readAnalyticsEvents(page)).filter(
-      ({ eventName }) => eventName === 'language_changed',
-    ),
-  ).toHaveLength(10)
+  expect(await readAnalyticsEvents(page, 'language_changed')).toHaveLength(10)
 })

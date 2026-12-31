@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test'
 import { test, expect } from './fixtures'
-import { createReadyRoom, testPlayerNames } from './room-setup'
+import { createReadyRoom, openCards, testPlayerNames } from './room-setup'
 
 // Traverse the real tab order, including disabled/hidden controls and wrapping.
 async function checkDialog(page: Page, dialog: Locator) {
@@ -97,12 +97,7 @@ for (const language of ['es', 'en'] as const) {
         .click()
       await expect(page.getByTestId('player-row')).toHaveCount(2)
       const lobbyUrl = page.url()
-      await page
-        .getByTestId('player-row')
-        .filter({ hasText: 'Ana' })
-        .getByRole('button', { name: en ? /^Play/ : /^Jugar/ })
-        .click()
-      await expect(page.getByTestId('bingo-card')).toHaveCount(2)
+      await openCards(page, 'Ana', en ? 'Play' : 'Jugar')
       for (const id of [
         'configure-empty-cells',
         'celebrations',
@@ -125,12 +120,7 @@ for (const language of ['es', 'en'] as const) {
       // A remote restart removes both the player's dialog and its trigger.
       await playerPage.setViewportSize({ width, height: 844 })
       await playerPage.goto(lobbyUrl)
-      await playerPage
-        .getByTestId('player-row')
-        .filter({ hasText: 'Bruno' })
-        .getByRole('button', { name: en ? /^Play/ : /^Jugar/ })
-        .click()
-      await expect(playerPage.getByTestId('bingo-card')).toHaveCount(2)
+      await openCards(playerPage, 'Bruno', en ? 'Play' : 'Jugar')
       const playerTrigger = playerPage.locator('#configure-empty-cells:visible')
       await playerTrigger.focus()
       await playerTrigger.press('Enter')
@@ -180,12 +170,7 @@ for (const language of ['es', 'en'] as const) {
     const en = language === 'en'
     await createReadyRoom(page, `Escape ${language}`)
     if (en) await page.goto(`/en${new URL(page.url()).pathname}`)
-    await page
-      .getByTestId('player-row')
-      .filter({ hasText: testPlayerNames.host })
-      .getByRole('button', { name: en ? /^Play/ : /^Jugar/ })
-      .click()
-    await expect(page.getByTestId('bingo-card')).toHaveCount(2)
+    await openCards(page, testPlayerNames.host, en ? 'Play' : 'Jugar')
     const dialog = page.getByRole('dialog')
     // An unavailable sound ends at once instead of playing for 13 seconds.
     await page.route('**/sounds/**', route => route.abort())

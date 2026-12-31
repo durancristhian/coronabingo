@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import printKits from '../../utils/printKits.json'
 import { readAnalyticsEvents } from './analytics'
-import { test, expect } from './fixtures'
+import { test, expect, expectNoHorizontalOverflow } from './fixtures'
 import { createReadyRoom } from './room-setup'
 
 const origin = 'https://coronabingo.com.ar'
@@ -113,11 +113,7 @@ for (const lang of ['es', 'en'] as const) {
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
     for (const width of [320, 390, 768, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 800 })
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= window.innerWidth,
-        ),
-      ).toBe(true)
+      await expectNoHorizontalOverflow(page)
       for (const link of await page
         .locator('main a[href^="/print-kits/"]')
         .all())

@@ -7,6 +7,7 @@ import {
   configureRoom,
   createReadyRoom,
   createRoom,
+  openCards,
   restartFromSetup,
   startReadyRoom,
   testPlayerNames,
@@ -22,15 +23,6 @@ async function loseConnection(page: Page) {
   await expect.poll(() => failures).toBeGreaterThan(1)
 }
 
-async function openHost(page: Page) {
-  await page
-    .getByTestId('player-row')
-    .filter({ hasText: testPlayerNames.host })
-    .getByRole('button', { name: /^Jugar/ })
-    .click()
-  await expect(page.getByTestId('bingo-card')).toHaveCount(2)
-}
-
 for (const online of [false, true]) {
   test(`concurrent hosts retain both ${
     online ? 'online' : 'physical'
@@ -39,8 +31,8 @@ for (const online of [false, true]) {
       useOnlineCaller: online,
     })
     await second.goto(first.url())
-    await openHost(first)
-    await openHost(second)
+    await openCards(first, testPlayerNames.host)
+    await openCards(second, testPlayerNames.host)
     const control = (page: Page, number: string) =>
       online
         ? page.getByRole('button', { name: 'Próximo número' })
@@ -120,7 +112,7 @@ test('a failed connection keeps loading until the database answers @mobile', asy
 }) => {
   await createReadyRoom(page, 'Conexión fallida')
   const roomUrl = page.url()
-  await openHost(page)
+  await openCards(page, testPlayerNames.host)
   const cardsUrl = page.url()
   let failing = false
   let failures = 0
@@ -180,7 +172,7 @@ for (const removed of ['room', 'person'] as const) {
     request,
   }) => {
     await createReadyRoom(page, 'Conexión perdida')
-    await openHost(page)
+    await openCards(page, testPlayerNames.host)
     const [, roomId, playerId] = new URL(page.url()).pathname
       .slice(1)
       .split('/')

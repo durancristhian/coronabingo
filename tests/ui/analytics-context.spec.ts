@@ -8,6 +8,16 @@ const commands = (page: Page) =>
     return (analyticsWindow.dataLayer || []).map(command => Array.from(command))
   })
 
+const expectPageViews = (page: Page, count: number) =>
+  expect
+    .poll(
+      async () =>
+        (await commands(page)).filter(
+          ([command, name]) => command === 'event' && name === 'page_view',
+        ).length,
+    )
+    .toBe(count)
+
 test('compiled bootstrap protects direct room URLs before loading Google', async ({
   page,
 }) => {
@@ -27,14 +37,7 @@ test('compiled bootstrap protects direct room URLs before loading Google', async
       html.indexOf('googletagmanager.com/gtag/js'),
     )
 
-    await expect
-      .poll(
-        async () =>
-          (await commands(page)).filter(
-            ([command, name]) => command === 'event' && name === 'page_view',
-          ).length,
-      )
-      .toBe(1)
+    await expectPageViews(page, 1)
     const queued = await commands(page)
     // Consent defaults only work when queued before config and events.
     expect(queued[0].slice(0, 2)).toEqual(['consent', 'default'])
@@ -80,26 +83,12 @@ test('SPA history and return to home keep automatic-event defaults private', asy
   await page.goto(
     '/room/qa-private-room/qa-private-player?secret=qa-private-query',
   )
-  await expect
-    .poll(
-      async () =>
-        (await commands(page)).filter(
-          ([command, name]) => command === 'event' && name === 'page_view',
-        ).length,
-    )
-    .toBe(1)
+  await expectPageViews(page, 1)
   await page
     .getByRole('combobox', { name: 'Idioma', exact: true })
     .selectOption('en')
   await expect(page).toHaveURL(/\/en\/room\//)
-  await expect
-    .poll(
-      async () =>
-        (await commands(page)).filter(
-          ([command, name]) => command === 'event' && name === 'page_view',
-        ).length,
-    )
-    .toBe(2)
+  await expectPageViews(page, 2)
 
   const historyContexts = await page.evaluate(
     () =>

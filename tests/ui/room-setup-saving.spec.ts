@@ -5,6 +5,7 @@ import {
   configureRoom,
   createReadyRoom,
   createRoom,
+  openCards,
   restartFromSetup,
   startReadyRoom,
   testPlayerNames,
@@ -219,11 +220,7 @@ test('a game in progress closes the setup and a restart brings players back', as
 }) => {
   await createReadyRoom(host, 'Sala en juego')
   await player.goto(host.url())
-  await roomRows(player)
-    .filter({ hasText: testPlayerNames.player })
-    .getByRole('button', { name: /^Jugar/ })
-    .click()
-  await expect(player.getByTestId('bingo-card')).toHaveCount(2)
+  await openCards(player, testPlayerNames.player)
   const playerURL = player.url()
 
   await host.goBack()

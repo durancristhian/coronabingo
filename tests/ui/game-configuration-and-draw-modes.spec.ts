@@ -1,7 +1,6 @@
 import { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
-import { firestorePort, projectId } from './environment'
-import { createReadyRoom, testPlayerNames } from './room-setup'
+import { createReadyRoom, setRoomField, testPlayerNames } from './room-setup'
 
 const allButLastNumber = Array.from({ length: 89 }, (_, index) => index + 1)
 
@@ -12,39 +11,6 @@ async function openCards(page: Page, name: string) {
     page.getByRole('heading', { name: new RegExp(`Hola ${name},`) }),
   ).toBeVisible()
   await expect(page.getByTestId('bingo-card')).toHaveCount(2)
-}
-
-async function seedSelectedNumbers(roomId: string, selectedNumbers: number[]) {
-  const response = await fetch(
-    `http://127.0.0.1:${firestorePort}/v1/projects/${projectId}/databases/(default)/documents/rooms/${roomId}?updateMask.fieldPaths=selectedNumbers`,
-    {
-      method: 'PATCH',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        fields: {
-          selectedNumbers: {
-            arrayValue: {
-              values: selectedNumbers.map(number => ({
-                integerValue: String(number),
-              })),
-            },
-          },
-        },
-      }),
-    },
-  )
-
-  expect(
-    response.ok,
-    'The local Firestore Emulator accepts the test seed',
-  ).toBe(true)
-}
-
-function roomIdFromLobby(url: string) {
-  const [, , roomId] = new URL(url).pathname.split('/')
-  if (!roomId) throw new Error('The room lobby URL did not include a room ID')
-
-  return roomId
 }
 
 test('the host manually synchronizes a draw and a player cannot change it', async ({
@@ -145,7 +111,13 @@ test('the last online draw reaches 90 unique numbers and disables the control', 
   await createReadyRoom(host, 'Sala límite de bolillero', {
     useOnlineCaller: true,
   })
-  await seedSelectedNumbers(roomIdFromLobby(host.url()), allButLastNumber)
+  await setRoomField(host, 'selectedNumbers', {
+    arrayValue: {
+      values: allButLastNumber.map(number => ({
+        integerValue: String(number),
+      })),
+    },
+  })
   await openCards(host, testPlayerNames.host)
 
   const nextNumber = host.getByRole('button', { name: 'Próximo número' })

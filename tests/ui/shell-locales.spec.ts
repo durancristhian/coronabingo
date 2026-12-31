@@ -1,29 +1,10 @@
-import { Page } from '@playwright/test'
 import { readAnalyticsEvents } from './analytics'
 import { test, expect } from './fixtures'
-import { createReadyRoom, testPlayerNames } from './room-setup'
-
-async function readAssignedTicketIds(page: Page, name: string) {
-  const row = page.getByTestId('player-row').filter({ hasText: name })
-  await expect(row).toContainText(/Cartones Nº \d+ & \d+/)
-  const assigned = (await row.innerText()).match(/Cartones Nº (\d+) & (\d+)/)
-  expect(assigned, 'The lobby shows two assigned cards').not.toBeNull()
-  if (!assigned) throw new Error('The lobby did not show two assigned cards')
-
-  return assigned.slice(1)
-}
-
-async function openPlayerCards(page: Page, name: string) {
-  const assigned = await readAssignedTicketIds(page, name)
-  const row = page.getByTestId('player-row').filter({ hasText: name })
-  await row.getByRole('button', { name: /^Jugar/ }).click()
-  await expect(
-    page.getByRole('heading', { name: `Hola ${name},` }),
-  ).toBeVisible()
-  await expect(page.getByTestId('bingo-card')).toHaveCount(2)
-
-  return assigned
-}
+import {
+  createReadyRoom,
+  openAssignedCards,
+  testPlayerNames,
+} from './room-setup'
 
 test('a player changes the language without leaving the room or cards', async ({
   page: host,
@@ -33,7 +14,7 @@ test('a player changes the language without leaving the room or cards', async ({
   const lobbyURL = host.url()
 
   await player.goto(lobbyURL)
-  const ticketIds = await openPlayerCards(player, testPlayerNames.player)
+  const ticketIds = await openAssignedCards(player, testPlayerNames.player)
   const spanishURL = new URL(player.url())
 
   await player
@@ -104,7 +85,7 @@ test('a player changes the language without leaving the room or cards', async ({
   await expect.poll(() => readAnalyticsEvents(player)).toHaveLength(2)
 
   await host.goto(lobbyURL)
-  await openPlayerCards(host, testPlayerNames.host)
+  await openAssignedCards(host, testPlayerNames.host)
   await host.getByRole('button', { name: 'Próximo número' }).click()
   const drawn = host.getByTestId('called-number').first()
   await expect(drawn).toHaveText(/^(?:[1-9]|[1-8][0-9]|90)$/)

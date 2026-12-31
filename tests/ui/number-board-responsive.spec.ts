@@ -1,6 +1,10 @@
 import { test, expect } from './fixtures'
-import { firestorePort, projectId } from './environment'
-import { createReadyRoom, testPlayerNames } from './room-setup'
+import {
+  createReadyRoom,
+  openCards,
+  setRoomField,
+  testPlayerNames,
+} from './room-setup'
 
 test('number board keeps ten numbers per row across responsive widths', async ({
   page,
@@ -92,21 +96,9 @@ for (const locale of ['es', 'en']) {
     await createReadyRoom(host, 'Responsive controls', {
       useOnlineCaller: true,
     })
-    const lobby = host.url()
-    await player.goto(lobby)
-    await player
-      .getByTestId('player-row')
-      .filter({ hasText: testPlayerNames.player })
-      .getByRole('button', { name: /^Jugar/ })
-      .click()
-    await host
-      .getByTestId('player-row')
-      .filter({ hasText: testPlayerNames.host })
-      .getByRole('button', { name: /^Jugar/ })
-      .click()
-    for (const page of [host, player]) {
-      await expect(page.getByTestId('bingo-card')).toHaveCount(2)
-    }
+    await player.goto(host.url())
+    await openCards(player, testPlayerNames.player)
+    await openCards(host, testPlayerNames.host)
     if (locale === 'en') {
       for (const page of [host, player]) {
         await page
@@ -158,18 +150,7 @@ for (const locale of ['es', 'en']) {
     await expect(player.getByTestId('called-number')).toHaveCount(1)
 
     // Streamer mode has no setup control; enable it only in the owned emulator.
-    const roomId = new URL(lobby).pathname.split('/').pop()!
-    const response = await fetch(
-      `http://127.0.0.1:${firestorePort}/v1/projects/${projectId}/databases/(default)/documents/rooms/${roomId}?updateMask.fieldPaths=streamerView`,
-      {
-        method: 'PATCH',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          fields: { streamerView: { booleanValue: true } },
-        }),
-      },
-    )
-    expect(response.ok, 'Streamer seed accepted by local emulator').toBe(true)
+    await setRoomField(host, 'streamerView', { booleanValue: true })
     await expect(host.getByTestId('bingo-card')).toHaveCount(0)
     await expect(player.getByTestId('bingo-card')).toHaveCount(2)
     for (const width of [320, 1023, 1024, 1280]) {

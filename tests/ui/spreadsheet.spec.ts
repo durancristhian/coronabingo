@@ -56,10 +56,7 @@ test('only the browser that prepared the room offers the spreadsheet @mobile', a
     expect(downloads.map(name => name.replace(/_/g, ' '))).toEqual([
       `${roomName}.xlsx`,
     ])
-    const events = await readAnalyticsEvents(host)
-    expect(
-      events.filter(event => event.eventName === 'spreadsheet_downloaded'),
-    ).toEqual([
+    expect(await readAnalyticsEvents(host, 'spreadsheet_downloaded')).toEqual([
       {
         eventName: 'spreadsheet_downloaded',
         eventParams: { schema_version: 'v1', ui_language: 'es' },

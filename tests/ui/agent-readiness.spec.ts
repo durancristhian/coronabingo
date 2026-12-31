@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures'
+import { test, expect, expectNoHorizontalOverflow } from './fixtures'
 
 const paths = [
   '/',
@@ -129,11 +129,7 @@ for (const path of paths) {
     }
     for (const width of [320, 1280]) {
       await page.setViewportSize({ width, height: 800 })
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= window.innerWidth,
-        ),
-      ).toBe(true)
+      await expectNoHorizontalOverflow(page)
       if (path === '/' || path === '/privacy')
         await page.screenshot({
           path: testInfo.outputPath(`public-${width}.png`),

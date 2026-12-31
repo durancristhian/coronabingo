@@ -2,17 +2,14 @@ import { Page } from '@playwright/test'
 import { withDeniedWrites } from './denied-writes'
 import { firestorePort } from './environment'
 import { test, expect } from './fixtures'
-import { createReadyRoom, testPlayerNames } from './room-setup'
-
-async function openPlayerCards(
-  page: Page,
-  name = testPlayerNames.player,
-  playButton = 'Jugar',
-) {
-  const row = page.getByTestId('player-row').filter({ hasText: name })
-  await row.getByRole('button', { name: new RegExp(`^${playButton}`) }).click()
-  await expect(page.getByTestId('bingo-card')).toHaveCount(2)
-}
+import {
+  addPlayer,
+  createReadyRoom,
+  openCards,
+  restartGame,
+  startReadyRoom,
+  testPlayerNames,
+} from './room-setup'
 
 async function expectMarks(page: Page, values: string[]) {
   const card = page.getByTestId('bingo-card').first()
@@ -31,7 +28,7 @@ test('two tabs retain concurrent marks and a new game starts unmarked', async ({
   const lobbyURL = host.url()
 
   await firstTab.goto(lobbyURL)
-  await openPlayerCards(firstTab)
+  await openCards(firstTab, testPlayerNames.player)
   const playerURL = firstTab.url()
 
   const secondTab = await firstTab.context().newPage()
@@ -58,27 +55,15 @@ test('two tabs retain concurrent marks and a new game starts unmarked', async ({
   }
 
   await host.goto(lobbyURL)
-  await openPlayerCards(host, testPlayerNames.host)
-  await host.locator('#reboot-game:visible').click()
-  await host
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Reiniciar partida' })
-    .click()
-  await expect(
-    host.getByRole('heading', { name: 'Preparar sala' }),
-  ).toBeVisible()
+  await openCards(host, testPlayerNames.host)
+  await restartGame(host)
   await expect(
     firstTab.getByText('Están preparando la sala. Espera un momento...'),
   ).toBeVisible()
 
-  await host
-    .getByRole('button', { name: 'Empezar partida', exact: true })
-    .click()
-  await expect(
-    host.getByRole('heading', { name: 'Información de la sala' }),
-  ).toBeVisible()
+  await startReadyRoom(host)
   await firstTab.goto(host.url())
-  await openPlayerCards(firstTab)
+  await openCards(firstTab, testPlayerNames.player)
   await expect(
     firstTab.getByTestId('bingo-card').getByRole('button', { pressed: true }),
   ).toHaveCount(0)
@@ -90,7 +75,7 @@ test('unconfirmed marks show at once, survive a reload and can be undone @mobile
 }) => {
   await createReadyRoom(host, 'Marcas sin confirmar')
   await player.goto(host.url())
-  await openPlayerCards(player)
+  await openCards(player, testPlayerNames.player)
   const buttons = player
     .getByTestId('bingo-card')
     .first()
@@ -141,7 +126,7 @@ for (const locale of ['es', 'en']) {
     await createReadyRoom(host, `Removed player ${locale}`)
     const lobbyPath = new URL(host.url()).pathname
     await player.goto(`${locale === 'en' ? '/en' : ''}${lobbyPath}`)
-    await openPlayerCards(
+    await openCards(
       player,
       testPlayerNames.player,
       locale === 'en' ? 'Play' : 'Jugar',
@@ -155,15 +140,8 @@ for (const locale of ['es', 'en']) {
     await mark.click()
     await expect(mark).toHaveAttribute('aria-pressed', 'true')
 
-    await openPlayerCards(host, testPlayerNames.host)
-    await host.locator('#reboot-game:visible').click()
-    await host
-      .getByRole('dialog')
-      .getByRole('button', { name: 'Reiniciar partida' })
-      .click()
-    await expect(
-      host.getByRole('heading', { name: 'Preparar sala' }),
-    ).toBeVisible()
+    await openCards(host, testPlayerNames.host)
+    await restartGame(host)
     await host
       .locator('#players-list .cb-player-row')
       .filter({ hasText: testPlayerNames.player })
@@ -174,16 +152,8 @@ for (const locale of ['es', 'en']) {
         .locator('#players-list')
         .getByText(testPlayerNames.player, { exact: true }),
     ).toHaveCount(0)
-    await host
-      .getByRole('textbox', { name: 'Nombre *', exact: true })
-      .fill('Carla reemplazo')
-    await host.getByRole('button', { name: 'Agregar persona' }).click()
-    await host
-      .getByRole('button', { name: 'Empezar partida', exact: true })
-      .click()
-    await expect(
-      host.getByRole('heading', { name: 'Información de la sala' }),
-    ).toBeVisible()
+    await addPlayer(host, 'Carla reemplazo')
+    await startReadyRoom(host)
 
     await player.context().setOffline(false)
     const recovery = player.getByRole('link', {
@@ -201,7 +171,7 @@ for (const locale of ['es', 'en']) {
         .getByTestId('player-row')
         .filter({ hasText: testPlayerNames.player }),
     ).toHaveCount(0)
-    await openPlayerCards(
+    await openCards(
       player,
       'Carla reemplazo',
       locale === 'en' ? 'Play' : 'Jugar',
@@ -224,7 +194,7 @@ test('a rejected card write shows a retry message without confirming the mark', 
 }) => {
   await createReadyRoom(host, 'Rejected card write')
   await player.goto(host.url())
-  await openPlayerCards(player)
+  await openCards(player, testPlayerNames.player)
   const errors: string[] = []
   player.on('pageerror', error => errors.push(error.message))
   const mark = player

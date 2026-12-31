@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures'
 import { readAnalyticsEvents } from './analytics'
-import { firestorePort, projectId } from './environment'
+import { countRooms } from './room-setup'
 
 test.use({ trace: 'on' })
 
@@ -27,7 +27,6 @@ for (const locale of ['es', 'en'] as const) {
   for (const mode of ['fast', 'slow', 'failure'] as const) {
     test(`Firestore loads on intent and creates once: ${locale}, ${mode}`, async ({
       page,
-      request,
     }, testInfo) => {
       const labels = copy[locale]
       const roomName = `PERF-10 ${locale} ${mode}`
@@ -117,22 +116,8 @@ for (const locale of ['es', 'en'] as const) {
       ).toBeVisible()
       const readyAt = Date.now()
       expect(regexEngine).toHaveLength(0)
-      const roomResponse = await request.get(
-        `http://127.0.0.1:${firestorePort}/v1/projects/${projectId}/databases/(default)/documents/rooms?pageSize=1000`,
-      )
-      expect(roomResponse.ok()).toBe(true)
-      const rooms = (await roomResponse.json()).documents || []
-      expect(
-        rooms.filter(
-          (room: { fields: { name: { stringValue: string } } }) =>
-            room.fields.name.stringValue === roomName,
-        ),
-      ).toHaveLength(1)
-      expect(
-        (await readAnalyticsEvents(page)).filter(
-          event => event.eventName === 'room_created',
-        ),
-      ).toHaveLength(1)
+      expect(await countRooms(page, roomName)).toBe(1)
+      expect(await readAnalyticsEvents(page, 'room_created')).toHaveLength(1)
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(page.viewportSize()!.width)

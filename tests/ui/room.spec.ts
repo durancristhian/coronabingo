@@ -1,51 +1,21 @@
 import { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { readAnalyticsEvents } from './analytics'
-import { restartFromSetup, testPlayerNames } from './room-setup'
+import {
+  addPlayer,
+  configureRoom,
+  createRoom,
+  expectAssignedCards,
+  openAssignedCards,
+  restartFromSetup,
+  testPlayerNames,
+} from './room-setup'
 
 const names = {
   ...testPlayerNames,
   replacement: 'Carla nueva anfitriona',
 }
 const emptyDraw = 'No salieron números todavía.'
-
-async function readAssignedTicketIds(page: Page, name: string) {
-  const row = page.getByTestId('player-row').filter({ hasText: name })
-  await expect(row).toContainText(/Cartones Nº \d+ & \d+/)
-  const assigned = (await row.innerText()).match(/Cartones Nº (\d+) & (\d+)/)
-  expect(assigned, 'The lobby shows two assigned cards').not.toBeNull()
-  if (!assigned) throw new Error('The lobby did not show two assigned cards')
-
-  return assigned.slice(1)
-}
-
-async function expectAssignedCards(
-  page: Page,
-  name: string,
-  ticketIds: string[],
-) {
-  await expect(
-    page.getByRole('heading', { name: new RegExp(`Hola ${name},`) }),
-  ).toBeVisible()
-  await expect(page.getByTestId('bingo-card')).toHaveCount(2)
-  for (const id of ticketIds) {
-    await expect(
-      page.getByText(`Cartón Nº ${id}`, { exact: true }),
-    ).toBeVisible()
-  }
-  for (const card of await page.getByTestId('bingo-card').all()) {
-    await expect(card.getByRole('button')).toHaveCount(15)
-  }
-}
-
-async function openCards(page: Page, name: string) {
-  const row = page.getByTestId('player-row').filter({ hasText: name })
-  const assigned = await readAssignedTicketIds(page, name)
-  await row.getByRole('button', { name: /^Jugar/ }).click()
-  await expectAssignedCards(page, name, assigned)
-
-  return assigned
-}
 
 async function drawAndObserve(host: Page, player: Page) {
   await host.getByRole('button', { name: 'Próximo número' }).click()
@@ -81,28 +51,8 @@ test('host and player create, play, reload and restart a room', async ({
   await test.step(
     'Create and configure a room with two participants',
     async () => {
-      await host.goto('/')
-      await host
-        .getByRole('textbox', { name: 'Nombre de la sala *', exact: true })
-        .fill('Sala de regresión')
-      await host
-        .getByRole('button', { name: 'Crear sala', exact: true })
-        .click()
-      await expect(
-        host.getByRole('heading', { name: 'Preparar sala' }),
-      ).toBeVisible()
-      for (const name of Object.values(testPlayerNames)) {
-        await host
-          .getByRole('textbox', { name: 'Nombre *', exact: true })
-          .fill(name)
-        await host.getByRole('button', { name: 'Agregar persona' }).click()
-      }
-      await host
-        .getByRole('combobox', { name: 'Dirige el juego', exact: true })
-        .selectOption({ label: names.host })
-      await host
-        .getByRole('checkbox', { name: 'Usar bolillero online' })
-        .check()
+      await createRoom(host, 'Sala de regresión')
+      await configureRoom(host, { useOnlineCaller: true })
       const start = host.getByRole('button', {
         name: 'Empezar partida',
         exact: true,
@@ -163,9 +113,9 @@ test('host and player create, play, reload and restart a room', async ({
     'Each participant opens their assigned cards in an isolated context',
     async () => {
       await player.goto(lobbyURL)
-      playerTicketIds = await openCards(player, names.player)
+      playerTicketIds = await openAssignedCards(player, names.player)
       playerURL = player.url()
-      hostTicketIds = await openCards(host, names.host)
+      hostTicketIds = await openAssignedCards(host, names.host)
       hostURL = host.url()
       await expect(
         host.getByRole('button', { name: 'Próximo número' }),
@@ -281,10 +231,7 @@ test('host and player create, play, reload and restart a room', async ({
       await expect(
         host.locator('#players-list').getByText(names.player, { exact: true }),
       ).toHaveCount(0)
-      await host
-        .getByRole('textbox', { name: 'Nombre *', exact: true })
-        .fill(names.replacement)
-      await host.getByRole('button', { name: 'Agregar persona' }).click()
+      await addPlayer(host, names.replacement)
       await host
         .getByRole('combobox', { name: 'Dirige el juego', exact: true })
         .selectOption({ label: names.replacement })
@@ -311,9 +258,12 @@ test('host and player create, play, reload and restart a room', async ({
         host.getByTestId('player-row').filter({ hasText: names.player }),
       ).toHaveCount(0)
       const reconfiguredLobbyURL = host.url()
-      const formerHostTicketIds = await openCards(host, names.host)
+      const formerHostTicketIds = await openAssignedCards(host, names.host)
       await player.goto(reconfiguredLobbyURL)
-      const newHostTicketIds = await openCards(player, names.replacement)
+      const newHostTicketIds = await openAssignedCards(
+        player,
+        names.replacement,
+      )
       await expectAssignedCards(host, names.host, formerHostTicketIds)
       await expectAssignedCards(player, names.replacement, newHostTicketIds)
       await expect(
@@ -357,16 +307,7 @@ test('host and player create, play, reload and restart a room', async ({
     'Changing rooms never exposes the previous room player list',
     async () => {
       const otherRoom = await host.context().newPage()
-      await otherRoom.goto('/')
-      await otherRoom
-        .getByRole('textbox', { name: 'Nombre de la sala *', exact: true })
-        .fill('Segunda sala')
-      await otherRoom
-        .getByRole('button', { name: 'Crear sala', exact: true })
-        .click()
-      await expect(
-        otherRoom.getByRole('heading', { name: 'Preparar sala' }),
-      ).toBeVisible()
+      await createRoom(otherRoom, 'Segunda sala')
       const otherRoomURL = otherRoom.url()
       await otherRoom.close()
 

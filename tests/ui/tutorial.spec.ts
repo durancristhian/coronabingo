@@ -54,13 +54,8 @@ for (const language of ['es', 'en'] as const) {
     await video.evaluate((v: HTMLVideoElement) => v.pause())
     await video.evaluate((v: HTMLVideoElement) => v.play())
     await expect
-      .poll(
-        async () =>
-          (await readAnalyticsEvents(page)).filter(
-            e => e.eventName === 'tutorial_begin',
-          ).length,
-      )
-      .toBe(1)
+      .poll(() => readAnalyticsEvents(page, 'tutorial_begin'))
+      .toHaveLength(1)
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
     await expect(page.locator('video')).toHaveCount(0)
@@ -70,13 +65,8 @@ for (const language of ['es', 'en'] as const) {
     expect(await video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBe(0)
     await video.evaluate((v: HTMLVideoElement) => v.play())
     await expect
-      .poll(
-        async () =>
-          (await readAnalyticsEvents(page)).filter(
-            e => e.eventName === 'tutorial_begin',
-          ).length,
-      )
-      .toBe(2)
+      .poll(() => readAnalyticsEvents(page, 'tutorial_begin'))
+      .toHaveLength(2)
     await dialog.locator('#close-modal').click()
     await expect(page.locator('video')).toHaveCount(0)
   })
@@ -120,13 +110,9 @@ test('counts distinct playback at 80 percent, without credit for seeking or repl
     await v.play()
   })
   await expect
-    .poll(
-      async () =>
-        (await readAnalyticsEvents(page)).filter(
-          e => e.eventName === 'tutorial_engaged',
-        ),
-      { timeout: 20000 },
-    )
+    .poll(() => readAnalyticsEvents(page, 'tutorial_engaged'), {
+      timeout: 20000,
+    })
     .toEqual([
       {
         eventName: 'tutorial_engaged',
