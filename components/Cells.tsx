@@ -7,28 +7,14 @@ import ignoreHeldEnter from '~/utils/ignoreHeldEnter'
 interface Props {
   ticketNumbers: TicketNumbers
   selectedNumbers: number[]
-  onSelectNumber: (ns: number[]) => void
+  onSelectNumber: (n: number) => void
 }
 
 export default function Cells({
-  ticketNumbers = [],
-  selectedNumbers = [],
+  ticketNumbers,
+  selectedNumbers,
   onSelectNumber,
 }: Props) {
-  const toggleNumber = (n: number) => {
-    onSelectNumber(
-      selectedNumbers.includes(n)
-        ? selectedNumbers.filter(number => number !== n)
-        : [...selectedNumbers, n],
-    )
-  }
-
-  const handleClick = (number: number) => {
-    if (number) {
-      toggleNumber(number)
-    }
-  }
-
   return (
     <Fragment>
       {ticketNumbers.map((ticketNumber, i) => {
@@ -46,7 +32,7 @@ export default function Cells({
                 'bg-orange-400',
               ],
             ])}
-            onClick={() => handleClick(ticketNumber)}
+            onClick={() => onSelectNumber(ticketNumber)}
             onKeyDown={ignoreHeldEnter}
             aria-pressed={selectedNumbers.includes(ticketNumber)}
           >

@@ -50,9 +50,7 @@ export default function Tickets({ player, version }: Props) {
               <Cells
                 ticketNumbers={ticket.numbers}
                 selectedNumbers={getMarked(ticket)}
-                onSelectNumber={newSelectedNumbers => {
-                  changeMarked(ticket, newSelectedNumbers)
-                }}
+                onSelectNumber={number => changeMarked(ticket, number)}
               />
             </div>
           </Box>
