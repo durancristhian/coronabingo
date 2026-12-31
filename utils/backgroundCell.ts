@@ -23,7 +23,7 @@ const COLORS: Record<string, string> = {
 
 export function getBackgroundCellAppearance({ type, value }: Cell, index = 0) {
   const selectedValue = Array.isArray(value)
-    ? value[Math.abs(Math.floor(value.length * ((index / value.length) % 1)))]
+    ? value[index % value.length]
     : value
 
   return {
