@@ -1,6 +1,6 @@
 import React, { useContext } from 'react'
 import { act, render, screen, waitFor } from '@testing-library/react'
-import { expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { RoomContext, RoomContextProvider } from '~/contexts/Room'
 import { PlayerContext, PlayerContextProvider } from '~/contexts/Player'
 import { PlayersContext, PlayersContextProvider } from '~/contexts/Players'
@@ -180,4 +180,70 @@ test('lobby and setup share their roster subscription until leaving the roster s
   expect(
     subscriptions.find(item => item.target === 'a')?.stop,
   ).not.toHaveBeenCalled()
+})
+
+describe.each([
+  ['room', 0, 'a'],
+  ['player', 1, 'a/players/p'],
+] as const)('a %s missing from the local copy', (_name, index, target) => {
+  async function open() {
+    const subscriptions = listeners()
+    render(tree('/room/[roomId]/[playerId]', 'a', 'p'))
+    await waitFor(() => expect(subscriptions).toHaveLength(2))
+    const [listener] = subscriptions.filter(item => item.target === target)
+    return {
+      arrive: (exists: boolean, fromCache: boolean) =>
+        act(() =>
+          listener.next({
+            exists,
+            id: 'id',
+            ref: {},
+            data: () => (exists ? { name: 'Saved' } : undefined),
+            metadata: { fromCache, hasPendingWrites: false },
+          }),
+        ),
+      fail: () => act(() => listener.fail(new Error('Permission denied'))),
+      state: () =>
+        JSON.parse(screen.getByTestId('states').textContent || '[]')[index],
+    }
+  }
+  const loading = { type: 'LOADING' }
+  const missing = { type: 'SUCCESS', data: null }
+  const found = { type: 'SUCCESS', data: { name: 'Saved' } }
+
+  test('keeps loading until the server finds it', async () => {
+    const { arrive, state } = await open()
+    arrive(false, true)
+    expect(state()).toEqual(loading)
+    arrive(true, false)
+    expect(state()).toMatchObject(found)
+  })
+
+  test('is missing once the server says so, also without connection later', async () => {
+    const { arrive, state } = await open()
+    arrive(false, true)
+    arrive(false, false)
+    expect(state()).toEqual(missing)
+    arrive(false, true)
+    expect(state()).toEqual(missing)
+  })
+
+  test('stays on screen without connection until the server confirms its removal', async () => {
+    const { arrive, state } = await open()
+    arrive(true, false)
+    arrive(true, true)
+    expect(state()).toMatchObject(found)
+    arrive(false, true)
+    expect(state()).toMatchObject(found)
+    arrive(false, false)
+    expect(state()).toEqual(missing)
+  })
+
+  test('shows an error that arrives while loading', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const { arrive, fail, state } = await open()
+    arrive(false, true)
+    fail()
+    expect(state()).toMatchObject({ type: 'FAILURE' })
+  })
 })

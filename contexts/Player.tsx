@@ -40,6 +40,9 @@ const PlayerContextProvider = ({ children }: Props) => {
         if (snapshot.metadata.hasPendingWrites) return
 
         if (!snapshot.exists) {
+          // Missing from the local copy is not missing from the server.
+          if (snapshot.metadata.fromCache) return
+
           setState({
             type: REMOTE_DATA.SUCCESS,
             data: null,

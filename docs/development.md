@@ -213,6 +213,7 @@ For a regression, first demonstrate the failing expectation, then correct the ap
 The Playwright suite runs desktop Chromium against a dedicated Next.js server and disposable Firestore emulator, and repeats the journeys tagged `@mobile` with [phone profiles](#phone-profiles). Its current coverage includes:
 
 - Room setup, player replacement, host selection, card assignment, play, reload, and restart.
+- Opening a room or player while the connection fails, and removals noticed on reconnection.
 - Separate host/player contexts, manual draws, the 90-number limit, room-code protection, and concurrent card marks.
 - Bingo cage draws, its plain-number fallback, reduced motion, and physical corrections.
 - Mobile gameplay, language switching, translated controls/dialogs, and the ten-column number board across responsive widths.
@@ -225,7 +226,7 @@ Use [fixtures.ts](../tests/ui/fixtures.ts) for host/player contexts and network 
 
 ### Phone profiles
 
-The `android` (Chromium) and `iphone` (WebKit) projects in [playwright.config.ts](../playwright.config.ts) run only tests with `@mobile` in their title: preparing and starting a room, marking cards, the bingo cage, player feedback and the spreadsheet download. Tag another journey only when a phone can break it differently; each tag adds two runs to CI.
+The `android` (Chromium) and `iphone` (WebKit) projects in [playwright.config.ts](../playwright.config.ts) run only tests with `@mobile` in their title: preparing and starting a room, marking cards, the bingo cage, player feedback, the spreadsheet download and opening a room with a failed connection. Tag another journey only when a phone can break it differently; each tag adds two runs to CI.
 
 CI always runs both. Local runs skip `iphone` until WebKit is installed once per machine:
 
