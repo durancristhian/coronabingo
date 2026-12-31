@@ -4,6 +4,8 @@ import React, { ReactNode } from 'react'
 import Anchor from '~/components/Anchor'
 import { XIcon } from '~/components/BrandIcons'
 import { CupSteamIcon, SpeechBubbleIcon } from '~/components/icons'
+import { getLanguageChangedEventParams } from '~/utils/analyticsEvents'
+import { logEvent as log } from '~/utils/gtag'
 import { printableKitPath } from '~/utils/localizedPaths'
 import {
   donationUrl,
@@ -69,6 +71,16 @@ export default function Footer() {
               href={publicPath(router.pathname, otherLanguage)}
               hrefLang={otherLanguage}
               lang={otherLanguage}
+              onClick={() =>
+                log(
+                  'language_changed',
+                  getLanguageChangedEventParams({
+                    fromLanguage: lang,
+                    pathname: router.pathname,
+                    toLanguage: otherLanguage,
+                  }),
+                )
+              }
             >
               {t('common:other-language')}
             </a>

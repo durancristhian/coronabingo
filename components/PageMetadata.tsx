@@ -33,7 +33,7 @@ export default function PageMetadata() {
     : undefined
 
   // Route templates keep room/player identifiers out of metadata. Only the
-  // public pages are indexable; error pages retain Next.js's own document title.
+  // public pages are indexable; error pages set their own document title.
   const title = trust
     ? `${trust.title} | Coronabingo`
     : page

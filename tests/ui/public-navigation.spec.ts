@@ -1,3 +1,4 @@
+import { readAnalyticsEvents } from './analytics'
 import { test, expect } from './fixtures'
 
 for (const lang of ['es', 'en']) {
@@ -162,4 +163,9 @@ test('each public page links to its other language from the footer', async ({
       await expect(page).toHaveURL(new URL(to, page.url()).href)
       await expect(page.locator('html')).toHaveAttribute('lang', lang)
     }
+  expect(
+    (await readAnalyticsEvents(page)).filter(
+      ({ eventName }) => eventName === 'language_changed',
+    ),
+  ).toHaveLength(10)
 })
