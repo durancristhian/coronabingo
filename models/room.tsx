@@ -90,8 +90,9 @@ const restartGame = (room: Room) =>
  * Returns the numbers it saved, or nothing when the room ignored the change.
  * A physical draw says how the number must end, so repeating it is harmless.
  */
-const changeCalledNumber = (room: Room, number?: number, called = true) =>
-  runTransaction(async transaction => {
+const changeCalledNumber = (room: Room, number?: number, called = true) => {
+  let drawn: number | undefined
+  return runTransaction(async transaction => {
     const snapshot = await transaction.get(room.ref)
     const current = snapshot.data() as RoomBase | undefined
     // A delayed click from a previous game must never alter the next one.
@@ -104,10 +105,12 @@ const changeCalledNumber = (room: Room, number?: number, called = true) =>
     const selected = current.selectedNumbers || []
     let numbers: number[]
     if (current.bingoSpinner) {
+      // Firestore runs this again when the answer to a save is lost.
+      if (drawn && selected.includes(drawn)) return selected
       const missing = TICKET_NUMBERS.filter(value => !selected.includes(value))
       if (!missing.length) return
-      const next = missing[Math.floor(Math.random() * missing.length)]
-      numbers = [next, ...selected]
+      drawn = drawn || missing[Math.floor(Math.random() * missing.length)]
+      numbers = [drawn, ...selected]
     } else {
       if (number === undefined || !TICKET_NUMBERS.includes(number)) return
       if (selected.includes(number) === called) return selected
@@ -118,6 +121,7 @@ const changeCalledNumber = (room: Room, number?: number, called = true) =>
     transaction.update(room.ref, { selectedNumbers: numbers })
     return numbers
   })
+}
 
 const clearSound = (room: Room) =>
   runTransaction(async transaction => {
