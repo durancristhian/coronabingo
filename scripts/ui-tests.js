@@ -4,7 +4,7 @@ const { randomBytes } = require('node:crypto')
 const path = require('node:path')
 const { toolEnvironment } = require('./tool-environment')
 const { javaMajor } = require('./worktree-setup')
-const { environment, validateConfig, distDir } = require('../tests/ui/config')
+const { environment, distDir } = require('../tests/ui/config')
 const {
   reservePorts,
   supervise,
@@ -173,7 +173,7 @@ async function main() {
     let saved
     if (skipBuild) {
       saved = JSON.parse(await fs.readFile(marker, 'utf8'))
-      config = validateConfig(saved.config)
+      config = saved.config
       if (
         saved.root !== root ||
         saved.buildId !== (await readBuildId()) ||

@@ -15,7 +15,6 @@ function validateConfig(config) {
   ) {
     throw new Error('Invalid UI test configuration. Use npm run ui-tests.')
   }
-  return config
 }
 
 function environment(config) {
@@ -35,7 +34,7 @@ function environment(config) {
     SENTRY_DSN: '',
     URL: baseURL,
   }
-  return { appEnv, appPort, baseURL, distDir, firestorePort, projectId }
+  return { appEnv, appPort, baseURL, firestorePort, projectId }
 }
 
 module.exports = { portNames, distDir, validateConfig, environment }
