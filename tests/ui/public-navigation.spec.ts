@@ -139,3 +139,27 @@ for (const lang of ['es', 'en']) {
     await expect(page).toHaveURL(new RegExp(`${prefix}/about$`))
   })
 }
+
+test('each public page links to its other language from the footer', async ({
+  page,
+}) => {
+  for (const [es, en] of [
+    ['/', '/en'],
+    ['/cartones-de-bingo-para-imprimir', '/en/printable-bingo-cards'],
+    ...['about', 'contact', 'privacy'].map(name => [`/${name}`, `/en/${name}`]),
+  ])
+    for (const [from, to, name, lang] of [
+      [es, en, 'English version', 'en'],
+      [en, es, 'Versión en español', 'es'],
+    ]) {
+      const response = await page.goto(from)
+      // Search engines read it before any script runs.
+      expect(await response!.text()).toContain(name)
+      const link = page.locator('footer').getByRole('link', { name })
+      await expect(link).toHaveAttribute('href', to)
+      await expect(link).toHaveAttribute('lang', lang)
+      await link.click()
+      await expect(page).toHaveURL(new URL(to, page.url()).href)
+      await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    }
+})

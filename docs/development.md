@@ -82,7 +82,8 @@ The homepage, the printable kit and the About, Contact and Privacy pages negotia
 default. Negotiated responses use `Vary: Accept` and `private, no-store` to avoid
 mixing formats in shared caches. Unsupported formats return 406. The
 [missing-page fallback](../pages/[...notFound].tsx) preserves HTTP 404 with either
-HTML or a Markdown error containing an instruction link. Existing room routes
+the [translated page](../pages/404.tsx) or a Markdown error containing an
+instruction link. Its language comes from the address. Existing room routes
 and static assets keep their own responses.
 
 The Markdown homepage uses the same translation source and
@@ -106,7 +107,9 @@ Use `publicPath` for internal navigation in HTML and Markdown so links retain
 the current origin and language on localhost, Preview and Production. Reserve
 `publicUrl` for canonical identity metadata; sitemap and llms.txt discovery URLs
 remain absolute. The shared footer groups play,
-project and participation links, two groups per row on narrow screens.
+project and participation links, two groups per row on narrow screens. On public
+pages it also links to the same page in the other language, because search engines
+cannot follow the language selector.
 
 [llms.txt](../public/llms.txt) follows the [published format](https://llmstxt.org/)
 with use-case and interaction guidance before its H2 link lists. Update the

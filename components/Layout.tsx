@@ -30,6 +30,8 @@ interface Props {
   children: ReactNode
   /** The page has its own main heading, so the brand is not one. */
   hasOwnTitle?: boolean
+  /** Without our manual ad, for screens with no content of their own. */
+  hideAds?: boolean
   hideFeedback?: boolean
   loading?: boolean
   type?: 'medium' | 'large'
@@ -39,6 +41,7 @@ export default function Layout({
   bands,
   children,
   hasOwnTitle = false,
+  hideAds = false,
   hideFeedback = false,
   loading = false,
   type = 'medium',
@@ -95,7 +98,7 @@ export default function Layout({
         <Banner type="emphasis">{t('common:staging', { version })}</Banner>
       )}
       <Header isHeading={!hasOwnTitle} />
-      <Ads />
+      {!hideAds && <Ads />}
       <main
         className="cb-layout-main flex-auto min-h-650px"
         id={CONTENT_ID}

@@ -199,5 +199,27 @@ test('discovery files list only canonical public pages and errors remain 404', a
       ogUrl: [],
     })
     expect(metadata.title).toContain('404')
+
+    const en = path.startsWith('/en')
+    const main = page.locator('main')
+    await expect(page.locator('html')).toHaveAttribute('lang', en ? 'en' : 'es')
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(
+      en ? "We couldn't find this page" : 'No encontramos esta página',
+    )
+    await expect(
+      main.getByRole('link', {
+        name: en ? 'Go to the home page' : 'Ir al inicio',
+      }),
+    ).toHaveAttribute('href', en ? '/en' : '/')
+    await expect(
+      main.getByRole('link', {
+        name: en ? 'Printable cards' : 'Cartones para imprimir',
+      }),
+    ).toHaveAttribute(
+      'href',
+      en ? '/en/printable-bingo-cards' : '/cartones-de-bingo-para-imprimir',
+    )
+    await expect(page.locator('.cb-ad-reservation')).toHaveCount(0)
+    await expect(page.locator('footer a[hreflang]')).toHaveCount(0)
   }
 })

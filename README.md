@@ -1,6 +1,6 @@
 # Coronabingo
 
-Bingo online para jugar con amigos y familia. Crea una sala, comparte el enlace y juega con tus cartones desde el celular o la computadora, sin registrarte.
+Bingo online para jugar con amigos y familia. Crea una sala, comparte el link y juega con tus cartones desde el celular o la computadora, sin registrarte.
 
 **[Jugar en coronabingo.com.ar](https://coronabingo.com.ar)**
 

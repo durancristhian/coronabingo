@@ -1,4 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
+import { useRouter } from 'next/router'
 import React, { ReactNode } from 'react'
 import Anchor from '~/components/Anchor'
 import { XIcon } from '~/components/BrandIcons'
@@ -30,8 +31,16 @@ function Group({ children, id, title }: GroupProps) {
   )
 }
 
+const publicPages = [
+  '/',
+  printableKitPath,
+  ...trustPaths.map(path => `/${path}`),
+]
+
 export default function Footer() {
   const { t, lang } = useTranslation()
+  const router = useRouter()
+  const otherLanguage = lang === 'en' ? 'es' : 'en'
 
   const page = (path: string, label: string) => (
     <li key={path}>
@@ -53,6 +62,17 @@ export default function Footer() {
               {publicContact.name}
             </Anchor>
           </p>
+          {/* The menu in the header is not a link, so search engines cannot follow it. */}
+          {publicPages.includes(router?.pathname) && (
+            <a
+              className="cb-text-link underline"
+              href={publicPath(router.pathname, otherLanguage)}
+              hrefLang={otherLanguage}
+              lang={otherLanguage}
+            >
+              {t('common:other-language')}
+            </a>
+          )}
         </div>
         <Group id="footer-play" title={t('common:footer-play')}>
           {page('/', t('common:create-room'))}
