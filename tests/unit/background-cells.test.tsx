@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
-import { beforeEach, expect, test, vi } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 import BackgroundCells from '~/components/BackgroundCells'
 import EmptyCell from '~/components/EmptyCell'
 import { BackgroundCellContextProvider } from '~/contexts/BackgroundCell'
@@ -48,4 +48,20 @@ test('three links take turns in order', () => {
   openCard()
   type([a, b, c].join())
   expect(images()).toEqual([a, b, c, a, b, c])
+})
+
+test.each([
+  ['parentheses', 'https://x.test/Bingo_(game).png'],
+  ['a space', 'https://x.test/bingo game.png'],
+  ['quotes', `https://x.test/it's "bingo".png`],
+])('a link with %s shows its image', (_, link) => {
+  openCard()
+  type(link)
+  expect(images()[0]).toBe(link)
+})
+
+test('a link pasted inside quotes still shows its image', () => {
+  openCard()
+  type(`"${a}"`)
+  expect(images()[0]).toBe(a)
 })
