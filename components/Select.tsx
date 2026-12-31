@@ -48,7 +48,6 @@ export default function Select({
             value={value}
             onChange={event => onChange && onChange(event.target.value)}
             disabled={disabled}
-            onBlur={() => void 0}
           >
             {!value && (
               <option value={''}>{t('common:select-empty-option')}</option>

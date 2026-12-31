@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
 const { spawn, spawnSync } = require('node:child_process')
 const fs = require('node:fs/promises')
 const { randomBytes } = require('node:crypto')

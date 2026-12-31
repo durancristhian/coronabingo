@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
 const net = require('node:net')
 const { setTimeout: delay } = require('node:timers/promises')
 const { portNames } = require('../tests/ui/config')
