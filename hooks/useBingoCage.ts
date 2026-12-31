@@ -28,7 +28,7 @@ interface Options {
   onResult: (result: CageResult) => void
 }
 
-const same = (a: number[], b: number[]) =>
+export const same = (a: number[], b: number[]) =>
   a.length === b.length && a.every((n, i) => n === b[i])
 
 /**
@@ -145,7 +145,6 @@ export default function useBingoCage(options: Options) {
 
       const loop = (now: number) => {
         frame = 0
-        if (!alive) return
         const elapsed = last ? (now - last) / 1000 : 1 / 60
         last = now
         // A slow device first gets fewer pixels.

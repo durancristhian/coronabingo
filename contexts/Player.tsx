@@ -20,7 +20,7 @@ const PlayerContextProvider = ({ children }: Props) => {
   const roomId = router.pathname.startsWith('/room/')
     ? router.query.roomId?.toString()
     : undefined
-  const [state, setState] = useState<RemoteData<Error, Player | null>>(notAsked)
+  const [state, setState] = useState<RemoteData<Player | null>>(notAsked)
 
   useEffect(() => {
     if (!roomId || !playerId) {
@@ -61,7 +61,7 @@ const PlayerContextProvider = ({ children }: Props) => {
         setState({ type: REMOTE_DATA.SUCCESS, data: player })
       },
       error => {
-        setState({ type: REMOTE_DATA.FAILURE, error })
+        setState({ type: REMOTE_DATA.FAILURE })
         console.error(error)
       },
     )

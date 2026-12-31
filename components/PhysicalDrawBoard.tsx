@@ -2,6 +2,7 @@ import useTranslation from 'next-translate/useTranslation'
 import React, { Fragment, useEffect, useRef, useState } from 'react'
 import Message from '~/components/Message'
 import SelectedNumbers from '~/components/SelectedNumbers'
+import { same } from '~/hooks/useBingoCage'
 import { Room } from '~/interfaces/models/Room'
 import roomApi from '~/models/room'
 
@@ -16,9 +17,6 @@ interface Tap {
   /** What the tap asked for, so that sending it twice changes nothing. */
   called: boolean
 }
-
-const same = (a: number[], b: number[]) =>
-  a.length === b.length && a.every((n, i) => n === b[i])
 
 const without = (numbers: number[], number: number) =>
   numbers.filter(n => n !== number)

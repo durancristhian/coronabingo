@@ -30,17 +30,8 @@ const isBackgroundCell = (value: unknown): value is Cell => {
   )
 }
 
-const readStoredBackgrounds = (): Record<string, unknown> => {
-  const storedBackgrounds = JSON.parse(
-    window.localStorage.getItem('backgroundCell') || '{}',
-  )
-
-  return storedBackgrounds &&
-    typeof storedBackgrounds === 'object' &&
-    !Array.isArray(storedBackgrounds)
-    ? storedBackgrounds
-    : {}
-}
+const readStoredBackgrounds = (): Record<string, unknown> =>
+  JSON.parse(window.localStorage.getItem('backgroundCell') || '{}')
 
 interface Props {
   children: ReactNode
