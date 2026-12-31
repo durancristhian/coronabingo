@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
 const fs = require('node:fs')
 const path = require('node:path')
 const os = require('node:os')
@@ -61,14 +60,11 @@ function launchedByT3(root, env = process.env) {
 }
 
 function writeSetupRecord(root, record) {
-  const folder = path.dirname(setupRecordPath(root))
-  fs.mkdirSync(folder, { recursive: true, mode: 0o700 })
-  fs.chmodSync(folder, 0o700)
-  const pending = `${setupRecordPath(root)}.pending`
-  fs.writeFileSync(pending, `${JSON.stringify(record, null, 2)}\n`, {
-    mode: 0o600,
-  })
-  fs.renameSync(pending, setupRecordPath(root))
+  fs.mkdirSync(path.dirname(setupRecordPath(root)), { recursive: true })
+  fs.writeFileSync(
+    setupRecordPath(root),
+    `${JSON.stringify(record, null, 2)}\n`,
+  )
 }
 
 function readSetupRecord(root) {
@@ -99,7 +95,7 @@ function setupProblem(root, record, probes) {
   const environment = fs.lstatSync(path.join(root, '.env'), {
     throwIfNoEntry: false,
   })
-  if (!environment?.isFile() || environment.isSymbolicLink()) {
+  if (!environment?.isFile()) {
     return `.env is missing or is not a regular file. ${rerun}`
   }
   if (probes.javaMajor < 21) {
@@ -159,18 +155,17 @@ function preserveEnvironment(root, source) {
   const destination = path.join(root, '.env')
   const existing = fs.lstatSync(destination, { throwIfNoEntry: false })
   if (existing) {
-    if (!existing.isFile() || existing.isSymbolicLink()) {
+    if (!existing.isFile()) {
       throw new Error('.env must be a regular file, not a symlink.')
     }
-    return false
+    return
   }
   const stat = fs.lstatSync(source, { throwIfNoEntry: false })
-  if (!stat?.isFile() || stat.isSymbolicLink()) {
+  if (!stat?.isFile()) {
     throw new Error('Approved source .env is missing or is not a regular file.')
   }
   fs.copyFileSync(source, destination, fs.constants.COPYFILE_EXCL)
   fs.chmodSync(destination, 0o600)
-  return true
 }
 
 async function verifyArtifact(file, metadata) {
@@ -258,8 +253,6 @@ async function main() {
     launchedBy: launchedByT3(root) ? 'T3' : 'manual',
     head: revision(root, 'HEAD'),
     originMain: revision(root, 'refs/remotes/origin/main'),
-    node: process.versions.node,
-    npm: npmVersion,
     ...setupInputs(root),
     chromium: chromiumVersion,
     firestoreEmulator: metadata.version,
@@ -330,6 +323,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  javaMajor,
   launchedByT3,
   preserveEnvironment,
   readSetupRecord,

@@ -1,5 +1,4 @@
 import classnames from 'classnames'
-import React from 'react'
 import Emoji from '~/components/Emoji'
 import { Emojis } from '~/interfaces/custom/Emojis'
 
@@ -19,10 +18,9 @@ export default function RoomCodeCell({
   onClick,
 }: Props) {
   return (
-    <div className="w-30" key={index}>
+    <div className="w-30">
       <fieldset disabled={!emoji}>
         <label
-          htmlFor={`${emoji}${index}`}
           className={classnames([
             'cb-room-code-cell',
             isChecked && 'cb-room-code-cell--checked',
@@ -31,13 +29,10 @@ export default function RoomCodeCell({
             'duration-150 ease-in-out transition',
             emoji && 'cursor-pointer',
             index > 2 && 'mt-4',
-            isChecked && 'bg-gray-300 border-gray-600',
-            highlighted && 'bg-green-100 border-green-400',
           ])}
         >
           <input
             type="checkbox"
-            id={`${emoji}${index}`}
             className="visually-hidden"
             onChange={() => onClick(emoji)}
             checked={isChecked}

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const { test } = require('node:test')

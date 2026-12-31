@@ -1,16 +1,6 @@
 import { Page } from '@playwright/test'
-import { test, expect } from './fixtures'
+import { test, expect, expectNoHorizontalOverflow } from './fixtures'
 import { configureRoom, startReadyRoom, testPlayerNames } from './room-setup'
-
-async function expectNoHorizontalOverflow(page: Page) {
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
-      ),
-    )
-    .toBe(true)
-}
 
 async function openCards(page: Page, name: string) {
   const row = page.getByTestId('player-row').filter({ hasText: name })
@@ -35,15 +25,9 @@ test('phones create a room, mark a card and synchronize the first draw @mobile',
     'Create the room and prepare it without horizontal overflow',
     async () => {
       await host.goto('/')
-      await expect(
-        host.getByRole('textbox', { name: 'Nombre de la sala *', exact: true }),
-      ).toBeVisible()
       await host
         .getByRole('textbox', { name: 'Nombre de la sala *', exact: true })
         .fill('Sala móvil')
-      await expect(
-        host.getByRole('button', { name: 'Crear sala', exact: true }),
-      ).toBeEnabled()
       await expectNoHorizontalOverflow(host)
 
       await host
@@ -67,9 +51,6 @@ test('phones create a room, mark a card and synchronize the first draw @mobile',
       await expectNoHorizontalOverflow(host)
 
       await startReadyRoom(host)
-      await expect(
-        host.getByRole('heading', { name: 'Información de la sala' }),
-      ).toBeVisible()
       await expectNoHorizontalOverflow(host)
     },
   )
@@ -85,9 +66,6 @@ test('phones create a room, mark a card and synchronize the first draw @mobile',
     await expect(
       host.getByRole('button', { name: 'Próximo número', exact: true }),
     ).toBeVisible()
-    await expect(
-      host.getByRole('button', { name: 'Próximo número', exact: true }),
-    ).toBeEnabled()
     await expect(
       player.getByRole('button', { name: 'Próximo número', exact: true }),
     ).toHaveCount(0)

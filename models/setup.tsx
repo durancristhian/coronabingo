@@ -1,6 +1,5 @@
 import { Player } from '~/interfaces/models/Player'
 import { Room, RoomBase, SetupChoices } from '~/interfaces/models/Room'
-import playerApi from '~/models/player'
 import { runTransaction } from '~/utils/firebase'
 
 type Transaction = Parameters<Parameters<typeof runTransaction>[0]>[0]
@@ -26,7 +25,9 @@ export const changeSetup = (
 
 const addPlayer = (room: Room, player: Player) =>
   changeSetup(room, transaction => {
-    transaction.set(player.ref, playerApi.excludeExtraFields(player))
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { id, ref, ...playerValues } = player
+    transaction.set(player.ref, playerValues)
   })
 
 const removePlayer = (room: Room, player: Player) =>

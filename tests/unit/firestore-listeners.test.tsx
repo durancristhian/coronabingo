@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import { useContext } from 'react'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { RoomContext, RoomContextProvider } from '~/contexts/Room'
@@ -61,7 +61,6 @@ function tree(pathname: string, roomId?: string, playerId?: string) {
 }
 
 test.each([
-  ['/', undefined, undefined, []],
   ['/', 'a', 'p', []],
   ['/room/[roomId]', 'a', undefined, ['a', 'a/players']],
   ['/room/[roomId]/admin', 'a', undefined, ['a', 'a/players']],
@@ -71,9 +70,7 @@ test.each([
   async (path, room, player, expected) => {
     const subscriptions = listeners()
     const view = render(tree(path, room, player))
-    await act(async () => {
-      await Promise.resolve()
-    })
+    await act(async () => undefined)
     expect(subscriptions.map(item => item.target).sort()).toEqual(
       [...expected].sort(),
     )
@@ -90,9 +87,7 @@ test.each(['/room/[roomId]', '/room/[roomId]/[playerId]'])(
       tree(path, 'a', path.endsWith('[playerId]') ? 'p' : undefined),
     )
     view.rerender(tree('/'))
-    await act(async () => {
-      await Promise.resolve()
-    })
+    await act(async () => undefined)
     expect(subscriptions).toEqual([])
   },
 )
@@ -137,9 +132,7 @@ test('switching rooms before imports settle subscribes only to the latest room',
   const subscriptions = listeners()
   const view = render(tree('/room/[roomId]', 'a'))
   view.rerender(tree('/room/[roomId]', 'b'))
-  await act(async () => {
-    await Promise.resolve()
-  })
+  await act(async () => undefined)
   expect(subscriptions.map(item => item.target).sort()).toEqual([
     'b',
     'b/players',
@@ -167,9 +160,7 @@ test('lobby and setup share their roster subscription until leaving the roster s
   const view = render(tree('/room/[roomId]/admin', 'a'))
   await waitFor(() => expect(subscriptions).toHaveLength(2))
   view.rerender(tree('/room/[roomId]', 'a'))
-  await act(async () => {
-    await Promise.resolve()
-  })
+  await act(async () => undefined)
   expect(subscriptions).toHaveLength(2)
   subscriptions.forEach(item => expect(item.stop).not.toHaveBeenCalled())
   view.rerender(tree('/room/[roomId]/[playerId]', 'a', 'p'))

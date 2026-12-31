@@ -1,6 +1,6 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, useContext, useRef } from 'react'
+import { Fragment, useContext, useRef } from 'react'
 import InputText from '~/components/InputText'
 import { CheckIcon } from '~/components/icons'
 import { BackgroundCellContext } from '~/contexts/BackgroundCell'
@@ -44,9 +44,11 @@ export default function BackgroundCells() {
   return (
     <Fragment>
       <div className="mt-4">
-        {BACKGROUND_CELL_VALUES.map(({ analyticsKey, key, type, value }, i) => {
+        {BACKGROUND_CELL_VALUES.map(({ analyticsKey, type, value }) => {
           const appearance = getBackgroundCellAppearance({ type, value })
-          const isActive = backgroundCell.value.toString() === value.toString()
+          const isActive =
+            backgroundCell.type === type &&
+            backgroundCell.value.toString() === value.toString()
 
           return (
             <button
@@ -56,13 +58,8 @@ export default function BackgroundCells() {
               className={classnames([
                 'cb-background-option',
                 'flex items-center justify-between w-full',
-                'focus:bg-gray-400 hover:bg-gray-400',
                 'duration-150 ease-in-out transition',
-                isActive
-                  ? 'bg-green-200'
-                  : i % 2 === 0
-                  ? 'bg-gray-100'
-                  : 'bg-gray-200',
+                isActive && 'bg-green-200',
               ])}
               onClick={() =>
                 selectPreset({
@@ -80,7 +77,9 @@ export default function BackgroundCells() {
                 style={appearance.style}
               ></div>
               <div className="flex flex-auto items-center mx-4">
-                <p className="text-center truncate">{t(key)}</p>
+                <p className="text-center truncate">
+                  {t(`playerId:backgrounds.${analyticsKey}`)}
+                </p>
               </div>
               <div className="mr-4">
                 {isActive && <CheckIcon className="text-xl" />}
@@ -101,14 +100,11 @@ export default function BackgroundCells() {
             ) {
               logBackgroundSelected(backgroundCell)
             }
-
-            customUrlAtFocus.current = customUrl
-            customUrlWasSaved.current = false
           }}
           onChange={value => {
             customUrlWasSaved.current = setBackgroundCell({
               type: 'url',
-              value: value.split(','),
+              value,
             })
           }}
           onFocus={() => {

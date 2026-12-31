@@ -1,10 +1,10 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
-const { spawn, spawnSync } = require('node:child_process')
+const { spawn } = require('node:child_process')
 const fs = require('node:fs/promises')
 const { randomBytes } = require('node:crypto')
 const path = require('node:path')
 const { toolEnvironment } = require('./tool-environment')
-const { environment, validateConfig, distDir } = require('../tests/ui/config')
+const { javaMajor } = require('./worktree-setup')
+const { environment, distDir } = require('../tests/ui/config')
 const {
   reservePorts,
   supervise,
@@ -153,7 +153,7 @@ async function main() {
   }
   await fs.mkdir(lock).catch(() => {
     throw new Error(
-      'UI test lock exists. See README before removing .ui-tests-lock.',
+      'UI test lock exists. See docs/development.md before removing .ui-tests-lock.',
     )
   })
   const started = Date.now()
@@ -166,23 +166,17 @@ async function main() {
       if (error.code !== 'ENOENT') throw error
       return null
     })
-    await fs.writeFile(
-      path.join(lock, 'owner.json'),
-      JSON.stringify({ pid: process.pid, root }),
-    )
     const marker = path.join(root, distDir, 'ui-test-build.json')
+    const readBuildId = () =>
+      fs.readFile(path.join(root, distDir, 'BUILD_ID'), 'utf8')
     let config
     let saved
     if (skipBuild) {
       saved = JSON.parse(await fs.readFile(marker, 'utf8'))
-      config = validateConfig(saved.config)
-      const buildId = await fs.readFile(
-        path.join(root, distDir, 'BUILD_ID'),
-        'utf8',
-      )
+      config = saved.config
       if (
         saved.root !== root ||
-        saved.buildId !== buildId ||
+        saved.buildId !== (await readBuildId()) ||
         JSON.stringify(saved.appEnv) !==
           JSON.stringify(environment(config).appEnv)
       ) {
@@ -213,10 +207,7 @@ async function main() {
             config,
             baseURL,
             projectId,
-            services: [...ownedProcesses].map(owned => ({
-              pid: owned.child.pid,
-              processGroup: owned.child.pid,
-            })),
+            processGroups: [...ownedProcesses].map(owned => owned.child.pid),
           },
           null,
           2,
@@ -228,24 +219,18 @@ async function main() {
     )
     console.log(`UI test ports: ${JSON.stringify(config.ports)}`)
     if (!buildOnly) {
-      const java = spawnSync('java', ['-version'], { env, encoding: 'utf8' })
-      const version = `${java.stdout || ''}${java.stderr || ''}`.match(
-        /version "(\d+)/,
-      )
-      if (java.status !== 0 || !version || Number(version[1]) < 21) {
-        throw new Error('Java 21+ is required. See README UI test setup.')
+      if (javaMajor(env) < 21) {
+        throw new Error(
+          'Java 21+ is required. See docs/development.md for installation.',
+        )
       }
     }
     if (production && !skipBuild) {
       await fs.rm(marker, { force: true })
       await run('npm', ['run', 'build'])
-      const buildId = await fs.readFile(
-        path.join(root, distDir, 'BUILD_ID'),
-        'utf8',
-      )
       await fs.writeFile(
         marker,
-        JSON.stringify({ root, config, appEnv, buildId }),
+        JSON.stringify({ root, config, appEnv, buildId: await readBuildId() }),
       )
     }
     if (buildOnly) return

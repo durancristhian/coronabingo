@@ -1,6 +1,6 @@
 import Router from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
-import React, { FormEvent, Fragment, useEffect, useRef, useState } from 'react'
+import { FormEvent, Fragment, useEffect, useRef, useState } from 'react'
 import Button from '~/components/Button'
 import Heading from '~/components/Heading'
 import InputText from '~/components/InputText'
@@ -17,19 +17,7 @@ import {
 } from '~/utils/staleRelease'
 
 type RoomApi = typeof import('~/models/room')['default']
-let roomApiPromise: Promise<RoomApi> | null = null
-
-function loadRoomApi() {
-  if (!roomApiPromise) {
-    roomApiPromise = import('~/models/room')
-      .then(module => module.default)
-      .catch(error => {
-        roomApiPromise = null
-        throw error
-      })
-  }
-  return roomApiPromise
-}
+const loadRoomApi = () => import('~/models/room').then(module => module.default)
 
 export default function CreateRoom() {
   const { lang, t } = useTranslation()
@@ -42,7 +30,7 @@ export default function CreateRoom() {
   const submitting = useRef(false)
 
   const createRoom = async (name: string, isResumed = false) => {
-    if (!name || submitting.current) return
+    if (submitting.current) return
     submitting.current = true
     setInProgress(true)
 
@@ -100,7 +88,7 @@ export default function CreateRoom() {
     <Fragment>
       <div className="mb-4">
         <Heading textAlign="center" type="h2">
-          {t('index:create-room.title')}
+          {t('common:create-room')}
         </Heading>
       </div>
       <form onSubmit={onSubmit}>
@@ -128,7 +116,6 @@ export default function CreateRoom() {
               disabled first submit button also stops the Enter key. */}
           {!ready && <button disabled hidden type="submit" />}
           <Button
-            aria-label={t('index:create-room.field-submit')}
             className="w-full"
             color="green"
             disabled={inProgress}

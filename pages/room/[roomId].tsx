@@ -1,12 +1,11 @@
 import classnames from 'classnames'
 import Router from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
 import Copy from '~/components/Copy'
 import DownloadSpreadsheet from '~/components/DownloadSpreadsheet'
-import Error from '~/components/Error'
 import Heading from '~/components/Heading'
 import InputText from '~/components/InputText'
 import Layout from '~/components/Layout'
@@ -18,7 +17,7 @@ import { PlayIcon } from '~/components/icons'
 import usePlayers from '~/hooks/usePlayers'
 import useRoom from '~/hooks/useRoom'
 import { getBaseUrl } from '~/utils/getBaseUrl'
-import { isRoomOld } from '~/utils/isRoomOld'
+import { renderUnavailableRoom } from '~/utils/renderUnavailableRoom'
 import { scrollToTop } from '~/utils/scrollToTop'
 import { searchPlayers } from '~/utils/searchPlayers'
 
@@ -34,37 +33,13 @@ export default function RoomId() {
 
   useEffect(scrollToTop, [])
 
-  if (roomLoading || playersLoading) {
-    return (
-      <Layout loading>
-        <Loading />
-      </Layout>
-    )
-  }
-
-  if (roomError || playersError) {
-    return (
-      <Layout>
-        <Error />
-      </Layout>
-    )
-  }
-
-  if (!room) {
-    return (
-      <Layout>
-        <Message type="error">{t('common:unexisting-room')}</Message>
-      </Layout>
-    )
-  }
-
-  if (isRoomOld(room)) {
-    return (
-      <Layout>
-        <Message type="error">{t('common:outdated-room')}</Message>
-      </Layout>
-    )
-  }
+  const unavailable = renderUnavailableRoom(
+    t,
+    roomLoading || playersLoading,
+    roomError || playersError,
+    room,
+  )
+  if (unavailable || !room) return unavailable
 
   if (room.locked) {
     return (
@@ -112,7 +87,7 @@ export default function RoomId() {
               <div className="cb-player-details flex flex-auto flex-wrap items-center">
                 <p className="cb-player-name">{player.name}</p>
                 {player.id === room.adminId && (
-                  <span className="cb-badge border-2 font-medium ml-4 px-2 py-1 text-sm">
+                  <span className="cb-badge border-2 font-medium px-2 py-1 text-sm">
                     {t('roomId:is-admin')}
                   </span>
                 )}
@@ -127,10 +102,7 @@ export default function RoomId() {
                   aria-label={t('roomId:play-as', { name: player.name })}
                   color="green"
                   id={`play${index + 1}`}
-                  disabled={!room.readyToPlay}
                   onClick={() => {
-                    if (!room.id || !player.id) return
-
                     Router.push(
                       `/room/[roomId]/[playerId]`,
                       `/room/${room.id}/${player.id}`,

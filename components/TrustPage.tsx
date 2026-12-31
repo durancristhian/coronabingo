@@ -1,5 +1,4 @@
 import useTranslation from 'next-translate/useTranslation'
-import React from 'react'
 import Box from './Box'
 import Heading from './Heading'
 import Layout from './Layout'

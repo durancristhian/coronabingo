@@ -26,7 +26,6 @@ interface Option {
   content: ReactNode
   Icon: React.ComponentType<{ className?: string }>
   label: string
-  modalId: string
   title?: ReactNode
 }
 
@@ -42,7 +41,6 @@ export default function Options({ isAdmin, room }: Props) {
       content: <BackgroundCells />,
       Icon: GearIcon,
       label: t('playerId:empty-cells.title'),
-      modalId: 'modal-background-cells',
     },
   ]
 
@@ -54,7 +52,6 @@ export default function Options({ isAdmin, room }: Props) {
         content: <Celebrations room={room} />,
         Icon: FaceSmileIcon,
         label: t('playerId:celebrations'),
-        modalId: 'modal-celebrations',
       },
       {
         buttonId: 'sounds',
@@ -62,7 +59,6 @@ export default function Options({ isAdmin, room }: Props) {
         content: <Pato extraSounds={isActive} room={room} />,
         Icon: SpeakerWavesIcon,
         label: t('playerId:sounds'),
-        modalId: 'modal-sounds',
         title: (
           // Hidden extra: announcing it as a control would only mislead.
           // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
@@ -75,14 +71,13 @@ export default function Options({ isAdmin, room }: Props) {
         content: <Restart room={room} />,
         Icon: ArrowRotateLeftIcon,
         label: t('playerId:replay.reboot-game'),
-        modalId: 'modal-restart',
       },
     )
   }
 
   return (
     <Fragment>
-      <div className="cb-options flex justify-center items-center">
+      <div className="flex gap-2 justify-center items-center">
         {options.map(({ buttonId, color, Icon, label }) => (
           <OptionButton
             color={color}
@@ -95,16 +90,13 @@ export default function Options({ isAdmin, room }: Props) {
         ))}
       </div>
       {options.map(
-        ({ buttonId, content, label, modalId, title }) =>
+        ({ buttonId, content, label, title }) =>
           buttonId === openId && (
             <Modal
-              className="modal"
               contentLabel={label}
-              id={modalId}
               isOpen
               key={buttonId}
               onRequestClose={() => setOpenId(undefined)}
-              overlayClassName="overlay"
               title={title || label}
             >
               {content}

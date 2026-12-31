@@ -36,7 +36,7 @@ The following first-stage updates satisfy the existing parent ranges. Firebase i
 
 Firebase is pinned to 12.19.0 and uses `firebase/compat/app` and `firebase/compat/firestore`, following the [official upgrade guide](https://firebase.google.com/docs/web/modular-upgrade). Four model/interface files import the compat namespace for types; existing timestamp, document reference, batch, snapshot and gameplay APIs remain in use. No database schema, Firebase rules, authentication or provider configuration change is required. Compat is a transition API, not a bundle-size optimization.
 
-`promise-polyfill` 8.1.3 is now a direct dependency: `polyfills/promise-finally.ts` already imported it, but it previously arrived only through Firebase Auth. The first migration build exposed that undeclared dependency; retaining the same version preserves the existing fallback. The repository's Prettier 1 parser does not support `import type`, so type-only uses retain the conventional import syntax that TypeScript/SWC erase.
+`promise-polyfill` 8.1.3 is now a direct dependency: `polyfills/promise-finally.ts` already imported it, but it previously arrived only through Firebase Auth. The first migration build exposed that undeclared dependency; retaining the same version preserves the existing fallback. The repository's Prettier 1 parser does not support `import type`, so type-only uses retain the conventional import syntax that TypeScript/SWC erase. Later removed, together with `polyfills/`: every browser that can run the app has `Promise.finally`.
 
 Relative to compatible-only commit `2adb243`, the extension updates 33 package locations, adds 55 and removes 18. Most additions are current Firebase components, their compat adapters and transport dependencies. Protobuf copies deduplicate to 7.6.6. Removed legacy Firebase pins also allow `node-fetch` 2.6.1 → 2.7.0 within the remaining CLI consumer's `^2.6.1` range; redundant nested 2.7.0 copies deduplicate. Other retained direct versions are unchanged.
 
@@ -126,66 +126,6 @@ Non-security direct updates remain candidates, not validated upgrades. Next, Rea
 | `purgecss` | moderate | `postcss` |
 | `tailwindcss` | moderate | `@fullhuman/postcss-purgecss`; `autoprefixer`; `postcss`; `postcss-functions`; `postcss-js`; `postcss-nested` |
 | `uuid` | moderate | [GHSA-w5hq-g745-h8pq](https://github.com/advisories/GHSA-w5hq-g745-h8pq) `<11.1.1` |
-
-### Direct dependency inventory
-
-Snapshot from `npm outdated --json` and registry metadata before changes. “Wanted” respects the declared range, so exact pins intentionally show the installed version. Latest major versions are discovery only. The table retains the discovery snapshot; Firebase was subsequently updated under approval, and the existing polyfill became direct. Other retained direct versions are unchanged. Declared engines/peers were archived for all 53 candidates; release review and behavior validation apply to the selected transitives above, not every unselected direct upgrade.
-
-| Direct dependency | Declared | Installed | Wanted | Latest | Use / decision |
-| --- | --- | --- | --- | --- | --- |
-| `@ctrl/react-adsense` | `^1.1.3` | 1.3.1 | 1.8.0 | 2.1.0 | Application runtime; retain direct version |
-| `@fullhuman/postcss-purgecss` | `^2.1.0` | 2.3.0 | 2.3.0 | 8.0.0 | Build/scripts/hooks; retain direct version |
-| `@next/bundle-analyzer` | `16.3.6` | 16.3.6 | 16.3.6 | 16.3.8 | Build/scripts/hooks; retain direct version |
-| `@sentry/browser` | `^5.15.0` | 5.30.0 | 5.30.0 | 11.4.0 | Browser error reporting; major migration deferred |
-| `@svgr/webpack` | `^5.2.0` | 5.5.0 | 5.5.0 | 8.1.0 | No consumers; removed |
-| `@types/classnames` | `^2.2.10` | 2.3.1 | 2.3.0 | 2.3.0 | Type checking; retain |
-| `@types/gsheets` | `^2.0.0` | 2.0.0 | 2.0.2 | 2.0.2 | No consumers; removed |
-| `@types/node` | `24.13.6` | 24.13.6 | 24.13.6 | 26.6.4 | Type checking; retain |
-| `@types/react` | `18.3.31` | 18.3.31 | 18.3.31 | 19.3.0 | Type checking; retain |
-| `@types/react-copy-to-clipboard` | `^4.3.0` | 4.3.0 | 4.3.0 | 5.0.7 | Type checking; retain |
-| `@types/react-dom` | `18.3.7` | 18.3.7 | 18.3.7 | 19.3.0 | Type checking; retain |
-| `@types/react-modal` | `^3.10.5` | 3.12.0 | 3.16.3 | 3.16.3 | Type checking; retain |
-| `@types/react-tabs` | `^2.3.1` | 2.3.2 | 2.3.4 | 5.0.4 | Type checking; retain |
-| `@types/zipcelx` | `^1.5.0` | 1.5.0 | 1.5.2 | 1.5.2 | Type checking; retain |
-| `@typescript-eslint/eslint-plugin` | `8.70.1` | 8.70.1 | 8.70.1 | 8.71.0 | Build/scripts/hooks; retain direct version |
-| `@typescript-eslint/parser` | `8.70.1` | 8.70.1 | 8.70.1 | 8.71.0 | Build/scripts/hooks; retain direct version |
-| `autoprefixer` | `^9.7.4` | 9.8.6 | 9.8.8 | 10.6.1 | Build/scripts/hooks; retain direct version |
-| `classnames` | `^2.2.6` | 2.3.1 | 2.5.1 | 2.5.1 | Application runtime; retain direct version |
-| `dotenv` | `^8.2.0` | 8.2.0 | 8.6.0 | 18.0.5 | Build/scripts/hooks; retain direct version |
-| `eslint` | `9.39.5` | 9.39.5 | 9.39.5 | 10.12.0 | Build/scripts/hooks; retain direct version |
-| `eslint-config-prettier` | `10.1.8` | 10.1.8 | 10.1.8 | 10.1.8 | Build/scripts/hooks; retain direct version |
-| `eslint-import-resolver-typescript` | `^2.0.0` | 2.4.0 | 2.7.1 | 4.4.5 | No active flat-config consumer; separate cleanup candidate |
-| `eslint-plugin-jsx-a11y` | `6.10.2` | 6.10.2 | 6.10.2 | 6.10.2 | Build/scripts/hooks; retain direct version |
-| `eslint-plugin-prettier` | `^3.1.2` | 3.4.0 | 3.4.1 | 5.5.6 | Build/scripts/hooks; retain direct version |
-| `eslint-plugin-react` | `7.37.5` | 7.37.5 | 7.37.5 | 7.37.5 | Build/scripts/hooks; retain direct version |
-| `firebase` | `^7.15.5` | 7.24.0 | 7.24.0 | 12.19.0 | Updated to 12.19.0 through compat after explicit approval |
-| `gsheets` | `^1.2.3` | 1.2.3 | 1.2.3 | 3.0.1 | No consumers; removed |
-| `husky` | `^4.2.3` | 4.3.8 | 4.3.8 | 9.1.7 | Build/scripts/hooks; retain direct version |
-| `knuth-shuffle` | `^1.0.8` | 1.0.8 | 1.0.8 | 1.0.8 | Application runtime; retain direct version |
-| `lint-staged` | `^10.1.2` | 10.5.4 | 10.5.4 | 17.6.0 | Build/scripts/hooks; retain direct version |
-| `lucide-react` | `^1.48.0` | 1.48.0 | 1.52.0 | 1.52.0 | No current imports; retained for approved icon migration |
-| `next` | `16.3.6` | 16.3.6 | 16.3.6 | 16.3.8 | Framework/runtime/build; fixed scope boundary |
-| `next-translate` | `3.0.0` | 3.0.0 | 3.0.0 | 3.2.0 | Framework/runtime/build; fixed scope boundary |
-| `next-translate-plugin` | `3.0.0` | 3.0.0 | 3.0.0 | 3.2.0 | Framework/runtime/build; fixed scope boundary |
-| `pdf-parse` | `^1.1.1` | 1.1.1 | 1.1.4 | 2.4.5 | Offline card generator; retain |
-| `postcss-import` | `^12.0.1` | 12.0.1 | 12.0.1 | 17.0.0 | Build/scripts/hooks; retain direct version |
-| `prettier` | `^1.19.1` | 1.19.1 | 1.19.1 | 3.9.9 | Build/scripts/hooks; retain direct version |
-| `react` | `18.3.1` | 18.3.1 | 18.3.1 | 19.3.0 | Framework/runtime/build; fixed scope boundary |
-| `react-copy-to-clipboard` | `5.1.1` | 5.1.1 | 5.1.1 | 5.1.1 | Application runtime; retain direct version |
-| `react-dom` | `18.3.1` | 18.3.1 | 18.3.1 | 19.3.0 | Framework/runtime/build; fixed scope boundary |
-| `react-icons` | `^3.9.0` | 3.11.0 | 3.11.0 | 5.7.0 | Application runtime; retain direct version |
-| `react-modal` | `3.16.3` | 3.16.3 | 3.16.3 | 3.16.3 | Application runtime; retain direct version |
-| `react-tabs` | `4.2.1` | 4.2.1 | 4.2.1 | 6.1.1 | Application runtime; retain direct version |
-| `react-toastify` | `^5.5.0` | 5.5.0 | 5.5.0 | 11.1.0 | Application runtime; retain direct version |
-| `simple-icons` | `^16.33.0` | 16.33.0 | 16.34.0 | 16.34.0 | No current imports; retained for approved icon migration |
-| `swr` | `1.3.0` | 1.3.0 | 1.3.0 | 2.5.1 | Application runtime; retain direct version |
-| `tailwindcss` | `^1.4.6` | 1.9.6 | 1.9.6 | 4.3.3 | Build/scripts/hooks; retain direct version |
-| `ts-node` | `^8.8.2` | 8.10.2 | 8.10.2 | 10.9.2 | Build/scripts/hooks; retain direct version |
-| `typescript` | `5.9.3` | 5.9.3 | 5.9.3 | 7.0.2 | Build/scripts/hooks; retain direct version |
-| `zipcelx` | `^1.6.2` | 1.6.2 | 1.6.2 | 1.6.2 | Application runtime; retain direct version |
-| `@playwright/test` | `1.63.0` | 1.63.0 | 1.63.0 | 1.63.0 | Isolated browser QA; retain direct version |
-| `firebase-tools` | `15.31.0` | 15.31.0 | 15.31.0 | 15.32.1 | Isolated browser QA; retain direct version |
-| `webpack` | `5.111.1` | 5.111.1 | 5.111.1 | 5.111.1 | Framework/runtime/build; fixed scope boundary |
 
 ## Reproduction and validation
 

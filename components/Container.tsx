@@ -1,5 +1,5 @@
 import classnames from 'classnames'
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 
 const CONTAINER_SIZES = {
   medium: ['md:w-8/12', 'lg:w-3/5'],
@@ -8,13 +8,13 @@ const CONTAINER_SIZES = {
 
 interface Props {
   children: ReactNode
-  size?: 'medium' | 'large'
+  size: 'medium' | 'large'
 }
 
-export default function Container({ children, size = 'medium' }: Props) {
+export default function Container({ children, size }: Props) {
   return (
     <div className="max-w-6xl mx-auto">
-      <div className={classnames(['mx-auto', [...CONTAINER_SIZES[size]]])}>
+      <div className={classnames(['mx-auto', CONTAINER_SIZES[size]])}>
         {children}
       </div>
     </div>

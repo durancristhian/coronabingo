@@ -1,6 +1,6 @@
 import useTranslation from 'next-translate/useTranslation'
 import { useRouter } from 'next/router'
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import Anchor from '~/components/Anchor'
 import { XIcon } from '~/components/BrandIcons'
 import { CupSteamIcon, SpeechBubbleIcon } from '~/components/icons'
@@ -54,7 +54,7 @@ export default function Footer() {
 
   return (
     <footer className="cb-footer">
-      <div className="cb-footer-content">
+      <div className="cb-footer-content max-w-6xl mx-auto">
         <div className="cb-footer-about">
           <p className="cb-footer-brand">Coronabingo</p>
           <p className="mt-1">{t('common:tagline')}</p>
@@ -65,7 +65,7 @@ export default function Footer() {
             </Anchor>
           </p>
           {/* The menu in the header is not a link, so search engines cannot follow it. */}
-          {publicPages.includes(router?.pathname) && (
+          {publicPages.includes(router.pathname) && (
             <a
               className="cb-text-link underline"
               href={publicPath(router.pathname, otherLanguage)}

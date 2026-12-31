@@ -4,8 +4,6 @@ import React, { MouseEvent } from 'react'
 interface Props {
   id: string
   Icon?: React.ComponentType<{ className?: string }>
-  imageURL?: string
-  imageAlt?: string
   iconBgColor: string
   label?: string
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void
@@ -14,8 +12,6 @@ interface Props {
 export default function RoundedButton({
   id,
   Icon,
-  imageURL,
-  imageAlt,
   iconBgColor,
   label,
   onClick,
@@ -38,7 +34,6 @@ export default function RoundedButton({
         ])}
       >
         {Icon && <Icon className="text-3xl text-white" />}
-        {imageURL && <img src={imageURL} alt={imageAlt} className="block" />}
       </div>
       {label && <p className="cb-rounded-action-label mt-2">{label}</p>}
     </button>

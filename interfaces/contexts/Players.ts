@@ -12,5 +12,5 @@ export interface PlayersContextData {
   /** Names that could not be saved, kept until they are added again. */
   notAdded: string[]
   removePlayer: (room: Room, player: Player, save: SavePlayer) => Promise<void>
-  state: RemoteData<Error, Player[]>
+  state: RemoteData<Player[]>
 }

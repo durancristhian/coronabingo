@@ -1,5 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ZipCelXCell, ZipCelXRow } from 'zipcelx'
 import Button from '~/components/Button'
 import Heading from '~/components/Heading'
@@ -19,20 +19,7 @@ interface Props {
 
 type Zipcelx = typeof import('zipcelx')['default']
 
-let zipcelxPromise: Promise<Zipcelx> | null = null
-
-function loadZipcelx() {
-  if (!zipcelxPromise) {
-    zipcelxPromise = import('zipcelx')
-      .then(module => module.default)
-      .catch(error => {
-        zipcelxPromise = null
-        throw error
-      })
-  }
-
-  return zipcelxPromise
-}
+const loadZipcelx = () => import('zipcelx').then(module => module.default)
 
 const text = (value: string): ZipCelXCell => ({ value, type: 'string' })
 
@@ -80,7 +67,7 @@ export default function DownloadSpreadsheet({ players, room }: Props) {
         text(t('roomId:spreadsheet-capacity')),
         { value: players.length, type: 'number' },
       ],
-      [text(t('roomId:spreadsheet-admin')), text(host.name)],
+      [text(t('roomId:is-admin')), text(host.name)],
       [text('')],
       // zipcelx cannot set widths and phone previews cannot widen columns, so a
       // filled cell cuts off long text on its left. The link goes last and each
@@ -121,7 +108,6 @@ export default function DownloadSpreadsheet({ players, room }: Props) {
       </p>
       <div className="mt-4">
         <Button
-          aria-label={t('roomId:spreadsheet-download')}
           id="download-spreadsheet"
           onClick={downloadSpreadsheet}
           iconLeft={<TrayArrowDownIcon />}

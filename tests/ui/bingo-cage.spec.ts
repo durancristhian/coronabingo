@@ -1,18 +1,9 @@
 import { Page } from '@playwright/test'
-import { test, expect } from './fixtures'
+import { test, expect, expectNoHorizontalOverflow } from './fixtures'
 import { readAnalyticsEvents } from './analytics'
 import { baseURL, firestorePort } from './environment'
 import { isolateBrowserNetwork } from '../../scripts/browser-isolation'
-import { createReadyRoom, testPlayerNames } from './room-setup'
-
-async function openCards(page: Page, name: string) {
-  await page
-    .getByTestId('player-row')
-    .filter({ hasText: name })
-    .getByRole('button', { name: /^Jugar/ })
-    .click()
-  await expect(page.getByTestId('bingo-card')).toHaveCount(2)
-}
+import { createReadyRoom, openCards, testPlayerNames } from './room-setup'
 
 async function startGame(host: Page, player: Page, useOnlineCaller: boolean) {
   await createReadyRoom(host, 'Sala del bolillero', { useOnlineCaller })
@@ -23,9 +14,9 @@ async function startGame(host: Page, player: Page, useOnlineCaller: boolean) {
 
 const numbers = (page: Page) => page.getByTestId('called-number')
 const cageResults = async (page: Page) =>
-  (await readAnalyticsEvents(page))
-    .filter(event => event.eventName === 'bingo_cage_result')
-    .map(event => event.eventParams)
+  (await readAnalyticsEvents(page, 'bingo_cage_result')).map(
+    event => event.eventParams,
+  )
 /** Stops the room's updates, as while Firestore waits to connect again. */
 async function silenceUpdates(page: Page) {
   await page.addInitScript(() => {
@@ -241,9 +232,7 @@ for (const locale of ['es', 'en']) {
       expect(empty!.y).toBeGreaterThanOrEqual(cage!.y + cage!.height)
       emptyHeights.push(box!.height)
       await testInfo.attach(`empty-cage-${locale}-${width}`, {
-        body: await card.screenshot({
-          path: testInfo.outputPath(`empty-${width}.png`),
-        }),
+        body: await card.screenshot(),
         contentType: 'image/png',
       })
     }
@@ -267,11 +256,7 @@ for (const locale of ['es', 'en']) {
           .filter(rect => rect.left < left - 1 || rect.right > right + 1).length
       })
       expect(outside, `outside the padding at ${width}px`).toBe(0)
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= window.innerWidth,
-        ),
-      ).toBe(true)
+      await expectNoHorizontalOverflow(page)
       await testInfo.attach(`cage-${locale}-${width}`, {
         body: await card.screenshot(),
         contentType: 'image/png',

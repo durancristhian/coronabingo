@@ -1,9 +1,11 @@
 import { readAnalyticsEvents } from './analytics'
 import { withDeniedWrites } from './denied-writes'
 import { test, expect } from './fixtures'
-import { createReadyRoom, testPlayerNames } from './room-setup'
+import { createReadyRoom, openCards, testPlayerNames } from './room-setup'
 
 for (const locale of ['es', 'en']) {
+  const playButton = locale === 'en' ? 'Play' : 'Jugar'
+
   test(`${locale}: tools block pending writes and retry rejected writes`, async ({
     page,
     request,
@@ -14,14 +16,7 @@ for (const locale of ['es', 'en']) {
       await page.setViewportSize({ width: 390, height: 844 })
       await page.goto(`/en${lobbyPath}`)
     }
-    await page
-      .getByTestId('player-row')
-      .filter({ hasText: testPlayerNames.host })
-      .getByRole('button', {
-        name: locale === 'en' ? /^Play/ : /^Jugar/,
-      })
-      .click()
-    await expect(page.getByTestId('bingo-card')).toHaveCount(2)
+    await openCards(page, testPlayerNames.host, playButton)
 
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
@@ -36,12 +31,11 @@ for (const locale of ['es', 'en']) {
         .click()
       const dialog = page.getByRole('dialog')
       const button = dialog
-        .locator(tool === 'celebration' ? '#click-confetti' : '#play-sound')
-        .first()
-      const events = async () =>
-        (await readAnalyticsEvents(page)).filter(
-          event => event.eventName === eventName,
+        .locator(
+          tool === 'celebration' ? '#click-confetti' : '[id^="play-sound-"]',
         )
+        .first()
+      const events = () => readAnalyticsEvents(page, eventName)
       const previousErrors = errors.length
       await withDeniedWrites(page, request, 'room', async () => {
         await button.click()
@@ -60,7 +54,7 @@ for (const locale of ['es', 'en']) {
         })
         await expect(button).toBeDisabled()
         const controls = dialog.locator(
-          tool === 'celebration' ? '[id^="click-"]' : '#play-sound',
+          tool === 'celebration' ? '[id^="click-"]' : '[id^="play-sound-"]',
         )
         for (const control of await controls.all())
           await expect(control).toBeDisabled()
@@ -84,6 +78,8 @@ for (const locale of ['es', 'en']) {
 }
 
 for (const locale of ['es', 'en']) {
+  const playButton = locale === 'en' ? 'Play' : 'Jugar'
+
   test(`${locale}: a denied restart stays in the dialog and retries`, async ({
     page,
     playerPage,
@@ -96,23 +92,9 @@ for (const locale of ['es', 'en']) {
     await createReadyRoom(page, `Restart retry ${locale}`)
     const lobbyPath = new URL(page.url()).pathname
     await playerPage.goto(`${locale === 'en' ? '/en' : ''}${lobbyPath}`)
-    await playerPage
-      .getByTestId('player-row')
-      .filter({ hasText: testPlayerNames.player })
-      .getByRole('button', {
-        name: locale === 'en' ? /^Play/ : /^Jugar/,
-      })
-      .click()
+    await openCards(playerPage, testPlayerNames.player, playButton)
     if (locale === 'en') await page.goto(`/en${lobbyPath}`)
-    await page
-      .getByTestId('player-row')
-      .filter({ hasText: testPlayerNames.host })
-      .getByRole('button', {
-        name: locale === 'en' ? /^Play/ : /^Jugar/,
-      })
-      .click()
-    await expect(page.getByTestId('bingo-card')).toHaveCount(2)
-    await expect(playerPage.getByTestId('bingo-card')).toHaveCount(2)
+    await openCards(page, testPlayerNames.host, playButton)
     const hostPath = new URL(page.url()).pathname
     await page.locator('#reboot-game:visible').click()
     const dialog = page.getByRole('dialog')
@@ -121,10 +103,7 @@ for (const locale of ['es', 'en']) {
     })
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
-    const restarts = async () =>
-      (await readAnalyticsEvents(page)).filter(
-        event => event.eventName === 'room_restarted',
-      )
+    const restarts = () => readAnalyticsEvents(page, 'room_restarted')
     await withDeniedWrites(page, request, 'room', async () => {
       await button.click()
       await expect(dialog.getByRole('alert')).toHaveText(

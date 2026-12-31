@@ -2,7 +2,7 @@ import classnames from 'classnames'
 import Trans from 'next-translate/Trans'
 import useTranslation from 'next-translate/useTranslation'
 import dynamic from 'next/dynamic'
-import React, { ReactElement, useState } from 'react'
+import { ReactElement, useState } from 'react'
 import Anchor from '~/components/Anchor'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
@@ -79,7 +79,6 @@ export default function Index() {
   const faqLinks: Record<string, ReactElement> = {
     printable: (
       <a
-        key="printable"
         className="cb-text-link font-medium underline"
         href={publicPath(printableKitPath, lang)}
       >
@@ -87,7 +86,7 @@ export default function Index() {
       </a>
     ),
     remote: (
-      <Anchor key="meet" href="https://meet.google.com/" id="google-hangouts">
+      <Anchor href="https://meet.google.com/" id="google-hangouts">
         Google Meet
       </Anchor>
     ),
@@ -149,7 +148,6 @@ export default function Index() {
           ))}
         </ol>
         <Button
-          aria-label={t('index:how-to-play-button')}
           id="watch-tutorial"
           onClick={openTutorial}
           iconLeft={<PlayCircleIcon />}
@@ -158,15 +156,13 @@ export default function Index() {
         </Button>
       </section>
       <Modal
-        id="modal-how-to-play"
         isOpen={showModal}
         onRequestClose={() => {
           setShowModal(false)
         }}
         className="modal wide"
-        overlayClassName="overlay"
-        title={t('index:how-to-play-modal-title')}
-        contentLabel={t('index:how-to-play-modal-title')}
+        title={t('index:how-to-play.title')}
+        contentLabel={t('index:how-to-play.title')}
       >
         {showModal && <TutorialVideo key={lang} />}
       </Modal>

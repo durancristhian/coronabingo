@@ -1,7 +1,7 @@
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment } from 'react'
+import { Fragment } from 'react'
 import Anchor from '~/components/Anchor'
-import Ball from '~/components/Ball'
+import Pelotita from '~/components/Pelotita'
 import dreamIllustrations from '~/utils/dreamIllustrations'
 
 interface Props {
@@ -27,15 +27,16 @@ export default function LastNumbers({
       <div className="cb-last-numbers flex items-center">
         <div className="flex overflow-x-scroll overflow-y-hidden w-full">
           {selectedNumbers.map((n, i) => (
-            <Ball key={n} number={n} index={i} />
+            <Pelotita key={n} index={i}>
+              <div className="cb-ball ball" data-testid="called-number">
+                <span>{n}</span>
+              </div>
+            </Pelotita>
           ))}
         </div>
       </div>
       {!hideNumbersMeaning && (
-        <div
-          id="number-meaning"
-          className="cb-number-meaning flex items-center justify-between mt-4"
-        >
+        <div className="flex items-center justify-between mt-4">
           <p
             className="appear-after flex flex-auto font-medium items-center"
             key={last}

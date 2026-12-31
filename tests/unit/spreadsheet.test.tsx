@@ -1,4 +1,3 @@
-import React from 'react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { ToastContainer } from 'react-toastify'
 import { beforeEach, expect, test, vi } from 'vitest'

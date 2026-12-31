@@ -1,4 +1,3 @@
-import React from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import Tickets from '~/components/Tickets'
@@ -7,8 +6,6 @@ import { REMOTE_DATA } from '~/interfaces/custom/RemoteData'
 import { Player } from '~/interfaces/models/Player'
 import ownTickets from '~/public/tickets-v2.json'
 import { roomFixture, Translation } from './fixtures'
-
-vi.mock('@sentry/browser', () => ({ captureException: vi.fn() }))
 
 const PREFIX = 'coronabingo:unsaved-mark:'
 const number = ownTickets[0].find(Boolean) as number
@@ -172,11 +169,9 @@ test('confirming a mark keeps what another tab has not saved yet', async () => {
 })
 
 test('without storage, a mark shows only when the server has it', async () => {
-  const setItem = vi
-    .spyOn(Storage.prototype, 'setItem')
-    .mockImplementation(() => {
-      throw new Error('Quota exceeded')
-    })
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('Quota exceeded')
+  })
   const { receive } = open()
   tap()
   expect(writes).toHaveLength(1)
@@ -184,7 +179,6 @@ test('without storage, a mark shows only when the server has it', async () => {
   await writes[0].confirm()
   receive(snapshot({ 1: [number] }))
   expect(isPressed()).toBe(true)
-  setItem.mockRestore()
 })
 
 test('marks left for more than a day are deleted, not sent', () => {

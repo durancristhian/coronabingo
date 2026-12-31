@@ -15,7 +15,6 @@ function validateConfig(config) {
   ) {
     throw new Error('Invalid UI test configuration. Use npm run ui-tests.')
   }
-  return config
 }
 
 function environment(config) {
@@ -29,15 +28,13 @@ function environment(config) {
     UI_TEST_CONFIG: JSON.stringify(config),
     FIRESTORE_EMULATOR_HOST: `127.0.0.1:${firestorePort}`,
     API_KEY: 'demo-api-key',
-    DATABASE_URL: '',
     PROJECT_ID: projectId,
-    MESSAGING_SENDER_ID: '123456789',
     APP_ID: '1:123456789:web:demo',
     GA_TRACKING_ID: 'G-TEST123',
     SENTRY_DSN: '',
     URL: baseURL,
   }
-  return { appEnv, appPort, baseURL, distDir, firestorePort, projectId }
+  return { appEnv, appPort, baseURL, firestorePort, projectId }
 }
 
 module.exports = { portNames, distDir, validateConfig, environment }

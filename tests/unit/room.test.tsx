@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { RoomContextProvider } from '~/contexts/Room'
@@ -21,7 +21,7 @@ function subscribeRoom() {
       return vi.fn()
     },
   })
-  let pathname = '/room/[roomId]'
+  const pathname = '/room/[roomId]'
   const wrapper = ({ children }: { children: ReactNode }) => (
     <Translation router={routerFixture({ pathname, query: { roomId: 'a' } })}>
       <RoomContextProvider>{children}</RoomContextProvider>
@@ -30,10 +30,6 @@ function subscribeRoom() {
   const hook = renderHook(() => useRoom(), { wrapper })
   return {
     ...hook,
-    open: (page: string) => {
-      pathname = page
-      hook.rerender()
-    },
     ready: () => waitFor(() => expect(onSnapshot).toBeDefined()),
     snapshot: (snapshot: Record<string, unknown>) =>
       act(() =>
@@ -168,29 +164,11 @@ test('a rejected setup choice returns to the saved one and can be retried', asyn
 test('a queued sound write is not exposed as a committed room command', async () => {
   const room = subscribeRoom()
   await room.ready()
-  const base = { name: 'Room', soundToPlay: '', timesPlayed: 1 }
-  room.snapshot({
-    exists: true,
-    id: 'a',
-    ref: {},
-    metadata: { hasPendingWrites: false },
-    data: () => base,
-  })
-  room.snapshot({
-    exists: true,
-    id: 'a',
-    ref: {},
-    metadata: { hasPendingWrites: true },
-    data: () => ({ ...base, soundToPlay: 'queued.mp3' }),
-  })
+  room.snapshot(roomSnapshot({ soundToPlay: '' }))
+  const queued = roomSnapshot({ soundToPlay: 'queued.mp3' })
+  room.snapshot({ ...queued, metadata: { hasPendingWrites: true } })
   expect(room.result.current.room?.soundToPlay).toBe('')
-  room.snapshot({
-    exists: true,
-    id: 'a',
-    ref: {},
-    metadata: { hasPendingWrites: false },
-    data: () => ({ ...base, soundToPlay: 'queued.mp3' }),
-  })
+  room.snapshot(queued)
   expect(room.result.current.room?.soundToPlay).toBe('queued.mp3')
 })
 

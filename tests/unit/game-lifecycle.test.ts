@@ -36,7 +36,6 @@ const playerFixture = (id: string, changes = {}) =>
     ref: { id },
     name: id,
     tickets: '',
-    selectedNumbers: [],
     ...changes,
   } as unknown) as Player)
 
@@ -92,7 +91,6 @@ test('starting a game keeps the saved room and gives every player clean cards', 
       data: {
         1: 'delete-field',
         2: 'delete-field',
-        selectedNumbers: [],
         tickets: '1,2',
       },
     },
@@ -102,11 +100,33 @@ test('starting a game keeps the saved room and gives every player clean cards', 
       data: {
         3: 'delete-field',
         4: 'delete-field',
-        selectedNumbers: [],
         tickets: '3,4',
       },
     },
   ])
+})
+
+test('a room of May 2020 without the later fields can start and restart', async () => {
+  const {
+    activateAdminCode,
+    hideNumbersMeaning,
+    timesPlayed,
+    ...early
+  } = roomFixture({ code: 'code' })
+  const room = early as Room
+  const writes = storedRoom(room)
+  await roomApi.startGame(room, [], [])
+  // Firestore rejects a write with an undefined value.
+  expect(writes[0].data).toMatchObject({
+    activateAdminCode,
+    hideNumbersMeaning,
+    timesPlayed,
+  })
+
+  const playing = { ...room, readyToPlay: true }
+  const restarts = storedRoom(playing)
+  await roomApi.restartGame(playing)
+  expect(restarts[0].data).toMatchObject({ timesPlayed: 2 })
 })
 
 test('nothing in the setup can change a game in progress', async () => {
@@ -140,7 +160,7 @@ test('adding saves the player without cards or local fields', async () => {
     {
       ref: player.ref,
       type: 'set',
-      data: { name: 'guest', selectedNumbers: [], tickets: '' },
+      data: { name: 'guest', tickets: '' },
     },
   ])
 })
@@ -179,6 +199,20 @@ test('restarting preserves room setup and advances only the game state', async (
       },
     },
   ])
+})
+
+test('a restart whose answer is lost still says that it happened', async () => {
+  const room = roomFixture({ readyToPlay: true, timesPlayed: 4 })
+  database.runTransaction.mockImplementation(async operation => {
+    const attempt = (stored: Room) =>
+      operation({
+        get: async () => ({ data: () => stored }),
+        update: () => undefined,
+      })
+    await attempt(room)
+    return attempt({ ...room, readyToPlay: false, timesPlayed: 5 })
+  })
+  expect(await roomApi.restartGame(room)).toBe(true)
 })
 
 test('a late restart cannot end the next game', async () => {

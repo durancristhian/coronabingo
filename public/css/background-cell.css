@@ -1,24 +1,6 @@
-.coronavirus,
-.cremona,
-.pikachu,
 .poroto {
+  background-image: url('/background-cells/poroto.png');
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
-}
-
-.coronavirus {
-  background-image: url('/background-cells/coronavirus.28e4692f.webp');
-}
-
-.cremona {
-  background-image: url('/background-cells/cremona.png');
-}
-
-.pikachu {
-  background-image: url('/background-cells/pikachu.png');
-}
-
-.poroto {
-  background-image: url('/background-cells/poroto.png');
 }

@@ -7,7 +7,6 @@
   "list-description": "Find your name and select Play to open your cards.",
   "is-admin": "Host",
   "play": "Play",
-  "field-link-hint": "Share this link with everyone who's playing.",
   "field-link": "Room link",
   "spreadsheet-title": "A link for each player",
   "spreadsheet-description": "Download an Excel file with each player's link and cards, so you can send them separately. This only appears in the browser where you set up the room.",
@@ -16,7 +15,6 @@
   "spreadsheet-room": "Room",
   "spreadsheet-link": "Link",
   "spreadsheet-capacity": "Players",
-  "spreadsheet-admin": "Host",
   "spreadsheet-name": "Name",
   "spreadsheet-cards": "Cards",
   "play-as": "Play as {{name}}"

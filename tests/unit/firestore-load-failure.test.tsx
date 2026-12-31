@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import { useContext } from 'react'
 import { render, screen } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { RoomContext, RoomContextProvider } from '~/contexts/Room'

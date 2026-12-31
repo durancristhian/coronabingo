@@ -1,6 +1,4 @@
 import { GetServerSideProps } from 'next'
-import ErrorPage from 'next/error'
-import React from 'react'
 import {
   missingMarkdown,
   negotiatedHeaders,
@@ -30,5 +28,5 @@ export const getServerSideProps: GetServerSideProps = async ({
 }
 
 export default function NotFound() {
-  return <ErrorPage statusCode={404} />
+  return null
 }

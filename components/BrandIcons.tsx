@@ -1,5 +1,5 @@
 // To update a logo, replace its path with the current one from https://simpleicons.org.
-import React, { SVGProps } from 'react'
+import { SVGProps } from 'react'
 
 type BrandIconProps = SVGProps<SVGSVGElement>
 
@@ -8,11 +8,9 @@ function BrandIcon({ path, ...props }: BrandIconProps & { path: string }) {
     <svg
       aria-hidden="true"
       fill="currentColor"
-      focusable="false"
       height="1em"
       viewBox="0 0 24 24"
       width="1em"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}
     >
       <path d={path} />

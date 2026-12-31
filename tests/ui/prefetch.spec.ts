@@ -1,6 +1,11 @@
 import { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
-import { configureRoom, createReadyRoom, testPlayerNames } from './room-setup'
+import {
+  configureRoom,
+  createReadyRoom,
+  openCards,
+  testPlayerNames,
+} from './room-setup'
 
 test.skip(
   process.env.UI_TEST_MODE === 'development',
@@ -24,21 +29,6 @@ const expectScreenCode = (page: Page, file: string) =>
       ),
     )
     .toBe(true)
-
-const openCard = (page: Page) =>
-  page
-    .getByTestId('player-row')
-    .filter({ hasText: testPlayerNames.player })
-    .getByRole('button', { name: /^Jugar/ })
-    .click()
-
-const countPageLoads = (page: Page) => {
-  const loads = { count: 0 }
-  page.on('request', request => {
-    if (request.isNavigationRequest()) loads.count += 1
-  })
-  return loads
-}
 
 test('has the code of the next screen before someone opens it @mobile', async ({
   page,
@@ -72,8 +62,7 @@ test('has the code of the next screen before someone opens it @mobile', async ({
   expect(scripts.filter(url => url.includes('%5BroomId%5D-'))).toEqual([])
 
   scripts.length = 0
-  await openCard(page)
-  await expect(page.getByTestId('bingo-card')).toHaveCount(2)
+  await openCards(page, testPlayerNames.player)
   expect(scripts).toEqual([])
 })
 
@@ -99,11 +88,13 @@ test('opens the cards without reloading after their early download failed @mobil
   await page.locator('#player-search').fill('Bruno')
   await expect(page.getByTestId('player-row')).toHaveCount(1)
   failing = false
-  const loads = countPageLoads(page)
+  let loads = 0
+  page.on('request', request => {
+    if (request.isNavigationRequest()) loads += 1
+  })
 
-  await openCard(page)
-  await expect(page.getByTestId('bingo-card')).toHaveCount(2)
-  expect(loads.count).toBe(0)
+  await openCards(page, testPlayerNames.player)
+  expect(loads).toBe(0)
   expect(failures).toBe(1)
   expect(errors).toEqual([])
 })

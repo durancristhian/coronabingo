@@ -7,7 +7,6 @@
   "list-description": "Busca tu nombre y pulsa Jugar para abrir tus cartones.",
   "is-admin": "Dirige el juego",
   "play": "Jugar",
-  "field-link-hint": "Comparte este link con quienes van a jugar.",
   "field-link": "Link a la sala",
   "spreadsheet-title": "Links para cada persona",
   "spreadsheet-description": "Descarga un Excel con el link y los cartones de cada persona, para enviarle el suyo por separado. Solo aparece en el navegador donde preparaste la sala.",
@@ -16,7 +15,6 @@
   "spreadsheet-room": "Sala",
   "spreadsheet-link": "Link",
   "spreadsheet-capacity": "Personas",
-  "spreadsheet-admin": "Dirige el juego",
   "spreadsheet-name": "Nombre",
   "spreadsheet-cards": "Cartones",
   "play-as": "Jugar como {{name}}"

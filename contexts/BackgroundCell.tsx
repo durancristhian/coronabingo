@@ -1,4 +1,4 @@
-import React, { createContext, ReactNode, useEffect, useState } from 'react'
+import { createContext, ReactNode, useEffect, useState } from 'react'
 import useTranslation from 'next-translate/useTranslation'
 import { BackgrounCell, Cell } from '~/interfaces/contexts/BackgroundCell'
 import {
@@ -30,17 +30,8 @@ const isBackgroundCell = (value: unknown): value is Cell => {
   )
 }
 
-const readStoredBackgrounds = (): Record<string, unknown> => {
-  const storedBackgrounds = JSON.parse(
-    window.localStorage.getItem('backgroundCell') || '{}',
-  )
-
-  return storedBackgrounds &&
-    typeof storedBackgrounds === 'object' &&
-    !Array.isArray(storedBackgrounds)
-    ? storedBackgrounds
-    : {}
-}
+const readStoredBackgrounds = (): Record<string, unknown> =>
+  JSON.parse(window.localStorage.getItem('backgroundCell') || '{}')
 
 interface Props {
   children: ReactNode
@@ -84,7 +75,7 @@ const BackgroundCellContextProvider = ({
         }),
       )
     }
-  }, [lang, log, playNumber, playerId, roomId, trackCardOpened])
+  }, [lang, playNumber, playerId, roomId, trackCardOpened])
 
   const saveAndSetBackgroundCell = (selectedBackground: Cell) => {
     setBackgroundCellState(selectedBackground)

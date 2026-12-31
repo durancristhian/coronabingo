@@ -1,6 +1,4 @@
 import {
-  AnalyticsBackgroundKey,
-  AnalyticsBackgroundSource,
   AnalyticsCageFailure,
   AnalyticsEventMap,
   AnalyticsFirstUse,
@@ -9,6 +7,7 @@ import {
   AnalyticsSoundCatalog,
   AnalyticsSoundKey,
 } from '~/interfaces/analytics/Events'
+import { BackgroundAnalyticsValue } from './backgroundAnalytics'
 import { printableKitPath } from './localizedPaths'
 import { readRecent, writeRecent } from './recentStorage'
 
@@ -103,13 +102,13 @@ export const getFeedbackSubmittedEventParams = (
 
 export const getNoLocalStorageEventParams = (
   language: string,
-): AnalyticsEventMap['no_local_storage_support'] => ({
-  ...getEventContext(language),
-  description: 'false',
-})
+): AnalyticsEventMap['no_local_storage_support'] => getEventContext(language)
 
 const pageTypesByPathname: Record<string, AnalyticsPageType> = {
   '/': 'home',
+  '/about': 'about',
+  '/contact': 'contact',
+  '/privacy': 'privacy',
   [printableKitPath]: 'printable_kit',
   '/room/[roomId]': 'room_lobby',
   '/room/[roomId]/[playerId]': 'player_card',
@@ -149,9 +148,7 @@ export const getTutorialEventParams = (
   }
 }
 
-interface BackgroundEventOptions {
-  backgroundKey: AnalyticsBackgroundKey
-  backgroundSource: AnalyticsBackgroundSource
+interface BackgroundEventOptions extends BackgroundAnalyticsValue {
   language: string
 }
 
@@ -170,14 +167,10 @@ interface PlayerCardOpenedEventOptions extends BackgroundEventOptions {
 }
 
 export const getPlayerCardOpenedEventParams = ({
-  backgroundKey,
-  backgroundSource,
-  language,
   playNumber,
+  ...background
 }: PlayerCardOpenedEventOptions): AnalyticsEventMap['player_card_opened'] => ({
-  ...getEventContext(language),
-  background_key: backgroundKey,
-  background_source: backgroundSource,
+  ...getBackgroundSelectedEventParams(background),
   play_number: playNumber,
 })
 
@@ -195,30 +188,28 @@ export const markPlayerCardOpened = (
 ) => {
   const key = `${roomId}:${playerId}:${playNumber}`
 
-  if (typeof window !== 'undefined') {
-    try {
-      const legacyKeys = Object.keys(window.localStorage).filter(item =>
-        item.startsWith(playerCardOpenedLegacyPrefix),
-      )
-      const opened = [
-        ...readRecent(playerCardOpenedStorageKey),
-        ...legacyKeys.map(item =>
-          item.slice(playerCardOpenedLegacyPrefix.length),
-        ),
-      ]
-      const isNew = !opened.includes(key)
-      if (!isNew && !legacyKeys.length) return false
+  try {
+    const legacyKeys = Object.keys(window.localStorage).filter(item =>
+      item.startsWith(playerCardOpenedLegacyPrefix),
+    )
+    const opened = [
+      ...readRecent(playerCardOpenedStorageKey),
+      ...legacyKeys.map(item =>
+        item.slice(playerCardOpenedLegacyPrefix.length),
+      ),
+    ]
+    const isNew = !opened.includes(key)
+    if (!isNew && !legacyKeys.length) return false
 
-      writeRecent(
-        playerCardOpenedStorageKey,
-        [key, ...opened],
-        playerCardOpenedLimit,
-      )
-      legacyKeys.forEach(item => window.localStorage.removeItem(item))
-      return isNew
-    } catch {
-      // Fall back to in-memory deduplication when storage is unavailable.
-    }
+    writeRecent(
+      playerCardOpenedStorageKey,
+      [key, ...opened],
+      playerCardOpenedLimit,
+    )
+    legacyKeys.forEach(item => window.localStorage.removeItem(item))
+    return isNew
+  } catch {
+    // Fall back to in-memory deduplication when storage is unavailable.
   }
 
   if (playerCardOpenedFallback.has(key)) return false
@@ -239,15 +230,13 @@ export const markFirstAnalyticsUseInPlay = (
 ): AnalyticsFirstUse => {
   const key = `${firstUseStoragePrefix}:${eventName}:${roomId}:${playNumber}`
 
-  if (typeof window !== 'undefined') {
-    try {
-      if (window.sessionStorage.getItem(key)) return 'no'
+  try {
+    if (window.sessionStorage.getItem(key)) return 'no'
 
-      window.sessionStorage.setItem(key, '1')
-      return 'yes'
-    } catch {
-      // Fall back to in-memory deduplication when storage is unavailable.
-    }
+    window.sessionStorage.setItem(key, '1')
+    return 'yes'
+  } catch {
+    // Fall back to in-memory deduplication when storage is unavailable.
   }
 
   if (firstUseFallback.has(key)) return 'no'

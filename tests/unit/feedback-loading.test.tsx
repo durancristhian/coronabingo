@@ -1,4 +1,4 @@
-import React, { Profiler } from 'react'
+import { Profiler } from 'react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { PlayerContextProvider } from '~/contexts/Player'

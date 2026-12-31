@@ -1,6 +1,6 @@
 import Router from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import Button from '~/components/Button'
 import Message from '~/components/Message'
 import { ArrowRotateLeftIcon } from '~/components/icons'
@@ -29,8 +29,9 @@ export default function Restart({ room }: Props) {
     setInProgress(true)
     setReplayError(false)
 
+    let restarted: boolean
     try {
-      await roomApi.restartGame(room)
+      restarted = await roomApi.restartGame(room)
     } catch {
       replayInProgress.current = false
       setInProgress(false)
@@ -38,14 +39,20 @@ export default function Restart({ room }: Props) {
       return
     }
 
-    log(
-      'room_restarted',
-      getRoomRestartedEventParams({
-        createdAt: room.date.toDate(),
-        language: lang,
-        playNumber: room.timesPlayed,
-      }),
-    )
+    if (restarted) {
+      log(
+        'room_restarted',
+        getRoomRestartedEventParams({
+          createdAt: room.date.toDate(),
+          language: lang,
+          playNumber: room.timesPlayed,
+        }),
+      )
+    } else {
+      // Room setup may stay on this screen, with the next game in progress.
+      replayInProgress.current = false
+      setInProgress(false)
+    }
 
     if (room.activateAdminCode) {
       logout()
@@ -64,7 +71,6 @@ export default function Restart({ room }: Props) {
       )}
       <div className="mt-8 text-center">
         <Button
-          aria-label={t('playerId:replay.confirm')}
           id="confirm"
           onClick={replay}
           onKeyDown={ignoreHeldEnter}
@@ -72,7 +78,7 @@ export default function Restart({ room }: Props) {
           aria-disabled={inProgress}
           iconLeft={<ArrowRotateLeftIcon />}
         >
-          {t('playerId:replay.confirm')}
+          {t('playerId:replay.reboot-game')}
         </Button>
       </div>
     </Fragment>

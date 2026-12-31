@@ -10,20 +10,17 @@ export const PAPER = '#fffdf8'
 /** One colour per ten. */
 export const colorIndex = (n: number) => Math.floor(n / 10) % COLORS.length
 
-export const E1: V3 = norm(cross([0, 1, 0], AXIS))
-export const E2: V3 = cross(AXIS, E1)
+const E1: V3 = norm(cross([0, 1, 0], AXIS))
+const E2: V3 = cross(AXIS, E1)
 export const HALF_MERIDIANS = 10
 export const RINGS = [-0.62, 0, 0.62]
 
 /** Point of the cage at an axial position and a turn around the axis. */
-export function onCage(axial: number, turn: number, radius = 1): V3 {
+export function onCage(axial: number, turn: number): V3 {
   const r = Math.sqrt(Math.max(0, 1 - axial * axial))
-  return mul(
-    add(
-      mul(AXIS, axial),
-      add(mul(E1, r * Math.cos(turn)), mul(E2, r * Math.sin(turn))),
-    ),
-    radius,
+  return add(
+    mul(AXIS, axial),
+    add(mul(E1, r * Math.cos(turn)), mul(E2, r * Math.sin(turn))),
   )
 }
 
@@ -49,7 +46,7 @@ export interface Lens {
   /** Right end of the lane, in pixels. */
   end: number
 }
-export interface Projected {
+interface Projected {
   x: number
   y: number
   z: number

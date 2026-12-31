@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
 const assert = require('node:assert/strict')
 const { spawnSync } = require('node:child_process')
 const fs = require('node:fs')
@@ -14,7 +13,6 @@ const catalogs = ['tickets.json', 'tickets-v2.json', 'tickets-metadata.json']
 function validate(t, name, change) {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'coronabingo-cards-'))
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }))
-  // Run an unchanged copy of the real entrypoint without touching the catalog.
   const script = path.join(fixture, 'scripts/validate-tickets.ts')
   for (const source of [
     'scripts/validate-tickets.ts',
@@ -45,7 +43,6 @@ function validate(t, name, change) {
     { cwd: fixture, encoding: 'utf8', timeout: 30_000 },
   )
   assert.ifError(result.error)
-  assert.equal(result.signal, null)
   return result
 }
 

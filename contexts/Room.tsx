@@ -1,6 +1,6 @@
 import firebase from 'firebase/compat/app'
 import { useRouter } from 'next/router'
-import React, {
+import {
   createContext,
   ReactNode,
   useEffect,
@@ -29,8 +29,6 @@ const RoomContextProvider = ({ children }: Props) => {
   const roomId = router.pathname.startsWith('/room/')
     ? router.query.roomId?.toString()
     : undefined
-  const activeRoomId = useRef(roomId)
-  activeRoomId.current = roomId
   // Choices show at once, and stay until a snapshot has them.
   const [choicesByRoom, setChoicesByRoom] = useState<
     Record<string, SetupChoices>
@@ -39,14 +37,13 @@ const RoomContextProvider = ({ children }: Props) => {
   const savedAtByRoom = useRef(new Map<string, number>())
   const writingByRoom = useRef(new Map<string, SetupChoices>())
   const [savingRooms, setSavingRooms] = useState<Record<string, boolean>>({})
-  const [state, setState] = useState<RemoteData<Error, Room | null>>({
+  const [state, setState] = useState<RemoteData<Room | null>>({
     type: REMOTE_DATA.NOT_ASKED,
   })
 
   const updateRoom: RoomContextData['updateRoom'] = async (choices, save) => {
     if (
       !roomId ||
-      activeRoomId.current !== roomId ||
       state.type !== REMOTE_DATA.SUCCESS ||
       state.data?.id !== roomId
     )
@@ -135,7 +132,7 @@ const RoomContextProvider = ({ children }: Props) => {
         }))
       },
       error => {
-        setState({ type: REMOTE_DATA.FAILURE, error })
+        setState({ type: REMOTE_DATA.FAILURE })
         console.error(error)
       },
     )

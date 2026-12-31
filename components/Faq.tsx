@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import Band from '~/components/Band'
 import { ChevronDownIcon } from '~/components/icons'
 
@@ -10,7 +10,7 @@ interface Props {
 /** The first answer starts open, so it is clear that the others open too. */
 export default function Faq({ questions, title }: Props) {
   return (
-    <Band className="cb-band--split" id="faq">
+    <Band id="faq">
       <h2 className="cb-band-title" id="faq-title">
         {title}
       </h2>

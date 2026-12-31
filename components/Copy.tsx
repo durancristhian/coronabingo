@@ -1,5 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, useState } from 'react'
+import { Fragment, useState } from 'react'
 import CopyToClipboard from 'react-copy-to-clipboard'
 import { TelegramIcon, WhatsAppIcon } from '~/components/BrandIcons'
 import Button from '~/components/Button'
@@ -38,7 +38,6 @@ export default function Share({ content }: Props) {
   return (
     <Fragment>
       <Button
-        aria-label={t('common:share-link')}
         id="open-share-modal"
         onClick={() => setShowModal(true)}
         iconLeft={<NodesIcon />}
@@ -46,12 +45,9 @@ export default function Share({ content }: Props) {
         {t('common:share-link')}
       </Button>
       <Modal
-        id="modal-share"
         contentLabel={t('common:share-link')}
         isOpen={showModal}
         onRequestClose={() => setShowModal(false)}
-        className="modal"
-        overlayClassName="overlay"
         title={t('common:share-link')}
       >
         <div className="flex flex-wrap items-center justify-center">

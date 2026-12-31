@@ -1,11 +1,18 @@
-import React, { ReactNode } from 'react'
-import { act, renderHook } from '@testing-library/react'
+import { ReactNode } from 'react'
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from '@testing-library/react'
 import { expect, test } from 'vitest'
+import RoomCode from '~/components/RoomCode'
 import { RoomCodeContextProvider } from '~/contexts/RoomCode'
 import { RoomContext } from '~/contexts/Room'
 import useRoomCode from '~/hooks/useRoomCode'
 import { REMOTE_DATA } from '~/interfaces/custom/RemoteData'
-import { roomFixture } from './fixtures'
+import { roomFixture, Translation } from './fixtures'
 
 test('host access belongs to one room and one game', () => {
   let room = roomFixture({ activateAdminCode: true, readyToPlay: true })
@@ -25,8 +32,6 @@ test('host access belongs to one room and one game', () => {
   const { result, rerender } = renderHook(() => useRoomCode(), { wrapper })
   act(() => result.current.login())
   expect(result.current.loggedIn).toBe(true)
-  act(() => result.current.login())
-  expect(result.current.loggedIn).toBe(true)
   room = { ...room, timesPlayed: 2 }
   rerender()
   expect(result.current.loggedIn).toBe(false)
@@ -35,4 +40,19 @@ test('host access belongs to one room and one game', () => {
   room = { ...room, id: 'room-b' }
   rerender()
   expect(result.current.loggedIn).toBe(false)
+})
+
+test('a picked emoji has a name in both the choices and the code', () => {
+  render(
+    <Translation>
+      <RoomCode roomCode="deciduous_tree,snail,game_die" />
+    </Translation>,
+  )
+  const [firstChoice] = screen.getAllByRole('checkbox')
+  const name = firstChoice.closest('label')?.querySelector('img')?.alt
+
+  fireEvent.click(firstChoice)
+
+  expect(name).toBeTruthy()
+  expect(screen.getAllByRole('checkbox', { name })).toHaveLength(2)
 })

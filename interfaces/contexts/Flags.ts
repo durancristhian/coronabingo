@@ -3,6 +3,7 @@ export interface Flags {
   useRoomExperiments: boolean
 }
 
-export interface FlagsDispatch {
+export interface FlagsContextData {
+  flags: Flags
   toggle: (name: keyof Flags) => void
 }

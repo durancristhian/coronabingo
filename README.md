@@ -12,7 +12,6 @@ Usa las versiones de Node.js y npm indicadas en [`.nvmrc`](.nvmrc) y [`package.j
 
 ```bash
 nvm install
-nvm use
 npm ci
 ```
 

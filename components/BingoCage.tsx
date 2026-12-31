@@ -1,6 +1,6 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import React, { ReactNode, RefObject, useEffect, useRef, useState } from 'react'
+import { ReactNode, RefObject, useEffect, useRef, useState } from 'react'
 import Anchor from '~/components/Anchor'
 import Heading from '~/components/Heading'
 import LastNumbers from '~/components/LastNumbers'

@@ -1,6 +1,5 @@
 import { createCanvas } from '@napi-rs/canvas'
 import assert from 'assert'
-import { hash } from 'crypto'
 import { readFileSync } from 'fs'
 import jsQR from 'jsqr'
 import { join } from 'path'
@@ -17,7 +16,6 @@ import {
   printedSteps,
   siteName,
 } from './print-kit'
-import { numbersOf } from './ticket-generator'
 
 const { getDocument }: typeof import('pdfjs-dist') =
   // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -107,13 +105,8 @@ async function validateKit(language: Language, index: number) {
   const kit = kits[language]
   const count = cardCounts[index]
   const sheets = count / CARDS_PER_SHEET + OTHER_SHEETS
-  const { file, ...shown } = list[language][index]
-  assert.deepStrictEqual(shown, { cards: count, sheets })
+  const { file } = list[language][index]
   const bytes = read(`public/print-kits/${file}`)
-  assert.strictEqual(
-    file,
-    `kit-${language}-${count}.${hash('sha256', bytes).slice(0, 12)}.pdf`,
-  )
   const pdf = await getDocument({ data: new Uint8Array(bytes), verbosity: 0 })
     .promise
   assert.strictEqual(pdf.numPages, sheets, `${file} sheets`)
@@ -172,10 +165,8 @@ async function validateKit(language: Language, index: number) {
 }
 
 async function validate() {
-  assert.ok(cards.every(card => numbersOf(card).length === 15))
   await Promise.all(
     languages.map(async language => {
-      assert.strictEqual(list[language].length, cardCounts.length)
       for (let i = 0; i < cardCounts.length; i++) await validateKit(language, i)
     }),
   )

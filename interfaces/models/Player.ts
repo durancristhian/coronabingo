@@ -5,7 +5,6 @@ export interface PlayerBase {
   tickets: string
   date: firebase.firestore.Timestamp
   name: string
-  selectedNumbers: number[]
 }
 
 export interface Player extends PlayerBase {

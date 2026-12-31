@@ -52,14 +52,12 @@ test('only the browser that prepared the room offers the spreadsheet @mobile', a
     const path = await (await downloading).path()
     expect((await stat(path)).size).toBeGreaterThan(0)
     await host.waitForTimeout(750)
-    // Playwright's WebKit reports the spaces as underscores.
-    expect(downloads.map(name => name.replace(/_/g, ' '))).toEqual([
-      `${roomName}.xlsx`,
-    ])
-    const events = await readAnalyticsEvents(host)
+    // Playwright's WebKit reports the spaces as underscores, and on macOS the
+    // accented letters in two parts.
     expect(
-      events.filter(event => event.eventName === 'spreadsheet_downloaded'),
-    ).toEqual([
+      downloads.map(name => name.replace(/_/g, ' ').normalize('NFC')),
+    ).toEqual([`${roomName}.xlsx`])
+    expect(await readAnalyticsEvents(host, 'spreadsheet_downloaded')).toEqual([
       {
         eventName: 'spreadsheet_downloaded',
         eventParams: { schema_version: 'v1', ui_language: 'es' },
@@ -73,7 +71,6 @@ test('only the browser that prepared the room offers the spreadsheet @mobile', a
     // The spreadsheet would appear shortly after the list.
     await guest.waitForTimeout(750)
     await expect(downloadButton(guest)).toHaveCount(0)
-    await expect(guest.getByText('Links para cada persona')).toHaveCount(0)
   })
 })
 

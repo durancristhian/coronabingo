@@ -1,6 +1,6 @@
 import { useRouter } from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
-import React, { MouseEvent, ReactNode, useEffect, useState } from 'react'
+import { MouseEvent, ReactNode, useEffect, useState } from 'react'
 import Banner from '~/components/Banner'
 import Feedback, { isWritingFeedback } from '~/components/Feedback'
 import Footer from '~/components/Footer'
@@ -53,7 +53,7 @@ export default function Layout({
   const showFeedback =
     !hideFeedback &&
     // The room context keeps the last room after leaving it.
-    router?.pathname.startsWith('/room/') &&
+    router.pathname.startsWith('/room/') &&
     localStorageSupport &&
     room &&
     !room.locked &&
@@ -68,6 +68,7 @@ export default function Layout({
   useEffect(() => {
     if (!isThereLocalStorageSupport()) {
       setLocalStorageSupport(false)
+      log('no_local_storage_support', getNoLocalStorageEventParams(lang))
     }
   }, [])
 
@@ -75,8 +76,6 @@ export default function Layout({
     if (localStorageSupport) {
       return children
     }
-
-    log('no_local_storage_support', getNoLocalStorageEventParams(lang))
 
     return (
       <Box>
@@ -104,7 +103,7 @@ export default function Layout({
         id={CONTENT_ID}
         tabIndex={-1}
       >
-        <div className="cb-page-content px-4 py-8">
+        <div className="cb-page-content">
           <Container size={type}>{renderContent()}</Container>
         </div>
         {bands}

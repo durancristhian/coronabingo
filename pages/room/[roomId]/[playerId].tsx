@@ -1,9 +1,8 @@
 import Link from 'next/link'
 import useTranslation from 'next-translate/useTranslation'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import Box from '~/components/Box'
 import Confetti from '~/components/Confetti'
-import Error from '~/components/Error'
 import GameTable from '~/components/GameTable'
 import Heading from '~/components/Heading'
 import Layout from '~/components/Layout'
@@ -15,7 +14,7 @@ import { BackgroundCellContextProvider } from '~/contexts/BackgroundCell'
 import usePlayer from '~/hooks/usePlayer'
 import useRoom from '~/hooks/useRoom'
 import useRoomCode from '~/hooks/useRoomCode'
-import { isRoomOld } from '~/utils/isRoomOld'
+import { renderUnavailableRoom } from '~/utils/renderUnavailableRoom'
 import { scrollToTop } from '~/utils/scrollToTop'
 
 export default function RoomPlayer() {
@@ -26,37 +25,13 @@ export default function RoomPlayer() {
 
   useEffect(scrollToTop, [])
 
-  if (roomLoading || playerLoading) {
-    return (
-      <Layout loading>
-        <Loading />
-      </Layout>
-    )
-  }
-
-  if (roomError || playerError) {
-    return (
-      <Layout>
-        <Error />
-      </Layout>
-    )
-  }
-
-  if (!room) {
-    return (
-      <Layout>
-        <Message type="error">{t('common:unexisting-room')}</Message>
-      </Layout>
-    )
-  }
-
-  if (isRoomOld(room)) {
-    return (
-      <Layout>
-        <Message type="error">{t('common:outdated-room')}</Message>
-      </Layout>
-    )
-  }
+  const unavailable = renderUnavailableRoom(
+    t,
+    roomLoading || playerLoading,
+    roomError || playerError,
+    room,
+  )
+  if (unavailable || !room) return unavailable
 
   if (!player) {
     return (

@@ -14,7 +14,7 @@ bash scripts/setup-worktree.sh
 npm run check:development # Confirms a completed setup
 ```
 
-The command activates `.nvmrc` through nvm when needed, checks the npm version in `package.json`, runs `npm ci`, and installs/verifies Chromium and the Firestore emulator download. Install Java 21+ first and, on Linux, Chromium's system libraries using the [browser prerequisites](#one-time-setup). Reruns reinstall dependencies safely. Dependency installation, development servers and builds must run sequentially within a checkout.
+The command activates `.nvmrc` through nvm when needed, checks the npm version in `package.json`, runs `npm ci`, and installs/verifies Chromium and the Firestore emulator download. Install Java 21+ first and, on Linux, Chromium's system libraries using the [browser prerequisites](#one-time-setup). Reruns reinstall dependencies safely.
 
 Setup keeps the installers' existing download caches and recreates worktree-owned dependencies with `npm ci --no-audit`. The audit downloads large registry metadata again whenever dependencies publish new versions, which made some setups about three times slower; `npm audit` runs it on demand. Measured dependency and browser snapshot copies provided no benefit, so there is no custom snapshot cache. T3's project action runs this command automatically when it creates a worktree and waits for it before starting the agent; that host configuration is outside Git. Setup records its completion in ignored `.local/`; `npm run check:development` verifies that record against the active runtime, the lockfile, installed dependencies, `.env`, Java, Chromium and the emulator download, and reports whether T3 ran it.
 
@@ -163,6 +163,8 @@ The [room model](../models/room.tsx) owns atomic game start and shared per-game 
 
 In a physical draw the host's [number board](../components/PhysicalDrawBoard.tsx) shows each tap at once and saves them one by one, in order. The room model still decides the list, and each tap says how its number must end, so a repeated save changes nothing. A failed save removes every unsaved tap and shows the error. After ten seconds without a save the board does the same but keeps trying, because a lost connection can say nothing for a minute. A saved number that the room does not bring within ten seconds also stops showing, because another host may have undone it before this device received it.
 
+Firestore runs a transaction again when the answer to its save is lost. An online draw keeps its first number across those attempts, so one tap never calls two, and a restart reports whether this device made it, so an ignored one is not counted.
+
 Room setup saves each person and choice as it is made. The [setup model](../models/setup.tsx) runs every change, including the start, in a transaction that fails while a game is in progress, so setup never alters a running game and only one device can start it. During a game the page offers only to go back or restart. A player without cards is not in the current game: the room list and spreadsheet leave them out until the next start. The [room](../contexts/Room.tsx) and [players](../contexts/Players.tsx) contexts show changes before Firestore confirms them, undo the rejected ones, and keep the confirmed ones when an older snapshot arrives late. Screens own pending feedback, analytics after acknowledgement, and navigation. A confirmed start can reach the device that made it a moment later, so room setup waits for it, up to three seconds, before opening the room page, which would still say that the room is being prepared.
 
 Card marks also show before Firestore confirms them. [useCardMarks](../hooks/useCardMarks.ts) keeps each unconfirmed one in local storage, tied to the room, player, game number and dealt cards, and sends it again after a reload, so a visible mark is always saved or kept in that browser. If storage refuses the copy, the mark shows only once it is saved. After a confirmation the next confirmed snapshot decides, so another device's change wins.
@@ -210,21 +212,13 @@ Submissions from any host other than Production reach the same form with a `[pru
 
 Run `npm run test:unit` for a single Vitest run or `npm run test:unit:watch` during development. Configuration lives in [vitest.config.mts](../vitest.config.mts); tests live in [tests/unit/](../tests/unit/). CI runs the suite in its `checks` job.
 
-React Testing Library exercises real components, hooks and providers in jsdom. Database, media, time and router boundaries are controlled; the default database adapter fails unless a test explicitly supplies one. No hosted Firebase configuration is needed. These tests cover room-code grants scoped to room/game, rejected setup changes, closed setup during a game, called-number transitions, retired sounds, export preconditions, celebration accessible names and missing-room results.
+React Testing Library exercises real components, hooks and providers in jsdom. Database, media, time and router boundaries are controlled; the default database adapter fails unless a test explicitly supplies one. No hosted Firebase configuration is needed.
 
 For a regression, first demonstrate the failing expectation, then correct the application and retain that expectation. Adapt fixtures when interfaces change; do not weaken the expected behavior to accommodate the defect. Isolated database doubles do not prove Firestore concurrency: retain the emulator journeys in [state-transitions.spec.ts](../tests/ui/state-transitions.spec.ts) and [room-code.spec.ts](../tests/ui/room-code.spec.ts).
 
 ## Browser regression tests
 
-The Playwright suite runs desktop Chromium against a dedicated Next.js server and disposable Firestore emulator, and repeats the journeys tagged `@mobile` with [phone profiles](#phone-profiles). Its current coverage includes:
-
-- Room setup, player replacement, host selection, card assignment, play, reload, and restart.
-- Opening a room or player while the connection fails, and removals noticed on reconnection.
-- Separate host/player contexts, manual draws, the 90-number limit, room-code protection, and concurrent card marks.
-- Bingo cage draws, its plain-number fallback, reduced motion, and physical corrections.
-- Mobile gameplay, language switching, translated controls/dialogs, and the ten-column number board across responsive widths.
-- Background persistence, celebrations, sounds, tutorial loading/failure recovery, and spreadsheet export limited to the browser that prepared the room, with duplicate-download protection.
-- Local analytics event capture within relevant journeys.
+The Playwright suite runs desktop Chromium against a dedicated Next.js server and disposable Firestore emulator, and repeats the journeys tagged `@mobile` with [phone profiles](#phone-profiles).
 
 See `tests/ui/*.spec.ts` for exact assertions and locale/viewport combinations. Coverage varies by journey; this is not an all-browser or all-device guarantee. Emulator rules are test rules, not verified copies of deployed Firebase rules. External playback, hosted analytics delivery, and hosted Firebase behavior need separate checks.
 
@@ -232,7 +226,7 @@ Use [fixtures.ts](../tests/ui/fixtures.ts) for host/player contexts and network 
 
 ### Phone profiles
 
-The `android` (Chromium) and `iphone` (WebKit) projects in [playwright.config.ts](../playwright.config.ts) run only tests with `@mobile` in their title: preparing and starting a room, marking cards, the bingo cage, player feedback, the spreadsheet download and opening a room with a failed connection. Tag another journey only when a phone can break it differently; each tag adds two runs to CI.
+The `android` (Chromium) and `iphone` (WebKit) projects in [playwright.config.ts](../playwright.config.ts) run only tests with `@mobile` in their title. Tag another journey only when a phone can break it differently; each tag adds two runs to CI.
 
 CI always runs both. Local runs skip `iphone` until WebKit is installed once per machine:
 
@@ -283,7 +277,7 @@ The runner automatically reserves five available loopback ports for Next.js, Fir
 
 Startup waits for the owned emulator to announce readiness and checks a unique response header from the app. An unexpected service exit aborts the suite, including during Playwright. A port taken during service startup fails safely; rerun the command to select new ports. Existing services are never reused or stopped.
 
-Run `npm run test:ui-runner` for fast setup and runner regression checks. For UI changes, use the canonical [responsive verification reference](../.better-web-ui.md#responsive-verification). CI runs these in its `checks` job.
+Run `npm run test:ui-runner` for fast setup and runner regression checks. For UI changes, use the canonical [responsive verification reference](../.better-web-ui.md#responsive-verification). CI runs these in its `checks` job, except the interactive browser tests, which run in the first `ui` shard because they need its browser.
 
 On a lock error, inspect `.ui-tests-lock/owner.json` and verify its process and services have exited before removing the lock directory. If Java is missing, put Java 21+ on `PATH`, or set `JAVA_HOME` to an installation outside `PATH`, such as a JDK the runner does not detect.
 
@@ -317,13 +311,13 @@ Room, setup, player, and error pages return `noindex` in their initial HTML and 
 
 ## Analytics and product references
 
-The manual ad reserves 90 px of height plus its existing 16 px bottom gap from server rendering onward. Its width follows the available space up to 728 px. A single loader in `contexts/AdScript.tsx` signals readiness; `components/Ads.tsx` requests once per connected node with positive width.
+The manual ad reserves 90 px of height plus its existing 16 px bottom gap from server rendering onward. Its width follows the available space up to 728 px. A single loader in `contexts/AdScript.tsx` signals readiness. It runs after hydration because Auto ads inserts nodes into the server HTML; when the SDK loaded earlier, React reported errors 418/423 and rebuilt the page. `components/Ads.tsx` requests once per connected node with positive width.
 
 Empty inventory (`unfilled`), SDK load/initialization failure, or an unresolved loading deadline removes the entire wrapper and its 16 px gap. The SDK has 5 seconds from client initialization to become ready; each mounted slot then has 5 seconds from SDK readiness to report an outcome. `filled` and `unfill-optimized` cancel the slot deadline. Collapse is terminal for that slot, and a timed-out SDK stays unavailable for manual ads until a document reload. This deliberately moves content upward once and can discard an unusually slow ad. It does not identify a particular ad blocker.
 
 Auto ads are placed by Google from the account and keep their height when no ad arrives. [styles.css](../public/css/styles.css) hides an automatic unit only when Google reports `unfilled`; filled, optimized and pending units stay visible, and a new outcome shows the unit again. After a visitor rejects the consent message, [hideUnrequestedAutoAds.ts](../utils/hideUnrequestedAutoAds.ts) marks the units Google never requested on that page, including the fixed ad it leaves below the footer. Do not hide units before their request or exclude placements to avoid gaps: both can lose ads.
 
-The fit guard hides the complete manual unit while its served dimensions exceed the reservation, then restores the same iframe when it fits; it never crops, scales, or refreshes ads on resize or game updates. This reduces ad visibility during a size mismatch. The replacement passed Production checks with a filled manual ad; independent Auto ads can still overflow after a viewport reduction. See [PERF-09 evidence and release prerequisites](../docs/reports/perf-09-ad-geometry.md) for the distinction between slot geometry and a served creative, and the limits of real-ad acceptance. The approved responsive unit is `9427584752`; the old fixed unit `1185318534` is retained in AdSense for rollback.
+The fit guard hides the complete manual unit while its served dimensions exceed the reservation, then restores the same iframe when it fits; it never crops, scales, or refreshes ads on resize or game updates. This reduces ad visibility during a size mismatch. A flexible wrapper alone is not enough: in Production, a served 728 px ad kept its width when the window shrank to 390 px and overflowed the page. Google's [ad-code rules](https://support.google.com/adsense/answer/1354736) forbid hiding ads but exempt responsive units, and its [responsive examples](https://support.google.com/adsense/answer/9183363?hl=en) hide them by screen size; keep the manual unit responsive for that reason. Independent Auto ads can still overflow after a viewport reduction. The approved responsive unit is `9427584752`; the old fixed unit `1185318534` is retained in AdSense for rollback.
 
 See [Homepage tutorial](../docs/tutorial.md) for localized video assets, caching and playback analytics.
 
@@ -331,18 +325,6 @@ The event contract is in [Events.ts](../interfaces/analytics/Events.ts), payload
 
 The isolated UI suite uses a fake measurement ID and blocks external traffic to check the compiled bootstrap and routing configuration. It does not prove how Google's automatic advertising events use that configuration. After an authorized Production release, prepare owner-run verification of real `ad_impression` requests; agents may inspect existing processed reports and AdSense continuity read-only. Agent Production tests require a specific owner request. This protection concerns GA4 page context; it does not rewrite AdSense's own advertising requests or historical reports.
 
-Read [AGENTS.md](../AGENTS.md) for contribution rules, [CONTEXT.md](../CONTEXT.md) for terminology, and [.better-web-ui.md](../.better-web-ui.md) for approved design and copy decisions. Follow the documentation language policy in [AGENTS.md](../AGENTS.md).
-
 The primary branch is `main`. The standalone `/admin` and `/eventos/…` flows are retired; room setup at `/room/[roomId]/admin` remains active. Historical records are retained, and gameplay uses neither Firebase Authentication nor Storage. Do not add regression journeys for retired routes as part of ordinary gameplay work.
 
 ESLint 9 remains pinned pending compatibility work on the React and accessibility plugins. Dependency upgrades are separate work. See the [IMP-02 dependency report](../docs/reports/imp-02-dependencies.md) for security updates, the approved Firebase compat migration, bundle costs, unused-package removals, and remaining audit findings.
-
-## Local research and tickets
-
-`research/` holds local plans, tickets, and evidence. It is ignored by Git, ESLint, and the application/UI TypeScript configurations. Application and CI builds do not depend on it. Skill configuration remains versioned under `docs/agents/` and the root agent/domain documents; skills use local records when a task needs them.
-
-Use the primary checkout's `research/` as the canonical directory across worktrees, following the [tracker instructions](../docs/agents/issue-tracker.md). New clones do not receive these files; recover existing task records from an owner-provided backup. Back up local research separately. Include non-sensitive acceptance criteria and validation summaries in PRs for remote review. Old research waivers do not establish standing permissions.
-
-Before first updating an existing checkout to the commit that removes research from Git, back up its entire `research/`, including untracked work, outside all worktrees and verify the copy. Git can delete previously tracked files when applying that commit even though the directory is now ignored. After updating, restore missing files and compare differing versions without overwriting local work. Preserve unique records from other worktrees before removing them.
-
-This change removes research from future snapshots; it does not rewrite Git history. Earlier committed records remain recoverable from older revisions.

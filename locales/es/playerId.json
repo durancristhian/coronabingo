@@ -24,8 +24,7 @@
   "replay": {
     "error": "No pudimos reiniciar la partida. Inténtalo de nuevo.",
     "reboot-game": "Reiniciar partida",
-    "description": "Se borrarán los números que salieron y volverás a preparar la sala. Podrás cambiar quiénes juegan y quién dirige. Al empezar, se repartirán nuevos cartones y se borrarán las marcas.",
-    "confirm": "Reiniciar partida"
+    "description": "Se borrarán los números que salieron y volverás a preparar la sala. Podrás cambiar quiénes juegan y quién dirige. Al empezar, se repartirán nuevos cartones y se borrarán las marcas."
   },
   "empty-cells": {
     "title": "Fondo de las celdas vacías",
@@ -40,11 +39,11 @@
     "pikachu": "Pikachu",
     "pokemon": "Pokemon",
     "cremona": "Cremona",
-    "covid-19": "COVID-19",
+    "covid_19": "COVID-19",
     "clippy": "Clippy",
-    "ghana-pallbearers": "Ghaneses del ataúd",
+    "ghana_pallbearers": "Ghaneses del ataúd",
     "frameworks": "Frameworks",
-    "kun-aguero": "Kun Agüero"
+    "kun_aguero": "Kun Agüero"
   },
   "dreams-link": "¿Qué es esto?",
   "play-sound": "Reproducir {{name}}",

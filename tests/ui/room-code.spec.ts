@@ -1,6 +1,12 @@
 import { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
-import { testPlayerNames } from './room-setup'
+import {
+  configureRoom,
+  createRoom,
+  restartGame,
+  startReadyRoom,
+  testPlayerNames,
+} from './room-setup'
 
 async function openPlayerLink(page: Page, name: string) {
   const row = page.getByTestId('player-row').filter({ hasText: name })
@@ -37,27 +43,8 @@ test('the host room code protects each game while players enter normally', async
   await test.step(
     'Create a room and enable the host code from setup',
     async () => {
-      await host.goto('/')
-      await host
-        .getByRole('textbox', { name: 'Nombre de la sala *', exact: true })
-        .fill('Sala con código')
-      await host
-        .getByRole('button', { name: 'Crear sala', exact: true })
-        .click()
-      await expect(
-        host.getByRole('heading', { name: 'Preparar sala' }),
-      ).toBeVisible()
-
-      for (const name of Object.values(testPlayerNames)) {
-        await host
-          .getByRole('textbox', { name: 'Nombre *', exact: true })
-          .fill(name)
-        await host.getByRole('button', { name: 'Agregar persona' }).click()
-      }
-      await host
-        .getByRole('combobox', { name: 'Dirige el juego', exact: true })
-        .selectOption({ label: testPlayerNames.host })
-
+      await createRoom(host, 'Sala con código')
+      await configureRoom(host, { useOnlineCaller: true })
       await host.locator('#room-title').click({ clickCount: 7 })
       await host
         .getByRole('checkbox', {
@@ -98,12 +85,7 @@ test('the host room code protects each game while players enter normally', async
     },
   )
 
-  await host
-    .getByRole('button', { name: 'Empezar partida', exact: true })
-    .click()
-  await expect(
-    host.getByRole('heading', { name: 'Información de la sala' }),
-  ).toBeVisible()
+  await startReadyRoom(host)
   const lobbyURL = host.url()
 
   await test.step('A player enters their cards without a code', async () => {
@@ -144,9 +126,6 @@ test('the host room code protects each game while players enter normally', async
       await expect(
         host.getByText('Código incorrecto. Revisa los emojis y su orden.'),
       ).toBeVisible()
-      await expect(
-        host.getByText('Elige los 3 emojis del código de la sala, en orden.'),
-      ).toBeVisible()
 
       await selectCode(host, wrongCode)
       await selectCode(host, roomCode)
@@ -174,24 +153,12 @@ test('the host room code protects each game while players enter normally', async
   await test.step(
     'Restarting and starting again requires the host code again',
     async () => {
-      await host.locator('#reboot-game:visible').click()
-      await host
-        .getByRole('dialog')
-        .getByRole('button', { name: 'Reiniciar partida' })
-        .click()
-      await expect(
-        host.getByRole('heading', { name: 'Preparar sala' }),
-      ).toBeVisible()
+      await restartGame(host)
       await expect(
         player.getByText('Están preparando la sala. Espera un momento...'),
       ).toBeVisible()
 
-      await host
-        .getByRole('button', { name: 'Empezar partida', exact: true })
-        .click()
-      await expect(
-        host.getByRole('heading', { name: 'Información de la sala' }),
-      ).toBeVisible()
+      await startReadyRoom(host)
       await expect(
         player.getByText('Elige los 3 emojis del código de la sala, en orden.'),
       ).toBeVisible()

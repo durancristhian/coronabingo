@@ -1,5 +1,4 @@
 import { act, render, screen } from '@testing-library/react'
-import React from 'react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import BingoCage from '~/components/BingoCage'
 import useBingoCage, { CageResult } from '~/hooks/useBingoCage'
@@ -263,28 +262,21 @@ test('a ball that never arrives gives way to the plain numbers', async () => {
   expect(results).toEqual(['stalled'])
 })
 
-test('two slow draws in a row remove the cage once the ball arrived', async () => {
-  frameDelay = 100
-  const view = render(page([7]))
-  view.rerender(page([50, 7]))
-  await wait(2500)
-  expect(cage.failed).toBe(false)
-  view.rerender(page([51, 50, 7]))
-  await wait(2500)
-  expect(shown()).toEqual([51, 50, 7])
-  expect(results).toEqual(['animated', 'too_slow'])
-})
-
-test('a device that zoomed out is judged as slow too', async () => {
-  frameDelay = 100
-  vi.stubGlobal('devicePixelRatio', 0.9)
-  const view = render(page([7]))
-  view.rerender(page([50, 7]))
-  await wait(2500)
-  view.rerender(page([51, 50, 7]))
-  await wait(2500)
-  expect(results).toEqual(['animated', 'too_slow'])
-})
+test.each([1, 0.9])(
+  'two slow draws in a row remove the cage at pixel ratio %s',
+  async ratio => {
+    frameDelay = 100
+    vi.stubGlobal('devicePixelRatio', ratio)
+    const view = render(page([7]))
+    view.rerender(page([50, 7]))
+    await wait(2500)
+    expect(cage.failed).toBe(false)
+    view.rerender(page([51, 50, 7]))
+    await wait(2500)
+    expect(shown()).toEqual([51, 50, 7])
+    expect(results).toEqual(['animated', 'too_slow'])
+  },
+)
 
 test('uneven frames lower the resolution before giving up', async () => {
   vi.stubGlobal('devicePixelRatio', 2)

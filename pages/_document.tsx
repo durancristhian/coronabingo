@@ -1,30 +1,15 @@
-import * as Sentry from '@sentry/browser'
 import Document, { Head, Html, Main, NextScript } from 'next/document'
-import React, { Fragment } from 'react'
+import { Fragment } from 'react'
 import { getAnalyticsInitializationScript } from '~/utils/analyticsPageContext'
-import i18n from '~/i18n.json'
-
-const defaultLanguage = i18n.defaultLocale
-
-if (process.env.NODE_ENV === 'production') {
-  process.on('unhandledRejection', err => {
-    Sentry.captureException(err)
-  })
-
-  process.on('uncaughtException', err => {
-    Sentry.captureException(err)
-  })
-}
 
 export default class extends Document {
   render() {
-    const lang = this.props.locale || defaultLanguage
     const trackingId = process.env.GA_TRACKING_ID?.startsWith('G-')
       ? process.env.GA_TRACKING_ID
       : undefined
 
     return (
-      <Html lang={lang}>
+      <Html>
         <Head>
           {process.env.NODE_ENV === 'production' && (
             <meta

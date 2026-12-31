@@ -17,7 +17,7 @@ import {
   SHADES,
 } from './stage'
 
-export interface Renderer {
+interface Renderer {
   resize(width: number, height: number, ratio: number, lens: Lens): void
   render(drum: Drum): void
 }
@@ -203,10 +203,9 @@ export function createRenderer(
       const dx = q[0] - o[0]
       const dz = q[2] - o[2]
       const l = Math.hypot(dx, dz) || 1
-      const y = FLOOR
       const half = BALL * Math.min(path[i].g, 2.4) * 0.95
-      left.push([p[0] - (dz / l) * half, y, p[2] + (dx / l) * half])
-      right.push([p[0] + (dz / l) * half, y, p[2] - (dx / l) * half])
+      left.push([p[0] - (dz / l) * half, FLOOR, p[2] + (dx / l) * half])
+      right.push([p[0] + (dz / l) * half, FLOOR, p[2] - (dx / l) * half])
     }
     // Rounded end, inside the card padding.
     const z = path[path.length - 1].p[2]

@@ -1,5 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Anchor from '~/components/Anchor'
 import Band from '~/components/Band'
 import Button from '~/components/Button'
@@ -19,9 +19,6 @@ import { keepInView } from '~/utils/keepInView'
 import { publicPath } from '~/utils/publicContent'
 import { scrollToTop } from '~/utils/scrollToTop'
 import { sendFeedback } from '~/utils/sendFeedback'
-
-const useBrowserLayoutEffect =
-  typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 const FIELD_ID = 'feedback-text'
 
@@ -69,7 +66,7 @@ export default function Feedback() {
     if (roomId && !readyToPlay) markWriting(value ? roomId : undefined)
   }
 
-  useBrowserLayoutEffect(() => {
+  useLayoutEffect(() => {
     const element = field.current
     if (element && interruptedSelection) {
       element.focus({ preventScroll: true })
@@ -108,7 +105,7 @@ export default function Feedback() {
       : t('common:feedback.send')
 
   return (
-    <Band className="cb-band--split" id="feedback">
+    <Band id="feedback">
       <div>
         <h2 className="cb-band-title" id="feedback-title">
           <label htmlFor={FIELD_ID}>{t('common:feedback.question')}</label>
@@ -151,9 +148,8 @@ export default function Feedback() {
             </div>
           )}
         </div>
-        <div className="cb-feedback-actions flex flex-wrap mt-4">
+        <div className="flex flex-wrap gap-3 mt-4">
           <Button
-            aria-label={sendLabel}
             iconLeft={<SpeechBubbleIcon />}
             id="feedback-send"
             onClick={send}
@@ -162,7 +158,6 @@ export default function Feedback() {
           </Button>
           {gameStarted && (
             <Button
-              aria-label={t('common:feedback.go-to-game')}
               color="green"
               iconLeft={<PlayIcon />}
               id="feedback-go-to-game"

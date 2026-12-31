@@ -1,5 +1,5 @@
 import classnames from 'classnames'
-import React, { useContext } from 'react'
+import { useContext } from 'react'
 import { BackgroundCellContext } from '~/contexts/BackgroundCell'
 import { getBackgroundCellAppearance } from '~/utils/backgroundCell'
 

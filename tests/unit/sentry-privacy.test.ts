@@ -25,6 +25,21 @@ describe('Sentry URL minimization', () => {
       'https://app.invalid/_next/static/chunks/app-123.js?q=secret',
       '/_next/static/chunks/app-123.js',
     ],
+    [
+      'https://app.invalid/_next/static/chunks/pages/room/%5BroomId%5D/%5BplayerId%5D-123.js',
+      '/_next/static/chunks/pages/room/%5BroomId%5D/%5BplayerId%5D-123.js',
+    ],
+    [
+      'https://app.invalid/_next/static/chunks/pages/%5B...notFound%5D-123.js:1:99',
+      '/_next/static/chunks/pages/%5B...notFound%5D-123.js:1:99',
+    ],
+    [
+      'https://app.invalid/room/secret/player:1:99',
+      '/room/[roomId]/[playerId]',
+    ],
+    ['https://app.invalid/_next/static/%2Froom%2Fsecret.js', '[url]'],
+    ['https://app.invalid/_next/static/../../room/secret', '/room/[roomId]'],
+    ['https://app.invalid/_next/data/build/room/secret.json:1:9', '[url]'],
   ])('minimizes %s', (input, expected) =>
     expect(minimizeSentryUrl(input)).toBe(expected),
   )
@@ -78,6 +93,21 @@ describe('Sentry URL minimization', () => {
       colno: 7,
     })
     expect(event.request?.headers).toEqual({ 'User-Agent': 'Browser' })
+  })
+
+  it('keeps the bundles of a component stack and hides its rooms', () => {
+    const event = minimizeSentryEvent({
+      extra: {
+        componentStack: `
+    at GameTable (https://app.invalid/_next/static/chunks/pages/room/%5BroomId%5D-1.js:1:2345)
+    at main (https://app.invalid/_next/static/chunks/main-2.js:1:99)
+    at https://app.invalid/room/SECRET/PLAYER:7:1`,
+      },
+    })
+    expect(event.extra?.componentStack).toBe(`
+    at GameTable (/_next/static/chunks/pages/room/%5BroomId%5D-1.js:1:2345)
+    at main (/_next/static/chunks/main-2.js:1:99)
+    at /room/[roomId]/[playerId]`)
   })
 
   it('keeps only bounded HTTP breadcrumb diagnostics and is idempotent', () => {

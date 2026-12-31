@@ -27,7 +27,7 @@
 }
 
 .confetti-base:nth-child(1) {
-  animation-delay: 0;
+  animation-delay: 0s;
   left: 5%;
 }
 
@@ -76,7 +76,7 @@
   left: 50%;
 }
 .confetti-base:nth-child(11) {
-  animation-delay: 0;
+  animation-delay: 0s;
   left: 55%;
 }
 
@@ -137,74 +137,6 @@
   background-color: #ff9a91;
 }
 
-.confetti-4 {
-  background-color: #f2d74e;
-}
-
-.confetti-5 {
-  background-color: #f2d74e;
-}
-
-.confetti-6 {
-  background-color: #95c3de;
-}
-
-.confetti-7 {
-  background-color: #ff9a91;
-}
-
-.confetti-8 {
-  background-color: #f2d74e;
-}
-
-.confetti-9 {
-  background-color: #f2d74e;
-}
-
-.confetti-10 {
-  background-color: #95c3de;
-}
-
-.confetti-11 {
-  background-color: #ff9a91;
-}
-
-.confetti-12 {
-  background-color: #f2d74e;
-}
-
-.confetti-13 {
-  background-color: #f2d74e;
-}
-
-.confetti-14 {
-  background-color: #95c3de;
-}
-
-.confetti-15 {
-  background-color: #ff9a91;
-}
-
-.confetti-16 {
-  background-color: #f2d74e;
-}
-
-.confetti-17 {
-  background-color: #f2d74e;
-}
-
-.confetti-18 {
-  background-color: #95c3de;
-}
-
-.confetti-19 {
-  background-color: #ff9a91;
-}
-
-.confetti-20 {
-  background-color: #f2d74e;
-}
-
 [class*='pallbearer-'] {
   background-size: cover;
   height: 50px;
@@ -229,11 +161,8 @@
 
 .balloons-container {
   --chord: hsl(45, 100%, 40%);
-  --desired-size: 20;
   --coefficient: 1vmin;
-  --primary-color: hsl(320, 100%, 50%);
   --shine: hsla(0, 0%, 100%, 0.75);
-  --size: calc(var(--desired-size) * var(--coefficient));
   height: 100%;
   left: 0;
   min-height: 100vh;
@@ -259,7 +188,6 @@
 }
 
 .balloon:before {
-  background: blue;
   background: var(--shine);
   border-radius: 50%;
   content: '';

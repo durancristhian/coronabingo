@@ -1,5 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
-import React, { KeyboardEvent, useRef } from 'react'
+import { KeyboardEvent, useRef } from 'react'
 import { XIcon } from '~/components/icons'
 
 interface Props {

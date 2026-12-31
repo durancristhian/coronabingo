@@ -1,6 +1,6 @@
 import Router from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
-import React, { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
 import Heading from '~/components/Heading'
@@ -38,7 +38,6 @@ export default function GameInProgress({ notAdded, room }: Props) {
       </div>
       <div className="mt-8 text-center">
         <Button
-          aria-label={t('playerId:back-to-room')}
           id="back-to-room"
           onClick={() => {
             Router.push('/room/[roomId]', `/room/${room.id}`)

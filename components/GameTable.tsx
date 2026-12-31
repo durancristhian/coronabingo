@@ -1,6 +1,6 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import BingoCage from '~/components/BingoCage'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
@@ -20,6 +20,7 @@ import roomApi from '~/models/room'
 import { getBingoCageResultEventParams } from '~/utils/analyticsEvents'
 import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
 import { logEvent } from '~/utils/gtag'
+import ignoreHeldEnter from '~/utils/ignoreHeldEnter'
 
 interface Props {
   isAdmin: boolean
@@ -49,11 +50,11 @@ export default function GameTable({ isAdmin, player, room }: Props) {
   })
   const drawsOnline = isAdmin && room.bingoSpinner
 
-  const changeCalledNumber = (number?: number) => {
+  const changeCalledNumber = () => {
     void run(async () => {
       setDrawError(false)
       try {
-        const numbers = await roomApi.changeCalledNumber(room, number)
+        const numbers = await roomApi.changeCalledNumber(room)
         if (numbers) showSaved(numbers)
       } catch {
         setDrawError(true)
@@ -88,13 +89,13 @@ export default function GameTable({ isAdmin, player, room }: Props) {
                 {error}
                 <Button
                   aria-disabled={cage.busy || pending}
-                  aria-label={t('playerId:next-number')}
                   color="green"
                   id="next-number"
                   className="w-full"
                   onClick={() => {
                     if (!pending && cage.request()) changeCalledNumber()
                   }}
+                  onKeyDown={ignoreHeldEnter}
                   disabled={cage.revealed.length >= TICKET_NUMBERS.length}
                   iconLeft={<ChevronsRightIcon />}
                   iconRight={<ChevronsLeftIcon />}

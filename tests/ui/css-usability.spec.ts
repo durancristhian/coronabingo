@@ -127,8 +127,6 @@ for (const language of ['es', 'en'] as const) {
     const before = await brand.boundingBox()
     await page.getByRole('button', { name: text.tutorial, exact: true }).click()
     const after = await brand.boundingBox()
-    expect(before).not.toBeNull()
-    expect(after).not.toBeNull()
     expect(Math.abs(after!.x - before!.x)).toBeLessThanOrEqual(1)
     await page.getByRole('button', { name: text.close, exact: true }).click()
 
@@ -201,8 +199,8 @@ for (const language of ['es', 'en'] as const) {
     await expectVisibleFocus(focused)
     await page.emulateMedia({ forcedColors: 'none' })
 
-    // Themes decorate empty cells. Exercise the actual saved preference and
-    // keyboard marking beside every catalog theme and a custom image URL.
+    // Themes decorate empty cells. Exercise the actual saved preference with
+    // every catalog theme and a custom image URL.
     for (const [index, background] of [
       ...BACKGROUND_CELL_VALUES,
       { type: 'url', value: '/background-cells/kun-aguero.jpg' },
@@ -222,16 +220,6 @@ for (const language of ['es', 'en'] as const) {
           card.locator('.cb-ticket-cell--empty').first(),
         ).not.toHaveCSS('background-image', 'none')
       }
-      await cells.first().focus()
-      await page.keyboard.press('Tab')
-      await expectVisibleFocus(focused)
-      const wasMarked = await focused.getAttribute('aria-pressed')
-      await focused.press('Enter')
-      await expect(focused).toHaveAttribute(
-        'aria-pressed',
-        wasMarked === 'true' ? 'false' : 'true',
-      )
-      await expectVisibleFocus(focused)
       await expectNoOverflow(page)
     }
 

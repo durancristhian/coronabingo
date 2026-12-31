@@ -1,12 +1,14 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import ReactModal from 'react-modal'
 import Box from '~/components/Box'
 import Heading from '~/components/Heading'
 import { XIcon } from '~/components/icons'
 
 ReactModal.setAppElement('#__next')
+
+const defaults = { className: 'modal', overlayClassName: 'overlay' }
 
 interface Props extends ReactModal.Props {
   children: ReactNode
@@ -17,7 +19,7 @@ export default function Modal({ children, title, ...rest }: Props) {
   const { t } = useTranslation()
 
   return (
-    <ReactModal {...rest}>
+    <ReactModal {...defaults} {...rest}>
       <Box className="cb-modal-panel">
         <div className="cb-modal-header text-lg md:text-xl">
           <Heading type="h2">{title}</Heading>

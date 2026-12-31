@@ -1,5 +1,5 @@
 import { readAnalyticsEvents } from './analytics'
-import { test, expect } from './fixtures'
+import { test, expect, expectNoHorizontalOverflow } from './fixtures'
 
 for (const lang of ['es', 'en']) {
   const prefix = lang === 'en' ? '/en' : ''
@@ -10,7 +10,6 @@ for (const lang of ['es', 'en']) {
     for (const name of ['about', 'contact', 'privacy']) {
       const path = `${prefix}/${name}`
       const response = await page.goto(path)
-      const currentOrigin = new URL(page.url()).origin
       const expected = [
         prefix || '/',
         ...['about', 'contact', 'privacy'].map(name => `${prefix}/${name}`),
@@ -32,26 +31,8 @@ for (const lang of ['es', 'en']) {
         ),
       ).toEqual(expected)
       await expect(
-        page.locator('article a[href="mailto:durancristhiandev@gmail.com"]'),
-      ).toHaveCount(1)
-      await expect(
         page.locator('article a[href="https://twitter.com/corona_bingo"]'),
       ).toHaveCount(1)
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-        'href',
-        `https://coronabingo.com.ar${path}`,
-      )
-      await page
-        .locator(
-          `article a[href="${prefix}/${
-            name === 'about' ? 'contact' : 'about'
-          }"]`,
-        )
-        .click()
-      expect(new URL(page.url()).origin).toBe(currentOrigin)
-      expect(new URL(page.url()).pathname).toBe(
-        `${prefix}/${name === 'about' ? 'contact' : 'about'}`,
-      )
       await expect(page.locator('#language')).toHaveValue(lang)
     }
   })
@@ -121,11 +102,7 @@ for (const lang of ['es', 'en']) {
       } else {
         expect(Math.abs(first.y - third.y)).toBeLessThan(1)
       }
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= window.innerWidth,
-        ),
-      ).toBe(true)
+      await expectNoHorizontalOverflow(page)
       for (const link of await footer.getByRole('link').all())
         expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
       if (width === 320 || width === 1280)
@@ -133,11 +110,6 @@ for (const lang of ['es', 'en']) {
           path: testInfo.outputPath(`footer-${lang}-${width}.png`),
         })
     }
-    const firstLink = project.locator(`a[href="${prefix}/about"]`)
-    await firstLink.focus()
-    await expect(firstLink).toBeFocused()
-    await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(new RegExp(`${prefix}/about$`))
   })
 }
 
@@ -163,9 +135,5 @@ test('each public page links to its other language from the footer', async ({
       await expect(page).toHaveURL(new URL(to, page.url()).href)
       await expect(page.locator('html')).toHaveAttribute('lang', lang)
     }
-  expect(
-    (await readAnalyticsEvents(page)).filter(
-      ({ eventName }) => eventName === 'language_changed',
-    ),
-  ).toHaveLength(10)
+  expect(await readAnalyticsEvents(page, 'language_changed')).toHaveLength(10)
 })

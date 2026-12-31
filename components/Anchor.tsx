@@ -1,30 +1,19 @@
-import classnames from 'classnames'
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 
 interface Props {
   children: ReactNode
-  display?: 'block' | 'inline-block'
   href: string
   id: string
 }
 
-export default function Anchor({
-  children,
-  display = 'inline-block',
-  href,
-  id,
-}: Props) {
+export default function Anchor({ children, href, id }: Props) {
   return (
     <a
       id={id}
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={classnames([
-        'cb-text-link',
-        'font-medium text-blue-800 underline',
-        display,
-      ])}
+      className="cb-text-link font-medium text-blue-800 underline inline-block"
     >
       {children}
     </a>

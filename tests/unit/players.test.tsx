@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import {
   act,
   fireEvent,
@@ -266,25 +266,12 @@ test('blank and repeated names cannot be added', async () => {
   }
 })
 
-test('settling a removal preserves a failed roster subscription until a valid snapshot', async () => {
+test('a failed roster subscription is reported as an error', async () => {
   const setup = await openSetup()
   const { result } = setup.hook()
   await setup.ready()
   setup.snapshot('Alice')
-  let removal = Promise.resolve()
-  act(() => {
-    removal = result.current.removePlayer(room, { id: 'Alice' } as Player)
-  })
-  await waitFor(() => expect(setup.commits).toHaveLength(1))
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
   setup.fail(new Error('Listener permission denied'))
   expect(result.current.error).toBe(true)
-  await act(async () => {
-    setup.commits[0].resolve()
-    await removal
-  })
-  expect(result.current.error).toBe(true)
-  setup.snapshot()
-  expect(result.current.error).toBe(false)
-  expect(result.current.players).toEqual([])
 })

@@ -33,7 +33,6 @@
   "whatsapp-share": "WhatsApp",
   "telegram-share": "Telegram",
   "staging": "Staging v{{version}}",
-  "coffee": "Coffee",
   "outdated-room": "This room uses an older version of Coronabingo. Create a new one to play.",
   "room-code": {
     "success": "Correct code.",

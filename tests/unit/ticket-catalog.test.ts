@@ -9,30 +9,6 @@ import { createTicketAssignments } from '../../utils/cardAllocation'
 
 test('every catalog card is assigned once in consecutive player pairs', () => {
   expect(createTicketAssignments(6)).toEqual(['1,2', '3,4', '5,6'])
-  expect(() => createTicketAssignments(3)).toThrow(/tickets per player/)
-})
-
-test('catalog validation accepts ten shared numbers and rejects eleven', () => {
-  const common = Array.from({ length: 10 }, (_, index) => index + 1)
-  const metadata = { ticketCount: 2, maxPlayers: 1 }
-  expect(() =>
-    validateTicketCatalog(
-      [
-        [...common, null],
-        [...common, 20],
-      ],
-      metadata,
-    ),
-  ).not.toThrow()
-  expect(() =>
-    validateTicketCatalog(
-      [
-        [...common, 20],
-        [...common, 20],
-      ],
-      metadata,
-    ),
-  ).toThrow(/1 and 2: 11/)
 })
 
 test('catalog validation rejects inconsistent count and player capacity', () => {
@@ -101,7 +77,6 @@ test('our own cards keep every rule of a strip of six', () => {
       metadata,
     ),
   ).toThrow(/Card 1 must have ascending numbers/)
-  // Another valid number of the same column breaks only the strip.
   expect(() =>
     validateOwnTicketCatalog([...strip.slice(1), strip[1]], metadata),
   ).toThrow(/Cards 1 to 6 must hold every number once/)

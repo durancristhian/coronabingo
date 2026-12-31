@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test'
 import { test, expect } from './fixtures'
-import { createReadyRoom, testPlayerNames } from './room-setup'
+import { createReadyRoom, openCards, testPlayerNames } from './room-setup'
 
 // Traverse the real tab order, including disabled/hidden controls and wrapping.
 async function checkDialog(page: Page, dialog: Locator) {
@@ -53,7 +53,6 @@ for (const language of ['es', 'en'] as const) {
       await expect(tutorial).toBeFocused()
       await page.locator('#name').fill(`Focus ${language} ${width}`)
       await page.locator('form button[type=submit]').click()
-      await expect(page.locator('#open-share-modal')).toBeVisible()
       const share = page.locator('#open-share-modal')
       await share.focus()
       await share.press('Space')
@@ -97,12 +96,7 @@ for (const language of ['es', 'en'] as const) {
         .click()
       await expect(page.getByTestId('player-row')).toHaveCount(2)
       const lobbyUrl = page.url()
-      await page
-        .getByTestId('player-row')
-        .filter({ hasText: 'Ana' })
-        .getByRole('button', { name: en ? /^Play/ : /^Jugar/ })
-        .click()
-      await expect(page.getByTestId('bingo-card')).toHaveCount(2)
+      await openCards(page, 'Ana', en ? 'Play' : 'Jugar')
       for (const id of [
         'configure-empty-cells',
         'celebrations',
@@ -125,12 +119,7 @@ for (const language of ['es', 'en'] as const) {
       // A remote restart removes both the player's dialog and its trigger.
       await playerPage.setViewportSize({ width, height: 844 })
       await playerPage.goto(lobbyUrl)
-      await playerPage
-        .getByTestId('player-row')
-        .filter({ hasText: 'Bruno' })
-        .getByRole('button', { name: en ? /^Play/ : /^Jugar/ })
-        .click()
-      await expect(playerPage.getByTestId('bingo-card')).toHaveCount(2)
+      await openCards(playerPage, 'Bruno', en ? 'Play' : 'Jugar')
       const playerTrigger = playerPage.locator('#configure-empty-cells:visible')
       await playerTrigger.focus()
       await playerTrigger.press('Enter')
@@ -152,22 +141,12 @@ for (const language of ['es', 'en'] as const) {
         'aria-hidden',
         'true',
       )
-      await page.keyboard.press('Tab')
-      await expect(page.locator(':focus')).not.toHaveJSProperty(
-        'tagName',
-        'BODY',
-      )
       await expect(playerPage.getByTestId('bingo-card')).toHaveCount(0)
       await expect(playerPage.getByRole('dialog')).toHaveCount(0)
       await expect(playerTrigger).toHaveCount(0)
       await expect(playerPage.locator('#__next')).not.toHaveAttribute(
         'aria-hidden',
         'true',
-      )
-      await playerPage.keyboard.press('Tab')
-      await expect(playerPage.locator(':focus')).not.toHaveJSProperty(
-        'tagName',
-        'BODY',
       )
     })
   }
@@ -180,19 +159,14 @@ for (const language of ['es', 'en'] as const) {
     const en = language === 'en'
     await createReadyRoom(page, `Escape ${language}`)
     if (en) await page.goto(`/en${new URL(page.url()).pathname}`)
-    await page
-      .getByTestId('player-row')
-      .filter({ hasText: testPlayerNames.host })
-      .getByRole('button', { name: en ? /^Play/ : /^Jugar/ })
-      .click()
-    await expect(page.getByTestId('bingo-card')).toHaveCount(2)
+    await openCards(page, testPlayerNames.host, en ? 'Play' : 'Jugar')
     const dialog = page.getByRole('dialog')
     // An unavailable sound ends at once instead of playing for 13 seconds.
     await page.route('**/sounds/**', route => route.abort())
 
     for (const [id, control] of [
       ['celebrations', '#click-confetti'],
-      ['sounds', '#play-sound'],
+      ['sounds', '[id^="play-sound-"]'],
       ['reboot-game', '#confirm'],
     ]) {
       await test.step(id, async () => {

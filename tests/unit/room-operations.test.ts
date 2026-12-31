@@ -1,34 +1,8 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import roomApi from '~/models/room'
 import { Room } from '~/interfaces/models/Room'
-import { database } from './database'
+import { database, storedRoom } from './database'
 import { roomFixture } from './fixtures'
-
-function storedRoom(initial: Room) {
-  let current = initial
-  database.runTransaction.mockImplementation(async operation =>
-    operation({
-      get: async () => ({ data: () => current }),
-      update: (_ref: unknown, changes: Partial<Room>) => {
-        current = { ...current, ...changes }
-      },
-    }),
-  )
-  return { read: () => current }
-}
-
-test('physical draws add at the front and allow correcting a called number', async () => {
-  const room = roomFixture({
-    readyToPlay: true,
-    bingoSpinner: false,
-    selectedNumbers: [9, 4],
-  })
-  const stored = storedRoom(room)
-  await roomApi.changeCalledNumber(room, 9, false)
-  expect(stored.read().selectedNumbers).toEqual([4])
-  await roomApi.changeCalledNumber(room, 7)
-  expect(stored.read().selectedNumbers).toEqual([7, 4])
-})
 
 test('repeating a physical call or correction never undoes it', async () => {
   const room = roomFixture({ readyToPlay: true, bingoSpinner: false })
@@ -54,11 +28,42 @@ test('the last online draw reaches exactly 90 and exhaustion is a no-op', async 
   expect(stored.read().selectedNumbers).toHaveLength(90)
 })
 
-test('a call from an old game cannot modify a new game', async () => {
-  const old = roomFixture({ readyToPlay: true, bingoSpinner: false })
-  const stored = storedRoom({ ...old, timesPlayed: 2 })
-  await roomApi.changeCalledNumber(old, 7)
-  expect(stored.read().selectedNumbers).toEqual([])
+test('one tap calls one number when the answer to its save is lost', async () => {
+  const room = roomFixture({ readyToPlay: true, selectedNumbers: [5] })
+  let stored: Partial<Room> = room
+  // Firestore saves, loses the answer and runs the operation again.
+  database.runTransaction.mockImplementation(async operation => {
+    const attempt = () =>
+      operation({
+        get: async () => ({ data: () => stored }),
+        update: (_ref: unknown, changes: Partial<Room>) => {
+          stored = { ...stored, ...changes }
+        },
+      })
+    await attempt()
+    return attempt()
+  })
+  const saved = await roomApi.changeCalledNumber(room)
+  expect(stored.selectedNumbers).toHaveLength(2)
+  expect(saved).toEqual(stored.selectedNumbers)
+})
+
+test('two hosts drawing at once both call their number', async () => {
+  const room = roomFixture({ readyToPlay: true, selectedNumbers: [5] })
+  const saves: Partial<Room>[] = []
+  // The other host saves first, so this save is rejected and tried again.
+  database.runTransaction.mockImplementation(async operation => {
+    const attempt = (selectedNumbers: number[]) =>
+      operation({
+        get: async () => ({ data: () => ({ ...room, selectedNumbers }) }),
+        update: (_ref: unknown, changes: Partial<Room>) => saves.push(changes),
+      })
+    await attempt([5])
+    return attempt([9, 5])
+  })
+  vi.spyOn(Math, 'random').mockReturnValue(0)
+  expect(await roomApi.changeCalledNumber(room)).toEqual([1, 9, 5])
+  expect(saves[1]).toEqual({ selectedNumbers: [1, 9, 5] })
 })
 
 test('setup and invalid physical numbers cannot produce a call', async () => {

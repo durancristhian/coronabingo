@@ -88,15 +88,9 @@ export default function useCardMarks(player: Player) {
       (number): number is number => !!number && isMarked(ticket.id, number),
     )
 
-  const changeMarked = (ticket: Ticket, selected: number[]) => {
-    const marked = getMarked(ticket)
-    const tapped = ticket.numbers.find(
-      number =>
-        !!number && selected.includes(number) !== marked.includes(number),
-    )
-    if (!tapped) return
-    const key = `${game}${ticket.id}:${tapped}`
-    const mark = createMark(selected.includes(tapped))
+  const changeMarked = (ticket: Ticket, number: number) => {
+    const key = `${game}${ticket.id}:${number}`
+    const mark = createMark(!isMarked(ticket.id, number))
     setError(false)
     // Without a copy, a reload could lose it: show it once the server has it.
     if (keepMark(key, mark))

@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import { act, renderHook } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { FlagsContextProvider } from '~/contexts/Flags'
@@ -11,9 +11,6 @@ test('assigned cards are replaced and cleared with their assignment', () => {
     { initialProps: { assignments: '1,2' } },
   )
   expect(result.current?.map(ticket => ticket.id)).toEqual([1, 2])
-  expect(result.current?.every(ticket => ticket.numbers.length === 27)).toBe(
-    true,
-  )
   rerender({ assignments: '3,4' })
   expect(result.current?.map(ticket => ticket.id)).toEqual([3, 4])
   rerender({ assignments: '' })

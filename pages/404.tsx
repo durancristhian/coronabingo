@@ -1,6 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
 import Head from 'next/head'
-import React from 'react'
 import Box from '~/components/Box'
 import { buttonClassName } from '~/components/Button'
 import Heading from '~/components/Heading'

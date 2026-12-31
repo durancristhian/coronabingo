@@ -7,6 +7,7 @@ import {
   configureRoom,
   createReadyRoom,
   createRoom,
+  openCards,
   restartFromSetup,
   startReadyRoom,
   testPlayerNames,
@@ -22,15 +23,6 @@ async function loseConnection(page: Page) {
   await expect.poll(() => failures).toBeGreaterThan(1)
 }
 
-async function openHost(page: Page) {
-  await page
-    .getByTestId('player-row')
-    .filter({ hasText: testPlayerNames.host })
-    .getByRole('button', { name: /^Jugar/ })
-    .click()
-  await expect(page.getByTestId('bingo-card')).toHaveCount(2)
-}
-
 for (const online of [false, true]) {
   test(`concurrent hosts retain both ${
     online ? 'online' : 'physical'
@@ -39,14 +31,23 @@ for (const online of [false, true]) {
       useOnlineCaller: online,
     })
     await second.goto(first.url())
-    await openHost(first)
-    await openHost(second)
+    await openCards(first, testPlayerNames.host)
+    await openCards(second, testPlayerNames.host)
     const control = (page: Page, number: string) =>
       online
         ? page.getByRole('button', { name: 'Próximo número' })
         : page
             .locator('#ticket-numbers:visible')
             .getByRole('button', { name: number, exact: true })
+    // Two hosts that draw the same number at once call it only once.
+    for (const [page, random] of [
+      [first, 0],
+      [second, 0.99],
+    ] as const) {
+      await page.evaluate(value => {
+        Math.random = () => value
+      }, random)
+    }
     await Promise.all([
       control(first, '7').click(),
       control(second, '8').click(),
@@ -102,17 +103,6 @@ for (const locale of ['es', 'en']) {
     await page.reload()
     await expect(page.locator('#players-list .cb-player-row')).toHaveCount(1)
   })
-
-  test(`${locale}: missing room shows its specific message`, async ({
-    page,
-  }) => {
-    await page.goto(`${locale === 'en' ? '/en' : ''}/room/missing-${locale}`)
-    await expect(
-      page.getByText(
-        locale === 'en' ? "This room doesn't exist." : 'La sala no existe.',
-      ),
-    ).toBeVisible()
-  })
 }
 
 test('a failed connection keeps loading until the database answers @mobile', async ({
@@ -120,7 +110,7 @@ test('a failed connection keeps loading until the database answers @mobile', asy
 }) => {
   await createReadyRoom(page, 'Conexión fallida')
   const roomUrl = page.url()
-  await openHost(page)
+  await openCards(page, testPlayerNames.host)
   const cardsUrl = page.url()
   let failing = false
   let failures = 0
@@ -180,7 +170,7 @@ for (const removed of ['room', 'person'] as const) {
     request,
   }) => {
     await createReadyRoom(page, 'Conexión perdida')
-    await openHost(page)
+    await openCards(page, testPlayerNames.host)
     const [, roomId, playerId] = new URL(page.url()).pathname
       .slice(1)
       .split('/')

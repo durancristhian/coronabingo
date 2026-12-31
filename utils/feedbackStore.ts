@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-export type FeedbackStatus = 'idle' | 'sending' | 'sent' | 'error'
+type FeedbackStatus = 'idle' | 'sending' | 'sent' | 'error'
 
 interface FeedbackState {
   status: FeedbackStatus
@@ -23,7 +23,7 @@ const readDraft = () => {
 
 // The draft lives outside the pages and in the browser, so neither navigation
 // nor a reload can lose it. Only a confirmed delivery clears it.
-export const getFeedback = () =>
+const getFeedback = () =>
   state || (state = { status: 'idle', text: readDraft() })
 
 export const setFeedback = (changes: Partial<FeedbackState>) => {

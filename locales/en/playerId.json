@@ -28,8 +28,7 @@
   "replay": {
     "error": "We couldn't restart the game. Try again.",
     "reboot-game": "Restart game",
-    "description": "This clears the called numbers and returns you to room setup. You can change the players and host. Starting the next game deals new cards and clears all marks.",
-    "confirm": "Restart game"
+    "description": "This clears the called numbers and returns you to room setup. You can change the players and host. Starting the next game deals new cards and clears all marks."
   },
   "backgrounds": {
     "yellow": "Yellow",
@@ -40,11 +39,11 @@
     "pikachu": "Pikachu",
     "pokemon": "Pokemon",
     "cremona": "Cremona",
-    "covid-19": "COVID-19",
+    "covid_19": "COVID-19",
     "clippy": "Clippy",
-    "ghana-pallbearers": "Dancing pallbearers",
+    "ghana_pallbearers": "Dancing pallbearers",
     "frameworks": "Frameworks",
-    "kun-aguero": "Kun Agüero"
+    "kun_aguero": "Kun Agüero"
   },
   "dreams-link": "What's this?",
   "sounds": "Sounds",

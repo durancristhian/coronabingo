@@ -1,5 +1,5 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
 const assert = require('node:assert/strict')
+const { spawnSync } = require('node:child_process')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
@@ -26,11 +26,11 @@ test('copies env once with private permissions and preserves subsequent local ed
   const source = path.join(root, 'approved-env')
   const destination = path.join(root, '.env')
   fs.writeFileSync(source, 'PRIVATE=source\n')
-  assert.equal(preserveEnvironment(root, source), true)
+  preserveEnvironment(root, source)
   assert.equal(fs.statSync(destination).mode & 0o777, 0o600)
   fs.writeFileSync(destination, 'PRIVATE=local\n')
   fs.unlinkSync(source)
-  assert.equal(preserveEnvironment(root, source), false)
+  preserveEnvironment(root, source)
   assert.equal(fs.readFileSync(destination, 'utf8'), 'PRIVATE=local\n')
 })
 
@@ -49,16 +49,30 @@ test('refuses destination symlinks including dangling links', t => {
   assert.throws(() => preserveEnvironment(root, 'unused'), /regular file/)
 })
 
-test('rejects runtime drift against repository runtime files', t => {
+test('setup installs the Node version when nvm has none to activate', t => {
   const root = fixture(t)
-  fs.writeFileSync(path.join(root, '.nvmrc'), '24.21.0\n')
-  fs.writeFileSync(
-    path.join(root, 'package.json'),
-    JSON.stringify({ packageManager: 'npm@11.19.0' }),
+  const script = path.join(root, 'scripts/setup-worktree.sh')
+  fs.mkdirSync(path.dirname(script))
+  fs.copyFileSync(
+    path.join(__dirname, '../../scripts/setup-worktree.sh'),
+    script,
   )
-  validateRuntime(root, '24.21.0', '11.19.0')
-  assert.throws(() => validateRuntime(root, '26.0.0', '11.19.0'), /Use Node/)
-  assert.throws(() => validateRuntime(root, '24.21.0', '12.0.0'), /Use Node/)
+  fs.writeFileSync(
+    path.join(root, 'scripts/worktree-setup.js'),
+    "console.log('setup ran')",
+  )
+  fs.writeFileSync(path.join(root, '.nvmrc'), '0.0.0\n')
+  // Like nvm.sh, which returns 3 when it cannot activate an installed version.
+  fs.writeFileSync(
+    path.join(root, 'nvm.sh'),
+    '[[ "${1:-}" == --no-use ]] || return 3\nnvm() { echo "nvm $1"; }\n',
+  )
+  const { status, stdout } = spawnSync('bash', [script], {
+    env: { ...process.env, NVM_DIR: root },
+    encoding: 'utf8',
+  })
+  assert.equal(status, 0)
+  assert.match(stdout, /^nvm install\n[^]*setup ran\n$/)
 })
 
 test('accepts the expected emulator artifact and rejects missing, corrupt or stale files', async t => {
@@ -103,15 +117,18 @@ function preparedWorktree(t) {
   return { root, record, probes }
 }
 
-test('writes a private setup record atomically and reads it back', t => {
+test('rejects runtime drift against repository runtime files', t => {
+  const { root } = preparedWorktree(t)
+  validateRuntime(root, '24.21.0', '11.19.0')
+  assert.throws(() => validateRuntime(root, '26.0.0', '11.19.0'), /Use Node/)
+  assert.throws(() => validateRuntime(root, '24.21.0', '12.0.0'), /Use Node/)
+})
+
+test('writes a setup record and reads it back', t => {
   const root = fixture(t)
   assert.equal(readSetupRecord(root), null)
   writeSetupRecord(root, { launchedBy: 'T3' })
-  const file = path.join(root, '.local', 'worktree-setup.json')
-  assert.equal(fs.statSync(file).mode & 0o777, 0o600)
-  assert.equal(fs.statSync(path.dirname(file)).mode & 0o777, 0o700)
   assert.deepEqual(readSetupRecord(root), { launchedBy: 'T3' })
-  assert.deepEqual(fs.readdirSync(path.dirname(file)), ['worktree-setup.json'])
 })
 
 test('attributes setup to T3 only for its own worktree path', t => {

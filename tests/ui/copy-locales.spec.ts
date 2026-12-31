@@ -1,4 +1,5 @@
-import { test, expect } from './fixtures'
+import { test, expect, expectNoHorizontalOverflow } from './fixtures'
+import { openCards } from './room-setup'
 
 const copy = {
   es: {
@@ -57,13 +58,7 @@ for (const language of ['es', 'en'] as const) {
       ).toHaveAttribute('href', 'https://meet.google.com/')
 
       const capture = async (name: string) => {
-        await expect
-          .poll(() =>
-            page.evaluate(
-              () => document.documentElement.scrollWidth <= window.innerWidth,
-            ),
-          )
-          .toBe(true)
+        await expectNoHorizontalOverflow(page)
         await testInfo.attach(`${language}-${width}-${name}`, {
           body: await page.screenshot({ fullPage: true }),
           contentType: 'image/png',
@@ -103,12 +98,7 @@ for (const language of ['es', 'en'] as const) {
       await capture('share')
       await page.getByRole('button', { name: text.close, exact: true }).click()
 
-      await page
-        .getByTestId('player-row')
-        .filter({ hasText: 'Ana' })
-        .getByRole('button', { name: new RegExp(`^${text.play}`) })
-        .click()
-      await expect(page.getByTestId('bingo-card')).toHaveCount(2)
+      await openCards(page, 'Ana', text.play)
       await capture('cards')
       await page
         .getByRole('button', { name: text.restart, exact: true })

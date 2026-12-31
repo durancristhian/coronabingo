@@ -1,6 +1,6 @@
 import firebase from 'firebase/compat/app'
 import { useRouter } from 'next/router'
-import React, { createContext, ReactNode, useEffect, useState } from 'react'
+import { createContext, ReactNode, useEffect, useState } from 'react'
 import { PlayersContextData, SavePlayer } from '~/interfaces/contexts/Players'
 import { RemoteData, REMOTE_DATA } from '~/interfaces/custom/RemoteData'
 import { Player, PlayerBase } from '~/interfaces/models/Player'
@@ -24,7 +24,7 @@ interface Props {
 
 interface ScopedPlayersState {
   roomId?: string
-  state: RemoteData<Error, Player[]>
+  state: RemoteData<Player[]>
 }
 
 const notAsked: ScopedPlayersState = { state: { type: REMOTE_DATA.NOT_ASKED } }
@@ -109,17 +109,15 @@ const PlayersContextProvider = ({ children }: Props) => {
         const { fromCache, hasPendingWrites } = snapshot.metadata
         if (hasPendingWrites) return
 
-        const players = snapshot.docs
-          .filter(p => p.exists)
-          .map(p => {
-            const playerData = p.data() as PlayerBase
+        const players = snapshot.docs.map(p => {
+          const playerData = p.data() as PlayerBase
 
-            return {
-              ...playerData,
-              id: p.id,
-              ref: p.ref,
-            }
-          })
+          return {
+            ...playerData,
+            id: p.id,
+            ref: p.ref,
+          }
+        })
 
         setScopedState(previous =>
           // Without connection, the cache knows less than the list on screen.
@@ -139,16 +137,13 @@ const PlayersContextProvider = ({ children }: Props) => {
         )
       },
       error => {
-        setScopedState({
-          roomId,
-          state: { type: REMOTE_DATA.FAILURE, error },
-        })
+        setScopedState({ roomId, state: { type: REMOTE_DATA.FAILURE } })
         console.error(error)
       },
     )
   }, [roomId, shouldListenToPlayers])
 
-  let state: RemoteData<Error, Player[]> =
+  let state: RemoteData<Player[]> =
     roomId && shouldListenToPlayers && scopedState.roomId === roomId
       ? scopedState.state
       : { type: REMOTE_DATA.NOT_ASKED }

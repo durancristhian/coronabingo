@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import printKits from '../../utils/printKits.json'
 import { readAnalyticsEvents } from './analytics'
-import { test, expect } from './fixtures'
+import { test, expect, expectNoHorizontalOverflow } from './fixtures'
 import { createReadyRoom } from './room-setup'
 
 const origin = 'https://coronabingo.com.ar'
@@ -93,7 +93,7 @@ for (const lang of ['es', 'en'] as const) {
 
   test(`${lang} kit has its own address, metadata and layout`, async ({
     page,
-  }, testInfo) => {
+  }) => {
     const response = await page.goto(`${copy.path}?from=test`)
     expect(response?.status()).toBe(200)
     const html = await response!.text()
@@ -113,20 +113,11 @@ for (const lang of ['es', 'en'] as const) {
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
     for (const width of [320, 390, 768, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 800 })
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= window.innerWidth,
-        ),
-      ).toBe(true)
+      await expectNoHorizontalOverflow(page)
       for (const link of await page
         .locator('main a[href^="/print-kits/"]')
         .all())
         expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(48)
-      if ([320, 768, 1280].includes(width))
-        await page.screenshot({
-          path: testInfo.outputPath(`kit-${lang}-${width}.png`),
-          fullPage: true,
-        })
     }
   })
 

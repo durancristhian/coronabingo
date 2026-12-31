@@ -1,17 +1,15 @@
-import React, { createContext, ReactNode, useReducer } from 'react'
-import { Flags, FlagsDispatch } from '~/interfaces/contexts/Flags'
+import { createContext, ReactNode, useReducer } from 'react'
+import { Flags, FlagsContextData } from '~/interfaces/contexts/Flags'
 
 const defaultState = {
   extraSounds: false,
   useRoomExperiments: false,
 }
 
-const defaultDispatch = {
+const FlagsContext = createContext<FlagsContextData>({
+  flags: defaultState,
   toggle: () => void 0,
-}
-
-const StateContext = createContext<Flags>(defaultState)
-const DispatchContext = createContext<FlagsDispatch>(defaultDispatch)
+})
 
 const reducer = (state: Flags, name: keyof Flags): Flags => ({
   ...state,
@@ -23,19 +21,13 @@ interface Props {
 }
 
 const FlagsContextProvider = ({ children }: Props) => {
-  const [state, dispatch] = useReducer(reducer, defaultState)
+  const [flags, toggle] = useReducer(reducer, defaultState)
 
   return (
-    <StateContext.Provider value={state}>
-      <DispatchContext.Provider
-        value={{
-          toggle: dispatch,
-        }}
-      >
-        {children}
-      </DispatchContext.Provider>
-    </StateContext.Provider>
+    <FlagsContext.Provider value={{ flags, toggle }}>
+      {children}
+    </FlagsContext.Provider>
   )
 }
 
-export { DispatchContext, FlagsContextProvider, StateContext }
+export { FlagsContext, FlagsContextProvider }

@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures'
-import { createReadyRoom, testPlayerNames } from './room-setup'
+import { createReadyRoom, openCards, testPlayerNames } from './room-setup'
 
 // Next.js asks for this address when a page needs the server to open.
 test('goes from the home page to the cards without asking the server for page data', async ({
@@ -12,12 +12,7 @@ test('goes from the home page to the cards without asking the server for page da
   })
 
   await createReadyRoom(page, 'Pantallas estáticas')
-  await page
-    .getByTestId('player-row')
-    .filter({ hasText: testPlayerNames.player })
-    .getByRole('button', { name: /^Jugar/ })
-    .click()
-  await expect(page.getByTestId('bingo-card')).toHaveCount(2)
+  await openCards(page, testPlayerNames.player)
 
   expect(dataRequests).toEqual([])
 })

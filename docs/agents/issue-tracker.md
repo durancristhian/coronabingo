@@ -8,7 +8,7 @@ Issues, specs, plans, and investigations live in a local, ignored `research/` di
 - All relative `research/` paths below refer to that canonical directory. Use `rg --files --hidden --no-ignore <absolute-research-path>` when locating ignored records; Git file listings will omit them.
 - Preserve existing records and coordinate claims before editing shared tickets. Do not overwrite canonical files with stale worktree copies.
 - New worktrees use the shared directory. A fresh clone has no research history: restore the relevant owner-provided backup for existing tasks, or create the directory for new work. Missing existing specifications must be recovered, not silently replaced.
-- Research has no Git backup going forward. Back it up separately and preserve unique worktree records before cleanup. Local records may contain private evidence; publish only the necessary non-sensitive summaries.
+- Research has no Git backup going forward. Back it up separately and preserve unique worktree records before cleanup. Local records may contain private evidence; publish only the necessary non-sensitive summaries. Records committed before 2026-09-27 remain in Git history.
 
 ## Find and organize work
 

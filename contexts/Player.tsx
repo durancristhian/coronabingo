@@ -1,6 +1,6 @@
 import firebase from 'firebase/compat/app'
 import { useRouter } from 'next/router'
-import React, { createContext, ReactNode, useEffect, useState } from 'react'
+import { createContext, ReactNode, useEffect, useState } from 'react'
 import { PlayerContextData } from '~/interfaces/contexts/Player'
 import { RemoteData, REMOTE_DATA } from '~/interfaces/custom/RemoteData'
 import { Player, PlayerBase } from '~/interfaces/models/Player'
@@ -20,7 +20,7 @@ const PlayerContextProvider = ({ children }: Props) => {
   const roomId = router.pathname.startsWith('/room/')
     ? router.query.roomId?.toString()
     : undefined
-  const [state, setState] = useState<RemoteData<Error, Player | null>>(notAsked)
+  const [state, setState] = useState<RemoteData<Player | null>>(notAsked)
 
   useEffect(() => {
     if (!roomId || !playerId) {
@@ -61,7 +61,7 @@ const PlayerContextProvider = ({ children }: Props) => {
         setState({ type: REMOTE_DATA.SUCCESS, data: player })
       },
       error => {
-        setState({ type: REMOTE_DATA.FAILURE, error })
+        setState({ type: REMOTE_DATA.FAILURE })
         console.error(error)
       },
     )

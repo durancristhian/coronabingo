@@ -1,11 +1,5 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
-
-require('dotenv').config()
-
 const { join } = require('path')
 
-const tsconfig = require('./tsconfig.json')
-const tsPaths = tsconfig.compilerOptions.paths
 const { locales, defaultLocale, localeDetection } = require('./i18n.json')
 
 const uiTests = process.env.UI_TESTS === '1'
@@ -29,6 +23,11 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
   enabled: Boolean(process.env.ANALYZE_BUNDLE),
   openAnalyzer: false,
 })
+
+const immutable = {
+  key: 'Cache-Control',
+  value: 'public, max-age=31536000, immutable',
+}
 
 const nextConfig = {
   ...(uiTests && {
@@ -58,32 +57,16 @@ const nextConfig = {
     {
       // Content-versioned asset: publish changed bytes under a new filename.
       source: '/background-cells/coronavirus.28e4692f.webp',
-      headers: [
-        {
-          key: 'Cache-Control',
-          value: 'public, max-age=31536000, immutable',
-        },
-      ],
+      headers: [immutable],
     },
     {
       // Search engines should list the page of the kit, not each PDF.
       source: '/print-kits/:asset',
-      headers: [
-        { key: 'X-Robots-Tag', value: 'noindex' },
-        {
-          key: 'Cache-Control',
-          value: 'public, max-age=31536000, immutable',
-        },
-      ],
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex' }, immutable],
     },
     {
       source: '/tutorials/:asset',
-      headers: [
-        {
-          key: 'Cache-Control',
-          value: 'public, max-age=31536000, immutable',
-        },
-      ],
+      headers: [immutable],
     },
   ],
   // Only the printable kit has a different address in each language. Keep it in
@@ -115,9 +98,7 @@ const nextConfig = {
     FIRESTORE_EMULATOR_HOST: uiTests ? process.env.FIRESTORE_EMULATOR_HOST : '',
     /* FIREBASE */
     API_KEY: process.env.API_KEY,
-    DATABASE_URL: process.env.DATABASE_URL,
     PROJECT_ID: process.env.PROJECT_ID,
-    MESSAGING_SENDER_ID: process.env.MESSAGING_SENDER_ID,
     APP_ID: process.env.APP_ID,
     /* Google Analytics */
     GA_TRACKING_ID: process.env.GA_TRACKING_ID,
@@ -127,20 +108,6 @@ const nextConfig = {
     URL: process.env.URL,
   },
   webpack: (config, { isServer }) => {
-    /*
-      Convert tsconfig path
-      { '@components/*': [ './src/components/*' ] }
-
-      To webpack aliases
-      { config.resolve.alias['@components'] = path.join(__dirname, './src/components') }
-    */
-    Object.keys(tsPaths).forEach(key => {
-      const newKey = key.replace('/*', '')
-      const value = tsPaths[key][0].replace('/*', '')
-
-      config.resolve.alias[newKey] = join(__dirname, value)
-    })
-
     // Firestore ships a regular-expression engine and a Buffer polyfill that
     // only pipeline queries and the server need. Players never download them.
     if (!isServer) {
