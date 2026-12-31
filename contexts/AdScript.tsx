@@ -39,6 +39,7 @@ export function AdScriptProvider({ children }: { children: ReactNode }) {
           id="adsense-script"
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6231280485856921"
           crossOrigin="anonymous"
+          // Auto ads inserts nodes into the server HTML, so it must follow hydration.
           strategy="afterInteractive"
           // A late SDK must not reopen manual slots after the loading deadline.
           onReady={() =>
