@@ -37,6 +37,14 @@
       "question": "¿Es gratis? ¿Necesito registrarme?",
       "answer": "Sí, es gratis y no necesitas una cuenta. Funciona en el navegador del celular o la computadora."
     },
+    "players": {
+      "question": "¿Cuántas personas pueden jugar?",
+      "answer": "De 2 a {{max}} en cada sala, contando a quien dirige. Cada persona recibe dos cartones."
+    },
+    "invite": {
+      "question": "¿Cómo invito por WhatsApp?",
+      "answer": "En la sala, pulsa «Compartir link» y elige WhatsApp. Se abre con el enlace listo para enviar a un grupo o a cada persona."
+    },
     "join": {
       "question": "¿Necesito crear una sala para unirme?",
       "answer": "No. Usa el enlace que te compartieron. Quien prepara la sala debe agregar tu nombre antes de empezar."
@@ -44,6 +52,10 @@
     "draw": {
       "question": "¿Puedo usar un bolillero físico?",
       "answer": "Sí. Desactiva «Usar bolillero online» al preparar la sala y registra los números en el tablero. Con la opción activada, la aplicación saca un número al azar cada vez que quien dirige lo solicita."
+    },
+    "win": {
+      "question": "¿Cómo se gana?",
+      "answer": "Gana la línea quien completa primero una fila, y el bingo quien completa primero un cartón. La aplicación no marca los cartones ni decide quién gana: compárenlos con los números que salieron."
     },
     "remote": {
       "question": "¿Podemos jugar a distancia?",

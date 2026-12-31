@@ -37,6 +37,14 @@
       "question": "Is it free? Do I need to sign up?",
       "answer": "Yes, it is free and no account is needed. Play in your phone or computer browser."
     },
+    "players": {
+      "question": "How many people can play?",
+      "answer": "From 2 to {{max}} in each room, including the host. Each person gets two cards."
+    },
+    "invite": {
+      "question": "How do I invite people on WhatsApp?",
+      "answer": "In the room, select \"Share link\" and choose WhatsApp. It opens with the link ready to send to a group or to each person."
+    },
     "join": {
       "question": "Do I need to create a room to join?",
       "answer": "No. Use the shared room link. The person setting up the room needs to add your name before starting the game."
@@ -44,6 +52,10 @@
     "draw": {
       "question": "Can we use a physical bingo cage?",
       "answer": "Yes. Turn off \"Use online bingo caller\" when setting up the room, then record the drawn numbers on the number board. When enabled, the app randomly chooses the next number at the host's request."
+    },
+    "win": {
+      "question": "How do you win?",
+      "answer": "The first person to complete a row wins the line. The first to complete a card wins bingo. The app doesn't mark cards or decide who wins: check the winning card against the called numbers."
     },
     "remote": {
       "question": "Can we play remotely?",

@@ -3,6 +3,7 @@ import esHome from '~/locales/es/index.json'
 import enHome from '~/locales/en/index.json'
 import esKit from '~/locales/es/printableKit.json'
 import enKit from '~/locales/en/printableKit.json'
+import { homeFaqQuestions, homeFaqValues } from '~/utils/homeFaq'
 import { localizedPath, printableKitPath } from '~/utils/localizedPaths'
 import printKits from '~/utils/printKits.json'
 import {
@@ -74,12 +75,11 @@ export function publicMarkdown(path: string, lang: string) {
     `## ${home['how-to-play'].title}`,
     ...steps.map(step => `### ${step.title}\n\n${step.description}`),
     `## ${home.faq.title}`,
-    ...(['free', 'join', 'draw', 'remote', 'printable'] as const).map(name => {
+    ...homeFaqQuestions.map(name => {
       const { answer, question } = home.faq[name]
-      return `### ${question}\n\n${answer.replace(
-        /<0>(.*?)<\/0>/,
-        `[$1](${faqLinks[name]})`,
-      )}`
+      return `### ${question}\n\n${answer
+        .replace('{{max}}', String(homeFaqValues.max))
+        .replace(/<0>(.*?)<\/0>/, `[$1](${faqLinks[name]})`)}`
     }),
     links,
     '[Agent instructions](/llms.txt)',
