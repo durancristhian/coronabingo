@@ -19,20 +19,7 @@ interface Props {
 
 type Zipcelx = typeof import('zipcelx')['default']
 
-let zipcelxPromise: Promise<Zipcelx> | null = null
-
-function loadZipcelx() {
-  if (!zipcelxPromise) {
-    zipcelxPromise = import('zipcelx')
-      .then(module => module.default)
-      .catch(error => {
-        zipcelxPromise = null
-        throw error
-      })
-  }
-
-  return zipcelxPromise
-}
+const loadZipcelx = () => import('zipcelx').then(module => module.default)
 
 const text = (value: string): ZipCelXCell => ({ value, type: 'string' })
 

@@ -17,19 +17,7 @@ import {
 } from '~/utils/staleRelease'
 
 type RoomApi = typeof import('~/models/room')['default']
-let roomApiPromise: Promise<RoomApi> | null = null
-
-function loadRoomApi() {
-  if (!roomApiPromise) {
-    roomApiPromise = import('~/models/room')
-      .then(module => module.default)
-      .catch(error => {
-        roomApiPromise = null
-        throw error
-      })
-  }
-  return roomApiPromise
-}
+const loadRoomApi = () => import('~/models/room').then(module => module.default)
 
 export default function CreateRoom() {
   const { lang, t } = useTranslation()
