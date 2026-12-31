@@ -11,7 +11,7 @@ const ICONS = {
 
 const COLORS = {
   error: 'bg-red-200 border-red-600',
-  information: 'bg-orange-200 border-orange-600',
+  information: 'bg-yellow-200 border-orange-600',
   success: 'bg-green-200 border-green-600',
 }
 
