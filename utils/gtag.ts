@@ -55,7 +55,7 @@ export const normalizeRoutePath = (
   return `${localePrefix}${normalizedPath}` || '/'
 }
 
-export const sanitizeReferrer = (referrer: string, origin: string) =>
+const sanitizeReferrer = (referrer: string, origin: string) =>
   getAnalyticsPageContext(origin, referrer).page_referrer
 
 const getEventPageContext = (location = window.location.href) => {
