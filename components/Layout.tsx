@@ -103,7 +103,7 @@ export default function Layout({
         id={CONTENT_ID}
         tabIndex={-1}
       >
-        <div className="cb-page-content px-4 py-8">
+        <div className="cb-page-content">
           <Container size={type}>{renderContent()}</Container>
         </div>
         {bands}

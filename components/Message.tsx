@@ -25,7 +25,6 @@ export default function Message({ children, type }: Props) {
     <div
       className={classnames([
         'cb-message',
-        `cb-message--${type}`,
         'border-l-2 flex items-center p-4',
         COLORS[type],
       ])}

@@ -77,7 +77,7 @@ export default function Options({ isAdmin, room }: Props) {
 
   return (
     <Fragment>
-      <div className="cb-options flex justify-center items-center">
+      <div className="flex gap-2 justify-center items-center">
         {options.map(({ buttonId, color, Icon, label }) => (
           <OptionButton
             color={color}

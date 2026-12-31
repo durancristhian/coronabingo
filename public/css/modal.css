@@ -1,9 +1,6 @@
 .modal {
-  border-radius: 0.25rem;
-  max-height: 80vh;
   max-width: 480px;
   outline: none;
-  overflow-y: scroll;
   width: 100%;
 }
 
@@ -13,7 +10,6 @@
 
 .overlay {
   align-items: center;
-  background-color: rgba(0, 0, 0, 0.5);
   bottom: 0;
   display: flex;
   justify-content: center;

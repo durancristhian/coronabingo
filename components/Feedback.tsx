@@ -105,7 +105,7 @@ export default function Feedback() {
       : t('common:feedback.send')
 
   return (
-    <Band className="cb-band--split" id="feedback">
+    <Band id="feedback">
       <div>
         <h2 className="cb-band-title" id="feedback-title">
           <label htmlFor={FIELD_ID}>{t('common:feedback.question')}</label>
@@ -148,7 +148,7 @@ export default function Feedback() {
             </div>
           )}
         </div>
-        <div className="cb-feedback-actions flex flex-wrap mt-4">
+        <div className="flex flex-wrap gap-3 mt-4">
           <Button
             iconLeft={<SpeechBubbleIcon />}
             id="feedback-send"

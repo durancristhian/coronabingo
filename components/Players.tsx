@@ -145,12 +145,12 @@ export default function Players({
               <div className="cb-player-details flex flex-auto items-center">
                 <p className="cb-player-name">{player.name}</p>
                 {player.id === room.adminId && (
-                  <span className="cb-badge border-2 font-medium ml-4 px-2 py-1 text-sm">
+                  <span className="cb-badge border-2 font-medium px-2 py-1 text-sm">
                     {t('admin:players.admin')}
                   </span>
                 )}
                 {adding.includes(player) && (
-                  <span className="cb-player-saving ml-4 text-gray-800 text-sm">
+                  <span className="cb-player-saving text-gray-800 text-sm">
                     {t('admin:players.saving')}
                   </span>
                 )}

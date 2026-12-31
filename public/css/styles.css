@@ -1,6 +1,5 @@
 /* purgecss start ignore */
 @import 'tailwindcss/base';
-@import 'tailwindcss/components';
 
 @import 'react-toastify.css';
 /* purgecss end ignore */
@@ -38,10 +37,6 @@ ins.adsbygoogle[data-ad-unrequested]:not([data-ad-status]):not(:has(iframe)) {
   display: none !important;
 }
 /* purgecss end ignore */
-
-.debug * {
-  box-shadow: 0 0 1px red;
-}
 
 @keyframes opacity {
   from {
@@ -89,15 +84,7 @@ ins.adsbygoogle[data-ad-unrequested]:not([data-ad-status]):not(:has(iframe)) {
   text-shadow: 1px 1px 0 white;
 }
 
-.toast {
-  position: fixed;
-  left: 16px;
-  transition: bottom 0.5s;
-  width: 300px;
-}
-
 .visually-hidden {
-  clip: rect(1px 1px 1px 1px); /* IE6, IE7 */
   clip: rect(1px, 1px, 1px, 1px);
   height: 1px;
   overflow: hidden;
@@ -117,9 +104,5 @@ ins.adsbygoogle[data-ad-unrequested]:not([data-ad-status]):not(:has(iframe)) {
 @media (max-width: 640px) {
   .cursor-poroto {
     cursor: url('/cursor/poroto-sm.png') 9 12, pointer;
-  }
-
-  .toast {
-    width: calc(100% - 32px);
   }
 }

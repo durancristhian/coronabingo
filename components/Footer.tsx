@@ -54,7 +54,7 @@ export default function Footer() {
 
   return (
     <footer className="cb-footer">
-      <div className="cb-footer-content">
+      <div className="cb-footer-content max-w-6xl mx-auto">
         <div className="cb-footer-about">
           <p className="cb-footer-brand">Coronabingo</p>
           <p className="mt-1">{t('common:tagline')}</p>

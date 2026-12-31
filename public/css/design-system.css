@@ -35,7 +35,6 @@ html {
   --cb-shadow-surface: 5px 5px 0 var(--cb-line);
   --cb-surface-padding: clamp(1rem, 3vw, 1.5rem);
   --cb-page-gutter: 1rem;
-  --cb-text-intro: clamp(2.2rem, 1.675rem + 2.1vw, 3.25rem);
   --cb-focus-ring: oklch(0.491 0.241 292.581);
   --cb-focus-edge: oklch(1 0 none);
   /* Dots of #f8e6bf, light enough to read over them. */
@@ -74,7 +73,6 @@ html {
   background: var(--cb-yellow);
   border: 2px solid var(--cb-line);
   border-radius: var(--cb-radius-control);
-  color: var(--cb-ink);
   font-weight: 600;
   inset-block-start: 0.5rem;
   inset-inline-start: 0.5rem;
@@ -97,11 +95,6 @@ html {
 }
 
 .coronabingo-ui .cb-band-content {
-  margin-inline: auto;
-  max-inline-size: 72rem;
-}
-
-.coronabingo-ui .cb-band--split {
   display: grid;
   gap: 1.5rem 4rem;
   grid-template-columns: minmax(0, 1fr);
@@ -160,7 +153,7 @@ html {
 }
 
 @media (min-width: 900px) {
-  .coronabingo-ui .cb-band--split {
+  .coronabingo-ui .cb-band-content {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 }
@@ -174,19 +167,16 @@ html {
 .coronabingo-ui .cb-page-content {
   flex: 1 0 auto;
   padding-bottom: clamp(3rem, 7vw, 5rem);
+  padding-inline: var(--cb-page-gutter);
   padding-top: clamp(2rem, 5vw, 3.5rem);
 }
 
 .coronabingo-ui .cb-header {
   background: var(--cb-shell);
   border-bottom: 2px solid var(--cb-line);
-  box-shadow: none;
-  padding-bottom: 0.75rem;
-  padding-top: 0.75rem;
 }
 
 .coronabingo-ui .cb-brand {
-  color: var(--cb-ink);
   display: inline-block;
   font-family: var(--cb-font-heading);
   font-weight: 700;
@@ -211,7 +201,6 @@ html {
 .coronabingo-ui .cb-footer {
   background: var(--cb-shell);
   border-top: 2px solid var(--cb-line);
-  color: var(--cb-ink);
   padding: 2.25rem var(--cb-page-gutter) max(2rem, env(safe-area-inset-bottom));
 }
 
@@ -219,8 +208,6 @@ html {
   display: grid;
   gap: 1.5rem 2rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-inline: auto;
-  max-inline-size: 72rem;
 }
 
 .coronabingo-ui .cb-footer-about {
@@ -287,7 +274,6 @@ html {
 }
 
 .coronabingo-ui .cb-heading {
-  color: var(--cb-ink);
   font-family: var(--cb-font-heading);
   font-weight: 700;
   letter-spacing: -0.015em;
@@ -306,7 +292,6 @@ html {
   border: 2px solid var(--cb-line);
   border-radius: var(--cb-radius-surface);
   box-shadow: var(--cb-shadow-surface);
-  color: var(--cb-ink);
   padding: var(--cb-surface-padding);
 }
 
@@ -314,7 +299,6 @@ html {
   border: 2px solid var(--cb-line);
   border-radius: var(--cb-radius-control);
   box-shadow: var(--cb-shadow-control);
-  color: var(--cb-ink);
   font-size: 1.0625rem;
   font-weight: 700;
   line-height: 1.25;
@@ -402,7 +386,6 @@ html {
 }
 
 .coronabingo-ui .cb-field-label-text {
-  color: var(--cb-ink);
   font-weight: 600;
 }
 
@@ -411,15 +394,8 @@ html {
   background: var(--cb-surface);
   border: 2px solid var(--cb-line);
   border-radius: var(--cb-radius-control);
-  box-shadow: none;
-  color: var(--cb-ink);
   font-size: max(16px, 1rem);
   min-inline-size: 0;
-}
-
-.coronabingo-ui .cb-input:hover,
-.coronabingo-ui .cb-select:hover {
-  border-color: var(--cb-line);
 }
 
 .coronabingo-ui .cb-input[aria-invalid='true'] {
@@ -431,24 +407,17 @@ html {
   font-weight: 600;
 }
 
-.coronabingo-ui .cb-input--readonly,
 .coronabingo-ui .cb-input[readonly] {
   background: var(--cb-surface-muted);
   border-color: var(--cb-line-muted);
   border-style: dashed;
   color: var(--cb-muted);
-  cursor: text;
-}
-
-.coronabingo-ui .cb-feedback-actions {
-  gap: 0.75rem;
 }
 
 .coronabingo-ui .cb-feedback-input {
   field-sizing: content;
   max-height: 16rem;
   min-height: 6rem;
-  resize: vertical;
   /* Centers the field higher, so the iOS keyboard leaves its buttons tappable. */
   scroll-margin-bottom: 8rem;
 }
@@ -466,7 +435,6 @@ html {
 .coronabingo-ui .cb-search-clear {
   align-items: center;
   border-radius: var(--cb-radius-control);
-  color: var(--cb-ink);
   display: flex;
   font-size: 1.5rem;
   inline-size: 3rem;
@@ -477,13 +445,11 @@ html {
 }
 
 .coronabingo-ui .cb-search-clear:focus-visible {
-  outline: 3px solid var(--cb-focus-ring);
   outline-offset: -5px;
 }
 
 .coronabingo-ui .cb-field-hint,
 .coronabingo-ui .text-gray-600,
-.coronabingo-ui .text-gray-700,
 .coronabingo-ui .text-gray-800 {
   color: var(--cb-muted);
 }
@@ -502,38 +468,12 @@ html {
 
 .coronabingo-ui .cb-banner {
   border-bottom: 2px solid var(--cb-line);
-  color: var(--cb-ink);
   min-height: 2.75rem;
-}
-
-.coronabingo-ui .cb-banner--information {
-  background: var(--cb-yellow-soft);
-}
-
-.coronabingo-ui .cb-banner--emphasis {
-  background: var(--cb-purple);
-}
-
-.coronabingo-ui .cb-banner--error {
-  background: var(--cb-red);
 }
 
 .coronabingo-ui .cb-message {
   border: 2px solid var(--cb-line);
   border-radius: var(--cb-radius-control);
-  color: var(--cb-ink);
-}
-
-.coronabingo-ui .cb-message--information {
-  background: var(--cb-yellow-soft);
-}
-
-.coronabingo-ui .cb-message--success {
-  background: var(--cb-green-soft);
-}
-
-.coronabingo-ui .cb-message--error {
-  background: var(--cb-red-soft);
 }
 
 .coronabingo-ui .cb-message-icon {
@@ -541,7 +481,6 @@ html {
   display: flex;
   flex: 0 0 1.75rem;
   justify-content: center;
-  width: 1.75rem;
 }
 
 .coronabingo-ui .cb-message-icon svg {
@@ -549,7 +488,6 @@ html {
   width: 1.75rem;
 }
 
-/* purgecss start ignore */
 .coronabingo-ui .cb-message-icon--information {
   color: var(--cb-yellow-strong);
 }
@@ -561,10 +499,8 @@ html {
 .coronabingo-ui .cb-message-icon--error {
   color: var(--cb-red-strong);
 }
-/* purgecss end ignore */
 
-.coronabingo-ui .cb-text-link,
-.coronabingo-ui a.text-blue-800 {
+.coronabingo-ui .cb-text-link {
   color: var(--cb-ink);
   text-decoration-color: var(--cb-yellow);
   text-decoration-thickness: 0.16em;
@@ -573,7 +509,7 @@ html {
 
 .coronabingo-ui .cb-home-intro {
   font-family: var(--cb-font-heading);
-  font-size: var(--cb-text-intro);
+  font-size: clamp(2.2rem, 1.675rem + 2.1vw, 3.25rem);
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.05;
@@ -668,7 +604,6 @@ html {
 
 .coronabingo-ui .cb-kit-sheet {
   background: #fff;
-  block-size: auto;
   border: 2px solid var(--cb-line);
   box-shadow: var(--cb-shadow-surface);
   inline-size: calc(100% - 5px);
@@ -752,7 +687,6 @@ html {
 
 .coronabingo-ui .cb-list {
   border-color: var(--cb-line);
-  border-top-width: 2px;
 }
 
 .coronabingo-ui .cb-list:empty {
@@ -762,7 +696,6 @@ html {
 .coronabingo-ui .cb-list-row {
   background: var(--cb-surface);
   border-color: var(--cb-line);
-  color: var(--cb-ink);
   min-height: 3.75rem;
 }
 
@@ -787,15 +720,9 @@ html {
   overflow-wrap: break-word;
 }
 
-.coronabingo-ui .cb-player-details .cb-badge {
-  margin-inline-start: 0;
-  max-inline-size: 100%;
-}
-
 /* Saving usually takes less than this, so the text does not flash. */
 .coronabingo-ui .cb-player-saving {
   animation: cb-player-saving 0s 1s both;
-  margin-inline-start: 0;
 }
 
 @keyframes cb-player-saving {
@@ -807,10 +734,6 @@ html {
 .coronabingo-ui .cb-player-actions {
   flex: none;
   margin-inline-start: 1rem;
-}
-
-.coronabingo-ui .cb-list-row.bg-green-100 {
-  background: var(--cb-green-soft);
 }
 
 .coronabingo-ui .cb-player-row--host {
@@ -830,6 +753,7 @@ html {
   box-shadow: 2px 2px 0 var(--cb-yellow);
   color: var(--cb-surface);
   letter-spacing: 0.01em;
+  max-inline-size: 100%;
   white-space: nowrap;
 }
 
@@ -839,7 +763,6 @@ html {
 
 .coronabingo-ui .cb-ticket-cell {
   border-color: var(--cb-line);
-  color: var(--cb-ink);
   min-height: 2.75rem;
 }
 
@@ -891,11 +814,9 @@ html {
 .coronabingo-ui .cb-number-board-cell {
   color: var(--cb-muted);
   min-height: 2.25rem;
-  width: 100%;
 }
 
 .coronabingo-ui .cb-number-board-cell.cb-number-board-cell--called {
-  background: transparent;
   color: var(--cb-ink);
 }
 
@@ -928,14 +849,12 @@ html {
 }
 
 .coronabingo-ui .cb-dream-illustration img {
-  display: block;
   height: 3rem;
   width: 3rem;
 }
 
 .coronabingo-ui .cb-ball > span {
   background: var(--cb-surface);
-  color: var(--cb-ink);
 }
 
 /* The canvas and the text over it share the measures in utils/bingoCage/stage. */
@@ -944,7 +863,6 @@ html {
 }
 
 .coronabingo-ui .cb-cage canvas {
-  display: block;
   height: 100%;
   width: 100%;
 }
@@ -1051,10 +969,6 @@ html {
   width: 1.625rem;
 }
 
-.coronabingo-ui .cb-options {
-  gap: 0.5rem;
-}
-
 .coronabingo-ui .cb-option-button {
   border: 2px solid var(--cb-line);
   border-radius: 999px;
@@ -1069,7 +983,6 @@ html {
 }
 
 .coronabingo-ui .cb-rounded-action-label {
-  color: var(--cb-ink);
   font-weight: 600;
 }
 
@@ -1084,22 +997,14 @@ html {
   background: var(--cb-yellow);
 }
 
-.coronabingo-ui .cb-room-code-cell--highlighted {
-  background: var(--cb-green-soft);
-}
-
 .coronabingo-ui .cb-background-option {
+  background: var(--cb-surface);
   border-bottom: 2px solid var(--cb-line);
-  color: var(--cb-ink);
   min-height: 4.5rem;
 }
 
 .coronabingo-ui .cb-background-option:first-child {
   border-top: 2px solid var(--cb-line);
-}
-
-.coronabingo-ui .cb-background-option {
-  background: var(--cb-surface);
 }
 
 .coronabingo-ui .cb-background-option:nth-child(even) {
@@ -1118,8 +1023,6 @@ html {
 
 .coronabingo-ui .modal {
   border-radius: var(--cb-radius-surface);
-  max-block-size: none;
-  overflow: visible;
 }
 
 .coronabingo-ui .cb-modal-panel {
@@ -1161,7 +1064,6 @@ html {
   background: var(--cb-surface);
   border: 2px solid var(--cb-line);
   border-radius: 999px;
-  color: var(--cb-ink);
   display: flex;
   flex: 0 0 2.75rem;
   block-size: 2.75rem;
@@ -1228,17 +1130,11 @@ html {
     --cb-page-gutter: 0.875rem;
   }
 
-  .coronabingo-ui .cb-page-content {
-    padding-left: var(--cb-page-gutter);
-    padding-right: var(--cb-page-gutter);
-  }
-
   .coronabingo-ui .cb-box {
     box-shadow: 3px 3px 0 var(--cb-line);
   }
 
   .coronabingo-ui .cb-badge {
-    margin-left: 0.5rem;
     white-space: normal;
   }
 }
@@ -1255,7 +1151,6 @@ html {
   .coronabingo-ui *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
 }

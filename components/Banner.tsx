@@ -12,7 +12,6 @@ export default function Banner({ children, type = 'information' }: Props) {
     <div
       className={classnames([
         'cb-banner',
-        `cb-banner--${type}`,
         'px-4 py-2',
         type === 'information' && 'bg-yellow-200',
         type === 'emphasis' && 'bg-purple-200',

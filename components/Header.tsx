@@ -68,7 +68,7 @@ export default function Header({ isHeading = true }: Props) {
   )
 
   return (
-    <header className="cb-header bg-white px-4 py-2 shadow">
+    <header className="cb-header px-4 py-3">
       <Container size="large">
         <div className="flex flex-wrap items-center justify-between">
           {isHeading ? (
