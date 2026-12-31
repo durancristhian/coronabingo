@@ -5,20 +5,25 @@ import { changeSetup } from '~/models/setup'
 import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
 import { roomsRef, runTransaction, Timestamp } from '~/utils/firebase'
 
+/** What a new game clears. */
+const clearedGame = {
+  selectedNumbers: [],
+  soundToPlay: '',
+  soundCommandId: '',
+  confettiType: '' as const,
+}
+
 const defaultRoomData: RoomBase = {
+  ...clearedGame,
   activateAdminCode: false,
   adminId: '',
   bingoSpinner: true,
   code: '',
-  confettiType: '',
   date: Timestamp.now(),
   hideNumbersMeaning: false,
   locked: false,
   name: '',
   readyToPlay: false,
-  selectedNumbers: [],
-  soundToPlay: '',
-  soundCommandId: '',
   streamerView: false,
   timesPlayed: 1,
 }
@@ -37,22 +42,12 @@ const createRoom = async (room: Partial<RoomBase>) => {
   return { createdAt, roomId }
 }
 
-const resetGameData = (): Pick<
-  RoomBase,
-  'selectedNumbers' | 'soundToPlay' | 'soundCommandId' | 'confettiType'
-> => ({
-  selectedNumbers: [],
-  soundToPlay: '',
-  soundCommandId: '',
-  confettiType: '',
-})
-
 const startGame = (room: Room, players: Player[], assignments: string[]) =>
   changeSetup(room, (transaction, current) => {
     transaction.update(room.ref, {
       ...defaultRoomData,
       ...current,
-      ...resetGameData(),
+      ...clearedGame,
       // What this screen shows, even if it is still being saved. Rooms of May
       // 2020 may lack the two fields with a default.
       activateAdminCode: room.activateAdminCode ?? false,
@@ -84,7 +79,7 @@ const restartGame = (room: Room) => {
       return attempted
     }
     transaction.update(room.ref, {
-      ...resetGameData(),
+      ...clearedGame,
       readyToPlay: false,
       timesPlayed: (room.timesPlayed || 1) + 1,
     })

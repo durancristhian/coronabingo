@@ -36,7 +36,6 @@ const playerFixture = (id: string, changes = {}) =>
     ref: { id },
     name: id,
     tickets: '',
-    selectedNumbers: [],
     ...changes,
   } as unknown) as Player)
 
@@ -92,7 +91,6 @@ test('starting a game keeps the saved room and gives every player clean cards', 
       data: {
         1: 'delete-field',
         2: 'delete-field',
-        selectedNumbers: [],
         tickets: '1,2',
       },
     },
@@ -102,7 +100,6 @@ test('starting a game keeps the saved room and gives every player clean cards', 
       data: {
         3: 'delete-field',
         4: 'delete-field',
-        selectedNumbers: [],
         tickets: '3,4',
       },
     },
@@ -163,7 +160,7 @@ test('adding saves the player without cards or local fields', async () => {
     {
       ref: player.ref,
       type: 'set',
-      data: { name: 'guest', selectedNumbers: [], tickets: '' },
+      data: { name: 'guest', tickets: '' },
     },
   ])
 })
