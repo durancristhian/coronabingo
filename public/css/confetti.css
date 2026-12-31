@@ -27,7 +27,7 @@
 }
 
 .confetti-base:nth-child(1) {
-  animation-delay: 0;
+  animation-delay: 0s;
   left: 5%;
 }
 
@@ -76,7 +76,7 @@
   left: 50%;
 }
 .confetti-base:nth-child(11) {
-  animation-delay: 0;
+  animation-delay: 0s;
   left: 55%;
 }
 

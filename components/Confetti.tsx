@@ -1,5 +1,5 @@
 import classnames from 'classnames'
-import React, { Fragment, memo } from 'react'
+import React, { memo } from 'react'
 import { ConfettiType } from '~/interfaces/custom/ConfettiType'
 
 const confettiClasses = [
@@ -71,11 +71,11 @@ export default memo(function Confetti({ type }: Props) {
     const classes = confettiType[type]
 
     return (
-      <Fragment>
+      <div>
         {classes.map((c, i) => (
           <div className={classnames(['confetti-base', c])} key={i} />
         ))}
-      </Fragment>
+      </div>
     )
   }
 
