@@ -659,6 +659,22 @@ html {
   gap: 1rem;
 }
 
+.coronabingo-ui .cb-kit-cards {
+  align-items: center;
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.coronabingo-ui .cb-kit-sheet {
+  background: #fff;
+  block-size: auto;
+  border: 2px solid var(--cb-line);
+  box-shadow: var(--cb-shadow-surface);
+  inline-size: calc(100% - 5px);
+  max-inline-size: 24rem;
+}
+
 .coronabingo-ui .cb-kit-steps {
   list-style-type: decimal;
   padding-inline-start: 1.5rem;

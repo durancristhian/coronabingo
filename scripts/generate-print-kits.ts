@@ -1,9 +1,11 @@
-import { chromium, Page } from '@playwright/test'
+import { createCanvas, loadImage } from '@napi-rs/canvas'
+import { Browser, chromium, Page } from '@playwright/test'
 import assert from 'assert'
 import { hash } from 'crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'fs'
-import { join } from 'path'
+import { dirname, join } from 'path'
 import { TicketNumbers } from '../interfaces/custom/Ticket'
+import { previewSize, printKitPreviews } from '../utils/printKitPreviews'
 import {
   cardCounts,
   CARDS_PER_SHEET,
@@ -19,6 +21,9 @@ const kitsPath = join(root, 'public/print-kits')
 const cards: TicketNumbers[] = JSON.parse(
   readFileSync(join(root, 'public/tickets-v2.json'), 'utf8'),
 )
+
+/** 210 mm in CSS pixels. */
+const SHEET_WIDTH = (210 * 96) / 25.4
 
 /** The same content always gives the same bytes, and so the same name. */
 const withoutDates = (pdf: Buffer) =>
@@ -58,9 +63,36 @@ async function createKit(page: Page, language: Language, count: number) {
   return { cards: count, file, sheets: count / CARDS_PER_SHEET + OTHER_SHEETS }
 }
 
+/** The picture of the page: the first sheet of cards, as it is printed. */
+async function createPreview(browser: Browser, language: Language) {
+  const { width, height } = previewSize
+  // Drawn at its final size: resizing blurs it and makes the file larger.
+  const page = await browser.newPage({
+    deviceScaleFactor: width / SHEET_WIDTH,
+  })
+  await page.setContent(
+    await printKitHtml(language, cards.slice(0, CARDS_PER_SHEET)),
+  )
+  const sheet = await loadImage(
+    await page
+      .locator('.sheet')
+      .nth(OTHER_SHEETS)
+      .screenshot(),
+  )
+  const canvas = createCanvas(width, height)
+  canvas.getContext('2d').drawImage(sheet, 0, 0)
+  // Lossless, so the numbers stay sharp.
+  const image = await canvas.encode('webp', 100)
+  const path = join(root, 'public', printKitPreviews[language])
+  mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, image)
+  console.log(`${path}: ${Math.round(image.length / 1024)} KB`)
+}
+
 async function generate() {
   mkdirSync(kitsPath, { recursive: true })
-  const browser = await chromium.launch()
+  // Without the colored edges that screens add to text.
+  const browser = await chromium.launch({ args: ['--disable-lcd-text'] })
   try {
     const lists = await Promise.all(
       languages.map(async language => {
@@ -69,6 +101,7 @@ async function generate() {
         for (const count of cardCounts) {
           kits.push(await createKit(page, language, count))
         }
+        await createPreview(browser, language)
         return [language, kits]
       }),
     )

@@ -11,6 +11,7 @@ import Layout from '~/components/Layout'
 import { getPrintKitDownloadedEventParams } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
 import { loadPageTranslations } from '~/utils/pageTranslations'
+import { previewSize, printKitPreviewUrl } from '~/utils/printKitPreviews'
 import printKits from '~/utils/printKits.json'
 import { donationUrl, printKitUrl, publicPath } from '~/utils/publicContent'
 
@@ -86,6 +87,21 @@ export default function PrintableKit() {
         </Box>
       </div>
       <div className="cb-kit-sections">
+        <section className="cb-kit-cards">
+          <div className="cb-kit-section">
+            <Heading type="h2">{t('cards.title')}</Heading>
+            <p>{t('cards.description')}</p>
+            <p>{t('cards.other-sheets')}</p>
+          </div>
+          <img
+            alt={t('cards.image')}
+            className="cb-kit-sheet"
+            height={previewSize.height}
+            loading="lazy"
+            src={printKitPreviewUrl(lang)}
+            width={previewSize.width}
+          />
+        </section>
         <section className="cb-kit-section">
           <Heading type="h2">{t('online.title')}</Heading>
           <p>{t('online.description')}</p>

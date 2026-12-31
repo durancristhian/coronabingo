@@ -5,6 +5,7 @@ import esKit from '~/locales/es/printableKit.json'
 import enKit from '~/locales/en/printableKit.json'
 import { homeFaqQuestions, homeFaqValues } from '~/utils/homeFaq'
 import { localizedPath, printableKitPath } from '~/utils/localizedPaths'
+import { printKitPreviewUrl } from '~/utils/printKitPreviews'
 import printKits from '~/utils/printKits.json'
 import {
   printKitUrl,
@@ -31,6 +32,10 @@ function printableKitMarkdown(lang: string, links: string) {
         return `- [${label}](${siteOrigin}${printKitUrl(file)})`
       })
       .join('\n'),
+    `## ${kit.cards.title}`,
+    kit.cards.description,
+    kit.cards['other-sheets'],
+    `![${kit.cards.image}](${siteOrigin}${printKitPreviewUrl(lang)})`,
     `## ${kit.online.title}`,
     kit.online.description,
     `[${kit.online.button}](${publicPath('/', lang)})`,
