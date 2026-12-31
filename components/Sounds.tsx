@@ -38,7 +38,6 @@ export default function Sounds({ isAdmin, room }: Props) {
       audio.onplaying = audio.onwaiting = audio.onpause = null
       audio.onended = audio.onerror = null
       audio.pause()
-      audio.remove()
     }
     const finish = () => {
       if (completed) return

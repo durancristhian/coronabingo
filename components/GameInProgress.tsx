@@ -38,7 +38,6 @@ export default function GameInProgress({ notAdded, room }: Props) {
       </div>
       <div className="mt-8 text-center">
         <Button
-          aria-label={t('playerId:back-to-room')}
           id="back-to-room"
           onClick={() => {
             Router.push('/room/[roomId]', `/room/${room.id}`)

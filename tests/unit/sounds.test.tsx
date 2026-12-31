@@ -20,7 +20,6 @@ function audioBoundary(playback = Promise.resolve()) {
     class {
       play = vi.fn(() => playback)
       pause = vi.fn()
-      remove = vi.fn()
       onended = null
       onplaying = null
       onwaiting = null

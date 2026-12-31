@@ -71,7 +71,6 @@ export default function Restart({ room }: Props) {
       )}
       <div className="mt-8 text-center">
         <Button
-          aria-label={t('playerId:replay.confirm')}
           id="confirm"
           onClick={replay}
           onKeyDown={ignoreHeldEnter}
