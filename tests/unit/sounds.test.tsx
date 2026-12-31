@@ -192,3 +192,14 @@ test('a sound that is still playing cannot be replaced', () => {
   fireEvent.click(button)
   expect(update).not.toHaveBeenCalled()
 })
+
+test('each sound button has its own id', () => {
+  const { container } = render(
+    <Translation>
+      <Pato extraSounds room={roomFixture()} />
+    </Translation>,
+  )
+  const ids = Array.from(container.querySelectorAll('[id]'), ({ id }) => id)
+  expect(ids).toHaveLength(screen.getAllByRole('button').length)
+  expect(new Set(ids).size).toBe(ids.length)
+})

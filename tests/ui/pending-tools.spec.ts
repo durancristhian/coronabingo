@@ -36,7 +36,9 @@ for (const locale of ['es', 'en']) {
         .click()
       const dialog = page.getByRole('dialog')
       const button = dialog
-        .locator(tool === 'celebration' ? '#click-confetti' : '#play-sound')
+        .locator(
+          tool === 'celebration' ? '#click-confetti' : '[id^="play-sound-"]',
+        )
         .first()
       const events = async () =>
         (await readAnalyticsEvents(page)).filter(
@@ -60,7 +62,7 @@ for (const locale of ['es', 'en']) {
         })
         await expect(button).toBeDisabled()
         const controls = dialog.locator(
-          tool === 'celebration' ? '[id^="click-"]' : '#play-sound',
+          tool === 'celebration' ? '[id^="click-"]' : '[id^="play-sound-"]',
         )
         for (const control of await controls.all())
           await expect(control).toBeDisabled()

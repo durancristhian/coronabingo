@@ -76,7 +76,7 @@ export default function Pato({ extraSounds, room }: Props) {
             >
               <div className="mr-4">
                 <Button
-                  id="play-sound"
+                  id={`play-sound-${analyticsKey}`}
                   aria-label={t('playerId:play-sound', { name })}
                   aria-disabled={unavailable}
                   onClick={() => {

@@ -192,7 +192,7 @@ for (const language of ['es', 'en'] as const) {
 
     for (const [id, control] of [
       ['celebrations', '#click-confetti'],
-      ['sounds', '#play-sound'],
+      ['sounds', '[id^="play-sound-"]'],
       ['reboot-game', '#confirm'],
     ]) {
       await test.step(id, async () => {
