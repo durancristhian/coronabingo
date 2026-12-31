@@ -44,7 +44,7 @@ export default function TutorialVideo() {
   ) : (
     <video
       className="cb-tutorial-video"
-      aria-label={t('index:how-to-play-modal-title')}
+      aria-label={t('index:how-to-play.title')}
       controls
       playsInline
       preload="metadata"

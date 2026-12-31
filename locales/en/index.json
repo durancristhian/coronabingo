@@ -1,12 +1,10 @@
 {
   "intro": "Online bingo with friends and family.",
   "how-to-play-button": "Watch tutorial",
-  "how-to-play-modal-title": "How to play Coronabingo",
   "tutorial-loading": "Loading tutorial...",
   "tutorial-load-error": "We couldn't load the tutorial.",
   "tutorial-retry": "Try again",
   "create-room": {
-    "title": "Create a room",
     "saving": "Creating room...",
     "error": "We couldn't create the room. Try again.",
     "success": "Room created. You can now set it up.",

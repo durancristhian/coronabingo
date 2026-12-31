@@ -161,8 +161,8 @@ export default function Index() {
           setShowModal(false)
         }}
         className="modal wide"
-        title={t('index:how-to-play-modal-title')}
-        contentLabel={t('index:how-to-play-modal-title')}
+        title={t('index:how-to-play.title')}
+        contentLabel={t('index:how-to-play.title')}
       >
         {showModal && <TutorialVideo key={lang} />}
       </Modal>

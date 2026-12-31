@@ -78,7 +78,7 @@ export default function Restart({ room }: Props) {
           aria-disabled={inProgress}
           iconLeft={<ArrowRotateLeftIcon />}
         >
-          {t('playerId:replay.confirm')}
+          {t('playerId:replay.reboot-game')}
         </Button>
       </div>
     </Fragment>

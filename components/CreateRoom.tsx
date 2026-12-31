@@ -88,7 +88,7 @@ export default function CreateRoom() {
     <Fragment>
       <div className="mb-4">
         <Heading textAlign="center" type="h2">
-          {t('index:create-room.title')}
+          {t('common:create-room')}
         </Heading>
       </div>
       <form onSubmit={onSubmit}>

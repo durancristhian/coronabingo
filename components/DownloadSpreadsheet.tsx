@@ -67,7 +67,7 @@ export default function DownloadSpreadsheet({ players, room }: Props) {
         text(t('roomId:spreadsheet-capacity')),
         { value: players.length, type: 'number' },
       ],
-      [text(t('roomId:spreadsheet-admin')), text(host.name)],
+      [text(t('roomId:is-admin')), text(host.name)],
       [text('')],
       // zipcelx cannot set widths and phone previews cannot widen columns, so a
       // filled cell cuts off long text on its left. The link goes last and each

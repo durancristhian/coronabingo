@@ -22,7 +22,6 @@
     "add-player": "Agregar persona",
     "remove-player": "Eliminar a {{name}}",
     "field-admin-hint": "Elige quién va a sacar o marcar los números para que todos los vean.",
-    "field-admin": "Dirige el juego",
     "remove-error": "No pudimos quitar a la persona. Inténtalo de nuevo.",
     "saving": "Guardando...",
     "add-error": "No pudimos agregar a: {{names}}. Inténtalo de nuevo."
