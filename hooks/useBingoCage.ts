@@ -5,6 +5,7 @@ import { Drum } from '~/utils/bingoCage/physics'
 import { createRenderer } from '~/utils/bingoCage/renderer'
 import { arrange, getCageHeight } from '~/utils/bingoCage/stage'
 import dreamIllustrations from '~/utils/dreamIllustrations'
+import { prefersReducedMotion } from '~/utils/prefersReducedMotion'
 
 export type CageResult = 'animated' | 'reduced_motion' | AnalyticsCageFailure
 
@@ -29,9 +30,6 @@ interface Options {
 
 const same = (a: number[], b: number[]) =>
   a.length === b.length && a.every((n, i) => n === b[i])
-
-const prefersReducedMotion = () =>
-  Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
 
 /**
  * The room says which numbers were called; this decides which ones the screen
