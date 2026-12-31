@@ -108,7 +108,7 @@ export default function BackgroundCells() {
           onChange={value => {
             customUrlWasSaved.current = setBackgroundCell({
               type: 'url',
-              value: value.split(','),
+              value,
             })
           }}
           onFocus={() => {

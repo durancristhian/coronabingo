@@ -65,3 +65,40 @@ test('a link pasted inside quotes still shows its image', () => {
   type(`"${a}"`)
   expect(images()[0]).toBe(a)
 })
+
+test.each([
+  'https://res.test/upload/w_200,h_200/a.jpg',
+  'data:image/png;base64,iVBORw0KGgo=',
+  'data:image/jpeg;base64,/9j/4AAQSkZJRg==',
+])('a link with a comma stays whole: %s', link => {
+  openCard()
+  type(link)
+  expect(images()).toEqual(Array(6).fill(link))
+})
+
+test('links with commas can take turns too', () => {
+  const withComma = 'https://res.test/upload/w_200,h_200/a.jpg'
+  openCard()
+  type(`${withComma}, ${b}`)
+  expect(images().slice(0, 3)).toEqual([withComma, b, withComma])
+})
+
+test.each([
+  ['several links', [a, ` ${b}`, '//x.test/c.png'], [a, b, '//x.test/c.png']],
+  ['links in quotes', [`"${a}"`, `"${b}"`], [a, b]],
+  ['addresses in this site', ['/a.png', '/b.png'], ['/a.png', '/b.png']],
+  ['a comma at the end', [a, ''], [a, '']],
+  [
+    'a link that used to be cut at its comma',
+    ['https://res.test/w_2', 'h_2/a.jpg'],
+    ['https://res.test/w_2,h_2/a.jpg'],
+  ],
+])('%s saved by an earlier version still show', (_, value, shown) => {
+  window.localStorage.setItem(
+    'backgroundCell',
+    JSON.stringify({ ana: { type: 'url', value } }),
+  )
+  openCard()
+  expect(images().slice(0, shown.length)).toEqual(shown)
+  expect(screen.getByRole('textbox')).toHaveValue(value.join())
+})

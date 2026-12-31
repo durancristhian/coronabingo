@@ -21,14 +21,21 @@ const COLORS: Record<string, string> = {
   yellow: 'bg-yellow-300',
 }
 
+// Several links can share the field. A comma separates them only before another
+// address or at the end, because links have commas too. JPEG data starts with /9j/.
+const LINK_SEPARATOR = /,\s*(?=["']?(?:https?:|\/(?!9j\/))|$)/i
+
 /** Quoted so CSS accepts any character. A link may already come in quotes. */
 const customImage = (link: string) =>
   `url(${JSON.stringify(link.trim().replace(/^(["'])(.*)\1$/, '$2'))})`
 
 export function getBackgroundCellAppearance({ type, value }: Cell, index = 0) {
-  const selectedValue = Array.isArray(value)
-    ? value[index % value.length]
-    : value
+  // Earlier versions saved the links already cut at every comma.
+  const values =
+    type === 'url'
+      ? value.toString().split(LINK_SEPARATOR)
+      : ([] as string[]).concat(value)
+  const selectedValue = values[index % values.length]
 
   return {
     className: type === 'color' ? COLORS[selectedValue] : undefined,
