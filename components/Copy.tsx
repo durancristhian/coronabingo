@@ -45,12 +45,9 @@ export default function Share({ content }: Props) {
         {t('common:share-link')}
       </Button>
       <Modal
-        id="modal-share"
         contentLabel={t('common:share-link')}
         isOpen={showModal}
         onRequestClose={() => setShowModal(false)}
-        className="modal"
-        overlayClassName="overlay"
         title={t('common:share-link')}
       >
         <div className="flex flex-wrap items-center justify-center">

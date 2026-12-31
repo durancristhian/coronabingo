@@ -157,13 +157,11 @@ export default function Index() {
         </Button>
       </section>
       <Modal
-        id="modal-how-to-play"
         isOpen={showModal}
         onRequestClose={() => {
           setShowModal(false)
         }}
         className="modal wide"
-        overlayClassName="overlay"
         title={t('index:how-to-play-modal-title')}
         contentLabel={t('index:how-to-play-modal-title')}
       >
