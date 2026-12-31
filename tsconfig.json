@@ -1,7 +1,6 @@
 {
   "compilerOptions": {
     "allowJs": true,
-    "downlevelIteration": true,
     "esModuleInterop": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
@@ -15,7 +14,7 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
-    "target": "es5",
+    "target": "es2021",
     "incremental": true
   },
   "exclude": ["node_modules", ".next-ui-tests", "research"],

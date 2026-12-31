@@ -3,8 +3,6 @@
 export const getAnalyticsPageContext = (location: string, referrer: string) => {
   const currentUrl = new URL(location)
   const sanitize = (value: string) => {
-    if (!value) return ''
-
     try {
       const url = new URL(value)
       if (url.origin !== currentUrl.origin) {
@@ -16,10 +14,7 @@ export const getAnalyticsPageContext = (location: string, referrer: string) => {
       const roomRoute = path.match(/^(\/(?:es|en))?\/room\/[^/]+(?:\/([^/]+))?/)
       if (!roomRoute) return `${url.origin}${path}`
 
-      // Index directly: downlevel destructuring adds an out-of-scope helper
-      // when this function is serialized by the scripts' ES5 compiler.
-      const localePrefix = roomRoute[1] || ''
-      const roomChild = roomRoute[2]
+      const [, localePrefix = '', roomChild] = roomRoute
       const child = roomChild
         ? roomChild === 'admin'
           ? '/admin'
