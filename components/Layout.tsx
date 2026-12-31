@@ -68,6 +68,7 @@ export default function Layout({
   useEffect(() => {
     if (!isThereLocalStorageSupport()) {
       setLocalStorageSupport(false)
+      log('no_local_storage_support', getNoLocalStorageEventParams(lang))
     }
   }, [])
 
@@ -75,8 +76,6 @@ export default function Layout({
     if (localStorageSupport) {
       return children
     }
-
-    log('no_local_storage_support', getNoLocalStorageEventParams(lang))
 
     return (
       <Box>
