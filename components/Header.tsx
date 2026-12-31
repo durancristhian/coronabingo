@@ -1,6 +1,6 @@
 import useTranslation from 'next-translate/useTranslation'
 import { useRouter } from 'next/router'
-import React, { ReactNode } from 'react'
+import React from 'react'
 import Container from '~/components/Container'
 import Heading from '~/components/Heading'
 import Select from '~/components/Select'
@@ -10,18 +10,15 @@ import { logEvent as log } from '~/utils/gtag'
 import { englishPaths } from '~/utils/localizedPaths'
 import { publicPath } from '~/utils/publicContent'
 
-const allLanguages = i18n.locales
-
 interface Props {
   isHeading?: boolean
-  selectIcon?: ReactNode
 }
 
-export default function Header({ isHeading = true, selectIcon }: Props) {
+export default function Header({ isHeading = true }: Props) {
   const { t, lang } = useTranslation()
   const router = useRouter()
 
-  const languages = allLanguages.map(l => ({
+  const languages = i18n.locales.map(l => ({
     id: l,
     name: t(`common:language-${l}`),
   }))
@@ -62,7 +59,7 @@ export default function Header({ isHeading = true, selectIcon }: Props) {
     if (didNavigate) logChange()
   }
 
-  const href = lang === i18n.defaultLocale ? '/' : `/${lang}`
+  const href = publicPath('/', lang)
 
   const brand = (
     <a href={href} className="cb-brand duration-150 ease-in-out transition">
@@ -81,7 +78,6 @@ export default function Header({ isHeading = true, selectIcon }: Props) {
           )}
           <div className="cb-language-select">
             <Select
-              icon={selectIcon}
               id="language"
               aria-label={t('common:language')}
               onChange={onLanguageChange}

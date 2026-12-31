@@ -3,13 +3,8 @@ import React from 'react'
 import Button from './Button'
 import { ArrowsCycleIcon } from '~/components/icons'
 
-interface Props {
-  message?: string
-}
-
-export default function Error({ message }: Props) {
+export default function Error() {
   const { t } = useTranslation()
-  const msg = message || t('common:reload')
 
   return (
     <div className="flex flex-col items-center justify-center text-center">
@@ -22,7 +17,7 @@ export default function Error({ message }: Props) {
           window.location.reload()
         }}
       >
-        {msg}
+        {t('common:reload')}
       </Button>
     </div>
   )

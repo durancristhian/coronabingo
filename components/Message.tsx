@@ -21,13 +21,12 @@ const ICON_COLORS = {
   success: 'cb-message-icon--success',
 }
 
-export interface Props {
+interface Props {
   children: ReactNode
-  icon?: ReactNode
   type: MessageType
 }
 
-export default function Message({ children, icon, type }: Props) {
+export default function Message({ children, type }: Props) {
   return (
     <div
       className={classnames([
@@ -41,7 +40,7 @@ export default function Message({ children, icon, type }: Props) {
         aria-hidden="true"
         className={classnames(['cb-message-icon', ICON_COLORS[type], 'mr-4'])}
       >
-        {icon ?? ICONS[type]}
+        {ICONS[type]}
       </div>
       {children}
     </div>

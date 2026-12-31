@@ -2,7 +2,6 @@ import classnames from 'classnames'
 import React, { FocusEvent, ReactNode, Ref } from 'react'
 
 interface Props {
-  autoComplete?: string
   disabled?: boolean
   error?: string
   hint?: string | ReactNode
@@ -13,12 +12,10 @@ interface Props {
   onFocus?: (ev: FocusEvent<HTMLInputElement>) => void
   onChange?: (value: string) => void
   readonly?: boolean
-  type?: string
   value: string
 }
 
 export default function InputText({
-  autoComplete,
   disabled,
   error,
   hint = '',
@@ -29,7 +26,6 @@ export default function InputText({
   onFocus,
   onChange,
   readonly,
-  type = 'text',
   value,
 }: Props) {
   const describedBy = classnames({
@@ -44,7 +40,7 @@ export default function InputText({
         <input
           aria-describedby={describedBy || undefined}
           aria-invalid={error ? true : undefined}
-          type={type}
+          type="text"
           className={classnames([
             'cb-input',
             'border-2 border-gray-300 h-12 mt-1 p-2 rounded',
@@ -61,7 +57,7 @@ export default function InputText({
           onFocus={event => onFocus && onFocus(event)}
           disabled={disabled}
           readOnly={readonly}
-          autoComplete={autoComplete || 'off'}
+          autoComplete="off"
         />
       </label>
       {error && (
