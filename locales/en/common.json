@@ -50,6 +50,7 @@
   "no-local-storage-support": "We can't save game data in this browser. Try another browser.",
   "close": "Close",
   "language": "Language",
+  "other-language": "Versión en español",
   "seo-home-title": "Free online bingo with friends | Coronabingo",
   "seo-home-description": "Play free online bingo with friends and family. Create a room, share bingo cards and use the online caller. No sign-up or downloads.",
   "seo-room-title": "Bingo room | Coronabingo",
@@ -66,5 +67,10 @@
   "skip-to-content": "Skip to content",
   "tagline": "Online bingo with friends and family.",
   "create-room": "Create a room",
-  "footer-play": "Play"
+  "footer-play": "Play",
+  "not-found": {
+    "title": "We couldn't find this page",
+    "description": "The address may be mistyped, or the page may no longer exist.",
+    "home": "Go to the home page"
+  }
 }

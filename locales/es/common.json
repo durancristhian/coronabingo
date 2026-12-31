@@ -50,6 +50,7 @@
   "no-local-storage-support": "No podemos guardar los datos del juego en este navegador. Prueba con otro.",
   "close": "Cerrar",
   "language": "Idioma",
+  "other-language": "English version",
   "seo-home-title": "Bingo online gratis con amigos | Coronabingo",
   "seo-home-description": "Juega al bingo online gratis con amigos y familia. Crea una sala, comparte los cartones y usa el bolillero online. Sin registro ni descargas.",
   "seo-room-title": "Sala de bingo | Coronabingo",
@@ -66,5 +67,10 @@
   "skip-to-content": "Saltar al contenido",
   "tagline": "Bingo online con amigos y familia.",
   "create-room": "Crear una sala",
-  "footer-play": "Jugar"
+  "footer-play": "Jugar",
+  "not-found": {
+    "title": "No encontramos esta página",
+    "description": "Puede que la dirección esté mal escrita o que la página ya no exista.",
+    "home": "Ir al inicio"
+  }
 }

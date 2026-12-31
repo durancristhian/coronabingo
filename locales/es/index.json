@@ -23,8 +23,8 @@
       "description": "Crea una sala, agrega los nombres de quienes van a jugar y elige quién dirige la partida."
     },
     "share": {
-      "title": "Comparte el enlace",
-      "description": "Cuando esté lista, comparte el enlace de la sala. Cada persona busca su nombre y pulsa «Jugar» para abrir sus dos cartones."
+      "title": "Comparte el link",
+      "description": "Cuando esté lista, comparte el link de la sala. Cada persona busca su nombre y pulsa «Jugar» para abrir sus dos cartones."
     },
     "play": {
       "title": "Saca los números y marca tus cartones",
@@ -43,11 +43,11 @@
     },
     "invite": {
       "question": "¿Cómo invito por WhatsApp?",
-      "answer": "En la sala, pulsa «Compartir link» y elige WhatsApp. Se abre con el enlace listo para enviar a un grupo o a cada persona."
+      "answer": "En la sala, pulsa «Compartir link» y elige WhatsApp. Se abre con el link listo para enviar a un grupo o a cada persona."
     },
     "join": {
       "question": "¿Necesito crear una sala para unirme?",
-      "answer": "No. Usa el enlace que te compartieron. Quien prepara la sala debe agregar tu nombre antes de empezar."
+      "answer": "No. Usa el link que te compartieron. Quien prepara la sala debe agregar tu nombre antes de empezar."
     },
     "draw": {
       "question": "¿Puedo usar un bolillero físico?",
