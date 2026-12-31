@@ -151,3 +151,19 @@ for (const locale of ['es', 'en']) {
     ).toBe(true)
   })
 }
+
+test.describe('before any script runs', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('the page already uses the fonts of the design', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('body')).toHaveCSS(
+      'font-family',
+      /^"Atkinson Hyperlegible Next"/,
+    )
+    await expect(page.locator('body')).toHaveCSS(
+      '--cb-font-heading',
+      /^["']Bricolage Grotesque["'], ["']Bricolage Grotesque Fallback["']/,
+    )
+  })
+})

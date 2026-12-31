@@ -100,14 +100,19 @@ export default class Coronabingo extends App {
         namespaces={{ ...appTranslations[language], ...pageProps.namespaces }}
       >
         <Head>
-          <style>{`
+          {/* As a child, React would escape the quotes of the font names. */}
+          <style
+            dangerouslySetInnerHTML={{
+              __html: `
             :root {
               --cb-font-heading: ${headingFont.style.fontFamily};
             }
             body.coronabingo-ui {
               font-family: ${bodyFont.style.fontFamily};
             }
-          `}</style>
+          `,
+            }}
+          />
           <link rel="icon" href="/favicon.ico" />
           <meta
             name="viewport"
