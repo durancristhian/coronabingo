@@ -25,6 +25,7 @@ export default function RoomCodeCell({
           className={classnames([
             'cb-room-code-cell',
             isChecked && 'cb-room-code-cell--checked',
+            highlighted && 'cb-room-code-cell--highlighted',
             'bg-gray-100 block border-2 border-gray-300 flex items-center justify-center h-24 py-4 rounded text-center text-xl md:text-2xl',
             'duration-150 ease-in-out transition',
             emoji && 'cursor-pointer',

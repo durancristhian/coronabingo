@@ -488,6 +488,7 @@ html {
   width: 1.75rem;
 }
 
+/* purgecss start ignore */
 .coronabingo-ui .cb-message-icon--information {
   color: var(--cb-yellow-strong);
 }
@@ -499,6 +500,7 @@ html {
 .coronabingo-ui .cb-message-icon--error {
   color: var(--cb-red-strong);
 }
+/* purgecss end ignore */
 
 .coronabingo-ui .cb-text-link {
   color: var(--cb-ink);
@@ -995,6 +997,10 @@ html {
 
 .coronabingo-ui .cb-room-code-cell--checked {
   background: var(--cb-yellow);
+}
+
+.coronabingo-ui .cb-room-code-cell--highlighted {
+  background: var(--cb-green-soft);
 }
 
 .coronabingo-ui .cb-background-option {
