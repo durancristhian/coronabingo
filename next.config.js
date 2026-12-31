@@ -1,5 +1,3 @@
-require('dotenv').config()
-
 const { join } = require('path')
 
 const tsconfig = require('./tsconfig.json')
