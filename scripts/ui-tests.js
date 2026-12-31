@@ -153,7 +153,7 @@ async function main() {
   }
   await fs.mkdir(lock).catch(() => {
     throw new Error(
-      'UI test lock exists. See README before removing .ui-tests-lock.',
+      'UI test lock exists. See docs/development.md before removing .ui-tests-lock.',
     )
   })
   const started = Date.now()
@@ -233,7 +233,9 @@ async function main() {
         /version "(\d+)/,
       )
       if (java.status !== 0 || !version || Number(version[1]) < 21) {
-        throw new Error('Java 21+ is required. See README UI test setup.')
+        throw new Error(
+          'Java 21+ is required. See docs/development.md for installation.',
+        )
       }
     }
     if (production && !skipBuild) {
