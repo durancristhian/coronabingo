@@ -21,27 +21,11 @@ export default function RoomCode({ roomCode }: Props) {
   const { t } = useTranslation()
 
   const onClick = (emoji: keyof Emojis | null) => {
-    if (emojiCode.includes(emoji)) {
-      const index = emojiCode.indexOf(emoji)
-      const codeCopy = [...emojiCode]
+    const picked = emojiCode.includes(emoji)
+    const index = emojiCode.indexOf(picked ? emoji : null)
+    const next = picked ? null : emoji
 
-      codeCopy[index] = null
-
-      setEmojiCode(codeCopy)
-
-      return
-    }
-
-    if (emojiCode.some(e => !Boolean(e))) {
-      const codeCopy = [...emojiCode]
-      const firstEmptyIndex = emojiCode.findIndex(e => e === null)
-
-      codeCopy[firstEmptyIndex] = emoji
-
-      setEmojiCode(codeCopy)
-
-      return
-    }
+    setEmojiCode(emojiCode.map((e, i) => (i === index ? next : e)))
   }
 
   const submitCode = () => {
