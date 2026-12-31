@@ -27,53 +27,49 @@ export default function TutorialVideo() {
     }
   }
 
-  return (
-    <div>
-      {failed ? (
-        <div role="alert" className="text-center">
-          <p>{t('index:tutorial-load-error')}</p>
-          <button
-            type="button"
-            className="mt-4 mr-4 font-medium text-blue-800 underline"
-            onClick={() => setFailed(false)}
-          >
-            {t('index:tutorial-retry')}
-          </button>
-          <Anchor href={tutorial.src} id="tutorial-video-fallback">
-            {t('index:tutorial-open-video')}
-          </Anchor>
-        </div>
-      ) : (
-        <video
-          className="cb-tutorial-video"
-          aria-label={t('index:how-to-play-modal-title')}
-          controls
-          playsInline
-          preload="metadata"
-          poster={tutorial.poster}
-          src={tutorial.src}
-          onPlaying={() => {
-            if (progress.current.began) return
-            progress.current.began = true
-            log('tutorial_begin', params)
-          }}
-          onTimeUpdate={event => recordProgress(event.currentTarget)}
-          onPause={event => recordProgress(event.currentTarget)}
-          onEnded={event => recordProgress(event.currentTarget)}
-          onError={() => {
-            log('tutorial_error', params)
-            setFailed(true)
-          }}
-        >
-          <track
-            kind="captions"
-            src={tutorial.captions}
-            srcLang={language}
-            label={language === 'en' ? 'English' : 'Español'}
-          />
-          <a href={tutorial.src}>{t('index:tutorial-open-video')}</a>
-        </video>
-      )}
+  return failed ? (
+    <div role="alert" className="text-center">
+      <p>{t('index:tutorial-load-error')}</p>
+      <button
+        type="button"
+        className="mt-4 mr-4 font-medium text-blue-800 underline"
+        onClick={() => setFailed(false)}
+      >
+        {t('index:tutorial-retry')}
+      </button>
+      <Anchor href={tutorial.src} id="tutorial-video-fallback">
+        {t('index:tutorial-open-video')}
+      </Anchor>
     </div>
+  ) : (
+    <video
+      className="cb-tutorial-video"
+      aria-label={t('index:how-to-play-modal-title')}
+      controls
+      playsInline
+      preload="metadata"
+      poster={tutorial.poster}
+      src={tutorial.src}
+      onPlaying={() => {
+        if (progress.current.began) return
+        progress.current.began = true
+        log('tutorial_begin', params)
+      }}
+      onTimeUpdate={event => recordProgress(event.currentTarget)}
+      onPause={event => recordProgress(event.currentTarget)}
+      onEnded={event => recordProgress(event.currentTarget)}
+      onError={() => {
+        log('tutorial_error', params)
+        setFailed(true)
+      }}
+    >
+      <track
+        kind="captions"
+        src={tutorial.captions}
+        srcLang={language}
+        label={language === 'en' ? 'English' : 'Español'}
+      />
+      <a href={tutorial.src}>{t('index:tutorial-open-video')}</a>
+    </video>
   )
 }

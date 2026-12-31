@@ -85,12 +85,10 @@ export default function Pato({ extraSounds, room }: Props) {
                 iconLeft={<PlayCircleIcon />}
               />
             </div>
-            <div className="flex flex-auto items-center">
-              <p className="flex items-center">
-                <span className="flex-none">{emojis[language]}</span>
-                <span className="ml-4">{name}</span>
-              </p>
-            </div>
+            <p className="flex flex-auto items-center">
+              <span className="flex-none">{emojis[language]}</span>
+              <span className="ml-4">{name}</span>
+            </p>
           </div>
         )
       })}
