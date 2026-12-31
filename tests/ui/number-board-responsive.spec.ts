@@ -8,7 +8,7 @@ import {
 
 test('number board keeps ten numbers per row across responsive widths', async ({
   page,
-}, testInfo) => {
+}) => {
   await createReadyRoom(page, 'QA bolillero responsive')
   await page
     .getByTestId('player-row')
@@ -52,7 +52,6 @@ test('number board keeps ten numbers per row across responsive widths', async ({
         const rows = new Map<number, number>()
         cells.forEach(cell => rows.set(cell.top, (rows.get(cell.top) || 0) + 1))
         return {
-          width: bounds.width,
           rows: Array.from(rows.values()),
           minCellWidth: Math.min(...cells.map(cell => cell.width)),
           withinBoard: cells.every(
@@ -68,21 +67,13 @@ test('number board keeps ten numbers per row across responsive widths', async ({
           noOverflow: document.documentElement.scrollWidth <= window.innerWidth,
         }
       })
-      console.log({ locale, viewport: width, ...geometry })
-      expect(geometry.rows, `rows at ${width}px`).toEqual(Array(9).fill(10))
-      expect(geometry.minCellWidth).toBeGreaterThanOrEqual(24)
-      expect(geometry.withinBoard).toBe(true)
-      expect(geometry.labelsWithinCells).toBe(true)
-      expect(geometry.noOverflow).toBe(true)
+      const at = `${locale} at ${width}px`
+      expect(geometry.rows, at).toEqual(Array(9).fill(10))
+      expect(geometry.minCellWidth, at).toBeGreaterThanOrEqual(24)
+      expect(geometry.withinBoard, at).toBe(true)
+      expect(geometry.labelsWithinCells, at).toBe(true)
+      expect(geometry.noOverflow, at).toBe(true)
     }
-    await page.setViewportSize({ width: 320, height: 844 })
-    await testInfo.attach(`number-board-mobile-${locale}`, {
-      body: await board.screenshot({
-        animations: 'disabled',
-        style: '.Toastify { visibility: hidden; }',
-      }),
-      contentType: 'image/png',
-    })
   }
   await lastNumber.click()
   await expect(page.getByTestId('called-number')).toHaveCount(0)
@@ -92,7 +83,7 @@ for (const locale of ['es', 'en']) {
   test(`${locale} responsive controls keep identity and dialog focus`, async ({
     page: host,
     playerPage: player,
-  }, testInfo) => {
+  }) => {
     await createReadyRoom(host, 'Responsive controls', {
       useOnlineCaller: true,
     })
@@ -110,12 +101,6 @@ for (const locale of ['es', 'en']) {
     for (const width of [320, 768, 1023, 1024, 1280]) {
       await host.setViewportSize({ width, height: 800 })
       await expect(host.locator('#ticket-numbers:visible')).toBeVisible()
-      await testInfo.attach(`controls-${locale}-${width}`, {
-        body: await host
-          .locator('.cb-game-table')
-          .screenshot({ animations: 'disabled' }),
-        contentType: 'image/png',
-      })
     }
     // The same opener and dialog must survive both directions across lg.
     for (const [from, to] of [
@@ -168,12 +153,6 @@ for (const locale of ['es', 'en']) {
         'height',
         width >= 1023 ? '280px' : '152px',
       )
-      await testInfo.attach(`streamer-${locale}-${width}`, {
-        body: await host
-          .locator('.cb-game-table')
-          .screenshot({ animations: 'disabled' }),
-        contentType: 'image/png',
-      })
     }
   })
 }

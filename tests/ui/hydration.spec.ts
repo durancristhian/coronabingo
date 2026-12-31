@@ -35,83 +35,59 @@ for (const locale of ['es', 'en']) {
   for (const route of ['home', 'missing-room']) {
     test(`${locale}: ${route} hydration on entry, reload and navigation`, async ({
       page,
-    }, testInfo) => {
+    }) => {
       const errors = collectHydrationErrors(page)
       const prefix = locale === 'en' ? '/en' : ''
       const path =
         route === 'home'
           ? `${prefix}/`
           : `${prefix}/room/hyd-01-missing?qa=hydration#qa`
-      const attempts: {
-        attempt: number
-        phase: string
-        errors: string[]
-      }[] = []
 
-      try {
-        for (let attempt = 1; attempt <= 5; attempt++) {
-          for (const phase of ['entry', 'reload']) {
-            if (phase === 'entry') await page.goto(path)
-            else await page.reload()
-            await afterHydration(page)
-            if (route === 'home') {
-              await expect(page.locator('#name')).toBeVisible()
-            } else {
-              await expect(
-                page.getByText(
-                  locale === 'en'
-                    ? "This room doesn't exist."
-                    : 'La sala no existe.',
-                  { exact: true },
-                ),
-              ).toBeVisible()
-            }
-            attempts.push({ attempt, phase, errors: [...errors] })
-            expect(errors, `${path}: ${phase} ${attempt}`).toEqual([])
-          }
-
-          // The header uses a document navigation; the locale control uses SPA
-          // routing. Exercise both without creating gameplay records.
-          if (route === 'missing-room') {
-            await page
-              .getByRole('link', { name: 'Coronabingo', exact: true })
-              .click()
-          }
-          await expect(page.locator('#name')).toBeVisible()
+      for (let attempt = 1; attempt <= 5; attempt++) {
+        for (const phase of ['entry', 'reload']) {
+          if (phase === 'entry') await page.goto(path)
+          else await page.reload()
           await afterHydration(page)
-          const timeOrigin = await page.evaluate(() => performance.timeOrigin)
-          const otherLocale = locale === 'en' ? 'es' : 'en'
-          await page.locator('#language').selectOption(otherLocale)
-          await expect(page.locator('#language')).toHaveValue(otherLocale)
-          await afterHydration(page)
-          expect(await page.evaluate(() => performance.timeOrigin)).toBe(
-            timeOrigin,
-          )
-          attempts.push({ attempt, phase: 'navigation', errors: [...errors] })
-          expect(errors).toEqual([])
+          if (route === 'home') {
+            await expect(page.locator('#name')).toBeVisible()
+          } else {
+            await expect(
+              page.getByText(
+                locale === 'en'
+                  ? "This room doesn't exist."
+                  : 'La sala no existe.',
+                { exact: true },
+              ),
+            ).toBeVisible()
+          }
+          expect(errors, `${path}: ${phase} ${attempt}`).toEqual([])
         }
-      } finally {
-        await testInfo.attach('hydration-matrix', {
-          contentType: 'application/json',
-          body: JSON.stringify({ locale, route, attempts }, null, 2),
-        })
+
+        // The header uses a document navigation; the locale control uses SPA
+        // routing. Exercise both without creating gameplay records.
+        if (route === 'missing-room') {
+          await page
+            .getByRole('link', { name: 'Coronabingo', exact: true })
+            .click()
+        }
+        await expect(page.locator('#name')).toBeVisible()
+        await afterHydration(page)
+        const timeOrigin = await page.evaluate(() => performance.timeOrigin)
+        const otherLocale = locale === 'en' ? 'es' : 'en'
+        await page.locator('#language').selectOption(otherLocale)
+        await expect(page.locator('#language')).toHaveValue(otherLocale)
+        await afterHydration(page)
+        expect(await page.evaluate(() => performance.timeOrigin)).toBe(
+          timeOrigin,
+        )
+        expect(errors, `${path}: navigation ${attempt}`).toEqual([])
       }
     })
   }
 }
 
 // Replay the first divergent node captured on Production: Auto ads inserts a
-// sibling before the layout content. The stubbed SDK below runs this mutation.
-const insertAutoAd = `
-  window.__hydOriginalHeading = document.querySelector('header .cb-brand');
-  const target = document.querySelector('.cb-layout > .cb-layout-main');
-  if (!target) throw new Error('Auto-ad replay target is missing');
-  const ad = document.createElement('div');
-  ad.className = 'google-auto-placed';
-  ad.innerHTML = '<ins class="adsbygoogle" data-ad-format="auto"></ins>';
-  target.parentNode.insertBefore(ad, target);
-`
-
+// sibling before the layout content.
 for (const locale of ['es', 'en']) {
   test(`${locale}: the AdSense loader waits for hydration before executing`, async ({
     page,
@@ -127,7 +103,13 @@ for (const locale of ['es', 'en']) {
           contentType: 'application/javascript',
           body: `(() => {
           window.__hydAdStartedAfterMount = !!document.querySelector('#__next-route-announcer__');
-          ${insertAutoAd}
+          window.__hydOriginalHeading = document.querySelector('header .cb-brand');
+          const target = document.querySelector('.cb-layout > .cb-layout-main');
+          if (!target) throw new Error('Auto-ad replay target is missing');
+          const ad = document.createElement('div');
+          ad.className = 'google-auto-placed';
+          ad.innerHTML = '<ins class="adsbygoogle" data-ad-format="auto"></ins>';
+          target.parentNode.insertBefore(ad, target);
           window.adsbygoogle = { push() {} };
         })();`,
         })

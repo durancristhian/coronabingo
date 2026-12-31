@@ -14,7 +14,7 @@ for (const path of paths) {
   test(`${path} negotiates Markdown and HTML without changing URLs`, async ({
     request,
     page,
-  }, testInfo) => {
+  }) => {
     const md = await request.get(path, {
       headers: { Accept: 'text/markdown' },
       maxRedirects: 0,
@@ -127,11 +127,6 @@ for (const path of paths) {
     for (const width of [320, 1280]) {
       await page.setViewportSize({ width, height: 800 })
       await expectNoHorizontalOverflow(page)
-      if (path === '/' || path === '/privacy')
-        await page.screenshot({
-          path: testInfo.outputPath(`public-${width}.png`),
-          fullPage: true,
-        })
     }
     const head = await request.head(path, {
       headers: { Accept: 'text/markdown' },

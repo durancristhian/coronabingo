@@ -93,7 +93,7 @@ for (const lang of ['es', 'en'] as const) {
 
   test(`${lang} kit has its own address, metadata and layout`, async ({
     page,
-  }, testInfo) => {
+  }) => {
     const response = await page.goto(`${copy.path}?from=test`)
     expect(response?.status()).toBe(200)
     const html = await response!.text()
@@ -118,11 +118,6 @@ for (const lang of ['es', 'en'] as const) {
         .locator('main a[href^="/print-kits/"]')
         .all())
         expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(48)
-      if ([320, 768, 1280].includes(width))
-        await page.screenshot({
-          path: testInfo.outputPath(`kit-${lang}-${width}.png`),
-          fullPage: true,
-        })
     }
   })
 

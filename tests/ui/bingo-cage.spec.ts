@@ -232,9 +232,7 @@ for (const locale of ['es', 'en']) {
       expect(empty!.y).toBeGreaterThanOrEqual(cage!.y + cage!.height)
       emptyHeights.push(box!.height)
       await testInfo.attach(`empty-cage-${locale}-${width}`, {
-        body: await card.screenshot({
-          path: testInfo.outputPath(`empty-${width}.png`),
-        }),
+        body: await card.screenshot(),
         contentType: 'image/png',
       })
     }
