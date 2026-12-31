@@ -65,6 +65,15 @@ test('a saved draw shows without waiting for the room, and so does the next', as
   expect(called()).toEqual(server.selectedNumbers)
 })
 
+test('holding Enter on the draw button does not keep drawing', () => {
+  openGame()
+  // The browser clicks a focused button on every keydown not prevented.
+  const press = (repeat: boolean) =>
+    fireEvent.keyDown(nextNumber(), { key: 'Enter', repeat })
+  expect(press(false)).toBe(true)
+  expect(press(true)).toBe(false)
+})
+
 test('rooms from before a draw neither hide nor reorder numbers', async () => {
   const game = openGame()
   await draw()

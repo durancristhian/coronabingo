@@ -20,6 +20,7 @@ import roomApi from '~/models/room'
 import { getBingoCageResultEventParams } from '~/utils/analyticsEvents'
 import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
 import { logEvent } from '~/utils/gtag'
+import ignoreHeldEnter from '~/utils/ignoreHeldEnter'
 
 interface Props {
   isAdmin: boolean
@@ -95,6 +96,7 @@ export default function GameTable({ isAdmin, player, room }: Props) {
                   onClick={() => {
                     if (!pending && cage.request()) changeCalledNumber()
                   }}
+                  onKeyDown={ignoreHeldEnter}
                   disabled={cage.revealed.length >= TICKET_NUMBERS.length}
                   iconLeft={<ChevronsRightIcon />}
                   iconRight={<ChevronsLeftIcon />}
