@@ -1,10 +1,16 @@
 {
   "title": "Free printable bingo cards",
-  "intro": "Download one PDF with everything you need to play on paper: cards, numbers to draw and instructions.",
+  "intro": "Download one PDF with everything you need to play on paper: 1–90 bingo cards, numbers to draw and instructions.",
   "downloads": {
     "title": "How many cards do you need?",
     "button": "{{cards}} cards · {{sheets}} sheets",
     "thanks": "Thanks for downloading! Coronabingo is made by one person. If it was useful, you can <0>buy me a coffee</0>. Would you rather help another way? <1>Write to me</1>."
+  },
+  "cards": {
+    "title": "What the cards look like",
+    "description": "Each card has 3 rows and 15 numbers from 1 to 90, five per row. Each sheet has 6 cards to cut out, in black and white.",
+    "other-sheets": "The first two sheets of the PDF are the instructions and the numbers to draw.",
+    "image": "Sheet of 6 printable bingo cards with numbers from 1 to 90, in black and white"
   },
   "online": {
     "title": "Would you rather play on your phones?",

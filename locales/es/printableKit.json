@@ -1,10 +1,16 @@
 {
   "title": "Cartones de bingo para imprimir gratis",
-  "intro": "Descarga un PDF con todo para jugar en papel: los cartones, los números para sortear y las instrucciones.",
+  "intro": "Descarga un PDF con todo para jugar en papel: los cartones de bingo del 1 al 90, los números para sortear y las instrucciones.",
   "downloads": {
     "title": "¿Cuántos cartones necesitas?",
     "button": "{{cards}} cartones · {{sheets}} hojas",
     "thanks": "¡Gracias por descargarlo! Coronabingo lo hace una sola persona. Si te sirvió, puedes <0>invitarme a un café</0>. ¿Prefieres colaborar de otra manera? <1>Escríbeme</1>."
+  },
+  "cards": {
+    "title": "Cómo son los cartones",
+    "description": "Cada cartón tiene 3 filas y 15 números del 1 al 90, cinco por fila. En cada hoja vienen 6 cartones para recortar, en blanco y negro.",
+    "other-sheets": "Las dos primeras hojas del PDF son las instrucciones y los números para sortear.",
+    "image": "Hoja con 6 cartones de bingo del 1 al 90 para imprimir, en blanco y negro"
   },
   "online": {
     "title": "¿Prefieres jugar desde el celular?",

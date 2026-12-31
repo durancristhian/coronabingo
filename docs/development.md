@@ -186,6 +186,8 @@ npm run validate-print-kits # Compares the 12 PDFs with the catalog, meanings an
 
 The generator writes `public/print-kits/` and the list in [printKits.json](../utils/printKits.json). The same content gives the same bytes; changed content gets a new digest name, because these files are served `immutable`. Keep the previous files for pages already open. The PDFs are served with `X-Robots-Tag: noindex` so searches lead to the page. The printed QR must stay without parameters and its addresses must keep working.
 
+The same command writes the picture of the first sheet of cards to `public/kit-previews/`, one per language. It stays outside `print-kits/` so image searches can index it. The [Markdown version](../utils/publicMarkdown.ts) of the page repeats its texts and picture.
+
 `print_kit_downloaded` counts each click on a download with its `card_count`. GA4 needs that parameter registered as an event-scoped custom dimension to report it.
 
 ## Bingo cage

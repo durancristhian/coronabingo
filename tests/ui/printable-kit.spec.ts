@@ -18,6 +18,8 @@ const pages = {
     contact: ['Escríbeme', '/contact'],
     create: ['Crear una sala', '/'],
     footer: 'Cartones para imprimir',
+    sheet:
+      'Hoja con 6 cartones de bingo del 1 al 90 para imprimir, en blanco y negro',
   },
   en: {
     path: englishPath,
@@ -28,6 +30,8 @@ const pages = {
     contact: ['Write to me', '/en/contact'],
     create: ['Create a room', '/en'],
     footer: 'Printable cards',
+    sheet:
+      'Sheet of 6 printable bingo cards with numbers from 1 to 90, in black and white',
   },
 }
 
@@ -124,6 +128,40 @@ for (const lang of ['es', 'en'] as const) {
           fullPage: true,
         })
     }
+  })
+
+  test(`${lang} kit shows a sheet of cards, also in Markdown`, async ({
+    page,
+    request,
+  }) => {
+    await page.goto(copy.path)
+    const sheet = page.getByRole('img', { name: copy.sheet })
+    await sheet.scrollIntoViewIfNeeded()
+    const { ratio, size } = await sheet.evaluate(
+      async (image: HTMLImageElement) => {
+        await image.decode()
+        const { height, width } = image.getBoundingClientRect()
+        return {
+          ratio: height / width,
+          size: [image.naturalWidth, image.naturalHeight],
+        }
+      },
+    )
+    expect(size).toEqual([1000, 1414])
+    expect(ratio).toBeCloseTo(Math.SQRT2, 1)
+    const src = await sheet.getAttribute('src')
+    const { 'x-robots-tag': robots } = (await request.get(src!)).headers()
+    expect(robots).toBeUndefined()
+
+    const markdown = await (
+      await request.get(copy.path, { headers: { Accept: 'text/markdown' } })
+    ).text()
+    expect(markdown).toContain(`![${copy.sheet}](${origin}${src})`)
+    const texts = await page
+      .locator('main :is(h1, h2, p, li, summary):not(:empty)')
+      .allTextContents()
+    expect(texts.length).toBeGreaterThan(20)
+    for (const text of texts) expect(markdown).toContain(text)
   })
 
   test(`${lang} home and game screens link to the kit`, async ({ page }) => {
