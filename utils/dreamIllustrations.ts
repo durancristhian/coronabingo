@@ -90,7 +90,6 @@ import dream88 from '~/assets/dreams/88.svg'
 import dream89 from '~/assets/dreams/89.svg'
 import dream90 from '~/assets/dreams/90.svg'
 
-/** Illustration URLs for numbers 1 to 90, indexed by number. */
 const dreamIllustrations: Record<number, string> = {
   1: dream1,
   2: dream2,
