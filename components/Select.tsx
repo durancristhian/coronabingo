@@ -2,7 +2,6 @@ import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
 import React, { Fragment, ReactNode } from 'react'
 import { ChevronDownIcon } from '~/components/icons'
-import { Option } from '~/interfaces/custom/Option'
 
 interface Props {
   'aria-label'?: string
@@ -12,7 +11,7 @@ interface Props {
   id: string
   label?: string
   onChange?: (value: string) => void
-  options: Option[]
+  options: { id: string; name: string }[]
   value: string
 }
 

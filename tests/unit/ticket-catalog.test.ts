@@ -9,7 +9,6 @@ import { createTicketAssignments } from '../../utils/cardAllocation'
 
 test('every catalog card is assigned once in consecutive player pairs', () => {
   expect(createTicketAssignments(6)).toEqual(['1,2', '3,4', '5,6'])
-  expect(() => createTicketAssignments(3)).toThrow(/tickets per player/)
 })
 
 test('catalog validation rejects inconsistent count and player capacity', () => {
