@@ -84,7 +84,7 @@ const BackgroundCellContextProvider = ({
         }),
       )
     }
-  }, [lang, log, playNumber, playerId, roomId, trackCardOpened])
+  }, [lang, playNumber, playerId, roomId, trackCardOpened])
 
   const saveAndSetBackgroundCell = (selectedBackground: Cell) => {
     setBackgroundCellState(selectedBackground)

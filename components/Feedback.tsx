@@ -20,9 +20,6 @@ import { publicPath } from '~/utils/publicContent'
 import { scrollToTop } from '~/utils/scrollToTop'
 import { sendFeedback } from '~/utils/sendFeedback'
 
-const useBrowserLayoutEffect =
-  typeof window === 'undefined' ? useEffect : useLayoutEffect
-
 const FIELD_ID = 'feedback-text'
 
 // Set only when a page change removes the field while someone is typing.
@@ -69,7 +66,7 @@ export default function Feedback() {
     if (roomId && !readyToPlay) markWriting(value ? roomId : undefined)
   }
 
-  useBrowserLayoutEffect(() => {
+  useLayoutEffect(() => {
     const element = field.current
     if (element && interruptedSelection) {
       element.focus({ preventScroll: true })

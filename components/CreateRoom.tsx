@@ -42,7 +42,7 @@ export default function CreateRoom() {
   const submitting = useRef(false)
 
   const createRoom = async (name: string, isResumed = false) => {
-    if (!name || submitting.current) return
+    if (submitting.current) return
     submitting.current = true
     setInProgress(true)
 

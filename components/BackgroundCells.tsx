@@ -98,9 +98,6 @@ export default function BackgroundCells() {
             ) {
               logBackgroundSelected(backgroundCell)
             }
-
-            customUrlAtFocus.current = customUrl
-            customUrlWasSaved.current = false
           }}
           onChange={value => {
             customUrlWasSaved.current = setBackgroundCell({

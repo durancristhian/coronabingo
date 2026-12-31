@@ -17,7 +17,6 @@ export default function Ads() {
     if (!ready || collapsed || !node || !space) return
 
     const checkFit = () => {
-      if (!node.isConnected) return
       // Measure the complete unit synchronously, including while hidden. The
       // final display state is restored before paint; no creative is resized.
       node.removeAttribute('data-ad-overflow')
@@ -95,14 +94,7 @@ export default function Ads() {
       _entries: ResizeObserverEntry[],
       observer: ResizeObserver,
     ) => {
-      if (
-        !node.isConnected ||
-        slot.current !== node ||
-        requested.current === node ||
-        node.getBoundingClientRect().width <= 0
-      ) {
-        return
-      }
+      if (node.getBoundingClientRect().width <= 0) return
 
       // The DOM node owns the request, including when effects replay.
       requested.current = node
