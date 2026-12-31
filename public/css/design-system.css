@@ -412,6 +412,7 @@ html {
   border-color: var(--cb-line-muted);
   border-style: dashed;
   color: var(--cb-muted);
+  cursor: text;
 }
 
 .coronabingo-ui .cb-feedback-input {

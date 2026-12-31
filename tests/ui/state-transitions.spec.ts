@@ -39,6 +39,15 @@ for (const online of [false, true]) {
         : page
             .locator('#ticket-numbers:visible')
             .getByRole('button', { name: number, exact: true })
+    // Two hosts that draw the same number at once call it only once.
+    for (const [page, random] of [
+      [first, 0],
+      [second, 0.99],
+    ] as const) {
+      await page.evaluate(value => {
+        Math.random = () => value
+      }, random)
+    }
     await Promise.all([
       control(first, '7').click(),
       control(second, '8').click(),
