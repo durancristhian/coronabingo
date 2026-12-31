@@ -153,7 +153,6 @@ export default function Feedback() {
         </div>
         <div className="cb-feedback-actions flex flex-wrap mt-4">
           <Button
-            aria-label={sendLabel}
             iconLeft={<SpeechBubbleIcon />}
             id="feedback-send"
             onClick={send}
@@ -162,7 +161,6 @@ export default function Feedback() {
           </Button>
           {gameStarted && (
             <Button
-              aria-label={t('common:feedback.go-to-game')}
               color="green"
               iconLeft={<PlayIcon />}
               id="feedback-go-to-game"

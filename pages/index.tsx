@@ -149,7 +149,6 @@ export default function Index() {
           ))}
         </ol>
         <Button
-          aria-label={t('index:how-to-play-button')}
           id="watch-tutorial"
           onClick={openTutorial}
           iconLeft={<PlayCircleIcon />}

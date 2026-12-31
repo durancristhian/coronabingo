@@ -89,7 +89,6 @@ export default function GameTable({ isAdmin, player, room }: Props) {
                 {error}
                 <Button
                   aria-disabled={cage.busy || pending}
-                  aria-label={t('playerId:next-number')}
                   color="green"
                   id="next-number"
                   className="w-full"

@@ -128,7 +128,6 @@ export default function CreateRoom() {
               disabled first submit button also stops the Enter key. */}
           {!ready && <button disabled hidden type="submit" />}
           <Button
-            aria-label={t('index:create-room.field-submit')}
             className="w-full"
             color="green"
             disabled={inProgress}

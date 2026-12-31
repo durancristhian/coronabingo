@@ -121,7 +121,6 @@ export default function DownloadSpreadsheet({ players, room }: Props) {
       </p>
       <div className="mt-4">
         <Button
-          aria-label={t('roomId:spreadsheet-download')}
           id="download-spreadsheet"
           onClick={downloadSpreadsheet}
           iconLeft={<TrayArrowDownIcon />}

@@ -22,11 +22,9 @@ export const buttonClassName = (
     className,
   ])
 
-interface Props {
+interface BaseProps {
   /** Unavailable for a moment: unlike `disabled`, it keeps the focus. */
   'aria-disabled'?: boolean
-  'aria-label': string
-  children?: ReactNode
   className?: string
   color?: keyof typeof BUTTON_COLORS
   disabled?: boolean
@@ -38,29 +36,21 @@ interface Props {
   type?: 'submit' | 'button'
 }
 
+/** A button with only an icon needs a name for screen readers. */
+type Props = BaseProps &
+  ({ 'aria-label': string; children?: ReactNode } | { children: ReactNode })
+
 export default function Button({
-  'aria-label': ariaLabel,
   children,
   className,
   color = 'yellow',
-  disabled,
   iconLeft,
   iconRight = null,
-  id,
-  onClick,
   type = 'button',
   ...rest
 }: Props) {
   return (
-    <button
-      {...rest}
-      aria-label={ariaLabel}
-      id={id}
-      type={type}
-      className={buttonClassName(color, className)}
-      disabled={disabled}
-      onClick={onClick}
-    >
+    <button {...rest} type={type} className={buttonClassName(color, className)}>
       <span className="cb-button-content">
         {iconLeft}
         {children && <span className="min-w-0">{children}</span>}

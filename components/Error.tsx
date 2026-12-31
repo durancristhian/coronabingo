@@ -11,7 +11,6 @@ export default function Error() {
       <p className="mb-4">{t('common:error')}</p>
       <Button
         id="reload"
-        aria-label={t('common:reload')}
         iconLeft={<ArrowsCycleIcon />}
         onClick={() => {
           window.location.reload()

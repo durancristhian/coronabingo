@@ -51,31 +51,24 @@ export default function Celebrations({ room }: Props) {
 
   return (
     <Fragment>
-      {confettiTypes.map((ct, i) => (
-        <div key={ct} className={classnames([i !== 0 && 'mt-4'])}>
-          <Button
-            aria-label={
-              ct === room.confettiType
-                ? t(`playerId:hide-${ct}`)
-                : t(`playerId:show-${ct}`)
-            }
-            id={`click-${ct}`}
-            aria-disabled={pending}
-            onClick={() => updateCelebration(ct)}
-            onKeyDown={ignoreHeldEnter}
-            className="w-full"
-            iconLeft={
-              ct === room.confettiType ? <FaceFrownIcon /> : <FaceSmileIcon />
-            }
-          >
-            {ct === room.confettiType ? (
-              <Fragment>{t(`playerId:hide-${ct}`)}</Fragment>
-            ) : (
-              <Fragment>{t(`playerId:show-${ct}`)}</Fragment>
-            )}
-          </Button>
-        </div>
-      ))}
+      {confettiTypes.map((ct, i) => {
+        const shown = ct === room.confettiType
+
+        return (
+          <div key={ct} className={classnames([i !== 0 && 'mt-4'])}>
+            <Button
+              id={`click-${ct}`}
+              aria-disabled={pending}
+              onClick={() => updateCelebration(ct)}
+              onKeyDown={ignoreHeldEnter}
+              className="w-full"
+              iconLeft={shown ? <FaceFrownIcon /> : <FaceSmileIcon />}
+            >
+              {shown ? t(`playerId:hide-${ct}`) : t(`playerId:show-${ct}`)}
+            </Button>
+          </div>
+        )
+      })}
     </Fragment>
   )
 }

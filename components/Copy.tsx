@@ -38,7 +38,6 @@ export default function Share({ content }: Props) {
   return (
     <Fragment>
       <Button
-        aria-label={t('common:share-link')}
         id="open-share-modal"
         onClick={() => setShowModal(true)}
         iconLeft={<NodesIcon />}
