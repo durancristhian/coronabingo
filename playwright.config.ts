@@ -20,7 +20,6 @@ const runIphone = Boolean(process.env.CI) || existsSync(webkit.executablePath())
 
 export default defineConfig({
   testDir: './tests/ui',
-  testMatch: '**/*.spec.ts',
   fullyParallel: false,
   // Files run at once in CI, which has 4 cores, against the same emulator:
   // a test must only change its own rooms.
@@ -29,7 +28,6 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   timeout: 90_000,
   expect: { timeout: 15_000 },
-  outputDir: 'test-results',
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     ...devices['Desktop Chrome'],
