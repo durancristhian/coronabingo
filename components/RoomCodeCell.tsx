@@ -19,10 +19,9 @@ export default function RoomCodeCell({
   onClick,
 }: Props) {
   return (
-    <div className="w-30" key={index}>
+    <div className="w-30">
       <fieldset disabled={!emoji}>
         <label
-          htmlFor={`${emoji}${index}`}
           className={classnames([
             'cb-room-code-cell',
             isChecked && 'cb-room-code-cell--checked',
@@ -37,7 +36,6 @@ export default function RoomCodeCell({
         >
           <input
             type="checkbox"
-            id={`${emoji}${index}`}
             className="visually-hidden"
             onChange={() => onClick(emoji)}
             checked={isChecked}
