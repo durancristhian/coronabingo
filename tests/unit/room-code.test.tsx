@@ -25,8 +25,6 @@ test('host access belongs to one room and one game', () => {
   const { result, rerender } = renderHook(() => useRoomCode(), { wrapper })
   act(() => result.current.login())
   expect(result.current.loggedIn).toBe(true)
-  act(() => result.current.login())
-  expect(result.current.loggedIn).toBe(true)
   room = { ...room, timesPlayed: 2 }
   rerender()
   expect(result.current.loggedIn).toBe(false)

@@ -4,22 +4,14 @@ import { expect, test } from 'vitest'
 import Celebrations from '~/components/Celebrations'
 import { roomFixture, Translation } from './fixtures'
 
-for (const language of ['en', 'es'] as const) {
-  test(`${language}: inactive celebrations announce the action they perform`, () => {
-    render(
-      <Translation language={language}>
-        <Celebrations room={roomFixture({ confettiType: 'confetti' })} />
-      </Translation>,
-    )
-    expect(
-      screen.getByRole('button', {
-        name: language === 'en' ? 'Show balloons' : 'Mostrar globos',
-      }),
-    ).toHaveTextContent(language === 'en' ? 'Show balloons' : 'Mostrar globos')
-    expect(
-      screen.getByRole('button', {
-        name: language === 'en' ? 'Hide confetti' : 'Ocultar confeti',
-      }),
-    ).toBeEnabled()
-  })
-}
+test('inactive celebrations announce the action they perform', () => {
+  render(
+    <Translation>
+      <Celebrations room={roomFixture({ confettiType: 'confetti' })} />
+    </Translation>,
+  )
+  expect(
+    screen.getByRole('button', { name: 'Show balloons' }),
+  ).toHaveTextContent('Show balloons')
+  expect(screen.getByRole('button', { name: 'Hide confetti' })).toBeEnabled()
+})

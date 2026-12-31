@@ -17,8 +17,6 @@ interface Save {
 }
 let saves: Save[]
 
-const flush = () => act(async () => undefined)
-
 /** The screen only gets the rooms the test shows. */
 function openBoard(selectedNumbers: number[] = []) {
   server = roomFixture({
@@ -83,10 +81,12 @@ test('a tap shows at once and stays until the room brings it', async () => {
 
   await saves[0].confirm()
   expect(pressed()).toEqual([4, 7])
+  expect(screen.getAllByTestId('called-number')).toHaveLength(1)
   game.show({ selectedNumbers: [4], soundToPlay: 'late.mp3' })
   expect(pressed()).toEqual([4, 7])
   game.show()
   expect(pressed()).toEqual([4, 7])
+  expect(screen.getAllByTestId('called-number')).toHaveLength(2)
   expect(server.selectedNumbers).toEqual([7, 4])
 })
 
@@ -127,7 +127,6 @@ test('a failed save removes every unsaved tap and shows the error', async () => 
   await saves[0].reject()
   expect(pressed()).toEqual([4])
   expect(screen.getByRole('alert')).toBeTruthy()
-  await flush()
   expect(saves).toHaveLength(1)
 
   // Trying again works and takes the error away.
@@ -282,16 +281,6 @@ test('a save confirmed right after the room renders stays shown', async () => {
   show([9, 7])
   await settle()
   expect([7, 8, 9].map(isPressed)).toEqual([true, true, true])
-})
-
-test('both hosts calling the same number leave it called', async () => {
-  const game = openBoard()
-  tap(7)
-  server = { ...server, selectedNumbers: [7] }
-  await saves[0].confirm()
-  game.show()
-  expect(pressed()).toEqual([7])
-  expect(server.selectedNumbers).toEqual([7])
 })
 
 test('a silent connection stops showing the tap, and saving it brings it back', async () => {

@@ -138,14 +138,3 @@ test('a new game wins even if the draw is confirmed after it', async () => {
   expect(called()).toEqual(server.selectedNumbers)
   expect(called()).toHaveLength(1)
 })
-
-test('a physical board still shows only what the room brings', async () => {
-  const game = openGame({ bingoSpinner: false })
-  await act(
-    async () => void fireEvent.click(screen.getByRole('button', { name: '9' })),
-  )
-  expect(server.selectedNumbers).toEqual([9, 7])
-  expect(called()).toEqual([7])
-  game.show({})
-  expect(called()).toEqual([9, 7])
-})

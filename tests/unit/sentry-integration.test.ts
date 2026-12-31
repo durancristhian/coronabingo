@@ -7,19 +7,8 @@ vi.mock('next/font/google', () => ({
   Atkinson_Hyperlegible_Next: () => ({ style: { fontFamily: 'test' } }),
   Bricolage_Grotesque: () => ({ style: { fontFamily: 'test' } }),
 }))
-vi.mock('~/contexts', () => ({ default: () => null }))
-vi.mock('~/contexts/AdScript', () => ({ AdScriptProvider: () => null }))
-vi.mock('~/components/PageMetadata', () => ({ default: () => null }))
-vi.mock('~/utils/gtag', () => ({
-  pageview: vi.fn(),
-  updateAnalyticsPageContext: vi.fn(),
-}))
 
-afterEach(async () => {
-  await Sentry.close().then(
-    () => undefined,
-    () => undefined,
-  )
+afterEach(() => {
   vi.unstubAllEnvs()
 })
 
@@ -81,6 +70,8 @@ it('minimizes URLs through the application-configured SDK and local transport', 
   expect(events[0].exception?.values?.[0].value).toBe(
     'Synthetic diagnostic failure',
   )
+  expect(events[0].request?.url).toBe('/es/room/[roomId]/admin')
+  expect(events[0].request?.headers?.Referer).toBeUndefined()
   expect(events[0].breadcrumbs).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
@@ -91,12 +82,6 @@ it('minimizes URLs through the application-configured SDK and local transport', 
           status_code: 403,
         },
       }),
-    ]),
-  )
-  expect(events[0].request?.url).toBe('/es/room/[roomId]/admin')
-  expect(events[0].request?.headers?.Referer).toBeUndefined()
-  expect(events[0].breadcrumbs).toEqual(
-    expect.arrayContaining([
       expect.objectContaining({
         category: 'navigation',
         data: {

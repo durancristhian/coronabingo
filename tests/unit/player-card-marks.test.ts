@@ -40,11 +40,8 @@ test('a damaged list starts over', () => {
 
 test('a game already counted stays counted when storage is full', () => {
   markPlayerCardOpened('room', 'player', 1)
-  const write = vi
-    .spyOn(Storage.prototype, 'setItem')
-    .mockImplementation(() => {
-      throw new Error('Quota exceeded')
-    })
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('Quota exceeded')
+  })
   expect(markPlayerCardOpened('room', 'player', 1)).toBe(false)
-  write.mockRestore()
 })
