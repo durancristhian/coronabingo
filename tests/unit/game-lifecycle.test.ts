@@ -109,6 +109,29 @@ test('starting a game keeps the saved room and gives every player clean cards', 
   ])
 })
 
+test('a room of May 2020 without the later fields can start and restart', async () => {
+  const {
+    activateAdminCode,
+    hideNumbersMeaning,
+    timesPlayed,
+    ...early
+  } = roomFixture({ code: 'code' })
+  const room = early as Room
+  const writes = storedRoom(room)
+  await roomApi.startGame(room, [], [])
+  // Firestore rejects a write with an undefined value.
+  expect(writes[0].data).toMatchObject({
+    activateAdminCode,
+    hideNumbersMeaning,
+    timesPlayed,
+  })
+
+  const playing = { ...room, readyToPlay: true }
+  const restarts = storedRoom(playing)
+  await roomApi.restartGame(playing)
+  expect(restarts[0].data).toMatchObject({ timesPlayed: 2 })
+})
+
 test('nothing in the setup can change a game in progress', async () => {
   const room = roomFixture()
   const player = playerFixture('guest')

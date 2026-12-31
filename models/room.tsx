@@ -53,11 +53,12 @@ const startGame = (room: Room, players: Player[], assignments: string[]) =>
       ...defaultRoomData,
       ...current,
       ...resetGameData(),
-      // What this screen shows, even if it is still being saved.
-      activateAdminCode: room.activateAdminCode,
+      // What this screen shows, even if it is still being saved. Rooms of May
+      // 2020 may lack the two fields with a default.
+      activateAdminCode: room.activateAdminCode ?? false,
       adminId: room.adminId,
       bingoSpinner: room.bingoSpinner,
-      hideNumbersMeaning: room.hideNumbersMeaning,
+      hideNumbersMeaning: room.hideNumbersMeaning ?? false,
       readyToPlay: true,
       // Our own cards, dealt in this same write.
       ticketsVersion: 2,
@@ -85,7 +86,7 @@ const restartGame = (room: Room) => {
     transaction.update(room.ref, {
       ...resetGameData(),
       readyToPlay: false,
-      timesPlayed: room.timesPlayed + 1,
+      timesPlayed: (room.timesPlayed || 1) + 1,
     })
     attempted = true
     return true
