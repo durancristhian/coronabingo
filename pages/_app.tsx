@@ -13,8 +13,6 @@ import PageMetadata from '~/components/PageMetadata'
 import Providers from '~/contexts'
 import { AdScriptProvider } from '~/contexts/AdScript'
 import i18n from '~/i18n.json'
-import { ErrorInfo } from '~/interfaces/custom/ErrorInfo'
-import pkg from '~/package.json'
 import '~/public/css/styles.css'
 import { appTranslations } from '~/utils/appTranslations'
 import { pageview, updateAnalyticsPageContext } from '~/utils/gtag'
@@ -23,7 +21,6 @@ import {
   minimizeSentryEvent,
 } from '~/utils/sentryPrivacy'
 
-const version = pkg.version
 const defaultLanguage = i18n.defaultLocale
 
 const headingFont = Bricolage_Grotesque({
@@ -63,20 +60,11 @@ export default class Coronabingo extends App {
     })
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    if (process.env.NODE_ENV === 'production') {
-      Sentry.withScope(scope => {
-        Object.keys(errorInfo).forEach(key => {
-          scope.setExtra(key, errorInfo[key])
-        })
-
-        Sentry.captureException(error)
-      })
-    }
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    Sentry.captureException(error, { extra: { ...errorInfo } })
   }
 
   componentDidMount() {
-    console.log(`v${version}`)
     if (process.env.GA_TRACKING_ID) {
       updateAnalyticsPageContext()
       Router.events.on('beforeHistoryChange', updateAnalyticsPageContext)

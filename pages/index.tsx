@@ -79,7 +79,6 @@ export default function Index() {
   const faqLinks: Record<string, ReactElement> = {
     printable: (
       <a
-        key="printable"
         className="cb-text-link font-medium underline"
         href={publicPath(printableKitPath, lang)}
       >
@@ -87,7 +86,7 @@ export default function Index() {
       </a>
     ),
     remote: (
-      <Anchor key="meet" href="https://meet.google.com/" id="google-hangouts">
+      <Anchor href="https://meet.google.com/" id="google-hangouts">
         Google Meet
       </Anchor>
     ),
