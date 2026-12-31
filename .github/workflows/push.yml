@@ -35,11 +35,6 @@ jobs:
           key: ${{ runner.os }}-npm-${{ hashFiles('package-lock.json') }}
           restore-keys: ${{ runner.os }}-npm-
 
-      - name: Report runtime versions
-        run: |
-          node --version
-          npm --version
-
       - run: npm ci --no-audit --prefer-offline
 
       - run: npm run lint:check
@@ -55,7 +50,6 @@ jobs:
           ANALYZE_BUNDLE: '1'
 
       - name: Upload bundle reports
-        if: always()
         uses: actions/upload-artifact@v7.0.1
         with:
           name: bundle-reports
@@ -72,9 +66,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
-        include:
-          - shard: iphone
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, iphone]
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -97,12 +89,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-
-      - name: Report runtime versions
-        run: |
-          node --version
-          npm --version
-          java -version
 
       - name: Restore Next.js test build cache
         uses: actions/cache/restore@v6.1.0
@@ -139,7 +125,6 @@ jobs:
       # fails the step if any of them fails; a bare `wait` would not.
       # The runner image already has the system libraries of Chromium, and a
       # missing one fails at launch. WebKit needs many more, from apt.
-      # The build sets demo configuration first; prebuild validates locales.
       - name: Install browser and Firestore emulator, and build app
         run: |
           npx playwright install $BROWSER & browser=$!
@@ -183,7 +168,6 @@ jobs:
             playwright-report/
             test-results/
             tests/ui/*-debug.log
-          if-no-files-found: warn
           retention-days: 14
 
   # `main` requires this check by name. It reports even when a job is cancelled,
