@@ -249,7 +249,7 @@ export default function RoomAdmin() {
         <div className="mt-4">
           <Select
             disabled={!players.length || inProgress || playersPending}
-            hint={t('admin:players.admin-hint')}
+            hint={t('admin:players.field-admin-hint')}
             id="adminId"
             label={t('admin:players.admin')}
             onChange={value => choose({ adminId: value })}
