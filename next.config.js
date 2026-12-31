@@ -111,9 +111,7 @@ const nextConfig = {
     FIRESTORE_EMULATOR_HOST: uiTests ? process.env.FIRESTORE_EMULATOR_HOST : '',
     /* FIREBASE */
     API_KEY: process.env.API_KEY,
-    DATABASE_URL: process.env.DATABASE_URL,
     PROJECT_ID: process.env.PROJECT_ID,
-    MESSAGING_SENDER_ID: process.env.MESSAGING_SENDER_ID,
     APP_ID: process.env.APP_ID,
     /* Google Analytics */
     GA_TRACKING_ID: process.env.GA_TRACKING_ID,
