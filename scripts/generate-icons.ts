@@ -75,7 +75,6 @@ function IconBase(props: IconProps) {
     <svg
       aria-hidden="true"
       fill="none"
-      focusable="false"
       height="1em"
       stroke="currentColor"
       strokeLinecap="round"
@@ -83,7 +82,6 @@ function IconBase(props: IconProps) {
       strokeWidth={2}
       viewBox="0 0 24 24"
       width="1em"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}
     />
   )
