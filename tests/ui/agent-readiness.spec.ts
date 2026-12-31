@@ -85,6 +85,24 @@ for (const path of paths) {
       await expect(
         page.locator('script[type="application/ld+json"]'),
       ).toHaveCount(1)
+      const questions = page.locator('.cb-faq-item')
+      await expect(questions).not.toHaveCount(0)
+      const shown = await questions.evaluateAll(items =>
+        items.map(item => ({
+          answer: item.querySelector('p')!.textContent!,
+          open: (item as HTMLDetailsElement).open,
+          question: item.querySelector('summary')!.textContent!,
+        })),
+      )
+      expect(shown.map(({ open }) => open)).toEqual(
+        shown.map((_, index) => index === 0),
+      )
+      const plainText = text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      expect(plainText).toContain(
+        shown
+          .map(({ answer, question }) => `### ${question}\n\n${answer}`)
+          .join('\n\n'),
+      )
     }
     if (/\/(about|contact|privacy)$/.test(path)) {
       await expect(

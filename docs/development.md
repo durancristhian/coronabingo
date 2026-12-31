@@ -85,7 +85,8 @@ mixing formats in shared caches. Unsupported formats return 406. The
 HTML or a Markdown error containing an instruction link. Existing room routes
 and static assets keep their own responses.
 
-The Markdown homepage uses the same translation source as the UI. Public
+The Markdown homepage uses the same translation source and
+[question list](../utils/homeFaq.ts) as the UI. Public
 identity metadata lives in [public content](../utils/publicContent.ts), with
 SoftwareApplication JSON-LD on the homepage. Keep its identity and claims
 consistent with visible content. The project identifies its creator as a Person

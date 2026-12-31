@@ -15,6 +15,7 @@ import Modal from '~/components/Modal'
 import { PlayCircleIcon } from '~/components/icons'
 import { getTutorialEventParams } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
+import { homeFaqQuestions, homeFaqValues } from '~/utils/homeFaq'
 import { printableKitPath } from '~/utils/localizedPaths'
 import { loadPageTranslations } from '~/utils/pageTranslations'
 import { publicPath } from '~/utils/publicContent'
@@ -96,20 +97,18 @@ export default function Index() {
     <Layout
       bands={
         <Faq
-          questions={['free', 'join', 'draw', 'remote', 'printable'].map(
-            id => ({
-              answer: faqLinks[id] ? (
-                <Trans
-                  i18nKey={`index:faq.${id}.answer`}
-                  components={[faqLinks[id]]}
-                />
-              ) : (
-                t(`index:faq.${id}.answer`)
-              ),
-              id,
-              question: t(`index:faq.${id}.question`),
-            }),
-          )}
+          questions={homeFaqQuestions.map(id => ({
+            answer: faqLinks[id] ? (
+              <Trans
+                i18nKey={`index:faq.${id}.answer`}
+                components={[faqLinks[id]]}
+              />
+            ) : (
+              t(`index:faq.${id}.answer`, homeFaqValues)
+            ),
+            id,
+            question: t(`index:faq.${id}.question`),
+          }))}
           title={t('index:faq.title')}
         />
       }
