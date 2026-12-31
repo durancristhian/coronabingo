@@ -38,18 +38,7 @@ test('a player changes the language without leaving the room or cards', async ({
     .getByRole('combobox', { name: 'Idioma', exact: true })
     .selectOption('en')
 
-  const englishURL = new URL(player.url())
-  expect(
-    englishURL.pathname
-      .split('/')
-      .filter(Boolean)
-      .slice(-2),
-  ).toEqual(
-    spanishURL.pathname
-      .split('/')
-      .filter(Boolean)
-      .slice(-2),
-  )
+  await expect(player).toHaveURL(new RegExp(`/en${spanishURL.pathname}$`))
   await expect(
     player.getByRole('heading', {
       name: `Hi ${testPlayerNames.player}, you are in the room Idioma en partida`,

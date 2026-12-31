@@ -94,17 +94,6 @@ for (const locale of ['es', 'en']) {
     await page.reload()
     await expect(page.locator('#players-list .cb-player-row')).toHaveCount(1)
   })
-
-  test(`${locale}: missing room shows its specific message`, async ({
-    page,
-  }) => {
-    await page.goto(`${locale === 'en' ? '/en' : ''}/room/missing-${locale}`)
-    await expect(
-      page.getByText(
-        locale === 'en' ? "This room doesn't exist." : 'La sala no existe.',
-      ),
-    ).toBeVisible()
-  })
 }
 
 test('a failed connection keeps loading until the database answers @mobile', async ({

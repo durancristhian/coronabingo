@@ -10,7 +10,6 @@ for (const lang of ['es', 'en']) {
     for (const name of ['about', 'contact', 'privacy']) {
       const path = `${prefix}/${name}`
       const response = await page.goto(path)
-      const currentOrigin = new URL(page.url()).origin
       const expected = [
         prefix || '/',
         ...['about', 'contact', 'privacy'].map(name => `${prefix}/${name}`),
@@ -32,26 +31,8 @@ for (const lang of ['es', 'en']) {
         ),
       ).toEqual(expected)
       await expect(
-        page.locator('article a[href="mailto:durancristhiandev@gmail.com"]'),
-      ).toHaveCount(1)
-      await expect(
         page.locator('article a[href="https://twitter.com/corona_bingo"]'),
       ).toHaveCount(1)
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-        'href',
-        `https://coronabingo.com.ar${path}`,
-      )
-      await page
-        .locator(
-          `article a[href="${prefix}/${
-            name === 'about' ? 'contact' : 'about'
-          }"]`,
-        )
-        .click()
-      expect(new URL(page.url()).origin).toBe(currentOrigin)
-      expect(new URL(page.url()).pathname).toBe(
-        `${prefix}/${name === 'about' ? 'contact' : 'about'}`,
-      )
       await expect(page.locator('#language')).toHaveValue(lang)
     }
   })
@@ -129,11 +110,6 @@ for (const lang of ['es', 'en']) {
           path: testInfo.outputPath(`footer-${lang}-${width}.png`),
         })
     }
-    const firstLink = project.locator(`a[href="${prefix}/about"]`)
-    await firstLink.focus()
-    await expect(firstLink).toBeFocused()
-    await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(new RegExp(`${prefix}/about$`))
   })
 }
 

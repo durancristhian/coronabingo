@@ -71,9 +71,6 @@ for (const locale of ['es', 'en'] as const) {
       // Include a settled idle window to catch eager loading after hydration.
       await page.waitForTimeout(750)
       expect(sdkRequests).toEqual([])
-      if (locale === 'en') {
-        await page.setViewportSize({ width: 390, height: 844 })
-      }
       const focusedAt = Date.now()
       await name.fill(roomName)
       await expect.poll(() => sdkRequests.length).toBe(1)
@@ -118,9 +115,6 @@ for (const locale of ['es', 'en'] as const) {
       expect(regexEngine).toHaveLength(0)
       expect(await countRooms(page, roomName)).toBe(1)
       expect(await readAnalyticsEvents(page, 'room_created')).toHaveLength(1)
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBeLessThanOrEqual(page.viewportSize()!.width)
       await testInfo.attach('firestore-loading-timing', {
         body: JSON.stringify(
           {

@@ -103,14 +103,10 @@ test('creating a room without a name says what is missing', async ({
 })
 
 test('each page has one main heading', async ({ page }) => {
-  for (const [path, heading] of [
-    ['/', /./],
-    ['/cartones-de-bingo-para-imprimir', /./],
-    ['/privacy', /./],
-  ] as const) {
+  for (const path of ['/', '/cartones-de-bingo-para-imprimir', '/privacy']) {
     await page.goto(path)
     const main = page.getByRole('main')
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText(heading)
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(/./)
   }
 })

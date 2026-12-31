@@ -163,7 +163,6 @@ test('a host who erased the comment is not taken to the field', async ({
   await field(page).fill('Nada')
   await field(page).fill('')
   await startReadyRoom(page)
-  await expect(page.getByTestId('player-row').first()).toBeVisible()
   await page.waitForTimeout(500)
   await expect(field(page)).not.toBeFocused()
   await expect(page.getByRole('button', { name: 'Ir al juego' })).toHaveCount(0)

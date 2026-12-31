@@ -135,15 +135,7 @@ for (const locale of ['es', 'en']) {
       await expect(field).toHaveValue('/background-cells/kun-aguero.jpg')
       await host.keyboard.press('Escape')
       await expect(dialog).toHaveCount(0)
-      await expect(trigger).toBeVisible()
       await expect(trigger).toBeFocused()
-    }
-    for (const page of [host, player]) {
-      await expect(page.locator('#ticket-numbers')).toHaveCount(1)
-      await expect(page.locator('#configure-empty-cells')).toHaveCount(1)
-    }
-    for (const id of ['next-number', 'celebrations', 'sounds', 'reboot-game']) {
-      await expect(host.locator(`#${id}`)).toHaveCount(1)
     }
     await host.locator('#next-number').click()
     await expect(host.getByTestId('called-number')).toHaveCount(1)

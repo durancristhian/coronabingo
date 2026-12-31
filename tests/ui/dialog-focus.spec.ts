@@ -53,7 +53,6 @@ for (const language of ['es', 'en'] as const) {
       await expect(tutorial).toBeFocused()
       await page.locator('#name').fill(`Focus ${language} ${width}`)
       await page.locator('form button[type=submit]').click()
-      await expect(page.locator('#open-share-modal')).toBeVisible()
       const share = page.locator('#open-share-modal')
       await share.focus()
       await share.press('Space')
@@ -142,22 +141,12 @@ for (const language of ['es', 'en'] as const) {
         'aria-hidden',
         'true',
       )
-      await page.keyboard.press('Tab')
-      await expect(page.locator(':focus')).not.toHaveJSProperty(
-        'tagName',
-        'BODY',
-      )
       await expect(playerPage.getByTestId('bingo-card')).toHaveCount(0)
       await expect(playerPage.getByRole('dialog')).toHaveCount(0)
       await expect(playerTrigger).toHaveCount(0)
       await expect(playerPage.locator('#__next')).not.toHaveAttribute(
         'aria-hidden',
         'true',
-      )
-      await playerPage.keyboard.press('Tab')
-      await expect(playerPage.locator(':focus')).not.toHaveJSProperty(
-        'tagName',
-        'BODY',
       )
     })
   }

@@ -202,21 +202,16 @@ test('a rejected card write shows a retry message without confirming the mark', 
     .first()
     .getByRole('button')
     .first()
+  const alert = player
+    .getByRole('alert')
+    .filter({ hasText: 'No pudimos guardar esta marca.' })
   await withDeniedWrites(player, request, 'players', async () => {
     await mark.click()
-    await expect(
-      player
-        .getByRole('alert')
-        .filter({ hasText: 'No pudimos guardar esta marca.' }),
-    ).toContainText('No pudimos guardar esta marca.')
+    await expect(alert).toBeVisible()
     await expect(mark).toHaveAttribute('aria-pressed', 'false')
     expect(errors).toEqual([])
   })
   await mark.click()
   await expect(mark).toHaveAttribute('aria-pressed', 'true')
-  await expect(
-    player
-      .getByRole('alert')
-      .filter({ hasText: 'No pudimos guardar esta marca.' }),
-  ).toHaveCount(0)
+  await expect(alert).toHaveCount(0)
 })

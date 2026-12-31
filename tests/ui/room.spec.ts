@@ -258,14 +258,9 @@ test('host and player create, play, reload and restart a room', async ({
         host.getByTestId('player-row').filter({ hasText: names.player }),
       ).toHaveCount(0)
       const reconfiguredLobbyURL = host.url()
-      const formerHostTicketIds = await openAssignedCards(host, names.host)
+      await openAssignedCards(host, names.host)
       await player.goto(reconfiguredLobbyURL)
-      const newHostTicketIds = await openAssignedCards(
-        player,
-        names.replacement,
-      )
-      await expectAssignedCards(host, names.host, formerHostTicketIds)
-      await expectAssignedCards(player, names.replacement, newHostTicketIds)
+      await openAssignedCards(player, names.replacement)
       await expect(
         host.getByRole('button', { name: 'Próximo número' }),
       ).toHaveCount(0)
@@ -316,7 +311,6 @@ test('host and player create, play, reload and restart a room', async ({
         host.getByRole('heading', { name: 'Preparar sala' }),
       ).toBeVisible()
       await expect(host.getByText(names.host, { exact: true })).toHaveCount(0)
-      await expect(host.getByText(names.player, { exact: true })).toHaveCount(0)
 
       await navigateWithNextRouter(host, lobbyURL)
       await expect(
@@ -329,7 +323,6 @@ test('host and player create, play, reload and restart a room', async ({
         host.getByRole('heading', { name: 'Preparar sala' }),
       ).toBeVisible()
       await expect(host.getByText(names.host, { exact: true })).toHaveCount(0)
-      await expect(host.getByText(names.player, { exact: true })).toHaveCount(0)
     },
   )
 

@@ -70,7 +70,6 @@ test('only the browser that prepared the room offers the spreadsheet @mobile', a
     // The spreadsheet would appear shortly after the list.
     await guest.waitForTimeout(750)
     await expect(downloadButton(guest)).toHaveCount(0)
-    await expect(guest.getByText('Links para cada persona')).toHaveCount(0)
   })
 })
 

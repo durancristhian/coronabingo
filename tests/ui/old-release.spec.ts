@@ -70,7 +70,6 @@ for (const locale of ['es', 'en'] as const) {
   }) => {
     const roomName = `Old home ${locale}`
     await page.goto(copy[locale].path)
-    await page.waitForLoadState('load')
     const release = await replaceRelease(page, firestoreCode)
 
     await nameField(page, locale).fill(roomName)
@@ -94,7 +93,6 @@ test('reloads once and shows the error when the new release fails too', async ({
   page,
 }) => {
   await page.goto('/')
-  await page.waitForLoadState('load')
   const release = await replaceRelease(page, firestoreCode, false)
 
   await nameField(page, 'es').fill('Without files')
@@ -113,7 +111,6 @@ test('without a connection it keeps the page, shows the error and can retry', as
   page,
 }) => {
   await page.goto('/')
-  await page.waitForLoadState('load')
   let documents = 0
   page.on('request', request => {
     if (request.isNavigationRequest()) documents += 1
@@ -139,7 +136,6 @@ for (const locale of ['es', 'en'] as const) {
     page,
   }) => {
     await page.goto(copy[locale].path)
-    await page.waitForLoadState('load')
     const release = await replaceRelease(page, 'cb-tutorial-video')
     const open = page.getByRole('button', { name: copy[locale].tutorial })
     const dialog = page.getByRole('dialog')

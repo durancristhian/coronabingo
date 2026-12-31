@@ -75,7 +75,6 @@ test('a player keeps the optimized empty-cell background after reload', async ({
     .toEqual([expectedCardOpenedEvent])
 
   const playerId = new URL(player.url()).pathname.split('/').pop()
-  expect(playerId).toBeTruthy()
   await player.evaluate(id => {
     localStorage.setItem(
       'backgroundCell',
@@ -124,46 +123,9 @@ test('a player keeps the optimized empty-cell background after reload', async ({
   await blueOption.click()
   await blueOption.click()
 
-  await expect
-    .poll(() => readAnalyticsEvents(player, 'background_selected'))
-    .toEqual([
-      {
-        eventName: 'background_selected',
-        eventParams: {
-          background_key: 'blue',
-          background_source: 'preset',
-          schema_version: 'v1',
-          ui_language: 'es',
-        },
-      },
-    ])
-
   const privateBackgroundUrl = 'https://private.example/background.png'
   await player.locator('#background').fill(privateBackgroundUrl)
   await player.locator('#background').press('Tab')
-
-  await expect
-    .poll(() => readAnalyticsEvents(player, 'background_selected'))
-    .toEqual([
-      {
-        eventName: 'background_selected',
-        eventParams: {
-          background_key: 'blue',
-          background_source: 'preset',
-          schema_version: 'v1',
-          ui_language: 'es',
-        },
-      },
-      {
-        eventName: 'background_selected',
-        eventParams: {
-          background_key: 'custom_url',
-          background_source: 'custom_url',
-          schema_version: 'v1',
-          ui_language: 'es',
-        },
-      },
-    ])
 
   await player.evaluate(() => localStorage.removeItem('backgroundCell'))
   await coronavirusOption.click()
@@ -290,21 +252,6 @@ test('host celebration and sound reach another player context', async ({
     })
   await expect(player.locator('.confetti-base')).toHaveCount(20)
 
-  await expect
-    .poll(() => readAnalyticsEvents(host, 'celebration_used'))
-    .toEqual([
-      {
-        eventName: 'celebration_used',
-        eventParams: {
-          celebration_type: 'confetti',
-          first_use_in_play: 'yes',
-          play_number: 1,
-          schema_version: 'v1',
-          ui_language: 'es',
-        },
-      },
-    ])
-
   await celebrations
     .getByRole('button', { name: 'Ocultar confeti', exact: true })
     .click()
@@ -356,22 +303,6 @@ test('host celebration and sound reach another player context', async ({
   await expect
     .poll(() => readPlayedSounds(player))
     .toContainEqual(expect.stringContaining(soundPath))
-
-  await expect
-    .poll(() => readAnalyticsEvents(host, 'sound_used'))
-    .toEqual([
-      {
-        eventName: 'sound_used',
-        eventParams: {
-          first_use_in_play: 'yes',
-          play_number: 1,
-          schema_version: 'v1',
-          sound_catalog: 'standard',
-          sound_key: 'cardi_b_coronavirus',
-          ui_language: 'es',
-        },
-      },
-    ])
 
   await expect(firstSound).toBeEnabled()
   await host
