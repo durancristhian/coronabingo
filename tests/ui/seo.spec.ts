@@ -125,7 +125,7 @@ for (const locale of ['es', 'en']) {
   })
 }
 
-test('every page shares the image of the language in its address', async ({
+test('pages share the image of the language in its address', async ({
   page,
 }) => {
   const images: string[] = []
