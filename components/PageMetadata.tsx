@@ -56,55 +56,26 @@ export default function PageMetadata() {
       {(page || trust) && (
         <Fragment>
           <title>{title}</title>
-          <meta name="description" content={description} key="description" />
-          <meta property="og:title" content={title} key="og:title" />
-          <meta
-            property="og:description"
-            content={description}
-            key="og:description"
-          />
-          <meta property="og:type" content="website" key="og:type" />
-          <meta
-            property="og:site_name"
-            content="Coronabingo"
-            key="og:site_name"
-          />
-          <meta property="og:locale" content={locale} key="og:locale" />
-          <meta
-            property="og:locale:alternate"
-            content={otherLocale}
-            key="og:locale:alternate"
-          />
-          <meta property="og:image" content={imageUrl} key="og:image" />
-          <meta property="og:image:width" content="1200" key="og:image:width" />
-          <meta
-            property="og:image:height"
-            content="630"
-            key="og:image:height"
-          />
-          <meta
-            property="og:image:alt"
-            content={t('social-image-alt')}
-            key="og:image:alt"
-          />
-          <meta
-            name="twitter:card"
-            content="summary_large_image"
-            key="twitter:card"
-          />
-          <meta name="twitter:title" content={title} key="twitter:title" />
-          <meta
-            name="twitter:description"
-            content={description}
-            key="twitter:description"
-          />
-          <meta name="twitter:image" content={imageUrl} key="twitter:image" />
+          <meta name="description" content={description} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="Coronabingo" />
+          <meta property="og:locale" content={locale} />
+          <meta property="og:locale:alternate" content={otherLocale} />
+          <meta property="og:image" content={imageUrl} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={t('social-image-alt')} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={imageUrl} />
         </Fragment>
       )}
       {isHome && (
         <script
           type="application/ld+json"
-          key="application-schema"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(applicationSchema(lang)).replace(
               /</g,
@@ -115,40 +86,33 @@ export default function PageMetadata() {
       )}
       {isPublic ? (
         <Fragment>
-          <link rel="describedby" href={`${siteOrigin}/llms.txt`} key="llms" />
-          <link rel="canonical" href={pageUrl} key="canonical" />
+          <link rel="describedby" href={`${siteOrigin}/llms.txt`} />
+          <link rel="canonical" href={pageUrl} />
           <link
             rel="alternate"
             hrefLang="es"
             href={publicUrl(pathname, 'es')}
-            key="alternate-es"
           />
           <link
             rel="alternate"
             hrefLang="en"
             href={publicUrl(pathname, 'en')}
-            key="alternate-en"
           />
           <link
             rel="alternate"
             hrefLang="x-default"
             href={publicUrl(pathname, 'es')}
-            key="alternate-default"
           />
-          <meta property="og:url" content={pageUrl} key="og:url" />
-          <meta name="twitter:url" content={pageUrl} key="twitter:url" />
+          <meta property="og:url" content={pageUrl} />
+          <meta name="twitter:url" content={pageUrl} />
         </Fragment>
       ) : (
-        <meta name="robots" content="noindex" key="robots" />
+        <meta name="robots" content="noindex" />
       )}
       {/* No crossOrigin: Firestore sends credentialed requests, so an anonymous
           preconnect would open a second connection that is never used. */}
       {pathname.startsWith('/room/') && process.env.UI_TESTS !== '1' && (
-        <link
-          rel="preconnect"
-          href="https://firestore.googleapis.com"
-          key="firestore-preconnect"
-        />
+        <link rel="preconnect" href="https://firestore.googleapis.com" />
       )}
     </Head>
   )
