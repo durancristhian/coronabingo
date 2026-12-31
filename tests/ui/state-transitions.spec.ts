@@ -12,6 +12,16 @@ import {
   testPlayerNames,
 } from './room-setup'
 
+/** Returns once the page has retried, so it knows that it is offline. */
+async function loseConnection(page: Page) {
+  let failures = 0
+  page.on('requestfailed', request => {
+    if (new URL(request.url()).port === String(firestorePort)) failures++
+  })
+  await page.context().setOffline(true)
+  await expect.poll(() => failures).toBeGreaterThan(1)
+}
+
 async function openHost(page: Page) {
   await page
     .getByTestId('player-row')
@@ -146,6 +156,24 @@ test('a failed connection keeps loading until the database answers @mobile', asy
   }
 })
 
+test('a person not known yet keeps loading without connection in a loaded room', async ({
+  page,
+}) => {
+  await createReadyRoom(page, 'Persona sin conexión')
+  await page.goto(`${page.url()}/missing`)
+  const missing = page.getByText('No encontramos a esta persona')
+  await expect(missing).toBeVisible()
+  await page.getByRole('link', { name: 'Volver a la sala' }).click()
+  await expect(page.getByTestId('player-row')).toHaveCount(2)
+
+  await loseConnection(page)
+  await page.goBack()
+  await expect(page.getByText('Cargando...', { exact: true })).toBeVisible()
+  await expect(missing).toHaveCount(0)
+  await page.context().setOffline(false)
+  await expect(missing).toBeVisible()
+})
+
 for (const removed of ['room', 'person'] as const) {
   test(`a ${removed} removed while the connection is lost is noticed on reconnection`, async ({
     page,
@@ -157,13 +185,7 @@ for (const removed of ['room', 'person'] as const) {
       .slice(1)
       .split('/')
     const cards = page.getByTestId('bingo-card')
-    let failures = 0
-    page.on('requestfailed', failed => {
-      if (new URL(failed.url()).port === String(firestorePort)) failures++
-    })
-
-    await page.context().setOffline(true)
-    await expect.poll(() => failures).toBeGreaterThan(1)
+    await loseConnection(page)
     const record = removed === 'room' ? roomId : `${roomId}/players/${playerId}`
     const deleted = await request.delete(
       `http://127.0.0.1:${firestorePort}/v1/projects/${projectId}/databases/(default)/documents/rooms/${record}`,
