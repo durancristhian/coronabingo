@@ -46,7 +46,9 @@ export default function BackgroundCells() {
       <div className="mt-4">
         {BACKGROUND_CELL_VALUES.map(({ analyticsKey, key, type, value }, i) => {
           const appearance = getBackgroundCellAppearance({ type, value })
-          const isActive = backgroundCell.value.toString() === value.toString()
+          const isActive =
+            backgroundCell.type === type &&
+            backgroundCell.value.toString() === value.toString()
 
           return (
             <button

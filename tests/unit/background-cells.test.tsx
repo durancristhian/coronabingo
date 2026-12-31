@@ -102,3 +102,11 @@ test.each([
   expect(images().slice(0, shown.length)).toEqual(shown)
   expect(screen.getByRole('textbox')).toHaveValue(value.join())
 })
+
+test('a link equal to the inner name of a background does not select it', () => {
+  openCard()
+  const yellow = screen.getByRole('button', { name: 'Yellow' })
+  expect(yellow).toHaveAttribute('aria-pressed', 'true')
+  type('yellow')
+  expect(yellow).toHaveAttribute('aria-pressed', 'false')
+})
