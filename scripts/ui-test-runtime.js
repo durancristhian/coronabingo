@@ -51,8 +51,6 @@ async function waitForService(owned, url, { signal, identity }) {
   const deadline = Date.now() + 120_000
   while (Date.now() < deadline) {
     signal.throwIfAborted()
-    if (owned.result)
-      throw new Error(`Service at ${url} exited before becoming ready`)
     const response = await fetch(url, {
       signal: AbortSignal.any([signal, AbortSignal.timeout(1000)]),
       redirect: 'error',

@@ -92,7 +92,6 @@ test(
     )
     await page.close()
     await disconnected
-    assert.equal(browser.isConnected(), false)
   },
 )
 

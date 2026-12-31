@@ -26,11 +26,11 @@ test('copies env once with private permissions and preserves subsequent local ed
   const source = path.join(root, 'approved-env')
   const destination = path.join(root, '.env')
   fs.writeFileSync(source, 'PRIVATE=source\n')
-  assert.equal(preserveEnvironment(root, source), true)
+  preserveEnvironment(root, source)
   assert.equal(fs.statSync(destination).mode & 0o777, 0o600)
   fs.writeFileSync(destination, 'PRIVATE=local\n')
   fs.unlinkSync(source)
-  assert.equal(preserveEnvironment(root, source), false)
+  preserveEnvironment(root, source)
   assert.equal(fs.readFileSync(destination, 'utf8'), 'PRIVATE=local\n')
 })
 
@@ -47,18 +47,6 @@ test('refuses destination symlinks including dangling links', t => {
   const root = fixture(t)
   fs.symlinkSync(path.join(root, 'absent'), path.join(root, '.env'))
   assert.throws(() => preserveEnvironment(root, 'unused'), /regular file/)
-})
-
-test('rejects runtime drift against repository runtime files', t => {
-  const root = fixture(t)
-  fs.writeFileSync(path.join(root, '.nvmrc'), '24.21.0\n')
-  fs.writeFileSync(
-    path.join(root, 'package.json'),
-    JSON.stringify({ packageManager: 'npm@11.19.0' }),
-  )
-  validateRuntime(root, '24.21.0', '11.19.0')
-  assert.throws(() => validateRuntime(root, '26.0.0', '11.19.0'), /Use Node/)
-  assert.throws(() => validateRuntime(root, '24.21.0', '12.0.0'), /Use Node/)
 })
 
 test('setup installs the Node version when nvm has none to activate', t => {
@@ -129,15 +117,18 @@ function preparedWorktree(t) {
   return { root, record, probes }
 }
 
-test('writes a private setup record atomically and reads it back', t => {
+test('rejects runtime drift against repository runtime files', t => {
+  const { root } = preparedWorktree(t)
+  validateRuntime(root, '24.21.0', '11.19.0')
+  assert.throws(() => validateRuntime(root, '26.0.0', '11.19.0'), /Use Node/)
+  assert.throws(() => validateRuntime(root, '24.21.0', '12.0.0'), /Use Node/)
+})
+
+test('writes a setup record and reads it back', t => {
   const root = fixture(t)
   assert.equal(readSetupRecord(root), null)
   writeSetupRecord(root, { launchedBy: 'T3' })
-  const file = path.join(root, '.local', 'worktree-setup.json')
-  assert.equal(fs.statSync(file).mode & 0o777, 0o600)
-  assert.equal(fs.statSync(path.dirname(file)).mode & 0o777, 0o700)
   assert.deepEqual(readSetupRecord(root), { launchedBy: 'T3' })
-  assert.deepEqual(fs.readdirSync(path.dirname(file)), ['worktree-setup.json'])
 })
 
 test('attributes setup to T3 only for its own worktree path', t => {

@@ -7,7 +7,6 @@ if ! command -v node >/dev/null || [[ "$(node --version)" != "v${expected_node}"
   if [[ -s "$NVM_DIR/nvm.sh" ]]; then
     source "$NVM_DIR/nvm.sh" --no-use
     nvm install
-    nvm use
   else
     echo "Node.js ${expected_node} is required. Install it or enable nvm." >&2
     exit 1

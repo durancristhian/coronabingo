@@ -1,6 +1,5 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
-const { readdirSync, readFileSync, writeFileSync } = require('fs')
-const { join } = require('path')
+import { readdirSync, readFileSync, writeFileSync } from 'fs'
+import { join } from 'path'
 
 // Turns the SVGs built by draw-icons in design/icons/ into React components.
 // See design/icons/README.md for the full workflow.
@@ -49,13 +48,10 @@ const icons = readdirSync(iconsDir)
       svg.matchAll(
         /<(path|circle|rect|line|polyline|polygon|ellipse)([^>]*)\/>/g,
       ),
-    ).map(([, tag, elementAttributes]) => {
-      const props = Object.entries(readAttributes(elementAttributes))
-        .map(([name, value]) => `${name}="${value}"`)
-        .join(' ')
-
-      return `      <${tag} ${props} />`
-    })
+    ).map(
+      ([, tag, elementAttributes]) =>
+        `      <${tag} ${elementAttributes.trim()} />`,
+    )
     if (!elements.length) throw new Error(`${fileName} has no shapes`)
 
     return [
