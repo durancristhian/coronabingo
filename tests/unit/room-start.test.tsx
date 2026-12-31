@@ -7,6 +7,7 @@ import { RoomContextProvider } from '~/contexts/Room'
 import { PlayersContextProvider } from '~/contexts/Players'
 import { Room } from '~/interfaces/models/Room'
 import { GameInProgressError } from '~/models/setup'
+import { logEvent } from '~/utils/gtag'
 import { database } from './database'
 import { roomFixture, routerFixture, Translation } from './fixtures'
 
@@ -16,6 +17,7 @@ const boundary = vi.hoisted(() => ({
   dismissToast: vi.fn(),
 }))
 vi.mock('~/hooks/useToast', () => ({ default: () => boundary }))
+vi.mock('~/utils/gtag', () => ({ logEvent: vi.fn() }))
 
 function deferred() {
   let resolve!: () => void
@@ -195,6 +197,36 @@ test('setup closes while a game is in progress and reopens after the restart', a
   expect(screen.queryByRole('textbox', { name: 'Name *' })).toBeNull()
   view.changeRoom('a', { readyToPlay: false, timesPlayed: 2 })
   expect(view.start()).toBeEnabled()
+})
+
+test('a restart the room ignored is not counted and leaves the button usable', async () => {
+  let stored = roomFixture({ readyToPlay: true, timesPlayed: 2 })
+  database.runTransaction.mockImplementation(async operation =>
+    operation({
+      get: async () => ({ data: () => stored }),
+      update: (_ref: unknown, changes: Partial<Room>) => {
+        stored = { ...stored, ...changes }
+      },
+    }),
+  )
+  const view = await setup()
+  const restart = async () =>
+    act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Restart game' }))
+    })
+  // Another device already restarted game 1 and started game 2.
+  view.changeRoom('a', { readyToPlay: true, timesPlayed: 1 })
+  await restart()
+  expect(stored.readyToPlay).toBe(true)
+  expect(logEvent).not.toHaveBeenCalled()
+
+  view.changeRoom('a', { readyToPlay: true, timesPlayed: 2 })
+  await restart()
+  expect(stored).toMatchObject({ readyToPlay: false, timesPlayed: 3 })
+  expect(logEvent).toHaveBeenCalledExactlyOnceWith(
+    'room_restarted',
+    expect.objectContaining({ restart_number: 2 }),
+  )
 })
 
 test('its own start never shows the closed setup on the way to the room', async () => {

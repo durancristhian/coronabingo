@@ -71,20 +71,26 @@ const startGame = (room: Room, players: Player[], assignments: string[]) =>
     })
   })
 
-const restartGame = (room: Room) =>
-  runTransaction(async transaction => {
+/** Says whether it restarted this game, or the room ignored the change. */
+const restartGame = (room: Room) => {
+  let attempted = false
+  return runTransaction(async transaction => {
     const snapshot = await transaction.get(room.ref)
     const current = snapshot.data() as RoomBase | undefined
     // Another device may have restarted it already, or even started the next.
     if (!current?.readyToPlay || current.timesPlayed !== room.timesPlayed) {
-      return
+      // Unless it was this one: Firestore runs again when an answer is lost.
+      return attempted
     }
     transaction.update(room.ref, {
       ...resetGameData(),
       readyToPlay: false,
       timesPlayed: room.timesPlayed + 1,
     })
+    attempted = true
+    return true
   })
+}
 
 /**
  * Returns the numbers it saved, or nothing when the room ignored the change.

@@ -29,8 +29,9 @@ export default function Restart({ room }: Props) {
     setInProgress(true)
     setReplayError(false)
 
+    let restarted: boolean
     try {
-      await roomApi.restartGame(room)
+      restarted = await roomApi.restartGame(room)
     } catch {
       replayInProgress.current = false
       setInProgress(false)
@@ -38,14 +39,20 @@ export default function Restart({ room }: Props) {
       return
     }
 
-    log(
-      'room_restarted',
-      getRoomRestartedEventParams({
-        createdAt: room.date.toDate(),
-        language: lang,
-        playNumber: room.timesPlayed,
-      }),
-    )
+    if (restarted) {
+      log(
+        'room_restarted',
+        getRoomRestartedEventParams({
+          createdAt: room.date.toDate(),
+          language: lang,
+          playNumber: room.timesPlayed,
+        }),
+      )
+    } else {
+      // Room setup may stay on this screen, with the next game in progress.
+      replayInProgress.current = false
+      setInProgress(false)
+    }
 
     if (room.activateAdminCode) {
       logout()

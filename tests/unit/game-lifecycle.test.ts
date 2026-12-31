@@ -181,6 +181,20 @@ test('restarting preserves room setup and advances only the game state', async (
   ])
 })
 
+test('a restart whose answer is lost still says that it happened', async () => {
+  const room = roomFixture({ readyToPlay: true, timesPlayed: 4 })
+  database.runTransaction.mockImplementation(async operation => {
+    const attempt = (stored: Room) =>
+      operation({
+        get: async () => ({ data: () => stored }),
+        update: () => undefined,
+      })
+    await attempt(room)
+    return attempt({ ...room, readyToPlay: false, timesPlayed: 5 })
+  })
+  expect(await roomApi.restartGame(room)).toBe(true)
+})
+
 test('a late restart cannot end the next game', async () => {
   const room = roomFixture({ readyToPlay: true, timesPlayed: 4 })
   const writes = storedRoom({ ...room, timesPlayed: 5 })
