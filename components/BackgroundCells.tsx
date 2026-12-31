@@ -44,7 +44,7 @@ export default function BackgroundCells() {
   return (
     <Fragment>
       <div className="mt-4">
-        {BACKGROUND_CELL_VALUES.map(({ analyticsKey, key, type, value }, i) => {
+        {BACKGROUND_CELL_VALUES.map(({ analyticsKey, key, type, value }) => {
           const appearance = getBackgroundCellAppearance({ type, value })
           const isActive =
             backgroundCell.type === type &&
@@ -58,13 +58,8 @@ export default function BackgroundCells() {
               className={classnames([
                 'cb-background-option',
                 'flex items-center justify-between w-full',
-                'focus:bg-gray-400 hover:bg-gray-400',
                 'duration-150 ease-in-out transition',
-                isActive
-                  ? 'bg-green-200'
-                  : i % 2 === 0
-                  ? 'bg-gray-100'
-                  : 'bg-gray-200',
+                isActive && 'bg-green-200',
               ])}
               onClick={() =>
                 selectPreset({

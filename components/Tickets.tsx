@@ -1,4 +1,3 @@
-import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
 import React, { Fragment } from 'react'
 import Box from '~/components/Box'
@@ -39,7 +38,7 @@ export default function Tickets({ player, version }: Props) {
           key={i}
           aria-labelledby={`ticket-${ticket.id}`}
           data-testid="bingo-card"
-          className={classnames(['cb-ticket', i !== 0 && 'mt-4'])}
+          className={i !== 0 ? 'mt-4' : undefined}
           role="group"
         >
           <Box>

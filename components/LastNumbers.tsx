@@ -32,10 +32,7 @@ export default function LastNumbers({
         </div>
       </div>
       {!hideNumbersMeaning && (
-        <div
-          id="number-meaning"
-          className="cb-number-meaning flex items-center justify-between mt-4"
-        >
+        <div className="flex items-center justify-between mt-4">
           <p
             className="appear-after flex flex-auto font-medium items-center"
             key={last}

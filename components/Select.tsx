@@ -31,9 +31,9 @@ export default function Select({
 
   return (
     <Fragment>
-      <label htmlFor={id} className="cb-field-label flex flex-col">
+      <label htmlFor={id} className="flex flex-col">
         {label && <span className="cb-field-label-text mb-1">{label}</span>}
-        <div className="cb-select-wrap relative">
+        <div className="relative">
           <select
             aria-describedby={hint ? `${id}-hint` : undefined}
             id={id}
@@ -41,7 +41,6 @@ export default function Select({
             className={classnames([
               'cb-select',
               'appearance-none bg-white border-2 border-gray-300 h-12 p-2 pr-6 rounded w-full',
-              'hover:border-gray-500',
               'duration-150 ease-in-out transition',
               'disabled:opacity-50',
             ])}

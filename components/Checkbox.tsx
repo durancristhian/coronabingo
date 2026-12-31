@@ -1,4 +1,3 @@
-import classnames from 'classnames'
 import React, { Fragment } from 'react'
 
 interface Props {
@@ -26,19 +25,14 @@ export default function Checkbox({
       >
         <input
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className={classnames([
-            'cb-checkbox-input',
-            'block p-2',
-            'duration-150 ease-in-out transition',
-            'disabled:opacity-50',
-          ])}
+          className="cb-checkbox-input block p-2 duration-150 ease-in-out transition disabled:opacity-50"
           type="checkbox"
           id={id}
           checked={value}
           onChange={event => onChange && onChange(event.target.checked)}
           disabled={disabled}
         />
-        <span className="cb-checkbox-label flex-auto pl-4 py-2">{label}</span>
+        <span className="flex-auto pl-4 py-2">{label}</span>
       </label>
       {hint && (
         <p

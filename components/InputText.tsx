@@ -35,7 +35,7 @@ export default function InputText({
 
   return (
     <div className="cb-field my-4">
-      <label htmlFor={id} className="cb-field-label flex flex-col">
+      <label htmlFor={id} className="flex flex-col">
         <span className="cb-field-label-text">{label}</span>
         <input
           aria-describedby={describedBy || undefined}

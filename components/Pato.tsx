@@ -62,41 +62,38 @@ export default function Pato({ extraSounds, room }: Props) {
 
   return (
     <div className="cb-list border-gray-300 border-t-2 -mx-4">
-      {sounds.map(
-        ({ analyticsCatalog, analyticsKey, language, name, url }, index) => {
-          return (
-            <div
-              key={analyticsKey}
-              className={classnames([
-                'cb-list-row',
-                'border-b-2 border-gray-300 flex items-center justify-between px-4 py-2',
-                index % 2 === 0 ? 'bg-gray-100' : 'bg-gray-200',
-                room.soundToPlay === url && 'cb-list-row--active',
-              ])}
-            >
-              <div className="mr-4">
-                <Button
-                  id={`play-sound-${analyticsKey}`}
-                  aria-label={t('playerId:play-sound', { name })}
-                  aria-disabled={unavailable}
-                  onClick={() => {
-                    if (!unavailable)
-                      playSound({ analyticsCatalog, analyticsKey, url })
-                  }}
-                  onKeyDown={ignoreHeldEnter}
-                  iconLeft={<PlayCircleIcon />}
-                />
-              </div>
-              <div className="flex flex-auto items-center">
-                <p className="flex items-center">
-                  <span className="flex-none">{emojis[language]}</span>
-                  <span className="ml-4">{name}</span>
-                </p>
-              </div>
+      {sounds.map(({ analyticsCatalog, analyticsKey, language, name, url }) => {
+        return (
+          <div
+            key={analyticsKey}
+            className={classnames([
+              'cb-list-row',
+              'border-b-2 border-gray-300 flex items-center justify-between px-4 py-2',
+              room.soundToPlay === url && 'cb-list-row--active',
+            ])}
+          >
+            <div className="mr-4">
+              <Button
+                id={`play-sound-${analyticsKey}`}
+                aria-label={t('playerId:play-sound', { name })}
+                aria-disabled={unavailable}
+                onClick={() => {
+                  if (!unavailable)
+                    playSound({ analyticsCatalog, analyticsKey, url })
+                }}
+                onKeyDown={ignoreHeldEnter}
+                iconLeft={<PlayCircleIcon />}
+              />
             </div>
-          )
-        },
-      )}
+            <div className="flex flex-auto items-center">
+              <p className="flex items-center">
+                <span className="flex-none">{emojis[language]}</span>
+                <span className="ml-4">{name}</span>
+              </p>
+            </div>
+          </div>
+        )
+      })}
     </div>
   )
 }

@@ -30,8 +30,6 @@ export default function RoomCodeCell({
             'duration-150 ease-in-out transition',
             emoji && 'cursor-pointer',
             index > 2 && 'mt-4',
-            isChecked && 'bg-gray-300 border-gray-600',
-            highlighted && 'bg-green-100 border-green-400',
           ])}
         >
           <input

@@ -44,11 +44,7 @@ export default function Pelotita({ children, index }: Props) {
   }, [index])
 
   return (
-    <div
-      className="live-preview__mover live-preview__mover--lg rounded-full"
-      ref={ref}
-      style={style}
-    >
+    <div className="rounded-full" ref={ref} style={style}>
       {children}
     </div>
   )
