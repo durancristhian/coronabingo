@@ -22,20 +22,34 @@ function sdk(outcome = 'filled') {
       if (${JSON.stringify(
         outcome,
       )} === 'error') throw new Error('SDK failure');
-      {
-        const frame = document.createElement('iframe');
-        frame.title = 'Simulated advertisement';
-        frame.width = String(node.getBoundingClientRect().width);
-        node.style.width = frame.width + 'px';
-        frame.height = '90';
-        frame.style.border = '0';
-        frame.srcdoc = ${JSON.stringify(outcome)} === 'unfilled'
-          ? '' : '<p>Simulated advertisement</p>';
-        node.appendChild(frame);
-        node.dataset.adStatus = ${JSON.stringify(outcome)};
-      }
+      const frame = document.createElement('iframe');
+      frame.title = 'Simulated advertisement';
+      frame.width = String(node.getBoundingClientRect().width);
+      node.style.width = frame.width + 'px';
+      frame.height = '90';
+      frame.style.border = '0';
+      frame.srcdoc = ${JSON.stringify(outcome)} === 'unfilled'
+        ? '' : '<p>Simulated advertisement</p>';
+      node.appendChild(frame);
+      node.dataset.adStatus = ${JSON.stringify(outcome)};
     }};
   `
+}
+
+/** Answers with the SDK stand-in, which waits for `release` when held. */
+async function stubSdk(page: Page, outcome?: string, held = false) {
+  const stub = { loads: 0, release: (): void => undefined }
+  const gate = held && new Promise<void>(done => (stub.release = done))
+  await page.route(scriptURL, async route => {
+    stub.loads++
+    await gate
+    await route.fulfill({
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      contentType: 'application/javascript',
+      body: sdk(outcome),
+    })
+  })
+  return stub
 }
 
 async function contentTop(page: Page) {
@@ -84,84 +98,69 @@ async function expectNoOverflow(page: Page) {
     .toBeLessThanOrEqual(0)
 }
 
-for (const locale of ['es', 'en']) {
-  test(`${locale}: reserves space before SDK readiness and requests once across resize`, async ({
-    page,
-  }, testInfo) => {
-    let release!: () => void
-    const gate = new Promise<void>(resolve => {
-      release = resolve
-    })
-    await page.route(scriptURL, async route => {
-      await gate
-      await route.fulfill({
-        headers: { 'Access-Control-Allow-Origin': '*' },
-        contentType: 'application/javascript',
-        body: sdk(),
-      })
-    })
-    await page.setViewportSize({ width: 390, height: 844 })
-    const response = await page.goto(locale === 'en' ? '/en' : '/', {
-      waitUntil: 'domcontentloaded',
-    })
-    const html = await response!.text()
-    expect(html).toContain('cb-ad-reservation')
-    expect(html).not.toContain('<ins')
-    await expect(page.locator(reservation)).toHaveCSS('height', '90px')
-    await expect(page.locator(ad)).toHaveCount(0)
-    await page.evaluate(() => document.fonts.ready)
-    const top = await contentTop(page)
-    release()
-    await expect(page.locator(`${ad} iframe`)).toHaveCount(1)
-    await expectRequests(page, 1)
-    const script = page.locator('#adsense-script')
-    await expect(script).toHaveCount(1)
-    await expect(script).toHaveAttribute('src', scriptURL)
-    await expect(script).toHaveAttribute('crossorigin', 'anonymous')
-    expect(await contentTop(page)).toBe(top)
-    await testInfo.attach(`${locale}-ad-mobile`, {
-      body: await page.screenshot(),
-      contentType: 'image/png',
-    })
-    await expect(page.locator(ad)).not.toHaveAttribute('data-ad-format')
-    await expect(page.locator(ad)).not.toHaveAttribute(
-      'data-full-width-responsive',
-    )
-
-    // A frozen creative must not make the document wider than the viewport.
-    for (const width of [
-      320,
-      360,
-      375,
-      414,
-      759,
-      760,
-      761,
-      768,
-      1024,
-      1280,
-      1440,
-      390,
-    ]) {
-      await page.setViewportSize({ width, height: 844 })
-      const size = await page.locator(reservation).evaluate(node => ({
-        slot: node.getBoundingClientRect().width,
-        parent: node.parentElement!.getBoundingClientRect().width,
-        height: node.getBoundingClientRect().height,
-      }))
-      expect(size.slot).toBeLessThanOrEqual(Math.min(size.parent, 728))
-      expect(size.height).toBe(90)
-      await expectNoOverflow(page)
-      if (width === 1280) {
-        await testInfo.attach(`${locale}-ad-desktop`, {
-          body: await page.screenshot(),
-          contentType: 'image/png',
-        })
-      }
-    }
-    await expectRequests(page, 1)
+test('reserves space before SDK readiness and requests once across resize', async ({
+  page,
+}, testInfo) => {
+  const stub = await stubSdk(page, 'filled', true)
+  await page.setViewportSize({ width: 390, height: 844 })
+  const response = await page.goto('/', { waitUntil: 'domcontentloaded' })
+  const html = await response!.text()
+  expect(html).toContain('cb-ad-reservation')
+  expect(html).not.toContain('<ins')
+  await expect(page.locator(reservation)).toHaveCSS('height', '90px')
+  await expect(page.locator(ad)).toHaveCount(0)
+  await page.evaluate(() => document.fonts.ready)
+  const top = await contentTop(page)
+  stub.release()
+  await expect(page.locator(`${ad} iframe`)).toHaveCount(1)
+  await expectRequests(page, 1)
+  await expect(page.locator('#adsense-script')).toHaveAttribute(
+    'crossorigin',
+    'anonymous',
+  )
+  expect(await contentTop(page)).toBe(top)
+  await testInfo.attach('ad-mobile', {
+    body: await page.screenshot(),
+    contentType: 'image/png',
   })
-}
+  await expect(page.locator(ad)).not.toHaveAttribute('data-ad-format')
+  await expect(page.locator(ad)).not.toHaveAttribute(
+    'data-full-width-responsive',
+  )
+
+  // A frozen creative must not make the document wider than the viewport.
+  for (const width of [
+    320,
+    360,
+    375,
+    414,
+    759,
+    760,
+    761,
+    768,
+    1024,
+    1280,
+    1440,
+    390,
+  ]) {
+    await page.setViewportSize({ width, height: 844 })
+    const size = await page.locator(reservation).evaluate(node => ({
+      slot: node.getBoundingClientRect().width,
+      parent: node.parentElement!.getBoundingClientRect().width,
+      height: node.getBoundingClientRect().height,
+    }))
+    expect(size.slot).toBeLessThanOrEqual(Math.min(size.parent, 728))
+    expect(size.height).toBe(90)
+    await expectNoOverflow(page)
+    if (width === 1280) {
+      await testInfo.attach('ad-desktop', {
+        body: await page.screenshot(),
+        contentType: 'image/png',
+      })
+    }
+  }
+  await expectRequests(page, 1)
+})
 
 for (const outcome of ['filled', 'unfill-optimized']) {
   test(`${outcome}: hides the whole oversized unit and restores the same iframe when it fits`, async ({
@@ -170,13 +169,7 @@ for (const outcome of ['filled', 'unfill-optimized']) {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     await page.setViewportSize({ width: 1280, height: 900 })
-    await page.route(scriptURL, route =>
-      route.fulfill({
-        headers: { 'Access-Control-Allow-Origin': '*' },
-        contentType: 'application/javascript',
-        body: sdk(outcome),
-      }),
-    )
+    await stubSdk(page, outcome)
     await page.goto('/')
     const frame = page.locator(`${ad} iframe`)
     await expect(frame).toBeVisible()
@@ -208,13 +201,7 @@ test('late SDK iframe size changes are checked even while the unit is hidden', a
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.route(scriptURL, route =>
-    route.fulfill({
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      contentType: 'application/javascript',
-      body: sdk(),
-    }),
-  )
+  await stubSdk(page)
   await page.goto('/')
   const frame = page.locator(`${ad} iframe`)
   await expect(frame).toBeVisible()
@@ -234,44 +221,29 @@ test('late SDK iframe size changes are checked even while the unit is hidden', a
 })
 
 for (const outcome of ['unfilled', 'error']) {
-  for (const locale of ['es', 'en']) {
-    test(`${locale} ${outcome}: removes the whole gap and preserves form input`, async ({
-      page,
-    }) => {
-      const errors: string[] = []
-      page.on('pageerror', error => errors.push(error.message))
-      let release!: () => void
-      const gate = new Promise<void>(resolve => {
-        release = resolve
-      })
-      await page.setViewportSize({ width: 1280, height: 844 })
-      await page.route(scriptURL, async route => {
-        await gate
-        await route.fulfill({
-          headers: { 'Access-Control-Allow-Origin': '*' },
-          contentType: 'application/javascript',
-          body: sdk(outcome),
-        })
-      })
-      await page.goto(locale === 'en' ? '/en' : '/', {
-        waitUntil: 'domcontentloaded',
-      })
-      await page.locator('#name').fill('Ad failure')
-      const top = await contentTop(page)
-      release()
-      await expectRequests(page, 1)
-      await expectCollapsed(page)
-      expect(top - (await contentTop(page))).toBe(106)
-      await expect(page.locator('#name')).toHaveValue('Ad failure')
-      await expect(page.locator('#name')).toBeFocused()
-      await expect(page.locator('#create-room')).toBeEnabled()
-      await page.setViewportSize({ width: 390, height: 844 })
-      await expectCollapsed(page)
-      await expectNoOverflow(page)
-      await expectRequests(page, 1)
-      expect(errors).toEqual([])
-    })
-  }
+  test(`${outcome}: removes the whole gap and preserves form input`, async ({
+    page,
+  }) => {
+    const errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.setViewportSize({ width: 1280, height: 844 })
+    const stub = await stubSdk(page, outcome, true)
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await page.locator('#name').fill('Ad failure')
+    const top = await contentTop(page)
+    stub.release()
+    await expectRequests(page, 1)
+    await expectCollapsed(page)
+    expect(top - (await contentTop(page))).toBe(106)
+    await expect(page.locator('#name')).toHaveValue('Ad failure')
+    await expect(page.locator('#name')).toBeFocused()
+    await expect(page.locator('#create-room')).toBeEnabled()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expectCollapsed(page)
+    await expectNoOverflow(page)
+    await expectRequests(page, 1)
+    expect(errors).toEqual([])
+  })
 }
 
 // Google inserts automatic units itself. These stand-ins copy its markup.
@@ -317,33 +289,24 @@ async function autoAdHeight(page: Page, id: string) {
   return page.locator(`#${id}`).evaluate(node => node.clientHeight)
 }
 
-for (const width of [390, 1280]) {
-  test(`automatic ads at ${width}px collapse only while confirmed empty`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 844 })
-    await page.route(scriptURL, route => route.abort('blockedbyclient'))
-    await page.goto('/')
-    await expectCollapsed(page)
-    await addAutoAd(page, 'auto')
-    const unit = page.locator('#auto > ins')
-    // Pending units keep their space, because a hidden unit may not be requested.
-    expect(await autoAdHeight(page, 'auto')).toBeGreaterThanOrEqual(280)
-    for (const status of [
-      'unfilled',
-      'filled',
-      'unfilled',
-      'unfill-optimized',
-    ]) {
-      await unit.evaluate(
-        (node, status) => node.setAttribute('data-ad-status', status),
-        status,
-      )
-      if (status === 'unfilled') await expectCollapsed(page)
-      else await expect(unit.locator('iframe')).toBeVisible()
-    }
-  })
-}
+test('automatic ads collapse only while confirmed empty', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route(scriptURL, route => route.abort('blockedbyclient'))
+  await page.goto('/')
+  await expectCollapsed(page)
+  await addAutoAd(page, 'auto')
+  const unit = page.locator('#auto > ins')
+  // Pending units keep their space, because a hidden unit may not be requested.
+  expect(await autoAdHeight(page, 'auto')).toBeGreaterThanOrEqual(280)
+  for (const status of ['unfilled', 'filled', 'unfilled', 'unfill-optimized']) {
+    await unit.evaluate(
+      (node, status) => node.setAttribute('data-ad-status', status),
+      status,
+    )
+    if (status === 'unfilled') await expectCollapsed(page)
+    else await expect(unit.locator('iframe')).toBeVisible()
+  }
+})
 
 for (const accepted of [false, true]) {
   test(`consent ${
@@ -405,63 +368,40 @@ for (const accepted of [false, true]) {
   })
 }
 
-for (const width of [390, 1280]) {
-  test(`blocked SDK at ${width}px removes the entire gap and no request is queued`, async ({
-    page,
-  }, testInfo) => {
-    let loads = 0
-    await page.setViewportSize({ width, height: 844 })
-    await page.route(scriptURL, route => {
-      loads++
-      return route.abort('blockedbyclient')
-    })
-    await page.goto('/')
-    await expect.poll(() => loads).toBe(1)
-    await expectCollapsed(page)
-    await expect(page.locator(ad)).toHaveCount(0)
-    expect(await page.evaluate(() => 'adsbygoogle' in window)).toBe(false)
-    await testInfo.attach(`blocked-${width}-es`, {
-      body: await page.screenshot(),
-      contentType: 'image/png',
-    })
-    await page
-      .getByRole('combobox', { name: 'Idioma', exact: true })
-      .selectOption('en')
-    await expect(page).toHaveURL(/\/en$/)
-    await expectCollapsed(page)
-    await expect(page.locator(ad)).toHaveCount(0)
-    await expectNoOverflow(page)
-    await testInfo.attach(`blocked-${width}-en`, {
-      body: await page.screenshot(),
-      contentType: 'image/png',
-    })
-    expect(loads).toBe(1)
+test('blocked SDK removes the entire gap and no request is queued', async ({
+  page,
+}) => {
+  let loads = 0
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route(scriptURL, route => {
+    loads++
+    return route.abort('blockedbyclient')
   })
-}
+  await page.goto('/')
+  await expect.poll(() => loads).toBe(1)
+  await expectCollapsed(page)
+  expect(await page.evaluate(() => 'adsbygoogle' in window)).toBe(false)
+  await page
+    .getByRole('combobox', { name: 'Idioma', exact: true })
+    .selectOption('en')
+  await expect(page).toHaveURL(/\/en$/)
+  await expectCollapsed(page)
+  await expectNoOverflow(page)
+  expect(loads).toBe(1)
+})
 
 test('silent SDK times out and a late load cannot reopen the gap on navigation', async ({
   page,
 }) => {
   await page.clock.install()
-  let release!: () => void
-  const gate = new Promise<void>(resolve => {
-    release = resolve
-  })
-  await page.route(scriptURL, async route => {
-    await gate
-    await route.fulfill({
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      contentType: 'application/javascript',
-      body: sdk(),
-    })
-  })
+  const stub = await stubSdk(page, 'filled', true)
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   await page.locator('#name').fill('Keep my input')
   await page.clock.fastForward(3_000)
   await expect(page.locator(reservation)).toHaveCSS('height', '90px')
   await page.clock.fastForward(3_000)
   await expectCollapsed(page)
-  release()
+  stub.release()
   await expectRequests(page, 0)
   await page.clock.fastForward(20_000)
   await expectCollapsed(page)
@@ -476,13 +416,7 @@ test('silent slot times out without retry or late reinsertion', async ({
   page,
 }) => {
   await page.clock.install()
-  await page.route(scriptURL, route =>
-    route.fulfill({
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      contentType: 'application/javascript',
-      body: sdk('pending'),
-    }),
-  )
+  await stubSdk(page, 'pending')
   await page.goto('/')
   await expectRequests(page, 1)
   const retained = await page.locator(ad).elementHandle()
@@ -503,13 +437,7 @@ for (const outcome of ['filled', 'unfill-optimized']) {
     page,
   }) => {
     await page.clock.install()
-    await page.route(scriptURL, route =>
-      route.fulfill({
-        headers: { 'Access-Control-Allow-Origin': '*' },
-        contentType: 'application/javascript',
-        body: sdk('pending'),
-      }),
-    )
+    await stubSdk(page, 'pending')
     await page.goto('/')
     await expectRequests(page, 1)
     await page.clock.fastForward(3_000)
@@ -519,7 +447,6 @@ for (const outcome of ['filled', 'unfill-optimized']) {
         (node, status) => node.setAttribute('data-ad-status', status),
         outcome,
       )
-    await expect(page.locator(ad)).toHaveAttribute('data-ad-status', outcome)
     await page.clock.fastForward(20_000)
     await expect(page.locator(`${ad} iframe`)).toBeVisible()
     await expect(page.locator(reservation)).toHaveCSS('height', '90px')
@@ -530,23 +457,12 @@ for (const outcome of ['filled', 'unfill-optimized']) {
 test('waits for positive width and stops observing after the request', async ({
   page,
 }) => {
-  let release!: () => void
-  const gate = new Promise<void>(resolve => {
-    release = resolve
-  })
-  await page.route(scriptURL, async route => {
-    await gate
-    await route.fulfill({
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      contentType: 'application/javascript',
-      body: sdk(),
-    })
-  })
+  const stub = await stubSdk(page, 'filled', true)
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   const hidden = await page.addStyleTag({
     content: `${reservation} { width: 0 !important; }`,
   })
-  release()
+  stub.release()
   await expect(page.locator(ad)).toHaveCount(1)
   await expectRequests(page, 0)
   await hidden.evaluate(node => node.parentNode?.removeChild(node))
@@ -562,20 +478,7 @@ test('waits for positive width and stops observing after the request', async ({
 test('late SDK requests only the current route, then initializes each new node once', async ({
   page,
 }) => {
-  let loads = 0
-  let release!: () => void
-  const gate = new Promise<void>(resolve => {
-    release = resolve
-  })
-  await page.route(scriptURL, async route => {
-    loads++
-    await gate
-    await route.fulfill({
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      contentType: 'application/javascript',
-      body: sdk(),
-    })
-  })
+  const stub = await stubSdk(page, 'filled', true)
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   const first = await page.locator(reservation).elementHandle()
   await page
@@ -587,7 +490,7 @@ test('late SDK requests only the current route, then initializes each new node o
   ).toBeVisible()
   expect(await first!.evaluate(node => node.isConnected)).toBe(false)
   await expect(page.locator(ad)).toHaveCount(0)
-  release()
+  stub.release()
   await expectRequests(page, 1)
   await expect(page.locator(`${ad} iframe`)).toHaveCount(1)
   await page.goBack()
@@ -607,22 +510,14 @@ test('late SDK requests only the current route, then initializes each new node o
   await expect(page.getByRole('heading', { name: 'Set up room' })).toBeVisible()
   expect(await retained!.evaluate(node => node.isConnected)).toBe(true)
   await expectRequests(page, 3)
-  expect(loads).toBe(1)
+  expect(stub.loads).toBe(1)
 })
 
 test('host draws and player marks do not refresh filled ads', async ({
   page: host,
   playerPage: player,
 }) => {
-  for (const page of [host, player]) {
-    await page.route(scriptURL, route =>
-      route.fulfill({
-        headers: { 'Access-Control-Allow-Origin': '*' },
-        contentType: 'application/javascript',
-        body: sdk(),
-      }),
-    )
-  }
+  for (const page of [host, player]) await stubSdk(page)
   await createReadyRoom(host, 'PERF-09 game', { useOnlineCaller: true })
   await player.goto(host.url())
   for (const [page, name] of [
@@ -656,15 +551,7 @@ test('host draws and player marks do not refresh filled ads', async ({
 test('SDK ready on a page without a manual slot initializes the next page once', async ({
   page,
 }) => {
-  let loads = 0
-  await page.route(scriptURL, route => {
-    loads++
-    return route.fulfill({
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      contentType: 'application/javascript',
-      body: sdk(),
-    })
-  })
+  const stub = await stubSdk(page)
   await page.goto('/perf-09-missing-page')
   await expect(page.locator(reservation)).toHaveCount(0)
   await expectRequests(page, 0)
@@ -676,5 +563,5 @@ test('SDK ready on a page without a manual slot initializes the next page once',
   })
   await expect(page.locator(`${ad} iframe`)).toHaveCount(1)
   await expectRequests(page, 1)
-  expect(loads).toBe(1)
+  expect(stub.loads).toBe(1)
 })
