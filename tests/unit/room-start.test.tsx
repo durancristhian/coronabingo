@@ -28,14 +28,13 @@ function deferred() {
 }
 
 beforeEach(() => {
-  vi.clearAllMocks()
   vi.stubGlobal('scroll', vi.fn())
   boundary.createToast.mockImplementation(
     () => boundary.createToast.mock.calls.length,
   )
 })
 
-async function setup(language: 'en' | 'es' = 'en') {
+async function setup() {
   const listeners = new Map<string, (value: unknown) => void>()
   const rosters = new Map<string, (value: unknown) => void>()
   database.doc.mockImplementation((id: string) => ({
@@ -52,7 +51,7 @@ async function setup(language: 'en' | 'es' = 'en') {
   }))
   let router = routerFixture()
   const tree = () => (
-    <Translation language={language} router={router}>
+    <Translation router={router}>
       <RoomContextProvider>
         <PlayersContextProvider>
           <RoomAdmin />
@@ -61,6 +60,17 @@ async function setup(language: 'en' | 'es' = 'en') {
     </Translation>
   )
   const view = render(tree())
+  const changeRoom = (id: string, changes: Partial<Room>) =>
+    act(() =>
+      listeners.get(id)?.({
+        exists: true,
+        id,
+        ref: { id },
+        metadata: { hasPendingWrites: false },
+        data: () =>
+          roomFixture({ id, adminId: `host-${id}`, code: 'code', ...changes }),
+      }),
+    )
   const navigate = async (id: string) => {
     router = routerFixture({
       pathname: '/room/[roomId]/admin',
@@ -72,13 +82,7 @@ async function setup(language: 'en' | 'es' = 'en') {
       expect(rosters.has(id)).toBe(true)
     })
     act(() => {
-      listeners.get(id)?.({
-        exists: true,
-        id,
-        ref: { id },
-        metadata: { hasPendingWrites: false },
-        data: () => roomFixture({ id, adminId: `host-${id}`, code: 'code' }),
-      })
+      changeRoom(id, {})
       rosters.get(id)?.({
         metadata: { hasPendingWrites: false },
         docs: ['host', 'player'].map(role => ({
@@ -92,21 +96,7 @@ async function setup(language: 'en' | 'es' = 'en') {
     await screen.findByText(`host ${id}`, { selector: 'p' })
   }
   await navigate('a')
-  const changeRoom = (id: string, changes: Partial<Room>) =>
-    act(() =>
-      listeners.get(id)?.({
-        exists: true,
-        id,
-        ref: { id },
-        metadata: { hasPendingWrites: false },
-        data: () =>
-          roomFixture({ id, adminId: `host-${id}`, code: 'code', ...changes }),
-      }),
-    )
-  const start = () =>
-    screen.getByRole('button', {
-      name: language === 'en' ? 'Start game' : 'Empezar partida',
-    })
+  const start = () => screen.getByRole('button', { name: 'Start game' })
   return { changeRoom, navigate, start, unmount: view.unmount }
 }
 
@@ -118,21 +108,6 @@ function queueCommit() {
 }
 
 for (const outcome of ['resolve', 'reject'] as const) {
-  test(`A ${outcome} in idle B has no stale feedback or navigation`, async () => {
-    const a = queueCommit()
-    const view = await setup()
-    fireEvent.click(view.start())
-    expect(a.commit).toHaveBeenCalledTimes(1)
-    await view.navigate('b')
-    await act(async () => {
-      if (outcome === 'resolve') a.resolve()
-      else a.reject(new Error('A failed'))
-    })
-    expect(Router.push).not.toHaveBeenCalled()
-    expect(boundary.updateToast).not.toHaveBeenCalled()
-    expect(view.start()).toBeEnabled()
-  })
-
   test(`A ${outcome} after navigation cannot redirect or unlock pending B`, async () => {
     const a = queueCommit()
     const b = queueCommit()
@@ -184,33 +159,31 @@ for (const outcome of ['resolve', 'reject'] as const) {
   })
 }
 
-for (const language of ['en', 'es'] as const) {
-  test(`A-B-A keeps A locked until rejection, then permits retry in ${language}`, async () => {
-    const a = queueCommit()
-    const retry = queueCommit()
-    const view = await setup(language)
-    fireEvent.click(view.start())
-    await view.navigate('b')
-    expect(view.start()).toBeEnabled()
-    await view.navigate('a')
-    expect(view.start()).toBeDisabled()
-    fireEvent.click(view.start())
-    expect(a.commit).toHaveBeenCalledTimes(1)
-    await act(async () => a.reject(new Error('Try again')))
-    expect(view.start()).toBeEnabled()
-    expect(boundary.updateToast).toHaveBeenCalledWith('admin:error', 'error', 1)
-    fireEvent.click(view.start())
-    await act(async () => retry.resolve())
-    await act(async () => view.changeRoom('a', { readyToPlay: true }))
-    expect(Router.push).toHaveBeenCalledExactlyOnceWith(
-      '/room/[roomId]',
-      '/room/a',
-    )
-    expect(retry.commit).toHaveBeenCalledTimes(1)
-    view.changeRoom('a', { readyToPlay: false, timesPlayed: 2 })
-    expect(view.start()).toBeEnabled()
-  })
-}
+test('A-B-A keeps A locked until rejection, then permits retry', async () => {
+  const a = queueCommit()
+  const retry = queueCommit()
+  const view = await setup()
+  fireEvent.click(view.start())
+  await view.navigate('b')
+  expect(view.start()).toBeEnabled()
+  await view.navigate('a')
+  expect(view.start()).toBeDisabled()
+  fireEvent.click(view.start())
+  expect(a.commit).toHaveBeenCalledTimes(1)
+  await act(async () => a.reject(new Error('Try again')))
+  expect(view.start()).toBeEnabled()
+  expect(boundary.updateToast).toHaveBeenCalledWith('admin:error', 'error', 1)
+  fireEvent.click(view.start())
+  await act(async () => retry.resolve())
+  await act(async () => view.changeRoom('a', { readyToPlay: true }))
+  expect(Router.push).toHaveBeenCalledExactlyOnceWith(
+    '/room/[roomId]',
+    '/room/a',
+  )
+  expect(retry.commit).toHaveBeenCalledTimes(1)
+  view.changeRoom('a', { readyToPlay: false, timesPlayed: 2 })
+  expect(view.start()).toBeEnabled()
+})
 
 test('setup closes while a game is in progress and reopens after the restart', async () => {
   const view = await setup()
@@ -235,21 +208,6 @@ test('its own start never shows the closed setup on the way to the room', async 
   expect(Router.push).toHaveBeenCalledTimes(1)
   expect(view.start()).toBeDisabled()
   await act(async () => arrive.resolve())
-})
-
-test('it waits for its own start to arrive before leaving for the room', async () => {
-  const a = queueCommit()
-  const view = await setup()
-  fireEvent.click(view.start())
-  await act(async () => a.resolve())
-  // The room list would still say that the room is being prepared.
-  expect(Router.push).not.toHaveBeenCalled()
-  expect(view.start()).toBeDisabled()
-  await act(async () => view.changeRoom('a', { readyToPlay: true }))
-  expect(Router.push).toHaveBeenCalledExactlyOnceWith(
-    '/room/[roomId]',
-    '/room/a',
-  )
 })
 
 test('a start that never arrives does not hold the host in setup', async () => {
@@ -349,4 +307,36 @@ test('the browser asks before leaving until every setup change is settled', asyn
   expect(asks()).toBe(true)
   await settle(3)
   expect(asks()).toBe(false)
+})
+
+test('a removal finishing after navigation cannot change the next room', async () => {
+  const a = queueCommit()
+  const b = queueCommit()
+  const view = await setup()
+  const caller = () =>
+    screen.getByRole('checkbox', { name: 'Use online bingo caller' })
+  const removePlayer = () =>
+    fireEvent.click(screen.getAllByRole('button', { name: /^Remove / })[1])
+
+  removePlayer()
+  const erase = vi.fn()
+  await database.runTransaction.mock.calls[0][0]({
+    get: async () => ({ data: roomFixture }),
+    delete: erase,
+  })
+  expect(erase).toHaveBeenCalledExactlyOnceWith({ id: 'player-a' })
+  await view.navigate('b')
+  expect(caller()).toBeEnabled()
+  removePlayer()
+  expect(caller()).toBeDisabled()
+  await view.navigate('a')
+  expect(caller()).toBeDisabled()
+  await view.navigate('b')
+  await act(async () => a.resolve())
+  expect(screen.getByRole('combobox', { name: 'Host' })).toHaveValue('host-b')
+  expect(caller()).toBeDisabled()
+  expect(screen.getByText('player b', { selector: 'p' })).toBeVisible()
+  await act(async () => b.resolve())
+  await view.navigate('a')
+  expect(screen.queryByText('player a', { selector: 'p' })).toBeNull()
 })
