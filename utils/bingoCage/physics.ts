@@ -19,7 +19,7 @@ import {
 export const BALL = 0.15
 export const CAMERA = 7
 export const PITCH = 0.24
-export const YAW = 0.62
+const YAW = 0.62
 /** Cage axis: its left end is the nearer one, where the crank is. */
 export const AXIS: V3 = [-Math.cos(YAW), 0, Math.sin(YAW)]
 
@@ -37,7 +37,7 @@ const SETTLE = 0.34
 export const FLOOR = -1.5
 const FACING: Quat = qaxis([1, 0, 0], -PITCH)
 
-export interface Body {
+interface Body {
   n: number
   p: V3
   v: V3
@@ -160,12 +160,10 @@ function packedSlots(): V3[] {
     row.sort((a, b) => Math.hypot(a[0], a[2]) - Math.hypot(b[0], b[2]))
     slots.push(...row)
   }
-  while (slots.length < 90)
-    slots.push([Math.random() * 0.2, 0.5, Math.random() * 0.2])
   return slots
 }
 
-export type Phase = 'idle' | 'mixing' | 'rolling'
+type Phase = 'idle' | 'mixing' | 'rolling'
 
 export class Drum {
   scene: Scene
@@ -180,7 +178,6 @@ export class Drum {
   private omega = 0
   private spun = 0
   private target: number | null = null
-  private steer = 0
   private clock = 0
   private from: Loose | null = null
   private bounce = -1
@@ -203,7 +200,6 @@ export class Drum {
     return (
       this.phase === 'idle' &&
       !this.spinning &&
-      Math.abs(this.omega) < 0.01 &&
       this.restless <= 0 &&
       !this.leaving &&
       this.bounce < 0
@@ -244,7 +240,6 @@ export class Drum {
     this.leaving = null
     this.onReveal = null
     this.spinning = false
-    this.steer = 0
     this.bounce = -1
     this.omega = settled ? 0 : this.omega
     this.restless = 1.4
@@ -267,7 +262,6 @@ export class Drum {
     this.onReveal = onReveal
     this.target = n
     this.clock = 0
-    this.steer = 0
     this.phase = 'mixing'
     this.spin()
   }
@@ -278,7 +272,6 @@ export class Drum {
     if (this.spinning) this.spun += dt
     if (this.phase === 'mixing') {
       this.clock += dt
-      this.steer = Math.min(1, this.clock / 0.4)
       if (this.spun > MIX_FROM_TAP && this.clock > MIX_FROM_NUMBER) {
         this.release()
       }
@@ -394,9 +387,9 @@ export class Drum {
       for (const b of list) {
         b.o = b.p
         b.v[1] -= GRAVITY * h
-        if (b.n === this.target && this.steer > 0) {
+        if (b.n === this.target) {
           // The chosen ball drifts to the hatch while the others tumble.
-          const s = this.steer * 0.22
+          const s = Math.min(1, this.clock / 0.4) * 0.22
           const to = mul(sub(EXIT, b.p), 9)
           b.v = lerp(b.v, to, s)
         }
