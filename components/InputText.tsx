@@ -1,5 +1,5 @@
 import classnames from 'classnames'
-import React, { FocusEvent, ReactNode, Ref } from 'react'
+import { FocusEvent, ReactNode, Ref } from 'react'
 
 interface Props {
   disabled?: boolean

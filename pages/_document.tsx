@@ -1,5 +1,5 @@
 import Document, { Head, Html, Main, NextScript } from 'next/document'
-import React, { Fragment } from 'react'
+import { Fragment } from 'react'
 import { getAnalyticsInitializationScript } from '~/utils/analyticsPageContext'
 
 export default class extends Document {

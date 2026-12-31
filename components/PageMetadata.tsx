@@ -1,7 +1,7 @@
 import useTranslation from 'next-translate/useTranslation'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import React, { Fragment } from 'react'
+import { Fragment } from 'react'
 import imageEn from '~/assets/social/coronabingo-en.jpg'
 import imageEs from '~/assets/social/coronabingo-es.jpg'
 import { printableKitPath } from '~/utils/localizedPaths'

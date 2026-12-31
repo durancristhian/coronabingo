@@ -1,5 +1,5 @@
 import classnames from 'classnames'
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import Container from '~/components/Container'
 
 interface Props {

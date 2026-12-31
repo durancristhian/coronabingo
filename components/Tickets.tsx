@@ -1,5 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment } from 'react'
+import { Fragment } from 'react'
 import Box from '~/components/Box'
 import Cells from '~/components/Cells'
 import LoadError from '~/components/Error'

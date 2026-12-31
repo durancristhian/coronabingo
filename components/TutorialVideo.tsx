@@ -1,5 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
-import React, { useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import Anchor from '~/components/Anchor'
 import { getTutorialEventParams } from '~/utils/analyticsEvents'
 import { tutorials } from '~/utils/tutorials'

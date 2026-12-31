@@ -1,5 +1,4 @@
 import { render, waitFor } from '@testing-library/react'
-import React from 'react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 const router = vi.hoisted(() => ({ prefetch: vi.fn() }))

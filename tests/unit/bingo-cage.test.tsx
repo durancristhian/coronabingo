@@ -1,5 +1,4 @@
 import { act, render, screen } from '@testing-library/react'
-import React from 'react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import BingoCage from '~/components/BingoCage'
 import useBingoCage, { CageResult } from '~/hooks/useBingoCage'

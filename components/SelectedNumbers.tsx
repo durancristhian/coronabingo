@@ -1,6 +1,6 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment } from 'react'
+import { Fragment } from 'react'
 import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
 import ignoreHeldEnter from '~/utils/ignoreHeldEnter'
 

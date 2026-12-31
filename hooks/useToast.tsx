@@ -1,5 +1,4 @@
 import useTranslation from 'next-translate/useTranslation'
-import React from 'react'
 import { toast, ToastId } from 'react-toastify'
 import Message from '~/components/Message'
 import { MessageType } from '~/interfaces/custom/Message'

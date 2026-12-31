@@ -1,6 +1,6 @@
 import Router from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import Button from '~/components/Button'
 import Message from '~/components/Message'
 import { ArrowRotateLeftIcon } from '~/components/icons'

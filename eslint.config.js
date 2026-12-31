@@ -27,6 +27,7 @@ module.exports = [
     settings: { react: { version: 'detect' } },
     rules: {
       ...react.configs.recommended.rules,
+      ...react.configs['jsx-runtime'].rules,
       ...accessibility.flatConfigs.recommended.rules,
       'jsx-a11y/accessible-emoji': ['error'],
       'prettier/prettier': ['error'],

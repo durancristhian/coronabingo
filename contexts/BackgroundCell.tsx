@@ -1,4 +1,4 @@
-import React, { createContext, ReactNode, useEffect, useState } from 'react'
+import { createContext, ReactNode, useEffect, useState } from 'react'
 import useTranslation from 'next-translate/useTranslation'
 import { BackgrounCell, Cell } from '~/interfaces/contexts/BackgroundCell'
 import {

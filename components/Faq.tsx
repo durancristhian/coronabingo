@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import Band from '~/components/Band'
 import { ChevronDownIcon } from '~/components/icons'
 

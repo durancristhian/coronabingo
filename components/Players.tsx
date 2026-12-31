@@ -1,6 +1,6 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import React, { FormEvent, useState } from 'react'
+import { FormEvent, useState } from 'react'
 import Button from '~/components/Button'
 import InputText from '~/components/InputText'
 import Message from '~/components/Message'

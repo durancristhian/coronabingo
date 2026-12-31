@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import React from 'react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import GameTable from '~/components/GameTable'
 import { Player } from '~/interfaces/models/Player'

@@ -1,6 +1,6 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, useContext, useRef } from 'react'
+import { Fragment, useContext, useRef } from 'react'
 import InputText from '~/components/InputText'
 import { CheckIcon } from '~/components/icons'
 import { BackgroundCellContext } from '~/contexts/BackgroundCell'

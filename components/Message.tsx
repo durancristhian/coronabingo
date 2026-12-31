@@ -1,5 +1,5 @@
 import classnames from 'classnames'
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import { InfoCircleIcon, ThumbDownIcon, ThumbUpIcon } from '~/components/icons'
 import { MessageType } from '~/interfaces/custom/Message'
 

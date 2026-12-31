@@ -1,5 +1,5 @@
 // To update a logo, replace its path with the current one from https://simpleicons.org.
-import React, { SVGProps } from 'react'
+import { SVGProps } from 'react'
 
 type BrandIconProps = SVGProps<SVGSVGElement>
 

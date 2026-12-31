@@ -1,6 +1,6 @@
 import useTranslation from 'next-translate/useTranslation'
 import { useRouter } from 'next/router'
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import Anchor from '~/components/Anchor'
 import { XIcon } from '~/components/BrandIcons'
 import { CupSteamIcon, SpeechBubbleIcon } from '~/components/icons'

@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react'
-import React from 'react'
 import { expect, test, vi } from 'vitest'
 import Layout from '~/components/Layout'
 import { logEvent } from '~/utils/gtag'

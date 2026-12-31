@@ -1,4 +1,3 @@
-import React from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import Tickets from '~/components/Tickets'

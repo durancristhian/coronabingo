@@ -1,6 +1,6 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import ReactModal from 'react-modal'
 import Box from '~/components/Box'
 import Heading from '~/components/Heading'

@@ -1,7 +1,7 @@
 import classnames from 'classnames'
 import Router from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
 import Copy from '~/components/Copy'

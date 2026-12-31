@@ -1,5 +1,5 @@
 import classnames from 'classnames'
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 
 const HEADER_STYLES = {
   h1: ['text-xl', 'md:text-2xl'],

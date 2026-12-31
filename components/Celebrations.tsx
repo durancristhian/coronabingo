@@ -1,6 +1,6 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment } from 'react'
+import { Fragment } from 'react'
 import Button from '~/components/Button'
 import { confettiTypes } from '~/components/Confetti'
 import { FaceFrownIcon, FaceSmileIcon } from '~/components/icons'

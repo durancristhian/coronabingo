@@ -1,5 +1,4 @@
 import { Translate } from 'next-translate'
-import React from 'react'
 import Error from '~/components/Error'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'

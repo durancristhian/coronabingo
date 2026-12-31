@@ -1,5 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ZipCelXCell, ZipCelXRow } from 'zipcelx'
 import Button from '~/components/Button'
 import Heading from '~/components/Heading'

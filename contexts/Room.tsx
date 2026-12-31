@@ -1,6 +1,6 @@
 import firebase from 'firebase/compat/app'
 import { useRouter } from 'next/router'
-import React, {
+import {
   createContext,
   ReactNode,
   useEffect,

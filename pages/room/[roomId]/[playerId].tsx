@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import useTranslation from 'next-translate/useTranslation'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import Box from '~/components/Box'
 import Confetti from '~/components/Confetti'
 import GameTable from '~/components/GameTable'

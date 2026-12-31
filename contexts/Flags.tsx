@@ -1,4 +1,4 @@
-import React, { createContext, ReactNode, useReducer } from 'react'
+import { createContext, ReactNode, useReducer } from 'react'
 import { Flags, FlagsContextData } from '~/interfaces/contexts/Flags'
 
 const defaultState = {

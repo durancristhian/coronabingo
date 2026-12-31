@@ -1,6 +1,6 @@
 import Router from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
-import React, { FormEvent, Fragment, useEffect, useRef, useState } from 'react'
+import { FormEvent, Fragment, useEffect, useRef, useState } from 'react'
 import Button from '~/components/Button'
 import Heading from '~/components/Heading'
 import InputText from '~/components/InputText'

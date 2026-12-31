@@ -1,5 +1,5 @@
 import Script from 'next/script'
-import React, {
+import {
   createContext,
   ReactNode,
   useContext,

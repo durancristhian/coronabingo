@@ -1,5 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import Message from '~/components/Message'
 import SelectedNumbers from '~/components/SelectedNumbers'
 import { same } from '~/hooks/useBingoCage'

@@ -1,6 +1,6 @@
 import Trans from 'next-translate/Trans'
 import useTranslation from 'next-translate/useTranslation'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Anchor from '~/components/Anchor'
 import Box from '~/components/Box'
 import { buttonClassName } from '~/components/Button'

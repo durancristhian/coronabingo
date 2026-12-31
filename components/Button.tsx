@@ -1,5 +1,5 @@
 import classnames from 'classnames'
-import React, { KeyboardEvent, MouseEvent, ReactNode } from 'react'
+import { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 
 /** What each color means is in .better-web-ui.md. */
 const BUTTON_COLORS = {

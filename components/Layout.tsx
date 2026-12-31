@@ -1,6 +1,6 @@
 import { useRouter } from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
-import React, { MouseEvent, ReactNode, useEffect, useState } from 'react'
+import { MouseEvent, ReactNode, useEffect, useState } from 'react'
 import Banner from '~/components/Banner'
 import Feedback, { isWritingFeedback } from '~/components/Feedback'
 import Footer from '~/components/Footer'

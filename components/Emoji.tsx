@@ -1,5 +1,4 @@
 import useTranslation from 'next-translate/useTranslation'
-import React from 'react'
 import { Emojis } from '~/interfaces/custom/Emojis'
 import emojiGraphics from '~/utils/emojiGraphics'
 import emojiLabels from '~/utils/emojiLabels.json'

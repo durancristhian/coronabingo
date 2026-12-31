@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAdScriptStatus } from '~/contexts/AdScript'
 import Container from './Container'
 

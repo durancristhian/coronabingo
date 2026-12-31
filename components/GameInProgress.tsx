@@ -1,6 +1,6 @@
 import Router from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
-import React, { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
 import Heading from '~/components/Heading'

@@ -1,6 +1,6 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import Button from '~/components/Button'
 import Emoji from '~/components/Emoji'
 import { PlayCircleIcon } from '~/components/icons'

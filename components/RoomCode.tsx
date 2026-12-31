@@ -1,5 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, useState } from 'react'
+import { Fragment, useState } from 'react'
 import Button from '~/components/Button'
 import RoomCodeCell from '~/components/RoomCodeCell'
 import { ArrowIntoBracketIcon } from '~/components/icons'

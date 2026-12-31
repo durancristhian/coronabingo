@@ -1,5 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment } from 'react'
+import { Fragment } from 'react'
 import Anchor from '~/components/Anchor'
 import Pelotita from '~/components/Pelotita'
 import dreamIllustrations from '~/utils/dreamIllustrations'

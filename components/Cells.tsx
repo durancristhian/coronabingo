@@ -1,5 +1,5 @@
 import classnames from 'classnames'
-import React, { Fragment } from 'react'
+import { Fragment } from 'react'
 import EmptyCell from '~/components/EmptyCell'
 import { TicketNumbers } from '~/interfaces/custom/Ticket'
 import ignoreHeldEnter from '~/utils/ignoreHeldEnter'

@@ -1,5 +1,4 @@
 import classnames from 'classnames'
-import React from 'react'
 import Emoji from '~/components/Emoji'
 import { Emojis } from '~/interfaces/custom/Emojis'
 

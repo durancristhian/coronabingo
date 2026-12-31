@@ -1,6 +1,6 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import BingoCage from '~/components/BingoCage'
 import Box from '~/components/Box'
 import Button from '~/components/Button'

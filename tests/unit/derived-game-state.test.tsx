@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import { act, renderHook } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { FlagsContextProvider } from '~/contexts/Flags'

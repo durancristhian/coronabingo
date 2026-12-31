@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import React from 'react'
 import { beforeEach, expect, test } from 'vitest'
 import BackgroundCells from '~/components/BackgroundCells'
 import EmptyCell from '~/components/EmptyCell'

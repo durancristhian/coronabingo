@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react'
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import PageMetadata from '~/components/PageMetadata'
