@@ -403,6 +403,10 @@ for (const [path, expectedPath] of [
   ['/', '/'],
 ]) {
   for (const [referrer, expectedReferrer] of [
+    [
+      'android-app://com.google.android.gm/private',
+      'android-app://com.google.android.gm/',
+    ],
     ['', ''],
     ['invalid URL', ''],
     [

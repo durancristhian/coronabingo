@@ -7,7 +7,10 @@ export const getAnalyticsPageContext = (location: string, referrer: string) => {
 
     try {
       const url = new URL(value)
-      if (url.origin !== currentUrl.origin) return `${url.origin}/`
+      if (url.origin !== currentUrl.origin) {
+        // Android apps have no origin: android-app://package/
+        return `${url.protocol}//${url.host}/`
+      }
 
       const path = url.pathname.replace(/\/$/, '') || '/'
       const roomRoute = path.match(/^(\/(?:es|en))?\/room\/[^/]+(?:\/([^/]+))?/)
