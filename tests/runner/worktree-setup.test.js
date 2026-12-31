@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
 const assert = require('node:assert/strict')
+const { spawnSync } = require('node:child_process')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
@@ -59,6 +60,32 @@ test('rejects runtime drift against repository runtime files', t => {
   validateRuntime(root, '24.21.0', '11.19.0')
   assert.throws(() => validateRuntime(root, '26.0.0', '11.19.0'), /Use Node/)
   assert.throws(() => validateRuntime(root, '24.21.0', '12.0.0'), /Use Node/)
+})
+
+test('setup installs the Node version when nvm has none to activate', t => {
+  const root = fixture(t)
+  const script = path.join(root, 'scripts/setup-worktree.sh')
+  fs.mkdirSync(path.dirname(script))
+  fs.copyFileSync(
+    path.join(__dirname, '../../scripts/setup-worktree.sh'),
+    script,
+  )
+  fs.writeFileSync(
+    path.join(root, 'scripts/worktree-setup.js'),
+    "console.log('setup ran')",
+  )
+  fs.writeFileSync(path.join(root, '.nvmrc'), '0.0.0\n')
+  // Like nvm.sh, which returns 3 when it cannot activate an installed version.
+  fs.writeFileSync(
+    path.join(root, 'nvm.sh'),
+    '[[ "${1:-}" == --no-use ]] || return 3\nnvm() { echo "nvm $1"; }\n',
+  )
+  const { status, stdout } = spawnSync('bash', [script], {
+    env: { ...process.env, NVM_DIR: root },
+    encoding: 'utf8',
+  })
+  assert.equal(status, 0)
+  assert.match(stdout, /^nvm install\n[^]*setup ran\n$/)
 })
 
 test('accepts the expected emulator artifact and rejects missing, corrupt or stale files', async t => {
