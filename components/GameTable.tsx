@@ -3,11 +3,14 @@ import { useState } from 'react'
 import BingoCage from '~/components/BingoCage'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
+import CloseToWinning from '~/components/CloseToWinning'
 import Heading from '~/components/Heading'
 import { ChevronsLeftIcon, ChevronsRightIcon } from '~/components/icons'
 import Message from '~/components/Message'
 import Options from '~/components/Options'
 import PhysicalDrawBoard from '~/components/PhysicalDrawBoard'
+import PrizeClaims from '~/components/PrizeClaims'
+import PrizeNotices from '~/components/PrizeNotices'
 import SelectedNumbers from '~/components/SelectedNumbers'
 import Tickets from '~/components/Tickets'
 import useBingoCage from '~/hooks/useBingoCage'
@@ -20,6 +23,7 @@ import { getBingoCageResultEventParams } from '~/utils/analyticsEvents'
 import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
 import { logEvent } from '~/utils/gtag'
 import ignoreHeldEnter from '~/utils/ignoreHeldEnter'
+import { getPrizes } from '~/utils/prizes'
 
 interface Props {
   isAdmin: boolean
@@ -45,6 +49,9 @@ export default function GameTable({ isAdmin, player, room }: Props) {
         }),
       ),
   })
+  // With the numbers on screen: a claim never gives the next ball away.
+  const { revealed } = cage
+  const prizes = getPrizes(room, revealed)
   const drawsOnline = isAdmin && room.bingoSpinner
 
   const changeCalledNumber = () => {
@@ -98,9 +105,37 @@ export default function GameTable({ isAdmin, player, room }: Props) {
             )}
           </BingoCage>
         </Box>
+        {room.prizeClaims && isAdmin && (
+          <div className="mt-4">
+            <CloseToWinning
+              key={room.timesPlayed}
+              prizes={prizes}
+              revealed={revealed}
+              room={room}
+            />
+          </div>
+        )}
       </div>
       <div className="cb-game-cards">
         <Tickets player={player} version={room.ticketsVersion} />
+        {room.prizeClaims && (
+          <div className="mt-4">
+            <PrizeClaims
+              key={room.timesPlayed}
+              player={player}
+              prizes={prizes}
+              revealed={revealed}
+              room={room}
+            />
+            <PrizeNotices
+              isAdmin={isAdmin}
+              key={`notices-${room.timesPlayed}`}
+              prizes={prizes}
+              revealed={revealed}
+              room={room}
+            />
+          </div>
+        )}
       </div>
       <div className="cb-game-controls">
         <Box>

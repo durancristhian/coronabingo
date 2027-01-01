@@ -180,6 +180,16 @@ Room setup saves each person and choice as it is made. The [setup model](../mode
 
 Card marks also show before Firestore confirms them. [useCardMarks](../hooks/useCardMarks.ts) keeps each unconfirmed one in local storage, tied to the room, player, game number and dealt cards, and sends it again after a reload, so a visible mark is always saved or kept in that browser. If storage refuses the copy, the mark shows only once it is saved. After a confirmation the next confirmed snapshot decides, so another device's change wins.
 
+## Line and bingo
+
+A room with `prizeClaims` lets each player claim line and bingo, and the host announce them. New rooms start with it; earlier ones keep it off until someone ticks it. [prizes.ts](../utils/prizes.ts) holds the rules and [claimPrize](../models/room.tsx) saves the winners in the room, in one transaction.
+
+Each prize carries its game number, because a tab with an earlier release can restart without clearing them, and its winning numbers, so correcting a called number hides the prize and calling it again restores it. `turn` is the newest number when it was saved: others can share the prize only until the next one. A claim counts for the number its screen showed, since the next ball may be drawn while it travels.
+
+Screens judge with the numbers that the [cage](#bingo-cage) has revealed, never with the called ones, or a claim would give the next ball away. Firestore rules do not check cards: like the rest of the game, this trusts the people in the room.
+
+Only the host sees [who is close to winning](../components/CloseToWinning.tsx), which leaves the host out. It counts people who marked at least one number in this game, because the list can include someone who never came. [usePlayersInPlay](../hooks/usePlayersInPlay.ts) reads the list once and then each person until their first mark, instead of reading again with every mark. Someone who never marks can still claim.
+
 ## Lost connection
 
 [ConnectionNotice](../components/ConnectionNotice.tsx) tells the host and players, in a toast, that called numbers may be missing. Only Firestore decides: the toast shows while the room's snapshots come from the local copy, after five seconds with the page visible, and leaves when the server confirms the room again. Someone can close it, which lasts until the next cut or until they come back from another app still disconnected.
@@ -188,7 +198,7 @@ Firestore notices a closed connection at once, but one that stays open without c
 
 ## Card catalogs
 
-Two catalogs coexist while games dealt with the earlier cards finish. `ticketsVersion` in the room says which one its current game uses: without it, [tickets.json](../public/tickets.json); with `2`, our own [tickets-v2.json](../public/tickets-v2.json). [useTickets](../hooks/useTickets.tsx) chooses the catalog and the player screen offers to reload when it does not know the version, instead of showing other numbers. Starting a game sets the version in the same write that deals the cards, so a room moves to our own cards with its next game. To go back, make the start delete the field instead of leaving the `2` of the previous game; games already using our own cards keep working.
+Two catalogs coexist while games dealt with the earlier cards finish. `ticketsVersion` in the room says which one its current game uses: without it, [tickets.json](../public/tickets.json); with `2`, our own [tickets-v2.json](../public/tickets-v2.json). [getTickets](../utils/getTickets.ts) chooses the catalog and the player screen offers to reload when it does not know the version, instead of showing other numbers. Starting a game sets the version in the same write that deals the cards, so a room moves to our own cards with its next game. To go back, make the start delete the field instead of leaving the `2` of the previous game; games already using our own cards keep working.
 
 Our own cards must never change: games in progress and printed cards depend on them. `npm run generate-tickets` recreates them from a fixed seed in about a minute. `npm run validate-tickets` checks both catalogs, the stricter rules of our own cards and their SHA-256.
 
@@ -337,6 +347,8 @@ Auto ads are placed by Google from the account and keep their height when no ad 
 The fit guard hides the complete manual unit while its served dimensions exceed the reservation, then restores the same iframe when it fits; it never crops, scales, or refreshes ads on resize or game updates. This reduces ad visibility during a size mismatch. A flexible wrapper alone is not enough: in Production, a served 728 px ad kept its width when the window shrank to 390 px and overflowed the page. Google's [ad-code rules](https://support.google.com/adsense/answer/1354736) forbid hiding ads but exempt responsive units, and its [responsive examples](https://support.google.com/adsense/answer/9183363?hl=en) hide them by screen size; keep the manual unit responsive for that reason. Independent Auto ads can still overflow after a viewport reduction. The approved responsive unit is `9427584752`; the old fixed unit `1185318534` is retained in AdSense for rollback.
 
 `replay_path` says how each game after the first began: `same_players` in one step, or `room_setup`. `room_started` carries it only when `play_kind` is `replay`, and that is the event to compare them with. `room_restarted` carries it too, and also counts the restarts that never led to another game; a replay sends both events. GA4 needs the parameter registered as an event-scoped custom dimension to report it, and never fills in earlier events.
+
+`prize_claimed` counts each answer to a claim, with `claimed_by`, `prize` and `result`, and `room_started` says in `prize_claims` whether the room has the buttons. They need the same registration in GA4.
 
 See [Homepage tutorial](../docs/tutorial.md) for localized video assets, caching and playback analytics.
 

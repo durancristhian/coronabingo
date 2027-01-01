@@ -53,7 +53,7 @@
     },
     "win": {
       "question": "¿Cómo se gana?",
-      "answer": "Gana la línea quien completa primero una fila, y el bingo quien completa primero un cartón. La aplicación no marca los cartones ni decide quién gana: compárenlos con los números que salieron."
+      "answer": "Gana la línea quien completa primero una fila, y el bingo quien completa primero un cartón. Quien completa toca un botón: la aplicación comprueba su cartón y avisa a toda la sala. Las marcas las pone cada persona. Si prefieren cantar solo en voz alta, pueden desactivar esos botones al preparar la sala."
     },
     "remote": {
       "question": "¿Podemos jugar a distancia?",

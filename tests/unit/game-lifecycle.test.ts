@@ -74,6 +74,9 @@ test('starting a game keeps the saved room and gives every player clean cards', 
       code: 'protected-code',
       timesPlayed: 3,
       bingoSpinner: false,
+      // Rooms created before the option keep it off.
+      prizeClaims: false,
+      prizes: [],
       readyToPlay: true,
       selectedNumbers: [],
       soundToPlay: '',
@@ -191,6 +194,7 @@ test('restarting preserves room setup and advances only the game state', async (
       ref: room.ref,
       type: 'update',
       data: {
+        prizes: [],
         readyToPlay: false,
         selectedNumbers: [],
         soundToPlay: '',
@@ -252,6 +256,7 @@ test('a replay deals new cards to everyone and keeps playing in one write', asyn
       ref: room.ref,
       type: 'update',
       data: {
+        prizes: [],
         selectedNumbers: [],
         soundToPlay: '',
         soundCommandId: '',

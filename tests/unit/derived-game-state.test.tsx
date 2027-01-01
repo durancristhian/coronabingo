@@ -3,18 +3,14 @@ import { act, renderHook } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { FlagsContextProvider } from '~/contexts/Flags'
 import useEasterEgg from '~/hooks/useEasterEgg'
-import useTickets from '~/hooks/useTickets'
+import { getTickets } from '~/utils/getTickets'
 
-test('assigned cards are replaced and cleared with their assignment', () => {
-  const { result, rerender } = renderHook(
-    ({ assignments }) => useTickets(assignments),
-    { initialProps: { assignments: '1,2' } },
-  )
-  expect(result.current?.map(ticket => ticket.id)).toEqual([1, 2])
-  rerender({ assignments: '3,4' })
-  expect(result.current?.map(ticket => ticket.id)).toEqual([3, 4])
-  rerender({ assignments: '' })
-  expect(result.current).toEqual([])
+test('the cards are the assigned ones', () => {
+  const ids = (assignments: string) =>
+    getTickets(assignments)?.map(ticket => ticket.id)
+  expect(ids('1,2')).toEqual([1, 2])
+  expect(ids('3,4')).toEqual([3, 4])
+  expect(ids('')).toEqual([])
 })
 
 test('seven interactions enable only the targeted feature', () => {

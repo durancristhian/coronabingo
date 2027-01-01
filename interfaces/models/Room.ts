@@ -1,6 +1,21 @@
 import firebase from 'firebase/compat/app'
 import { ConfettiType } from '~/interfaces/custom/ConfettiType'
 
+export type PrizeType = 'bingo' | 'line'
+
+/** Someone who won, by their own claim or announced by the host. */
+export interface Prize {
+  /** An older tab can restart without clearing them: each one says its game. */
+  game: number
+  name: string
+  /** The row or the card. It wins only while all of them are called. */
+  numbers: number[]
+  playerId: string
+  /** The newest number when it was saved. The next one ends its turn. */
+  turn: number
+  type: PrizeType
+}
+
 export interface RoomBase {
   activateAdminCode: boolean
   adminId: string
@@ -11,6 +26,9 @@ export interface RoomBase {
   hideNumbersMeaning: boolean
   locked: boolean
   name: string
+  /** Lets everyone claim line and bingo. Earlier rooms do not have it. */
+  prizeClaims?: boolean
+  prizes?: Prize[]
   readyToPlay: boolean
   selectedNumbers: number[]
   soundCommandId?: string
@@ -24,7 +42,11 @@ export interface RoomBase {
 export type SetupChoices = Partial<
   Pick<
     RoomBase,
-    'activateAdminCode' | 'adminId' | 'bingoSpinner' | 'hideNumbersMeaning'
+    | 'activateAdminCode'
+    | 'adminId'
+    | 'bingoSpinner'
+    | 'hideNumbersMeaning'
+    | 'prizeClaims'
   >
 >
 

@@ -1,4 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
+import { ReactNode } from 'react'
 import { toast, ToastId } from 'react-toastify'
 import Message from '~/components/Message'
 import { MessageType } from '~/interfaces/custom/Message'
@@ -24,15 +25,13 @@ function ClosableToast({ onClose, translationKey }: ClosableToastProps) {
   const { t } = useTranslation()
 
   return (
-    <div className="w-full">
-      <Message
-        closeLabel={t('common:close')}
-        onClose={onClose}
-        type="information"
-      >
-        {t(translationKey)}
-      </Message>
-    </div>
+    <Message
+      closeLabel={t('common:close')}
+      onClose={onClose}
+      type="information"
+    >
+      {t(translationKey)}
+    </Message>
   )
 }
 
@@ -77,22 +76,29 @@ export default function useToast() {
     dismissAfter(toastId, messageType, dismissAfterMs)
   }
 
-  /** For a state that can last: it stays until it ends or someone closes it. */
-  const createClosableToast = (translationKey: string) => {
+  /** With content of its own, which translates itself and can close it. */
+  const showToast = (
+    render: (close: () => void) => ReactNode,
+    onClose?: () => void,
+  ) => {
     const toastId = toast(
-      <ClosableToast
-        onClose={() => toast.dismiss(toastId)}
-        translationKey={translationKey}
-      />,
-      toastConfig,
+      <div className="w-full">{render(() => toast.dismiss(toastId))}</div>,
+      { ...toastConfig, onClose },
     )
     return toastId
   }
+
+  /** For a state that can last: it stays until it ends or someone closes it. */
+  const createClosableToast = (translationKey: string) =>
+    showToast(close => (
+      <ClosableToast onClose={close} translationKey={translationKey} />
+    ))
 
   return {
     createClosableToast,
     createToast,
     dismissToast: toast.dismiss,
+    showToast,
     updateToast,
   }
 }
