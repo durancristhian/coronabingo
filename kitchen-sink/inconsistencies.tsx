@@ -1,5 +1,4 @@
 import { ReactNode } from 'react'
-import Anchor from '~/components/Anchor'
 import Box from '~/components/Box'
 import Button, { buttonClassName } from '~/components/Button'
 import Checkbox from '~/components/Checkbox'
@@ -67,31 +66,6 @@ const issues: Issue[] = [
       {
         name: 'components/Players.tsx',
         sample: <p>Personas que van a jugar: 8 de 720</p>,
-      },
-    ],
-  },
-  {
-    recommendation:
-      'Usar el subrayado amarillo también en los botones que parecen links.',
-    text:
-      'Todos los links de texto llevan un subrayado amarillo grueso, menos «Reintentar» del tutorial, que queda al lado de uno que sí lo tiene.',
-    title: 'Un link sin el subrayado de la casa',
-    versions: [
-      {
-        name: 'components/TutorialVideo.tsx. Lo repite pages/index.tsx',
-        sample: (
-          <p>
-            <button
-              className="mr-4 font-medium text-blue-800 underline"
-              type="button"
-            >
-              Reintentar
-            </button>
-            <Anchor href="https://coronabingo.com.ar" id="ks-issue-anchor">
-              Abrir video
-            </Anchor>
-          </p>
-        ),
       },
     ],
   },
