@@ -6,6 +6,8 @@ Setup, validation, and implementation references for Coronabingo. For a project 
 
 Use the Node version in `.nvmrc` and npm version in `package.json`. Dependencies are locked in `package-lock.json`. Dependency install scripts are reviewed in `allowScripts` in `package.json`: approvals are pinned to the reviewed version, so an upgrade reports the package again. Manage that field with `npm install-scripts`.
 
+[Dependabot](../.github/dependabot.yml) proposes minor and patch npm updates in one pull request a month; vulnerabilities appear as alerts on GitHub. Update major versions, `.nvmrc` and `packageManager` by hand.
+
 Prepare tooling without starting services or creating gameplay data:
 
 ```bash
