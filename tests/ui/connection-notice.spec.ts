@@ -66,6 +66,17 @@ for (const locale of ['es', 'en'] as const) {
     const board = player.locator('.cb-game-controls .cb-box').first()
     await board.scrollIntoViewIfNeeded()
     await expect(notice(player, text)).toBeInViewport({ ratio: 1 })
+    // Nor under the scrollbar of a narrow window.
+    await player.setViewportSize({ width: 390, height: 664 })
+    await expect
+      .poll(() =>
+        notice(player, text).evaluate(
+          toast =>
+            toast.getBoundingClientRect().right -
+            document.body.getBoundingClientRect().right,
+        ),
+      )
+      .toBeLessThanOrEqual(0)
     await firstMark(player).click()
     await expect(firstMark(player)).toHaveAttribute('aria-pressed', 'true')
 
