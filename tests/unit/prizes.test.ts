@@ -2,7 +2,12 @@ import { expect, test } from 'vitest'
 import { Ticket } from '~/interfaces/custom/Ticket'
 import { Prize, Room } from '~/interfaces/models/Room'
 import roomApi from '~/models/room'
-import { getBestChance, getCandidates, getPrizes } from '~/utils/prizes'
+import {
+  getBestChance,
+  getCandidates,
+  getPrizes,
+  isPrizeOpen,
+} from '~/utils/prizes'
 import { database, storedRoom } from './database'
 import { roomFixture } from './fixtures'
 
@@ -82,12 +87,12 @@ const playing = (changes: Partial<Room> = {}) =>
 const claim = (
   room: Room,
   playerId: string,
-  { numbers = LINE, seen = 5, type = 'line' as Prize['type'] } = {},
+  { numbers = LINE, turn = 5, type = 'line' as Prize['type'] } = {},
   signal = new AbortController().signal,
 ) =>
   roomApi.claimPrize(
     room,
-    { seen, type, winners: [{ name: playerId, numbers, playerId }] },
+    { turn, type, winners: [{ name: playerId, numbers, playerId }] },
     signal,
   )
 
@@ -112,21 +117,44 @@ test('a prize is shared until another number is called', async () => {
   const next = { ...stored.read(), selectedNumbers: [60, 5, 4, 3, 2, 1] }
   const later = storedRoom(next)
   // This screen already showed the next number.
-  expect(await claim(room, 'cami', { seen: 60 })).toBe(false)
+  expect(await claim(room, 'cami', { turn: 6 })).toBe(false)
   expect(later.read().prizes).toHaveLength(2)
   // This one claimed while the ball was on its way.
-  expect(await claim(room, 'dani', { seen: 5 })).toBe(true)
+  expect(await claim(room, 'dani', { turn: 5 })).toBe(true)
   expect(later.read().prizes).toHaveLength(3)
   // Joining late does not reopen the prize.
-  expect(await claim(room, 'eva', { seen: 60 })).toBe(false)
+  expect(await claim(room, 'eva', { turn: 6 })).toBe(false)
+})
+
+test('a claim counts even when two balls are drawn while it travels', async () => {
+  const room = playing()
+  const numbers = [70, 60, 5, 4, 3, 2, 1]
+  // Another one of the same turn was saved after the first of those balls.
+  const stored = storedRoom({
+    ...room,
+    prizes: [prize({ turn: 6 })],
+    selectedNumbers: numbers,
+  })
+  expect(await claim(room, 'beto')).toBe(true)
+  expect(stored.read().prizes).toHaveLength(2)
+})
+
+test('correcting the newest number neither closes nor reopens a prize', () => {
+  const prizes = [prize({ turn: 6 })]
+  // 60 was a mistake for 61, and 60 comes out again later.
+  expect(isPrizeOpen(prizes, 'line', [5, 4, 3, 2, 1].length)).toBe(true)
+  expect(isPrizeOpen(prizes, 'line', [61, 5, 4, 3, 2, 1].length)).toBe(true)
+  expect(isPrizeOpen(prizes, 'line', [60, 61, 5, 4, 3, 2, 1].length)).toBe(
+    false,
+  )
 })
 
 test('a line nobody claimed stays open until the bingo', async () => {
   const room = playing({ selectedNumbers: [61, 60, 5, 4, 3, 2, 1] })
   storedRoom(room)
-  expect(await claim(room, 'ana', { seen: 61 })).toBe(true)
-  storedRoom({ ...room, prizes: [prize({ turn: 61, type: 'bingo' })] })
-  expect(await claim(room, 'ana', { seen: 61 })).toBe(false)
+  expect(await claim(room, 'ana', { turn: 7 })).toBe(true)
+  storedRoom({ ...room, prizes: [prize({ turn: 7, type: 'bingo' })] })
+  expect(await claim(room, 'ana', { turn: 7 })).toBe(false)
 })
 
 test('a claim is saved once, even when its answer is lost', async () => {

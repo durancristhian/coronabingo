@@ -186,7 +186,7 @@ Card marks also show before Firestore confirms them. [useCardMarks](../hooks/use
 
 A room with `prizeClaims` lets each player claim line and bingo, and the host announce them. New rooms start with it; earlier ones keep it off until someone ticks it. [prizes.ts](../utils/prizes.ts) holds the rules and [claimPrize](../models/room.tsx) saves the winners in the room, in one transaction.
 
-Each prize carries its game number, because a tab with an earlier release can restart without clearing them, and its winning numbers, so correcting a called number hides the prize and calling it again restores it. `turn` is the newest number when it was saved: others can share the prize only until the next one. A claim counts for the number its screen showed, since the next ball may be drawn while it travels.
+Each prize carries its game number, because a tab with an earlier release can restart without clearing them, and its winning numbers, so correcting a called number hides the prize and calling it again restores it, unless someone else won meanwhile. `turn` is how many numbers had been called when it was saved: others can share the prize only until there is one more. It is a count because a correction changes the newest number. A claim counts for the numbers its screen showed, since the next ball may be drawn while it travels.
 
 Screens judge with the numbers that the [cage](#bingo-cage) has revealed, never with the called ones, or a claim would give the next ball away. Firestore rules do not check cards: like the rest of the game, this trusts the people in the room.
 

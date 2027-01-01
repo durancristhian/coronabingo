@@ -97,7 +97,8 @@ export default function PrizeNotices({
   const { dismissToast, showToast } = useToast()
   const seen = useRef(new Set(prizes.map(keyOf)))
   const [news, setNews] = useState<{ id: number; type: PrizeType }>()
-  const [celebrating, setCelebrating] = useState(false)
+  /** The news it celebrates, which can be closed before. */
+  const [celebrating, setCelebrating] = useState(0)
   const winners = prizes.filter(({ type }) => type === news?.type)
   // Their own notice comes first, in the next render.
   const hasNews = prizes.some(prize => !seen.current.has(keyOf(prize)))
@@ -105,14 +106,14 @@ export default function PrizeNotices({
     !isAdmin &&
     !hasNews &&
     prizes.some(({ type }) => type === 'bingo') &&
-    isPrizeOpen(prizes, 'bingo', [revealed[0], room.selectedNumbers[0]])
+    isPrizeOpen(prizes, 'bingo', revealed.length)
 
   useEffect(() => {
     const added = prizes.filter(prize => !seen.current.has(keyOf(prize)))
     if (!added.length) return
     added.forEach(prize => seen.current.add(keyOf(prize)))
     const { type } = added[added.length - 1]
-    setNews(current => ({ id: (current?.id || 0) + 1, type }))
+    setNews({ id: seen.current.size, type })
   }, [prizes.map(keyOf).join()])
 
   useEffect(() => {
@@ -121,14 +122,15 @@ export default function PrizeNotices({
       () => setNews(undefined),
       VISIBLE_FOR + MORE_PER_WINNER * (winners.length - 1),
     )
-    if (prefersReducedMotion()) return () => window.clearTimeout(timer)
-    setCelebrating(true)
-    const party = window.setTimeout(() => setCelebrating(false), CONFETTI_FOR)
-    return () => {
-      window.clearTimeout(timer)
-      window.clearTimeout(party)
-    }
+    if (!prefersReducedMotion()) setCelebrating(news.id)
+    return () => window.clearTimeout(timer)
   }, [news])
+
+  useEffect(() => {
+    if (!celebrating) return
+    const timer = window.setTimeout(() => setCelebrating(0), CONFETTI_FOR)
+    return () => window.clearTimeout(timer)
+  }, [celebrating])
 
   let shown = isWaiting ? 'waiting' : ''
   if (news && winners.length) shown = `${news.type}:${news.id}`

@@ -1,6 +1,6 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import AnnouncePrize from '~/components/AnnouncePrize'
 import Attention from '~/components/Attention'
 import Box from '~/components/Box'
@@ -20,7 +20,6 @@ import { getTickets } from '~/utils/getTickets'
 import { getCandidates, isPrizeOpen } from '~/utils/prizes'
 
 const PRIZES: PrizeType[] = ['line', 'bingo']
-const ANNOUNCE_DESCRIPTION = 'announce-description'
 const REPLAY_DESCRIPTION = 'next-game-description'
 
 interface Props {
@@ -35,8 +34,10 @@ interface Props {
  */
 export default function CloseToWinning({ prizes, revealed, room }: Props) {
   const { t } = useTranslation()
-  const [turn] = revealed
+  const [newest] = revealed
   const [openPrize, setOpenPrize] = useState<PrizeType>()
+  const announced = useRef<PrizeType>()
+  const titleRef = useRef<HTMLDivElement>(null)
   const [replaying, setReplaying] = useState(false)
   const players = usePlayersInPlay(room)
   const people = players
@@ -50,7 +51,7 @@ export default function CloseToWinning({ prizes, revealed, room }: Props) {
 
   const read = (type: PrizeType) => {
     const winners = prizes.filter(prize => prize.type === type)
-    const isOpen = isPrizeOpen(prizes, type, [turn, room.selectedNumbers[0]])
+    const isOpen = isPrizeOpen(prizes, type, revealed.length)
     const { oneAway, ready } = getCandidates(type, people, revealed)
     return {
       // Once someone wins, the next one could no longer claim it.
@@ -75,13 +76,25 @@ export default function CloseToWinning({ prizes, revealed, room }: Props) {
     // A line that nobody claimed ends with the bingo.
     line: !isOver || !!sections.line.winners.length,
   }
-  const candidates = openPrize ? sections[openPrize].ready : []
+
+  // The dialog returns the focus to its button, which leaves with the last
+  // person: without this the keyboard would start again from the top.
+  useEffect(() => {
+    const type = announced.current
+    if (openPrize || !type || sections[type].ready.length) return
+    announced.current = undefined
+    if (document.activeElement === document.body) {
+      titleRef.current?.focus({ preventScroll: true })
+    }
+  })
 
   return (
     <Box>
-      <Heading type="h2">
-        {t(`playerId:prizes.${isOver ? 'winners-title' : 'near-title'}`)}
-      </Heading>
+      <div ref={titleRef} tabIndex={-1}>
+        <Heading type="h2">
+          {t(`playerId:prizes.${isOver ? 'winners-title' : 'near-title'}`)}
+        </Heading>
+      </div>
       <p className="text-gray-600 text-sm">{t('playerId:prizes.only-you')}</p>
       {PRIZES.filter(type => isShown[type]).map(type => {
         const { oneAway, ready, winners } = sections[type]
@@ -131,15 +144,21 @@ export default function CloseToWinning({ prizes, revealed, room }: Props) {
                 <Attention
                   // Two at once would say nothing: bingo matters more.
                   active={type === 'bingo' || !sections.bingo.ready.length}
-                  turn={turn}
+                  turn={newest}
                 >
                   <Button
                     className="w-full"
                     iconLeft={
-                      <MegaphoneIcon className="cb-attention-icon" key={turn} />
+                      <MegaphoneIcon
+                        className="cb-attention-icon"
+                        key={newest}
+                      />
                     }
                     id={`announce-${type}`}
-                    onClick={() => setOpenPrize(type)}
+                    onClick={() => {
+                      announced.current = type
+                      setOpenPrize(type)
+                    }}
                   >
                     {t(`${text}.announce`)}
                   </Button>
@@ -172,33 +191,15 @@ export default function CloseToWinning({ prizes, revealed, room }: Props) {
           </Attention>
         </div>
       )}
-      {openPrize && !!candidates.length && (
-        <Modal
-          aria={{ describedby: ANNOUNCE_DESCRIPTION }}
-          isOpen
-          onRequestClose={() => setOpenPrize(undefined)}
-          {...(title => ({ contentLabel: title, title }))(
-            candidates.length === 1
-              ? t(`playerId:prizes.${openPrize}.announce-one`, {
-                  name: candidates[0].name,
-                })
-              : t(
-                  `playerId:prizes.${openPrize}.${
-                    sections[openPrize].winners.length ? 'who-else' : 'who'
-                  }`,
-                ),
-          )}
-        >
-          <AnnouncePrize
-            candidates={candidates}
-            descriptionId={ANNOUNCE_DESCRIPTION}
-            hasWinners={!!sections[openPrize].winners.length}
-            onAnnounced={() => setOpenPrize(undefined)}
-            room={room}
-            turn={turn}
-            type={openPrize}
-          />
-        </Modal>
+      {openPrize && (
+        <AnnouncePrize
+          candidates={sections[openPrize].ready}
+          hasWinners={!!sections[openPrize].winners.length}
+          onClose={() => setOpenPrize(undefined)}
+          room={room}
+          turn={revealed.length}
+          type={openPrize}
+        />
       )}
       {replaying && (
         <Modal

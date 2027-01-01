@@ -31,7 +31,7 @@
     "title": "Claim line and bingo",
     "checking": "Checking…",
     "me-too": "Me too!",
-    "late": "Another number was already called.",
+    "late": "It was too late to claim.",
     "claim-error": "We couldn't check your card. Say it out loud and try again.",
     "next-game": "Another game?",
     "next-game-detail": "The host is deciding.",

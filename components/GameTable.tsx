@@ -107,12 +107,7 @@ export default function GameTable({ isAdmin, player, room }: Props) {
         </Box>
         {room.prizeClaims && isAdmin && (
           <div className="mt-4">
-            <CloseToWinning
-              key={room.timesPlayed}
-              prizes={prizes}
-              revealed={revealed}
-              room={room}
-            />
+            <CloseToWinning prizes={prizes} revealed={revealed} room={room} />
           </div>
         )}
       </div>
@@ -121,7 +116,6 @@ export default function GameTable({ isAdmin, player, room }: Props) {
         {room.prizeClaims && (
           <div className="mt-4">
             <PrizeClaims
-              key={room.timesPlayed}
               player={player}
               prizes={prizes}
               revealed={revealed}
@@ -129,7 +123,6 @@ export default function GameTable({ isAdmin, player, room }: Props) {
             />
             <PrizeNotices
               isAdmin={isAdmin}
-              key={`notices-${room.timesPlayed}`}
               prizes={prizes}
               revealed={revealed}
               room={room}

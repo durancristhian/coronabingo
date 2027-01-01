@@ -11,7 +11,7 @@ export interface Prize {
   /** The row or the card. It wins only while all of them are called. */
   numbers: number[]
   playerId: string
-  /** The newest number when it was saved. The next one ends its turn. */
+  /** How many numbers had been called when it was saved. One more ends it. */
   turn: number
   type: PrizeType
 }

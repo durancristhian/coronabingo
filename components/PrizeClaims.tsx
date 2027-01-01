@@ -21,6 +21,13 @@ const ICONS = { bingo: <TrophyIcon />, line: <CardRowIcon /> }
 /** Naming more would repeat the card. */
 const NAMED_NUMBERS = 2
 
+interface Answer {
+  id: number
+  key: string
+  newest?: number
+  values?: Record<string, number>
+}
+
 interface Props {
   player: Player
   prizes: Prize[]
@@ -34,26 +41,31 @@ interface Props {
  */
 export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
   const { lang, t } = useTranslation()
-  const [turn] = revealed
+  const turn = revealed.length
+  const [newest] = revealed
+  // The next ball can show while a claim is on its way.
+  const latest = useRef(newest)
+  latest.current = newest
   const [checking, setChecking] = useState<PrizeType>()
   const locked = useRef(false)
   // The room takes a moment to bring back a claim this device saved.
-  const [saved, setSaved] = useState<{ turn: number; type: PrizeType }>()
-  const [answer, setAnswer] = useState({ id: 0, text: '', turn })
+  const [saved, setSaved] = useState<{ newest: number; type: PrizeType }>()
+  // The key, because the language can change while it shows.
+  const [answer, setAnswer] = useState<Answer>({ id: 0, key: '' })
   const tickets = getTickets(player.tickets, room.ticketsVersion)
   if (!tickets) return null
 
-  const reply = (text: string) =>
-    setAnswer(({ id }) => ({ id: id + 1, text, turn }))
+  const reply = (key: string, values?: Record<string, number>) =>
+    setAnswer(({ id }) => ({ id: id + 1, key, newest: latest.current, values }))
 
-  const explainMissing = (type: PrizeType, missing: number[]) =>
-    missing.length > NAMED_NUMBERS
-      ? t(`playerId:prizes.${type}.missing-many`, { count: missing.length })
-      : t(`playerId:prizes.${type}.missing`, {
-          count: missing.length,
-          first: missing[0],
-          second: missing[1],
-        })
+  const explainMissing = (type: PrizeType, missing: number[]) => {
+    const isLong = missing.length > NAMED_NUMBERS
+    reply(`${type}.${isLong ? 'missing-many' : 'missing'}`, {
+      count: missing.length,
+      first: missing[0],
+      second: missing[1],
+    })
+  }
 
   const claim = async (type: PrizeType) => {
     if (locked.current) return
@@ -70,7 +82,7 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
       )
     const { missing, numbers } = getBestChance(type, tickets, revealed)
     if (missing.length) {
-      reply(explainMissing(type, missing))
+      explainMissing(type, missing)
       log('not_yet')
       return
     }
@@ -83,18 +95,18 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
         roomApi.claimPrize(
           room,
           {
-            seen: turn,
+            turn,
             type,
             winners: [{ name: player.name, numbers, playerId: player.id }],
           },
           signal,
         ),
       )
-      if (won) setSaved({ turn, type })
-      if (won === false) reply(t('playerId:prizes.late'))
+      if (won) setSaved({ newest, type })
+      if (won === false) reply('late')
       if (won !== undefined) log(won ? 'won' : 'late')
     } catch {
-      reply(t('playerId:prizes.claim-error'))
+      reply('claim-error')
       log('error')
     } finally {
       locked.current = false
@@ -110,11 +122,8 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
           const winners = prizes.filter(prize => prize.type === type)
           const isMine =
             winners.some(({ playerId }) => playerId === player.id) ||
-            (saved?.type === type && saved.turn === turn)
-          const isOpen = isPrizeOpen(prizes, type, [
-            turn,
-            room.selectedNumbers[0],
-          ])
+            (saved?.type === type && saved.newest === newest)
+          const isOpen = isPrizeOpen(prizes, type, turn)
           const isShared = isOpen && !isMine && !!winners.length
           const isChecking = checking === type
           let hint = isShared ? 'shared-hint' : 'hint'
@@ -125,13 +134,14 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
             <div key={type}>
               <Button
                 aria-describedby={`claim-${type}-hint`}
-                aria-disabled={isMine || !isOpen || isChecking}
+                // One at a time: the bingo would close a line still being checked.
+                aria-disabled={isMine || !isOpen || !!checking}
                 className="w-full"
                 color={isShared ? 'yellow' : 'green'}
                 iconLeft={isChecking ? null : ICONS[type]}
                 id={`claim-${type}`}
                 onClick={() => {
-                  if (!isMine && isOpen) void claim(type)
+                  if (!isMine && isOpen && !checking) void claim(type)
                 }}
                 onKeyDown={ignoreHeldEnter}
               >
@@ -174,10 +184,12 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
         </ul>
       )}
       <div role="status">
-        {answer.text && answer.turn === turn && (
+        {answer.key && answer.newest === newest && (
           // A new node, so the same answer to another tap is read out again.
           <div className="mt-4" key={answer.id}>
-            <Message type="information">{answer.text}</Message>
+            <Message type="information">
+              {t(`playerId:prizes.${answer.key}`, answer.values)}
+            </Message>
           </div>
         )}
       </div>
