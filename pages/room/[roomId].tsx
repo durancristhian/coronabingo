@@ -124,9 +124,7 @@ export default function RoomId() {
     <Layout>
       <Box>
         <div className="mb-4">
-          <Heading textAlign="center" type="h2">
-            {t('roomId:title')}
-          </Heading>
+          <Heading type="h2">{t('roomId:title')}</Heading>
         </div>
         <InputText
           id="room-name"

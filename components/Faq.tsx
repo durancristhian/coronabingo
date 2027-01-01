@@ -1,5 +1,6 @@
 import { ReactNode } from 'react'
 import Band from '~/components/Band'
+import Heading from '~/components/Heading'
 import { ChevronDownIcon } from '~/components/icons'
 
 interface Props {
@@ -11,9 +12,9 @@ interface Props {
 export default function Faq({ questions, title }: Props) {
   return (
     <Band id="faq">
-      <h2 className="cb-band-title" id="faq-title">
+      <Heading id="faq-title" type="h2">
         {title}
-      </h2>
+      </Heading>
       <div className="cb-faq">
         {questions.map(({ answer, id, question }, index) => (
           <details className="cb-faq-item" key={id} open={index === 0}>

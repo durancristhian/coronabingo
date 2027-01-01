@@ -209,7 +209,7 @@ export default function RoomAdmin() {
       <PrefetchPage route="/room/[roomId]" />
       <Box>
         <div className="mb-4">
-          <Heading textAlign="center" type="h2">
+          <Heading type="h2">
             {/* Hidden extra: announcing it as a control would only mislead. */}
             {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
             <span id="room-title" onClick={incrementInteractions}>

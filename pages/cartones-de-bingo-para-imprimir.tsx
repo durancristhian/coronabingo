@@ -37,13 +37,11 @@ export default function PrintableKit() {
       }
       hasOwnTitle
     >
-      <h1 className="cb-home-intro">{t('title')}</h1>
+      <Heading type="h1">{t('title')}</Heading>
       <p className="cb-home-description">{t('intro')}</p>
       <div className="my-8">
         <Box>
-          <Heading textAlign="center" type="h2">
-            {t('downloads.title')}
-          </Heading>
+          <Heading type="h2">{t('downloads.title')}</Heading>
           <ul className="cb-kit-downloads mt-4">
             {printKits[en ? 'en' : 'es'].map(({ cards, file, sheets }) => (
               <li key={file}>

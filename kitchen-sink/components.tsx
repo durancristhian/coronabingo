@@ -18,6 +18,7 @@ import Faq from '~/components/Faq'
 import Feedback from '~/components/Feedback'
 import Footer from '~/components/Footer'
 import Header from '~/components/Header'
+import Heading from '~/components/Heading'
 import {
   ArrowRotateLeftIcon,
   ChevronsLeftIcon,
@@ -541,9 +542,9 @@ function Surfaces() {
       </Specimen>
       <Specimen name="Band" path="components/Band.tsx" wide>
         <Band id="ks-band">
-          <h2 className="cb-band-title" id="ks-band-title">
+          <Heading id="ks-band-title" type="h2">
             Una franja
-          </h2>
+          </Heading>
           <p>
             Ocupa todo el ancho de la pantalla, debajo del contenido. La usan
             las preguntas y los comentarios.

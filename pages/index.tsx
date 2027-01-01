@@ -116,7 +116,7 @@ export default function Index() {
     >
       <div className="cb-home-hero">
         <div>
-          <h1 className="cb-home-intro">{t('index:intro')}</h1>
+          <Heading type="h1">{t('index:intro')}</Heading>
           <p className="cb-home-description">{t('index:description')}</p>
         </div>
         <Box>
@@ -124,9 +124,9 @@ export default function Index() {
         </Box>
       </div>
       <section aria-labelledby="how-to-play-title" className="cb-how-to-play">
-        <h2 className="cb-band-title" id="how-to-play-title">
+        <Heading id="how-to-play-title" type="h2">
           {t('index:how-to-play.title')}
-        </h2>
+        </Heading>
         <ol className="cb-steps">
           {steps.map(({ color, id }, index) => (
             <li className="cb-step" key={id}>

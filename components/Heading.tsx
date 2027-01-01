@@ -1,36 +1,38 @@
 import classnames from 'classnames'
 import { ReactNode } from 'react'
 
-const HEADER_STYLES = {
-  h1: ['text-xl', 'md:text-2xl'],
-  h2: ['text-lg', 'md:text-xl'],
-  h3: [],
+// Whole names: the published styles leave out the ones put together here.
+const SIZES = {
+  large: 'cb-heading--large',
+  medium: 'cb-heading--medium',
+  small: 'cb-heading--small',
 }
 
-const ALIGNMENT = {
-  center: 'text-center',
-  left: 'text-left',
-}
+const SIZE_BY_TYPE = {
+  h1: 'large',
+  h2: 'medium',
+  h3: 'small',
+  p: 'small',
+} as const
 
 interface Props {
   children: ReactNode
-  textAlign?: 'left' | 'center'
-  type?: 'h1' | 'h2' | 'h3'
+  id?: string
+  /** Only for a title that weighs less than its level, as in the footer. */
+  size?: keyof typeof SIZES
+  /** `p` is for a notice, which is no section of the page. */
+  type: keyof typeof SIZE_BY_TYPE
 }
 
-export default function Heading({
-  children,
-  textAlign = 'left',
-  type = 'h1',
-}: Props) {
+export default function Heading({ children, id, size, type }: Props) {
   const Type = type
 
-  const className = classnames([
-    'cb-heading',
-    `cb-heading--${type}`,
-    ...HEADER_STYLES[type],
-    ALIGNMENT[textAlign],
-  ])
-
-  return <Type className={className}>{children}</Type>
+  return (
+    <Type
+      className={classnames(['cb-heading', SIZES[size || SIZE_BY_TYPE[type]]])}
+      id={id}
+    >
+      {children}
+    </Type>
+  )
 }

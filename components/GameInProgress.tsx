@@ -31,9 +31,7 @@ export default function GameInProgress({ notAdded, room }: Props) {
     <Box>
       <NotAdded names={notAdded} />
       <div ref={content} className="focus:outline-none" tabIndex={-1}>
-        <Heading textAlign="center" type="h2">
-          {t('admin:in-progress.title')}
-        </Heading>
+        <Heading type="h2">{t('admin:in-progress.title')}</Heading>
         <p className="mt-4">{t('admin:in-progress.description')}</p>
       </div>
       <div className="mt-8 text-center">

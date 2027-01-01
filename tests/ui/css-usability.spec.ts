@@ -114,7 +114,7 @@ for (const language of ['es', 'en'] as const) {
     for (const width of [320, 390, 639, 640, 768, 1280]) {
       await page.setViewportSize({ width, height: 844 })
       const size = await page
-        .locator('.cb-home-intro')
+        .getByRole('heading', { level: 1 })
         .evaluate(element => parseFloat(getComputedStyle(element).fontSize))
       expect(size).toBeGreaterThanOrEqual(previous)
       if (width === 640) expect(size - previous).toBeLessThan(0.1)
@@ -132,7 +132,7 @@ for (const language of ['es', 'en'] as const) {
 
     // A larger default font must still enlarge the heading and form controls.
     await page.setViewportSize({ width: 390, height: 844 })
-    const heading = page.locator('.cb-home-intro')
+    const heading = page.getByRole('heading', { level: 1 })
     const normalSize = await heading.evaluate(element =>
       parseFloat(getComputedStyle(element).fontSize),
     )

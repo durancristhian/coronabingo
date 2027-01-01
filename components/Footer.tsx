@@ -3,6 +3,7 @@ import { useRouter } from 'next/router'
 import { ReactNode } from 'react'
 import Anchor from '~/components/Anchor'
 import { XIcon } from '~/components/BrandIcons'
+import Heading from '~/components/Heading'
 import { CupSteamIcon, SpeechBubbleIcon } from '~/components/icons'
 import { getLanguageChangedEventParams } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
@@ -25,10 +26,10 @@ interface GroupProps {
 function Group({ children, id, title }: GroupProps) {
   return (
     <nav aria-labelledby={id}>
-      <h2 className="cb-footer-title" id={id}>
+      <Heading id={id} size="small" type="h2">
         {title}
-      </h2>
-      <ul className="cb-footer-list">{children}</ul>
+      </Heading>
+      <ul className="cb-footer-list mt-1">{children}</ul>
     </nav>
   )
 }

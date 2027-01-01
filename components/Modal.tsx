@@ -21,7 +21,7 @@ export default function Modal({ children, title, ...rest }: Props) {
   return (
     <ReactModal {...defaults} {...rest}>
       <Box className="cb-modal-panel">
-        <div className="cb-modal-header text-lg md:text-xl">
+        <div className="cb-modal-header">
           <Heading type="h2">{title}</Heading>
           <button
             type="button"

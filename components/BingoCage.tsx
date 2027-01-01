@@ -56,9 +56,7 @@ export default function BingoCage({
       {failed ? (
         <div>
           <div className="mb-4">
-            <Heading textAlign="center" type="h2">
-              {t('playerId:last-numbers')}
-            </Heading>
+            <Heading type="h2">{t('playerId:last-numbers')}</Heading>
           </div>
           <LastNumbers
             hideNumbersMeaning={hideNumbersMeaning}

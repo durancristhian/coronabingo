@@ -132,9 +132,7 @@ export default function GameTable({ isAdmin, player, room }: Props) {
       </div>
       <div className="cb-game-controls">
         <Box>
-          <Heading textAlign="center" type="h2">
-            {t('playerId:called-numbers')}
-          </Heading>
+          <Heading type="h2">{t('playerId:called-numbers')}</Heading>
           <div className="mt-4">
             {isAdmin && !room.bingoSpinner ? (
               <PhysicalDrawBoard key={room.timesPlayed} room={room} />

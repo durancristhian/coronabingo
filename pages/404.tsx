@@ -16,7 +16,7 @@ export default function NotFound() {
         <title>{`404: ${t('common:not-found.title')} | Coronabingo`}</title>
       </Head>
       <Box>
-        <Heading>{t('common:not-found.title')}</Heading>
+        <Heading type="h1">{t('common:not-found.title')}</Heading>
         <p className="mt-4">{t('common:not-found.description')}</p>
         <div className="flex flex-wrap gap-4 mt-8">
           <a

@@ -85,7 +85,7 @@ export default function RoomPlayer() {
         roomId={room.id}
       >
         <div className="cb-game-title mb-4">
-          <Heading textAlign="center" type="h2">
+          <Heading type="h2">
             {t('playerId:title', {
               playerName: player.name,
               roomName: room.name,

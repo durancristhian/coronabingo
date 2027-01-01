@@ -101,15 +101,6 @@ html {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.coronabingo-ui .cb-band-title {
-  font-family: var(--cb-font-heading);
-  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  text-wrap: balance;
-}
-
 .coronabingo-ui .cb-faq {
   display: grid;
   gap: 0.75rem;
@@ -222,14 +213,10 @@ html {
   }
 }
 
-.coronabingo-ui .cb-footer-brand,
-.coronabingo-ui .cb-footer-title {
-  font-family: var(--cb-font-heading);
-  font-weight: 700;
-}
-
 .coronabingo-ui .cb-footer-brand {
+  font-family: var(--cb-font-heading);
   font-size: 1.25rem;
+  font-weight: 700;
 }
 
 .coronabingo-ui .cb-footer .cb-text-link {
@@ -238,10 +225,6 @@ html {
   font-weight: 500;
   gap: 0.5rem;
   min-block-size: 2.75rem;
-}
-
-.coronabingo-ui .cb-footer-title {
-  margin-block-end: 0.25rem;
 }
 
 .coronabingo-ui .cb-footer-list .cb-text-link {
@@ -274,19 +257,33 @@ html {
   }
 }
 
+/* The only title sizes: a page, its sections, and what is inside them. */
 .coronabingo-ui .cb-heading {
   font-family: var(--cb-font-heading);
   font-weight: 700;
-  letter-spacing: -0.015em;
   min-inline-size: 0;
   overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
-/* purgecss start ignore */
-.coronabingo-ui .cb-heading--h1 {
+.coronabingo-ui .cb-heading--large {
+  font-size: clamp(2.2rem, 1.675rem + 2.1vw, 3.25rem);
   letter-spacing: -0.025em;
+  line-height: 1.05;
+  max-inline-size: 18ch;
 }
-/* purgecss end ignore */
+
+.coronabingo-ui .cb-heading--medium {
+  font-size: clamp(1.375rem, 1.235rem + 0.57vw, 1.75rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.coronabingo-ui .cb-heading--small {
+  font-size: 1.125rem;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
 
 .coronabingo-ui .cb-box {
   background: var(--cb-surface);
@@ -554,16 +551,6 @@ html {
   text-decoration-color: var(--cb-yellow);
   text-decoration-thickness: 0.16em;
   text-underline-offset: 0.15em;
-}
-
-.coronabingo-ui .cb-home-intro {
-  font-family: var(--cb-font-heading);
-  font-size: clamp(2.2rem, 1.675rem + 2.1vw, 3.25rem);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.05;
-  max-width: 18ch;
-  text-wrap: balance;
 }
 
 .coronabingo-ui .cb-home-description {
@@ -1135,12 +1122,6 @@ html {
 
 .coronabingo-ui .cb-prize-notice > p + p {
   margin-block-start: 0.5rem;
-}
-
-.coronabingo-ui .cb-prize-title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.25;
 }
 
 .coronabingo-ui .cb-waiting-balls {

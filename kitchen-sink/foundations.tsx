@@ -195,25 +195,22 @@ function Type() {
   return (
     <Group id="tipografia" title="Tipografía">
       <Specimen name="Títulos" path="components/Heading.tsx" wide>
-        <Measured name="cb-home-intro, título de Inicio y Cartones">
-          <p className="cb-home-intro">Juega al bingo online</p>
+        <Measured name="large, de h1. El título de una página pública">
+          <Heading type="h1">Bingo online con amigos y familia.</Heading>
         </Measured>
-        <Measured name="cb-band-title, sección de Inicio y franjas">
-          <p className="cb-band-title">Preguntas frecuentes</p>
+        <Measured name="medium, de h2. Secciones, cajas, ventanas y salas">
+          <Heading type="h2">Información de la sala</Heading>
         </Measured>
-        <Measured name="Heading h1">
-          <Heading type="h1">Acerca de Coronabingo</Heading>
+        <Measured name="small, de h3. Lo que está dentro de una sección">
+          <Heading type="h3">Van a jugar 8 personas</Heading>
         </Measured>
-        <Measured name="Heading h2">
-          <Heading type="h2">Números que salieron</Heading>
+        <Measured name="small, de p. Avisos de premio">
+          <Heading type="p">¡Beto cantó línea!</Heading>
         </Measured>
-        <Measured name="Heading h2 centrado">
-          <Heading textAlign="center" type="h2">
-            Preparar sala
+        <Measured name="small en un h2. Pie de página">
+          <Heading size="small" type="h2">
+            El proyecto
           </Heading>
-        </Measured>
-        <Measured name="Heading h3">
-          <Heading type="h3">Links para cada persona</Heading>
         </Measured>
       </Specimen>
       <Specimen name="Texto" path="pages/_app.tsx, pages/_document.tsx" wide>

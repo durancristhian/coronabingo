@@ -24,35 +24,6 @@ interface Issue {
 const issues: Issue[] = [
   {
     recommendation:
-      'Conservar los cuatro tamaños, pero como variantes de Heading, y usar el grande en todas las páginas públicas.',
-    text:
-      'En una computadora, el título de Inicio y de Cartones mide más del doble que el de Acerca de, Contacto, Privacidad y la página que no existe. Lo mismo pasa con las secciones: «Cómo jugar» es grande en Inicio y chico en Cartones.',
-    title: 'Dos tamaños de título para el mismo nivel',
-    versions: [
-      {
-        name:
-          'Principal grande. 2 usos: pages/index.tsx, pages/cartones-de-bingo-para-imprimir.tsx',
-        sample: <p className="cb-home-intro">Cartones de bingo</p>,
-      },
-      {
-        name:
-          'Principal chico. 2 usos: components/TrustPage.tsx, pages/404.tsx',
-        sample: <Heading>Acerca de Coronabingo</Heading>,
-      },
-      {
-        name:
-          'Sección grande. 3 usos: pages/index.tsx, components/Faq.tsx, components/Feedback.tsx',
-        sample: <p className="cb-band-title">Cómo jugar</p>,
-      },
-      {
-        name:
-          'Sección chica. 3 usos en pages/cartones-de-bingo-para-imprimir.tsx, fuera de las cajas',
-        sample: <Heading type="h2">Cómo jugar</Heading>,
-      },
-    ],
-  },
-  {
-    recommendation:
       'Usar siempre Message, con su acción adentro cuando haya una. Sumar «Ir al inicio» a la sala que no existe, que hoy no ofrece ningún botón.',
     text:
       'Cuando algo no carga o no existe, cada lugar lo dice a su manera, y dos de ellas ni siquiera parecen un error.',
