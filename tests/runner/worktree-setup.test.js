@@ -110,7 +110,7 @@ function preparedWorktree(t) {
   const probes = {
     nodeVersion: '24.21.0',
     npmVersion: '11.19.0',
-    javaMajor: 21,
+    javaMajor: 25,
     chromiumReady: true,
     emulatorReady: true,
   }
@@ -148,8 +148,8 @@ test('check passes only while setup inputs and tooling still match', t => {
     /Use Node 24.21.0/,
   )
   assert.match(
-    setupProblem(root, record, { ...probes, javaMajor: 17 }),
-    /Java 21\+/,
+    setupProblem(root, record, { ...probes, javaMajor: 21 }),
+    /Java 25\+/,
   )
   assert.match(
     setupProblem(root, record, { ...probes, chromiumReady: false }),
