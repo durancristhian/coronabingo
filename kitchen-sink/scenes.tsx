@@ -7,7 +7,15 @@ import RoomPage from '~/pages/room/[roomId]'
 import PlayerPage from '~/pages/room/[roomId]/[playerId]'
 import SetupPage from '~/pages/room/[roomId]/admin'
 import { printableKitPath } from '~/utils/localizedPaths'
-import { HOST_ID, LONG_NAME, PLAYER_ID, playersData } from './fixtures'
+import {
+  CALLED_FOR_BINGO,
+  CALLED_FOR_LINE,
+  HOST_ID,
+  LONG_NAME,
+  PLAYER_ID,
+  playersData,
+  won,
+} from './fixtures'
 import World, { WorldProps } from './World'
 
 interface Scene extends Omit<WorldProps, 'children'> {
@@ -113,6 +121,36 @@ export const otherScenes: Scene[] = [
     playerId: HOST_ID,
     room: { bingoSpinner: false },
     title: 'Partida con bolillero físico',
+  },
+  {
+    file: 'pages/room/[roomId]/[playerId].tsx',
+    id: 'cantar',
+    page: <PlayerPage />,
+    pathname: PLAYER,
+    playerId: PLAYER_ID,
+    room: { selectedNumbers: CALLED_FOR_LINE },
+    title: 'Partida, con una línea lista para cantar',
+  },
+  {
+    file: 'pages/room/[roomId]/[playerId].tsx',
+    id: 'cerca-de-ganar',
+    page: <PlayerPage />,
+    pathname: PLAYER,
+    playerId: HOST_ID,
+    room: { selectedNumbers: CALLED_FOR_LINE },
+    title: 'Partida, para quien dirige, con líneas para anunciar',
+  },
+  {
+    file: 'pages/room/[roomId]/[playerId].tsx',
+    id: 'bingo-cantado',
+    page: <PlayerPage />,
+    pathname: PLAYER,
+    playerId: HOST_ID,
+    room: {
+      prizes: [won('bingo', 2, CALLED_FOR_BINGO)],
+      selectedNumbers: CALLED_FOR_BINGO,
+    },
+    title: 'Partida, para quien dirige, con bingo cantado',
   },
   {
     file: 'pages/room/[roomId]/[playerId].tsx',

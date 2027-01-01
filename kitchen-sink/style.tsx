@@ -30,6 +30,11 @@ const rules: { rules: Rule[]; title: string }[] = [
           'Las franjas lilas son para lo que trata sobre Coronabingo y no sobre el juego.',
       },
       {
+        source: GUIDE,
+        text:
+          'Los avisos lilas son para quien gana y lo que sigue. Un anillo marca el único botón que importa en ese momento.',
+      },
+      {
         inferred: true,
         source: CSS,
         text:

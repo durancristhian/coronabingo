@@ -59,6 +59,7 @@ import { rememberPreparedRoom } from '~/utils/preparedRooms'
 import { CALLED, LONG_NAME, playersData } from './fixtures'
 import { Choice, Control, Group, Section, Specimen, State } from './frame'
 import css from './KitchenSink.module.css'
+import { Prizes } from './prizes'
 import World from './World'
 
 const nothing = () => undefined
@@ -332,6 +333,13 @@ function Fields() {
           value={false}
         />
         <Checkbox
+          badge="Nuevo"
+          id="ks-checkbox-badge"
+          label="Cantar línea y bingo con un botón"
+          onChange={nothing}
+          value
+        />
+        <Checkbox
           disabled
           id="ks-checkbox-disabled"
           label="No disponible"
@@ -380,6 +388,9 @@ function Messages() {
           </State>
           <State name="Error">
             <Message type="error">La sala no existe.</Message>
+          </State>
+          <State name="Premio">
+            <Message type="prize">¡Lucía cantó línea!</Message>
           </State>
           <State name="Con cierre">
             <Message closeLabel="Cerrar" onClose={nothing} type="information">
@@ -823,6 +834,7 @@ export function ComponentsSection() {
         <Messages />
         <Surfaces />
         <Game />
+        <Prizes />
         <Tools />
       </World>
     </Section>

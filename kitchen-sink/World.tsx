@@ -73,6 +73,20 @@ export default function World({
     let added = 0
     return ({
       collection: () => ({
+        // The host's list of who is playing reads it once.
+        onSnapshot: (_: object, next: (people: object) => void) => {
+          const timer = window.setTimeout(() =>
+            next({
+              docs: latestPlayers.current.map(player => ({
+                data: () => player,
+                id: player.id,
+                ref: { ...player.ref, onSnapshot: () => () => undefined },
+              })),
+              metadata: { fromCache: false },
+            }),
+          )
+          return () => window.clearTimeout(timer)
+        },
         doc: () => playerRef(`persona-nueva-${++added}`),
         get: async () => ({
           docs: latestPlayers.current.map(({ ref }) => ({ ref })),

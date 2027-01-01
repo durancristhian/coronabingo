@@ -1,6 +1,7 @@
 import Router from 'next/router'
 import { RoomBase, Room } from '~/interfaces/models/Room'
 import roomApi from '~/models/room'
+import { getPrizes, isPrizeOpen } from '~/utils/prizes'
 
 /**
  * The app's screens run here as they are, so what they would save, send or open
@@ -19,6 +20,7 @@ const newGame = async (room: Room, assignments?: string[]) => {
   )
   await room.ref.update({
     confettiType: '',
+    prizes: [],
     readyToPlay: true,
     selectedNumbers: [],
     soundToPlay: '',
@@ -40,6 +42,22 @@ const fakeRoomApi: typeof roomApi = {
     await room.ref.update({ selectedNumbers: numbers })
     return numbers
   },
+  claimPrize: async (room, { seen, type, winners }) => {
+    await pause()
+    const current = await read(room)
+    if (!current) return
+    const prizes = getPrizes(current, current.selectedNumbers)
+    if (!isPrizeOpen(prizes, type, seen)) return false
+    const added = winners.map(winner => ({
+      ...winner,
+      game: current.timesPlayed,
+      newest: seen[0],
+      turn: seen.length,
+      type,
+    }))
+    await room.ref.update({ prizes: [...prizes, ...added] })
+    return true
+  },
   clearSound: room => room.ref.update({ soundCommandId: '', soundToPlay: '' }),
   createRoom: async () => {
     await pause()
@@ -53,7 +71,11 @@ const fakeRoomApi: typeof roomApi = {
   },
   restartGame: async room => {
     await pause()
-    await room.ref.update({ readyToPlay: false, selectedNumbers: [] })
+    await room.ref.update({
+      prizes: [],
+      readyToPlay: false,
+      selectedNumbers: [],
+    })
     return true
   },
   startGame: async (room, players, assignments) => {

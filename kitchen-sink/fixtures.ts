@@ -1,5 +1,7 @@
 import { PlayerBase } from '~/interfaces/models/Player'
-import { RoomBase } from '~/interfaces/models/Room'
+import { Prize, PrizeType, RoomBase } from '~/interfaces/models/Room'
+import { getTickets } from '~/utils/getTickets'
+import { getBestChance } from '~/utils/prizes'
 
 /** Invented people, with the lengths that real lists have. */
 const names = [
@@ -35,7 +37,8 @@ export const playersData: PlayerData[] = names.map((name, index) => ({
   id: `persona-${index + 1}`,
   name,
   tickets: `${index * 2 + 1},${index * 2 + 2}`,
-  ...(index ? {} : marks),
+  // One mark is enough for the app to count someone as playing.
+  ...(index ? { [index * 2 + 1]: [0] } : marks),
 }))
 
 export const roomData: RoomBase = {
@@ -48,9 +51,53 @@ export const roomData: RoomBase = {
   hideNumbersMeaning: false,
   locked: false,
   name: 'Bingo de fin de año',
+  prizeClaims: true,
+  prizes: [],
   readyToPlay: true,
   selectedNumbers: CALLED,
   soundToPlay: '',
   ticketsVersion: 2,
   timesPlayed: 1,
 }
+
+/** The first row, or the first card, of someone. */
+const numbersFor = (type: PrizeType, person: number) =>
+  getBestChance(
+    type,
+    getTickets(playersData[person - 1].tickets, roomData.ticketsVersion) || [],
+    [],
+  ).numbers
+
+const call = (...numbers: number[]) => [...new Set([...numbers, ...CALLED])]
+
+/** Two people have a line, and another one is missing a number. */
+export const CALLED_FOR_LINE = call(
+  ...numbersFor('line', 1),
+  ...numbersFor('line', 2),
+  ...numbersFor('line', 7).slice(1),
+)
+
+/** Everybody has a line. */
+export const CALLED_FOR_MANY = call(
+  ...playersData.flatMap((_, index) => numbersFor('line', index + 1)),
+)
+
+/** The second person has a whole card. */
+export const CALLED_FOR_BINGO = call(
+  ...numbersFor('bingo', 2),
+  ...CALLED_FOR_LINE,
+)
+
+export const won = (
+  type: PrizeType,
+  person: number,
+  called: number[],
+): Prize => ({
+  game: roomData.timesPlayed,
+  name: names[person - 1],
+  newest: called[0],
+  numbers: numbersFor(type, person),
+  playerId: `persona-${person}`,
+  turn: called.length,
+  type,
+})
