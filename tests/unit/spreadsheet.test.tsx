@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { ToastContainer } from 'react-toastify'
 import { beforeEach, expect, test, vi } from 'vitest'
 import DownloadSpreadsheet from '~/components/DownloadSpreadsheet'
+import Toasts from '~/components/Toasts'
 import { Player } from '~/interfaces/models/Player'
 import { Room } from '~/interfaces/models/Room'
 import { rememberPreparedRoom } from '~/utils/preparedRooms'
@@ -21,7 +21,7 @@ const room = roomFixture({
 const tree = (players = [guest, host], changes: Partial<Room> = {}) => (
   <Translation>
     <DownloadSpreadsheet room={{ ...room, ...changes }} players={players} />
-    <ToastContainer />
+    <Toasts />
   </Translation>
 )
 const button = () => screen.queryByRole('button', { name: 'Download' })

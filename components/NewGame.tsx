@@ -3,7 +3,9 @@ import useToast from '~/hooks/useToast'
 import { scrollToTop } from '~/utils/scrollToTop'
 
 const VISIBLE_FOR = 5000
-const CONTROLS = 'a, button, input, select, summary, textarea'
+// The close button of a toast leaves with it.
+const CONTROLS =
+  'a, button:not(.cb-message-close), input, select, summary, textarea'
 
 /**
  * Says that the cards on screen belong to another game. Mount it only during

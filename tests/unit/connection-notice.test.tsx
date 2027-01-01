@@ -1,20 +1,14 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import ConnectionNotice from '~/components/ConnectionNotice'
+import Toasts from '~/components/Toasts'
 import { RoomContext } from '~/contexts/Room'
-import useConnectionLost from '~/hooks/useConnectionLost'
 import { REMOTE_DATA } from '~/interfaces/custom/RemoteData'
 import { database } from './database'
 import { Translation } from './fixtures'
 
-const Screen = () => (
-  <ConnectionNotice
-    lost={useConnectionLost()}
-    onVisibilityChange={() => undefined}
-  />
-)
-const view = (outdated: boolean) => (
-  <Translation>
+const view = (outdated: boolean, language: 'en' | 'es' = 'en') => (
+  <Translation language={language}>
     <RoomContext.Provider
       value={{
         outdated,
@@ -23,28 +17,27 @@ const view = (outdated: boolean) => (
         updateRoom: async () => undefined,
       }}
     >
-      <Screen />
+      <ConnectionNotice />
     </RoomContext.Provider>
+    <Toasts />
   </Translation>
 )
-const wait = (seconds: number) =>
-  act(() => vi.advanceTimersByTimeAsync(seconds * 1000))
+const advance = (milliseconds: number) =>
+  act(() => vi.advanceTimersByTimeAsync(milliseconds))
+const wait = async (seconds: number) => {
+  await advance(seconds * 1000)
+  // The library shows and removes a toast a moment after it is told to.
+  await advance(10)
+}
 const setHidden = (hidden: boolean) =>
   act(async () => {
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden)
     document.dispatchEvent(new Event('visibilitychange'))
   })
-const notice = () => screen.getByRole('status').textContent
+const notice = () => screen.queryByRole('alert')?.textContent || ''
 
 beforeEach(() => {
   vi.useFakeTimers()
-  vi.stubGlobal(
-    'IntersectionObserver',
-    class {
-      disconnect = vi.fn()
-      observe = vi.fn()
-    },
-  )
 })
 afterEach(() => {
   vi.restoreAllMocks()
@@ -64,6 +57,35 @@ test('only a lasting cut is announced, until the room is up to date again', asyn
   await wait(1)
   expect(notice()).toBe('No connection. Some called numbers may be missing.')
   rerender(view(false))
+  await wait(1)
+  expect(notice()).toBe('')
+})
+
+test('closing it lasts until the next cut', async () => {
+  const { rerender } = render(view(true))
+  await wait(5)
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  await wait(60)
+  expect(notice()).toBe('')
+  rerender(view(false))
+  rerender(view(true))
+  await wait(5)
+  expect(notice()).not.toBe('')
+})
+
+test('another language translates the same notice, and does not bring a closed one back', async () => {
+  const { rerender } = render(view(true))
+  await wait(5)
+  rerender(view(true, 'es'))
+  await wait(1)
+  // Only one: getByRole fails with more.
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'Sin conexión. Puede que falten números que ya salieron.',
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+  await wait(1)
+  rerender(view(true))
+  await wait(1)
   expect(notice()).toBe('')
 })
 

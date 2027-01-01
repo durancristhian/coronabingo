@@ -1,5 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
-import { Fragment, ReactNode } from 'react'
+import { Fragment } from 'react'
 import Box from '~/components/Box'
 import Cells from '~/components/Cells'
 import LoadError from '~/components/Error'
@@ -9,13 +9,11 @@ import useTickets from '~/hooks/useTickets'
 import { Player } from '~/interfaces/models/Player'
 
 interface Props {
-  /** Shown on the edge of each card. */
-  label?: ReactNode
   player: Player
   version?: number
 }
 
-export default function Tickets({ label, player, version }: Props) {
+export default function Tickets({ player, version }: Props) {
   const tickets = useTickets(player.tickets, version)
   const { error, getMarked, changeMarked } = useCardMarks(player)
   const { t } = useTranslation()
@@ -43,8 +41,7 @@ export default function Tickets({ label, player, version }: Props) {
           className={i !== 0 ? 'mt-4' : undefined}
           role="group"
         >
-          <Box className="relative">
-            {label}
+          <Box>
             <p className="font-semibold uppercase" id={`ticket-${ticket.id}`}>
               {t('common:ticket', { count: 1, ticketId: ticket.id })}
             </p>
