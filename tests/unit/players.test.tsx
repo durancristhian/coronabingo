@@ -276,6 +276,20 @@ test('blank and repeated names say what to fix', async () => {
   expect(setup.commits).toHaveLength(0)
 })
 
+test('a double click adds the person without an error', async () => {
+  const setup = await openSetup()
+  setup.show()
+  await setup.ready()
+  setup.snapshot('Alice')
+  fireEvent.change(nameField(), { target: { value: 'Bruno' } })
+  const button = screen.getByRole('button', { name: 'Add player' })
+  fireEvent.click(button, { detail: 1 })
+  fireEvent.click(button, { detail: 2 })
+  await waitFor(() => expect(screen.getByText('Bruno')).toBeInTheDocument())
+  expect(setup.commits).toHaveLength(1)
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
 test('a failed roster subscription is reported as an error', async () => {
   const setup = await openSetup()
   const { result } = setup.hook()

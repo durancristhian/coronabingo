@@ -130,6 +130,8 @@ export default function Players({
                 aria-label={t('admin:players.add-player')}
                 className="w-full"
                 color="green"
+                // The second click of a double click would find the field empty.
+                onClick={event => event.detail > 1 && event.preventDefault()}
                 type="submit"
                 iconLeft={<PlusIcon />}
               />
