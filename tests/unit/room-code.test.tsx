@@ -20,6 +20,7 @@ test('host access lasts for every game of one room', () => {
     <RoomCodeContextProvider>
       <RoomContext.Provider
         value={{
+          outdated: false,
           saving: false,
           state: { type: REMOTE_DATA.SUCCESS, data: room },
           updateRoom: async () => undefined,

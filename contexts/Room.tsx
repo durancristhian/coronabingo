@@ -15,6 +15,7 @@ import { subscribeToFirestore } from '~/utils/firestoreSubscription'
 import { isSettled } from '~/utils/isSettled'
 
 const RoomContext = createContext<RoomContextData>({
+  outdated: false,
   saving: false,
   state: { type: REMOTE_DATA.NOT_ASKED },
   updateRoom: async () => undefined,
@@ -37,6 +38,7 @@ const RoomContextProvider = ({ children }: Props) => {
   const savedAtByRoom = useRef(new Map<string, number>())
   const writingByRoom = useRef(new Map<string, SetupChoices>())
   const [savingRooms, setSavingRooms] = useState<Record<string, boolean>>({})
+  const [outdated, setOutdated] = useState(false)
   const [state, setState] = useState<RemoteData<Room | null>>({
     type: REMOTE_DATA.NOT_ASKED,
   })
@@ -86,6 +88,7 @@ const RoomContextProvider = ({ children }: Props) => {
   useEffect(() => {
     if (!roomId) return
 
+    setOutdated(false)
     setState({ type: REMOTE_DATA.LOADING })
 
     return subscribeToFirestore<firebase.firestore.DocumentSnapshot>(
@@ -94,6 +97,7 @@ const RoomContextProvider = ({ children }: Props) => {
           .doc(roomId)
           .onSnapshot({ includeMetadataChanges: true }, next, fail),
       snapshot => {
+        setOutdated(snapshot.metadata.fromCache)
         if (snapshot.metadata.hasPendingWrites) return
         if (!snapshot.exists) {
           // Missing from the local copy is not missing from the server.
@@ -150,6 +154,7 @@ const RoomContextProvider = ({ children }: Props) => {
   return (
     <RoomContext.Provider
       value={{
+        outdated,
         saving: !!roomId && !!savingRooms[roomId],
         state: visibleState,
         updateRoom,

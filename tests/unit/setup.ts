@@ -10,6 +10,8 @@ beforeEach(() => {
   database.doc.mockReset().mockImplementation(() => {
     throw new Error('Supply a controlled Firestore boundary in this test')
   })
+  database.isServerReachable.mockReset().mockResolvedValue(true)
+  database.reconnect.mockReset()
   database.runTransaction.mockReset()
 })
 
@@ -22,6 +24,8 @@ vi.mock('next/router', async importOriginal => {
 vi.mock('~/utils/firebase', async () => {
   const { database } = await import('./database')
   return {
+    isServerReachable: database.isServerReachable,
+    reconnect: database.reconnect,
     roomsRef: { doc: database.doc },
     runTransaction: database.runTransaction,
     FieldValue: {

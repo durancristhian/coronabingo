@@ -180,6 +180,12 @@ Room setup saves each person and choice as it is made. The [setup model](../mode
 
 Card marks also show before Firestore confirms them. [useCardMarks](../hooks/useCardMarks.ts) keeps each unconfirmed one in local storage, tied to the room, player, game number and dealt cards, and sends it again after a reload, so a visible mark is always saved or kept in that browser. If storage refuses the copy, the mark shows only once it is saved. After a confirmation the next confirmed snapshot decides, so another device's change wins.
 
+## Lost connection
+
+[useConnectionLost](../hooks/useConnectionLost.ts) decides when the [game screen](../components/GameTable.tsx) tells the host and players that called numbers may be missing. Only Firestore decides: the notice shows while the room's snapshots come from the local copy, after five seconds with the page visible. It takes the place of the greeting so the cards do not move under a finger. Further down the page, a short label sits on the edge of each card and of the number board instead, never over a number.
+
+Firestore notices a closed connection at once, but one that stays open without carrying data took it over three minutes in a local measurement. So while the game screen is visible it sends a `HEAD` to the root of Firestore's server every 20 seconds, which names no document and costs no reads. When the answer disagrees with what Firestore believes, the app makes it connect again, once per cut and once per recovery, so an outage of Firestore alone keeps its own growing waits. A wrong check shows nothing unless reconnecting takes over five seconds. The notice takes up to about 35 seconds in that case. It cannot detect a server that answers the check while it withholds the room's changes; that waits for Firestore's own timeout.
+
 ## Card catalogs
 
 Two catalogs coexist while games dealt with the earlier cards finish. `ticketsVersion` in the room says which one its current game uses: without it, [tickets.json](../public/tickets.json); with `2`, our own [tickets-v2.json](../public/tickets-v2.json). [useTickets](../hooks/useTickets.tsx) chooses the catalog and the player screen offers to reload when it does not know the version, instead of showing other numbers. Starting a game sets the version in the same write that deals the cards, so a room moves to our own cards with its next game. To go back, make the start delete the field instead of leaving the `2` of the previous game; games already using our own cards keep working.

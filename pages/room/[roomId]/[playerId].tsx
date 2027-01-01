@@ -4,7 +4,6 @@ import { useEffect } from 'react'
 import Box from '~/components/Box'
 import Confetti from '~/components/Confetti'
 import GameTable from '~/components/GameTable'
-import Heading from '~/components/Heading'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Message from '~/components/Message'
@@ -83,14 +82,6 @@ export default function RoomPlayer() {
         playerId={player.id}
         roomId={room.id}
       >
-        <div className="cb-game-title mb-4">
-          <Heading textAlign="center" type="h2">
-            {t('playerId:title', {
-              playerName: player.name,
-              roomName: room.name,
-            })}
-          </Heading>
-        </div>
         {/* Another game may start at once: nothing of this one stays open. */}
         <GameTable
           key={`${room.id}:${room.timesPlayed}`}
