@@ -313,6 +313,13 @@ html {
   width: 100%;
 }
 
+.coronabingo-ui .cb-button-link {
+  align-items: center;
+  display: inline-flex;
+  max-inline-size: 100%;
+  text-wrap: balance;
+}
+
 .coronabingo-ui .cb-button svg {
   flex-shrink: 0;
   font-size: 1.2em;
@@ -647,15 +654,6 @@ html {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 }
 
-.coronabingo-ui .cb-kit-link {
-  align-items: center;
-  display: inline-flex;
-  gap: 0.75rem;
-  justify-content: center;
-  max-inline-size: 100%;
-  text-wrap: balance;
-}
-
 .coronabingo-ui .cb-kit-thanks:not(:empty) {
   line-height: 1.65;
   margin-block-start: 1.5rem;
@@ -715,6 +713,8 @@ html {
   background: var(--cb-surface);
   border-color: var(--cb-line);
   min-height: 3.75rem;
+  /* Lines up with what is above and below the list. */
+  padding-inline: var(--cb-surface-padding);
 }
 
 /* People have a colored row of their own: the host's. */

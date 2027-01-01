@@ -1,6 +1,7 @@
 import useTranslation from 'next-translate/useTranslation'
 import { Fragment, useRef, useState } from 'react'
-import Button, { buttonClassName } from '~/components/Button'
+import Button from '~/components/Button'
+import ButtonLink from '~/components/ButtonLink'
 import { ArrowsCycleIcon, PlayCircleIcon } from '~/components/icons'
 import Message from '~/components/Message'
 import { getTutorialEventParams } from '~/utils/analyticsEvents'
@@ -41,18 +42,16 @@ export default function TutorialVideo() {
             >
               {t('index:tutorial-retry')}
             </Button>
-            <a
-              className={buttonClassName('yellow', 'cb-kit-link')}
+            <ButtonLink
+              color="yellow"
               href={tutorial.src}
+              iconLeft={<PlayCircleIcon />}
               id="tutorial-video-fallback"
               rel="noopener noreferrer"
               target="_blank"
             >
-              <span className="cb-button-content">
-                <PlayCircleIcon />
-                {t('index:tutorial-open-video')}
-              </span>
-            </a>
+              {t('index:tutorial-open-video')}
+            </ButtonLink>
           </Fragment>
         }
         type="error"

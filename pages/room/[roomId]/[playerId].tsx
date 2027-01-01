@@ -2,7 +2,7 @@ import Link from 'next/link'
 import useTranslation from 'next-translate/useTranslation'
 import { useEffect } from 'react'
 import Box from '~/components/Box'
-import { buttonClassName } from '~/components/Button'
+import ButtonLink from '~/components/ButtonLink'
 import Confetti from '~/components/Confetti'
 import ConnectionNotice from '~/components/ConnectionNotice'
 import GameTable from '~/components/GameTable'
@@ -42,15 +42,14 @@ export default function RoomPlayer() {
       <Layout>
         <Message
           actions={
-            <Link
-              className={buttonClassName('yellow', 'cb-kit-link')}
+            <ButtonLink
+              as={Link}
+              color="yellow"
               href={`/room/${room.id}`}
+              iconLeft={<ChevronsLeftIcon />}
             >
-              <span className="cb-button-content">
-                <ChevronsLeftIcon />
-                {t('playerId:back-to-room')}
-              </span>
-            </Link>
+              {t('playerId:back-to-room')}
+            </ButtonLink>
           }
           type="error"
         >

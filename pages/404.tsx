@@ -1,7 +1,7 @@
 import useTranslation from 'next-translate/useTranslation'
 import Head from 'next/head'
 import Box from '~/components/Box'
-import { buttonClassName } from '~/components/Button'
+import ButtonLink from '~/components/ButtonLink'
 import Heading from '~/components/Heading'
 import Layout from '~/components/Layout'
 import { printableKitPath } from '~/utils/localizedPaths'
@@ -19,18 +19,12 @@ export default function NotFound() {
         <Heading type="h1">{t('common:not-found.title')}</Heading>
         <p className="mt-4">{t('common:not-found.description')}</p>
         <div className="flex flex-wrap gap-4 mt-8">
-          <a
-            className={buttonClassName('green', 'cb-kit-link')}
-            href={publicPath('/', lang)}
-          >
+          <ButtonLink color="green" href={publicPath('/', lang)}>
             {t('common:not-found.home')}
-          </a>
-          <a
-            className={buttonClassName('yellow', 'cb-kit-link')}
-            href={publicPath(printableKitPath, lang)}
-          >
+          </ButtonLink>
+          <ButtonLink color="yellow" href={publicPath(printableKitPath, lang)}>
             {t('common:printable-kit')}
-          </a>
+          </ButtonLink>
         </div>
       </Box>
     </Layout>

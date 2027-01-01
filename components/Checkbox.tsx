@@ -1,5 +1,6 @@
 import classnames from 'classnames'
 import { Fragment } from 'react'
+import Badge from '~/components/Badge'
 
 interface Props {
   badge?: string
@@ -47,9 +48,7 @@ export default function Checkbox({
           {badge && (
             <Fragment>
               {' '}
-              <span className="cb-badge border-2 font-medium px-2 py-1 text-sm">
-                {badge}
-              </span>
+              <Badge>{badge}</Badge>
             </Fragment>
           )}
         </span>

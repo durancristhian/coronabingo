@@ -1,8 +1,8 @@
 import { ReactNode } from 'react'
 import Box from '~/components/Box'
-import Button, { buttonClassName } from '~/components/Button'
+import Button from '~/components/Button'
 import Heading from '~/components/Heading'
-import { TrashCanIcon, TrayArrowDownIcon, XIcon } from '~/components/icons'
+import { XIcon } from '~/components/icons'
 import Message from '~/components/Message'
 import { Section, State } from './frame'
 import css from './KitchenSink.module.css'
@@ -77,51 +77,6 @@ const issues: Issue[] = [
             >
               <XIcon />
             </button>
-          </div>
-        ),
-      },
-    ],
-  },
-  {
-    recommendation:
-      'Crear un componente para cada uno: PersonRow, con su etiqueta, y ButtonLink.',
-    text:
-      'La fila de una persona y su etiqueta «Dirige el juego» están copiadas en dos pantallas. Los links con forma de botón están armados a mano en cuatro lugares y separan el ícono 12 px, no 8.',
-    title: 'Piezas repetidas sin componente',
-    versions: [
-      {
-        name: 'inline en components/Players.tsx y pages/room/[roomId].tsx',
-        sample: (
-          <div className="cb-list-row cb-player-row cb-player-row--host flex items-center justify-between px-4 py-2">
-            <div className="cb-player-details flex flex-auto items-center">
-              <p className="cb-player-name">Lucía</p>
-              <span className="cb-badge border-2 font-medium px-2 py-1 text-sm">
-                Dirige el juego
-              </span>
-            </div>
-            <Button
-              aria-label="Eliminar a Lucía"
-              color="quiet"
-              iconLeft={<TrashCanIcon />}
-              id="ks-issue-remove"
-            />
-          </div>
-        ),
-      },
-      {
-        name: 'Button y link con forma de botón',
-        sample: (
-          <div className={css.row}>
-            <Button iconLeft={<TrayArrowDownIcon />} id="ks-issue-button">
-              Descargar
-            </Button>
-            <a
-              className={buttonClassName('yellow', 'cb-kit-link')}
-              href="#inconsistencias"
-            >
-              <TrayArrowDownIcon />
-              <span>Descargar</span>
-            </a>
           </div>
         ),
       },

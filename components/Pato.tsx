@@ -69,7 +69,7 @@ export default function Pato({ extraSounds, room }: Props) {
             key={analyticsKey}
             className={classnames([
               'cb-list-row',
-              'border-b-2 border-gray-300 flex items-center justify-between px-4 py-2',
+              'border-b-2 border-gray-300 flex items-center justify-between py-2',
               room.soundToPlay === url && 'cb-list-row--active',
             ])}
           >

@@ -1,4 +1,3 @@
-import classnames from 'classnames'
 import Router from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
 import { Fragment, useEffect, useState } from 'react'
@@ -11,6 +10,7 @@ import InputText from '~/components/InputText'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Message from '~/components/Message'
+import PersonRow from '~/components/PersonRow'
 import PlayerSearch from '~/components/PlayerSearch'
 import PrefetchPage from '~/components/PrefetchPage'
 import { PlayIcon } from '~/components/icons'
@@ -75,29 +75,8 @@ export default function RoomId() {
         />
         <div className="cb-list border-gray-300 border-t-2 mt-4">
           {matches.map(({ player, index }) => (
-            <div
-              key={player.id}
-              data-testid="player-row"
-              className={classnames([
-                'cb-list-row cb-player-row',
-                'border-b-2 border-gray-300 flex items-center justify-between px-4 py-2',
-                player.id === room.adminId && 'cb-player-row--host',
-              ])}
-            >
-              <div className="cb-player-details flex flex-auto flex-wrap items-center">
-                <p className="cb-player-name">{player.name}</p>
-                {player.id === room.adminId && (
-                  <span className="cb-badge border-2 font-medium px-2 py-1 text-sm">
-                    {t('roomId:is-admin')}
-                  </span>
-                )}
-                <p className="mt-2 text-gray-800 text-sm w-full">
-                  {t('common:ticket_other', {
-                    ticketId: player.tickets.split(',').join(' & '),
-                  })}
-                </p>
-              </div>
-              <div className="cb-player-actions">
+            <PersonRow
+              action={
                 <Button
                   aria-label={t('roomId:play-as', { name: player.name })}
                   color="green"
@@ -112,8 +91,18 @@ export default function RoomId() {
                 >
                   {t('roomId:play')}
                 </Button>
-              </div>
-            </div>
+              }
+              data-testid="player-row"
+              isHost={player.id === room.adminId}
+              key={player.id}
+              name={player.name}
+            >
+              <p className="mt-2 text-gray-800 text-sm w-full">
+                {t('common:ticket_other', {
+                  ticketId: player.tickets.split(',').join(' & '),
+                })}
+              </p>
+            </PersonRow>
           ))}
         </div>
       </Fragment>

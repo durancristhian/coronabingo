@@ -1,13 +1,15 @@
 import { ReactNode, useEffect, useState } from 'react'
 import Anchor from '~/components/Anchor'
 import BackgroundCells from '~/components/BackgroundCells'
+import Badge from '~/components/Badge'
 import { Ball } from '~/components/Balls'
 import Band from '~/components/Band'
 import Banner from '~/components/Banner'
 import BingoCage from '~/components/BingoCage'
 import Box from '~/components/Box'
 import { TelegramIcon, WhatsAppIcon } from '~/components/BrandIcons'
-import Button, { buttonClassName } from '~/components/Button'
+import Button from '~/components/Button'
+import ButtonLink from '~/components/ButtonLink'
 import Celebrations from '~/components/Celebrations'
 import Cells from '~/components/Cells'
 import Checkbox from '~/components/Checkbox'
@@ -39,6 +41,7 @@ import Modal from '~/components/Modal'
 import NotAdded from '~/components/NotAdded'
 import OptionButton from '~/components/OptionButton'
 import Pato from '~/components/Pato'
+import PersonRow from '~/components/PersonRow'
 import PlayerSearch from '~/components/PlayerSearch'
 import Replay from '~/components/Replay'
 import RoomCode from '~/components/RoomCode'
@@ -138,26 +141,26 @@ function Buttons() {
           </State>
         </div>
       </Specimen>
-      <Specimen
-        inline
-        name="Link con forma de botón"
-        note="Usa buttonClassName, pero arma su contenido por su cuenta."
-        path="pages/cartones-de-bingo-para-imprimir.tsx, pages/404.tsx"
-      >
+      <Specimen name="ButtonLink" path="components/ButtonLink.tsx">
         <div className={css.row}>
-          <a
-            className={buttonClassName('yellow', 'cb-kit-link')}
+          <ButtonLink
+            color="yellow"
             href="#botones"
+            iconLeft={<TrayArrowDownIcon />}
           >
-            <TrayArrowDownIcon />
-            <span>12 cartones (3 hojas)</span>
-          </a>
-          <a
-            className={buttonClassName('green', 'cb-kit-link')}
-            href="#botones"
-          >
+            12 cartones (3 hojas)
+          </ButtonLink>
+          <ButtonLink color="green" href="#botones">
             Ir al inicio
-          </a>
+          </ButtonLink>
+          <ButtonLink
+            className="w-full"
+            color="yellow"
+            href="#botones"
+            iconLeft={<TrayArrowDownIcon />}
+          >
+            Ancho completo, con un texto tan largo que ocupa más de una línea
+          </ButtonLink>
         </div>
       </Specimen>
       <Specimen name="OptionButton" path="components/OptionButton.tsx">
@@ -435,15 +438,13 @@ function Messages() {
                   <Button iconLeft={<ArrowsCycleIcon />} id="ks-message-retry">
                     Reintentar
                   </Button>
-                  <a
-                    className={buttonClassName('yellow', 'cb-kit-link')}
+                  <ButtonLink
+                    color="yellow"
                     href="#mensajes"
+                    iconLeft={<PlayCircleIcon />}
                   >
-                    <span className="cb-button-content">
-                      <PlayCircleIcon />
-                      Abrir video
-                    </span>
-                  </a>
+                    Abrir video
+                  </ButtonLink>
                 </>
               }
               type="error"
@@ -582,6 +583,39 @@ function Surfaces() {
         </Box>
       </Specimen>
       <ModalSpecimen />
+      <Specimen name="Badge" path="components/Badge.tsx">
+        <Badge>Dirige el juego</Badge>
+      </Specimen>
+      <Specimen
+        name="PersonRow"
+        note="Dentro de una cb-list. La acción y lo que acompaña al nombre cambian según la pantalla."
+        path="components/PersonRow.tsx"
+      >
+        <Box>
+          <p>El texto de las filas se alinea con este.</p>
+          <div className="cb-list border-t-2 mt-4">
+            {['Lucía', 'Beto', LONG_NAME].map((name, index) => (
+              <PersonRow
+                action={
+                  <Button
+                    aria-label={`Eliminar a ${name}`}
+                    color="quiet"
+                    iconLeft={<TrashCanIcon />}
+                    id={`ks-person-${index}`}
+                  />
+                }
+                isHost={index !== 1}
+                key={name}
+                name={name}
+              >
+                {index === 1 && (
+                  <span className="text-gray-800 text-sm">Guardando...</span>
+                )}
+              </PersonRow>
+            ))}
+          </div>
+        </Box>
+      </Specimen>
       <Specimen name="Copy" path="components/Copy.tsx">
         <Copy content="https://coronabingo.com.ar/room/sala-de-prueba" />
       </Specimen>

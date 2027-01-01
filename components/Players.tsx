@@ -5,6 +5,7 @@ import Button from '~/components/Button'
 import InputText from '~/components/InputText'
 import Message from '~/components/Message'
 import NotAdded from '~/components/NotAdded'
+import PersonRow from '~/components/PersonRow'
 import PlayerSearch from '~/components/PlayerSearch'
 import { PlusIcon, TrashCanIcon } from '~/components/icons'
 import usePendingOperation from '~/hooks/usePendingOperation'
@@ -152,28 +153,8 @@ export default function Players({
           id="players-list"
         >
           {matches.map(({ player, index }) => (
-            <div
-              key={player.id}
-              className={classnames([
-                'cb-list-row cb-player-row',
-                'border-b-2 border-gray-300 flex items-center justify-between px-4 py-2',
-                player.id === room.adminId && 'cb-player-row--host',
-              ])}
-            >
-              <div className="cb-player-details flex flex-auto items-center">
-                <p className="cb-player-name">{player.name}</p>
-                {player.id === room.adminId && (
-                  <span className="cb-badge border-2 font-medium px-2 py-1 text-sm">
-                    {t('admin:players.admin')}
-                  </span>
-                )}
-                {adding.includes(player) && (
-                  <span className="cb-player-saving text-gray-800 text-sm">
-                    {t('admin:players.saving')}
-                  </span>
-                )}
-              </div>
-              <div className="cb-player-actions">
+            <PersonRow
+              action={
                 <Button
                   aria-label={t('admin:players.remove-player', {
                     name: player.name,
@@ -186,8 +167,17 @@ export default function Players({
                   }
                   iconLeft={<TrashCanIcon />}
                 />
-              </div>
-            </div>
+              }
+              isHost={player.id === room.adminId}
+              key={player.id}
+              name={player.name}
+            >
+              {adding.includes(player) && (
+                <span className="cb-player-saving text-gray-800 text-sm">
+                  {t('admin:players.saving')}
+                </span>
+              )}
+            </PersonRow>
           ))}
         </div>
       )}
