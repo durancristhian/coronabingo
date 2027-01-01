@@ -98,8 +98,8 @@ function setupProblem(root, record, probes) {
   if (!environment?.isFile()) {
     return `.env is missing or is not a regular file. ${rerun}`
   }
-  if (probes.javaMajor < 21) {
-    return 'Java 21+ is required. See docs/development.md for installation.'
+  if (probes.javaMajor < 25) {
+    return 'Java 25+ is required. See docs/development.md for installation.'
   }
   if (!probes.chromiumReady) return `Playwright Chromium is missing. ${rerun}`
   if (!probes.emulatorReady) {
@@ -220,9 +220,9 @@ async function main() {
   )
   // Refetching audit metadata after new package releases dominated setup.
   run('npm', ['ci', '--no-audit'])
-  if (javaMajor(env) < 21) {
+  if (javaMajor(env) < 25) {
     throw new Error(
-      'Java 21+ is required. See docs/development.md for installation.',
+      'Java 25+ is required. See docs/development.md for installation.',
     )
   }
   run(process.execPath, [
