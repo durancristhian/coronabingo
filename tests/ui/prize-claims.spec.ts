@@ -225,6 +225,9 @@ test('bingo ends the line, tells everyone to wait and leads to another game', as
   await expect(nearBingo(host)).toContainText('a 1 persona le falta 1 número.')
   await call(host, numbers)
   await expect(nearBingo(host)).toContainText('ya puede cantarlo')
+  // Red while it would delete a game that is still going.
+  const tool = host.locator('#reboot-game:visible')
+  await expect(tool).toHaveClass(/bg-red-300/)
 
   await bingo(player).click()
   await expect(toast(host)).toContainText(`¡${bruno} cantó bingo!`)
@@ -235,6 +238,7 @@ test('bingo ends the line, tells everyone to wait and leads to another game', as
     host.getByRole('heading', { name: 'Quiénes ganaron' }),
   ).toBeVisible()
   await expect(near(host)).toHaveCount(0)
+  await expect(tool).toHaveClass(/bg-green-300/)
 
   // Closing the news leaves the message that lasts.
   await toast(player)

@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Anchor from '~/components/Anchor'
 import Band from '~/components/Band'
 import Button from '~/components/Button'
+import Heading from '~/components/Heading'
 import Message from '~/components/Message'
 import { PlayIcon, SpeechBubbleIcon } from '~/components/icons'
 import useRoom from '~/hooks/useRoom'
@@ -107,15 +108,15 @@ export default function Feedback() {
   return (
     <Band id="feedback">
       <div>
-        <h2 className="cb-band-title" id="feedback-title">
+        <Heading id="feedback-title" type="h2">
           <label htmlFor={FIELD_ID}>{t('common:feedback.question')}</label>
-        </h2>
+        </Heading>
         <p className="mt-1">{t('common:feedback.read-by')}</p>
       </div>
       <div>
         <textarea
           aria-describedby="feedback-hint"
-          className="cb-input cb-feedback-input border-2 p-2 w-full"
+          className="cb-input cb-feedback-input p-2 w-full"
           id={FIELD_ID}
           maxLength={FEEDBACK_MAX_LENGTH}
           onChange={event => {

@@ -27,11 +27,7 @@ export default function LastNumbers({
       <div className="cb-last-numbers flex items-center">
         <div className="flex overflow-x-scroll overflow-y-hidden w-full">
           {selectedNumbers.map((n, i) => (
-            <Pelotita key={n} index={i}>
-              <div className="cb-ball ball" data-testid="called-number">
-                <span>{n}</span>
-              </div>
-            </Pelotita>
+            <Pelotita key={n} index={i} number={n} />
           ))}
         </div>
       </div>

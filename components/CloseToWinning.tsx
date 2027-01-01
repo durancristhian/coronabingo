@@ -102,9 +102,11 @@ export default function CloseToWinning({ prizes, revealed, room }: Props) {
 
         return (
           <div className="cb-near-section" id={`near-${type}`} key={type}>
+            {/* Each <p> is a new node when its text changes: once a browser
+                translator replaces part of it, React cannot update it. */}
             {!!winners.length && (
               <div>
-                <p>
+                <p key={winners.length}>
                   {name} {t(`${text}.claimed-by`, { count: winners.length })}
                 </p>
                 <ul className="cb-claimed">
@@ -119,7 +121,7 @@ export default function CloseToWinning({ prizes, revealed, room }: Props) {
             )}
             {!!ready.length && (
               <div>
-                <p>
+                <p key={`${ready.length}:${winners.length}`}>
                   {winners.length ? (
                     t(`${text}.also-ready`, { count: ready.length })
                   ) : (
@@ -169,7 +171,10 @@ export default function CloseToWinning({ prizes, revealed, room }: Props) {
               </div>
             )}
             {!winners.length && (oneAway || !ready.length) && (
-              <p className={classnames([!!ready.length && 'cb-near-more'])}>
+              <p
+                className={classnames([!!ready.length && 'cb-near-more'])}
+                key={`${oneAway}:${ready.length}`}
+              >
                 {!ready.length && name}{' '}
                 {oneAway
                   ? t('playerId:prizes.one-away', { count: oneAway })

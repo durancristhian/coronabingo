@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" data-aliases="error warning" data-waive-angle="a warning triangle has equal sides; 45° would make it flat">
+  <path d="M13.732 3.901L21.698 17.7A2 2 0 0 1 19.966 20.7L4.034 20.7A2 2 0 0 1 2.302 17.7L10.268 3.901A2 2 0 0 1 13.732 3.901Z"/>
+  <path d="M12 9v3.5"/>
+  <path d="M12 16.5h.01"/>
+</svg>

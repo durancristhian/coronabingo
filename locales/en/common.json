@@ -44,6 +44,11 @@
   "loading": "Loading...",
   "error": "We couldn't load the information. Try reloading the page.",
   "reload": "Reload",
+  "crash": {
+    "title": "Something went wrong",
+    "room": "Something went wrong on this screen. Reload it to keep going: the room, cards and marks are still saved.",
+    "page": "Something went wrong on this screen. Try reloading the page."
+  },
   "locked-room": "This room is locked.",
   "unexisting-room": "This room doesn't exist.",
   "no-local-storage-support": "We can't save game data in this browser. Try another browser.",

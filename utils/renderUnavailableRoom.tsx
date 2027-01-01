@@ -1,5 +1,6 @@
 import { Translate } from 'next-translate'
 import Error from '~/components/Error'
+import HomeLink from '~/components/HomeLink'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Message from '~/components/Message'
@@ -35,7 +36,9 @@ export const renderUnavailableRoom = (
   if (!room) {
     return (
       <Layout>
-        <Message type="error">{t('common:unexisting-room')}</Message>
+        <Message actions={<HomeLink />} type="error">
+          {t('common:unexisting-room')}
+        </Message>
       </Layout>
     )
   }
@@ -43,7 +46,9 @@ export const renderUnavailableRoom = (
   if (isRoomOld(room)) {
     return (
       <Layout>
-        <Message type="error">{t('common:outdated-room')}</Message>
+        <Message actions={<HomeLink />} type="error">
+          {t('common:outdated-room')}
+        </Message>
       </Layout>
     )
   }

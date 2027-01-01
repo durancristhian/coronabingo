@@ -15,7 +15,7 @@ export default function TrustPage({ page }: { page: TrustPageName }) {
     <Layout hasOwnTitle>
       <Box>
         <article className="cb-public-prose">
-          <Heading>{content.title}</Heading>
+          <Heading type="h1">{content.title}</Heading>
           {content.paragraphs.map(paragraph => (
             <p key={paragraph}>{paragraph}</p>
           ))}

@@ -92,7 +92,7 @@ test('a claim that fails after the next ball still says so', async () => {
   database.runTransaction.mockReturnValue(new Promise(() => undefined))
   const game = openGame(row)
   await tap('¡Línea!')
-  expect(isOff('Comprobando…')).toBe(true)
+  expect(isOff('Revisando…')).toBe(true)
   // Claiming both at once could close the line with the bingo.
   expect(isOff('¡Bingo!')).toBe(true)
   game.change({ selectedNumbers: [next, ...[...row].reverse()] })

@@ -3,7 +3,7 @@ import useTranslation from 'next-translate/useTranslation'
 import { useState } from 'react'
 import Anchor from '~/components/Anchor'
 import Box from '~/components/Box'
-import { buttonClassName } from '~/components/Button'
+import ButtonLink from '~/components/ButtonLink'
 import Faq from '~/components/Faq'
 import Heading from '~/components/Heading'
 import { PlusIcon, TrayArrowDownIcon } from '~/components/icons'
@@ -37,18 +37,17 @@ export default function PrintableKit() {
       }
       hasOwnTitle
     >
-      <h1 className="cb-home-intro">{t('title')}</h1>
+      <Heading type="h1">{t('title')}</Heading>
       <p className="cb-home-description">{t('intro')}</p>
       <div className="my-8">
         <Box>
-          <Heading textAlign="center" type="h2">
-            {t('downloads.title')}
-          </Heading>
+          <Heading type="h2">{t('downloads.title')}</Heading>
           <ul className="cb-kit-downloads mt-4">
             {printKits[en ? 'en' : 'es'].map(({ cards, file, sheets }) => (
               <li key={file}>
-                <a
-                  className={buttonClassName('yellow', 'cb-kit-link w-full')}
+                <ButtonLink
+                  className="w-full"
+                  color="yellow"
                   href={printKitUrl(file)}
                   download={`coronabingo-${cards}.pdf`}
                   onClick={() => {
@@ -58,10 +57,10 @@ export default function PrintableKit() {
                       getPrintKitDownloadedEventParams(lang, cards),
                     )
                   }}
+                  iconLeft={<TrayArrowDownIcon />}
                 >
-                  <TrayArrowDownIcon />
-                  <span>{t('downloads.button', { cards, sheets })}</span>
-                </a>
+                  {t('downloads.button', { cards, sheets })}
+                </ButtonLink>
               </li>
             ))}
           </ul>
@@ -106,13 +105,13 @@ export default function PrintableKit() {
           <Heading type="h2">{t('online.title')}</Heading>
           <p>{t('online.description')}</p>
           <p>
-            <a
-              className={buttonClassName('green', 'cb-kit-link')}
+            <ButtonLink
+              color="green"
               href={publicPath('/', lang)}
+              iconLeft={<PlusIcon />}
             >
-              <PlusIcon />
-              <span>{t('online.button')}</span>
-            </a>
+              {t('online.button')}
+            </ButtonLink>
           </p>
         </section>
         <section className="cb-kit-section">

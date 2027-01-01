@@ -1,15 +1,10 @@
 import useTranslation from 'next-translate/useTranslation'
 import { ReactNode, RefObject, useEffect, useRef, useState } from 'react'
 import Anchor from '~/components/Anchor'
+import { Ball } from '~/components/Balls'
 import Heading from '~/components/Heading'
 import LastNumbers from '~/components/LastNumbers'
-import {
-  CAGE_HEIGHT,
-  COLORS,
-  colorIndex,
-  DREAM_SIZE,
-  TEXT_AREA,
-} from '~/utils/bingoCage/stage'
+import { CAGE_HEIGHT, DREAM_SIZE, TEXT_AREA } from '~/utils/bingoCage/stage'
 import dreamIllustrations from '~/utils/dreamIllustrations'
 
 interface Props {
@@ -61,9 +56,7 @@ export default function BingoCage({
       {failed ? (
         <div>
           <div className="mb-4">
-            <Heading textAlign="center" type="h2">
-              {t('playerId:last-numbers')}
-            </Heading>
+            <Heading type="h2">{t('playerId:last-numbers')}</Heading>
           </div>
           <LastNumbers
             hideNumbersMeaning={hideNumbersMeaning}
@@ -76,7 +69,9 @@ export default function BingoCage({
           <canvas ref={canvasRef} aria-hidden="true" />
           <div className="cb-cage-meaning" style={TEXT_AREA}>
             {last && (
-              <p>
+              // A new node, or a slow browser translator could put back the
+              // text of the previous number.
+              <p key={last}>
                 <span className="visually-hidden" data-testid="called-number">
                   {last}
                 </span>{' '}
@@ -122,12 +117,8 @@ export default function BingoCage({
           tabIndex={0}
         >
           {previous.map(n => (
-            <li
-              className="cb-small-ball"
-              key={n}
-              style={{ background: COLORS[colorIndex(n)] }}
-            >
-              <span data-testid="called-number">{n}</span>
+            <li key={n} data-testid="called-number">
+              <Ball number={n} />
             </li>
           ))}
         </ol>

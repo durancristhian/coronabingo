@@ -18,9 +18,11 @@
   "field-prize-claims": "Claim line and bingo with a button",
   "field-submit": "Start game",
   "players": {
-    "title": "Players:",
-    "amount": "{{amount}} of {{max}}",
+    "limit": "A room fits up to {{max}} players.",
+    "full": "The room is full: it fits up to {{max}} players.",
     "field-name": "Name *",
+    "name-missing": "Enter the player's name.",
+    "name-repeated": "That name is already on the list. Enter another one.",
     "admin": "Host",
     "add-player": "Add player",
     "remove-player": "Remove {{name}}",

@@ -77,7 +77,7 @@ export default function BackgroundCells() {
                 style={appearance.style}
               ></div>
               <div className="flex flex-auto items-center mx-4">
-                <p className="text-center truncate">
+                <p className="truncate">
                   {t(`playerId:backgrounds.${analyticsKey}`)}
                 </p>
               </div>

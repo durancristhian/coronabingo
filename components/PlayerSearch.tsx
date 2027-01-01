@@ -1,6 +1,6 @@
 import useTranslation from 'next-translate/useTranslation'
 import { KeyboardEvent, useRef } from 'react'
-import { XIcon } from '~/components/icons'
+import CloseButton from '~/components/CloseButton'
 
 interface Props {
   onChange: (value: string) => void
@@ -29,7 +29,7 @@ export default function PlayerSearch({ onChange, results, value }: Props) {
   }
 
   return (
-    <div className="cb-field my-4">
+    <div className="my-4">
       <label className="cb-field-label-text" htmlFor="player-search">
         {t('common:player-search.label')}
       </label>
@@ -37,7 +37,7 @@ export default function PlayerSearch({ onChange, results, value }: Props) {
         <input
           autoComplete="off"
           autoCorrect="off"
-          className="cb-input cb-search-input border-2 h-12 p-2 w-full"
+          className="cb-input cb-search-input h-12 p-2 w-full"
           enterKeyHint="done"
           id="player-search"
           onChange={event => onChange(event.target.value)}
@@ -48,15 +48,12 @@ export default function PlayerSearch({ onChange, results, value }: Props) {
           value={value}
         />
         {value && (
-          <button
-            aria-label={t('common:player-search.clear')}
+          <CloseButton
             className="cb-search-clear"
             id="clear-player-search"
+            label={t('common:player-search.clear')}
             onClick={clear}
-            type="button"
-          >
-            <XIcon />
-          </button>
+          />
         )}
       </div>
       <div role="status">

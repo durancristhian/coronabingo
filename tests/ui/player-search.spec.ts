@@ -12,6 +12,8 @@ const search = (page: Page) =>
   page.getByRole('textbox', { name: 'Buscar por nombre', exact: true })
 const setupRows = (page: Page) => page.locator('#players-list .cb-player-row')
 const roomRows = (page: Page) => page.getByTestId('player-row')
+const count = (page: Page, people: number) =>
+  page.getByRole('heading', { name: `Van a jugar ${people} personas` })
 
 async function chooseHost(page: Page, name: string) {
   await page
@@ -36,24 +38,28 @@ test('searching filters both lists without changing the room', async ({
       await search(host).fill('bruno')
       await search(host).press('Enter')
       await expect(setupRows(host)).toHaveText([/Bruno/])
-      await expect(host.getByText('3 de 720')).toBeVisible()
+      await expect(count(host, 3)).toBeVisible()
 
       // A hidden name is still taken.
-      await host
-        .getByRole('textbox', { name: 'Nombre *', exact: true })
-        .fill('Mariana Paz')
-      await expect(
-        host.getByRole('button', { name: 'Agregar persona' }),
-      ).toBeDisabled()
+      await addPlayer(host, 'Mariana Paz')
+      const name = host.getByRole('textbox', { name: 'Nombre *', exact: true })
+      await expect(name).toBeFocused()
+      await expect(name).toHaveAccessibleDescription(
+        'Ese nombre ya está en la lista. Escribe otro.',
+      )
+      await expect(count(host, 3)).toBeVisible()
 
-      await addPlayer(host, 'Carla')
+      await name.fill('Carla')
+      await expect(name).toHaveAccessibleDescription('')
+      await name.press('Enter')
+      await expect(name).toBeFocused()
       await expect(search(host)).toHaveValue('')
       await expect(setupRows(host)).toHaveCount(4)
 
       await search(host).fill('carla')
       await host.getByRole('button', { name: /^Eliminar a/ }).click()
       await expect(host.getByText('No encontramos ese nombre.')).toBeVisible()
-      await expect(host.getByText('3 de 720')).toBeVisible()
+      await expect(count(host, 3)).toBeVisible()
       await expect(search(host)).toHaveValue('carla')
     },
   )
@@ -75,7 +81,7 @@ test('searching filters both lists without changing the room', async ({
     await search(player).fill('nunez')
     await expect(roomRows(player)).toHaveText([/Ana Núñez.*Dirige el juego/])
     await expect(player.getByText('1 resultado', { exact: true })).toBeVisible()
-    await expect(player.getByText('Van a jugar 3 personas')).toBeVisible()
+    await expect(count(player, 3)).toBeVisible()
 
     await player.getByRole('button', { name: 'Borrar búsqueda' }).click()
     await expect(search(player)).toBeFocused()

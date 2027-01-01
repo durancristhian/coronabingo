@@ -34,7 +34,7 @@ export default function InputText({
   })
 
   return (
-    <div className="cb-field my-4">
+    <div className="my-4">
       <label htmlFor={id} className="flex flex-col">
         <span className="cb-field-label-text">{label}</span>
         <input
@@ -43,10 +43,8 @@ export default function InputText({
           type="text"
           className={classnames([
             'cb-input',
-            'border-2 border-gray-300 h-12 mt-1 p-2 rounded',
+            'h-12 mt-1 p-2',
             'duration-150 ease-in-out transition',
-            readonly && 'bg-gray-200',
-            'disabled:opacity-50',
           ])}
           id={id}
           ref={inputRef}
@@ -69,10 +67,7 @@ export default function InputText({
         </p>
       )}
       {hint && (
-        <p
-          id={`${id}-hint`}
-          className="cb-field-hint mt-1 text-gray-800 text-sm"
-        >
+        <p id={`${id}-hint`} className="cb-field-hint mt-1 text-sm">
           {hint}
         </p>
       )}

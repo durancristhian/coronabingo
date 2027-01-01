@@ -17,6 +17,8 @@ import { Room } from '~/interfaces/models/Room'
 
 interface Props {
   isAdmin: boolean
+  /** Someone claimed bingo, so there is no game left to lose. */
+  isOver: boolean
   room: Room
 }
 
@@ -25,7 +27,7 @@ const replayDescriptionId = 'replay-description'
 
 interface Option {
   buttonId: string
-  color: 'red' | 'yellow'
+  color: 'green' | 'red' | 'yellow'
   content: ReactNode
   descriptionId?: string
   Icon: React.ComponentType<{ className?: string }>
@@ -33,7 +35,7 @@ interface Option {
   title?: ReactNode
 }
 
-export default function Options({ isAdmin, room }: Props) {
+export default function Options({ isAdmin, isOver, room }: Props) {
   const { t } = useTranslation()
   const [openId, setOpenId] = useState<string>()
   const { isActive, incrementInteractions } = useEasterEgg('extraSounds')
@@ -71,7 +73,7 @@ export default function Options({ isAdmin, room }: Props) {
       },
       {
         buttonId: 'reboot-game',
-        color: 'red',
+        color: isOver ? 'green' : 'red',
         content: <Replay descriptionId={replayDescriptionId} room={room} />,
         descriptionId: replayDescriptionId,
         Icon: ArrowRotateLeftIcon,

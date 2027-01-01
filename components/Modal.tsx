@@ -1,10 +1,9 @@
-import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
 import { ReactNode } from 'react'
 import ReactModal from 'react-modal'
 import Box from '~/components/Box'
+import CloseButton from '~/components/CloseButton'
 import Heading from '~/components/Heading'
-import { XIcon } from '~/components/icons'
 
 ReactModal.setAppElement('#__next')
 
@@ -21,22 +20,14 @@ export default function Modal({ children, title, ...rest }: Props) {
   return (
     <ReactModal {...defaults} {...rest}>
       <Box className="cb-modal-panel">
-        <div className="cb-modal-header text-lg md:text-xl">
+        <div className="cb-modal-header">
           <Heading type="h2">{title}</Heading>
-          <button
-            type="button"
-            onClick={rest.onRequestClose}
-            className={classnames([
-              'cb-modal-close',
-              'text-lg',
-              'duration-150 ease-in-out transition',
-            ])}
+          <CloseButton
+            boxed
             id="close-modal"
-            aria-label={t('common:close')}
-            title={t('common:close')}
-          >
-            <XIcon />
-          </button>
+            label={t('common:close')}
+            onClick={rest.onRequestClose}
+          />
         </div>
         <div className="cb-modal-body">{children}</div>
       </Box>

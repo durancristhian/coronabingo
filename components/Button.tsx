@@ -9,11 +9,10 @@ const BUTTON_COLORS = {
   yellow: 'cb-button--yellow',
 }
 
-/** Shared with links that look like buttons. */
-export const buttonClassName = (
-  color: keyof typeof BUTTON_COLORS,
-  className?: string,
-) =>
+export type ButtonColor = keyof typeof BUTTON_COLORS
+
+/** Shared with ButtonLink. */
+export const buttonClassName = (color: ButtonColor, className?: string) =>
   classnames([
     'cb-button',
     'px-4 py-2 text-center',
@@ -26,7 +25,7 @@ interface BaseProps {
   /** Unavailable for a moment: unlike `disabled`, it keeps the focus. */
   'aria-disabled'?: boolean
   className?: string
-  color?: keyof typeof BUTTON_COLORS
+  color?: ButtonColor
   disabled?: boolean
   iconLeft: ReactNode
   iconRight?: ReactNode

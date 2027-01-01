@@ -13,7 +13,7 @@ export default function Anchor({ children, href, id }: Props) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="cb-text-link font-medium text-blue-800 underline inline-block"
+      className="cb-text-link font-medium underline inline-block"
     >
       {children}
     </a>

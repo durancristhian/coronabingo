@@ -1,7 +1,6 @@
 import useTranslation from 'next-translate/useTranslation'
 import { useRouter } from 'next/router'
 import Container from '~/components/Container'
-import Heading from '~/components/Heading'
 import Select from '~/components/Select'
 import i18n from '~/i18n.json'
 import { getLanguageChangedEventParams } from '~/utils/analyticsEvents'
@@ -59,9 +58,10 @@ export default function Header({ isHeading = true }: Props) {
   }
 
   const href = publicPath('/', lang)
+  const Brand = isHeading ? 'h1' : 'p'
 
   const brand = (
-    <a href={href} className="cb-brand duration-150 ease-in-out transition">
+    <a href={href} className="cb-brand">
       Coronabingo
     </a>
   )
@@ -70,11 +70,7 @@ export default function Header({ isHeading = true }: Props) {
     <header className="cb-header px-4 py-3">
       <Container size="large">
         <div className="flex flex-wrap items-center justify-between">
-          {isHeading ? (
-            <Heading type="h1">{brand}</Heading>
-          ) : (
-            <p className="text-xl md:text-2xl">{brand}</p>
-          )}
+          <Brand className="text-xl md:text-2xl">{brand}</Brand>
           <div className="cb-language-select">
             <Select
               id="language"

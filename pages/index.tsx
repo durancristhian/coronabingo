@@ -1,9 +1,9 @@
-import classnames from 'classnames'
 import Trans from 'next-translate/Trans'
 import useTranslation from 'next-translate/useTranslation'
 import dynamic from 'next/dynamic'
 import { ReactElement, useState } from 'react'
 import Anchor from '~/components/Anchor'
+import { Ball } from '~/components/Balls'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
 import CreateRoom from '~/components/CreateRoom'
@@ -11,8 +11,9 @@ import Faq from '~/components/Faq'
 import Heading from '~/components/Heading'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
+import Message from '~/components/Message'
 import Modal from '~/components/Modal'
-import { PlayCircleIcon } from '~/components/icons'
+import { ArrowsCycleIcon, PlayCircleIcon } from '~/components/icons'
 import { getTutorialEventParams } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
 import { homeFaqQuestions, homeFaqValues } from '~/utils/homeFaq'
@@ -36,15 +37,21 @@ function TutorialLoading({ error, retry }: TutorialLoadingProps) {
 
   if (error) {
     return (
-      <div className="text-center" role="alert">
-        <p>{t('index:tutorial-load-error')}</p>
-        <button
-          type="button"
-          className="mt-4 font-medium text-blue-800 underline"
-          onClick={onRetry}
+      <div role="alert">
+        <Message
+          actions={
+            <Button
+              iconLeft={<ArrowsCycleIcon />}
+              id="tutorial-retry"
+              onClick={onRetry}
+            >
+              {t('index:tutorial-retry')}
+            </Button>
+          }
+          type="error"
         >
-          {t('index:tutorial-retry')}
-        </button>
+          {t('index:tutorial-load-error')}
+        </Message>
       </div>
     )
   }
@@ -61,9 +68,9 @@ const TutorialVideo = dynamic(() => import('~/components/TutorialVideo'), {
 })
 
 const steps = [
-  { color: 'bg-yellow-300', id: 'prepare' },
-  { color: 'bg-green-300', id: 'share' },
-  { color: 'bg-red-300', id: 'play' },
+  { color: 'var(--cb-yellow)', id: 'prepare' },
+  { color: 'var(--cb-green)', id: 'share' },
+  { color: 'var(--cb-red)', id: 'play' },
 ]
 
 export const getStaticProps = loadPageTranslations('index')
@@ -116,7 +123,7 @@ export default function Index() {
     >
       <div className="cb-home-hero">
         <div>
-          <h1 className="cb-home-intro">{t('index:intro')}</h1>
+          <Heading type="h1">{t('index:intro')}</Heading>
           <p className="cb-home-description">{t('index:description')}</p>
         </div>
         <Box>
@@ -124,17 +131,14 @@ export default function Index() {
         </Box>
       </div>
       <section aria-labelledby="how-to-play-title" className="cb-how-to-play">
-        <h2 className="cb-band-title" id="how-to-play-title">
+        <Heading id="how-to-play-title" type="h2">
           {t('index:how-to-play.title')}
-        </h2>
+        </Heading>
         <ol className="cb-steps">
           {steps.map(({ color, id }, index) => (
             <li className="cb-step" key={id}>
-              <span
-                aria-hidden="true"
-                className={classnames('cb-step-ball', color)}
-              >
-                <span>{index + 1}</span>
+              <span aria-hidden="true">
+                <Ball color={color} number={index + 1} size="medium" />
               </span>
               <div>
                 <Heading type="h3">

@@ -44,6 +44,11 @@
   "loading": "Cargando...",
   "error": "No pudimos cargar la información. Intenta recargar la página.",
   "reload": "Recargar",
+  "crash": {
+    "title": "Algo salió mal",
+    "room": "Algo salió mal en esta pantalla. Recárgala para seguir: la sala, los cartones y las marcas siguen guardados.",
+    "page": "Algo salió mal en esta pantalla. Intenta recargar la página."
+  },
   "locked-room": "Sala bloqueada.",
   "unexisting-room": "La sala no existe.",
   "no-local-storage-support": "No podemos guardar los datos del juego en este navegador. Prueba con otro.",

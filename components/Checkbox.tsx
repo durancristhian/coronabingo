@@ -1,4 +1,6 @@
+import classnames from 'classnames'
 import { Fragment } from 'react'
+import Badge from '~/components/Badge'
 
 interface Props {
   badge?: string
@@ -23,25 +25,30 @@ export default function Checkbox({
     <Fragment>
       <label
         htmlFor={id}
-        className="cb-checkbox cursor-pointer flex items-center"
+        className={classnames([
+          'cb-checkbox flex items-center',
+          // The hint goes up into the row: taps there still reach the checkbox.
+          hint && 'relative',
+          disabled ? 'cursor-not-allowed text-gray-800' : 'cursor-pointer',
+        ])}
       >
         <input
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className="cb-checkbox-input block p-2 duration-150 ease-in-out transition disabled:opacity-50"
+          className="cb-checkbox-input p-2 duration-150 ease-in-out transition"
           type="checkbox"
           id={id}
           checked={value}
           onChange={event => onChange(event.target.checked)}
           disabled={disabled}
         />
-        <span className="flex-auto pl-4 py-2">
+        <span
+          className={classnames(['flex-auto pl-4', hint ? 'py-3' : 'py-2'])}
+        >
           {label}
           {badge && (
             <Fragment>
               {' '}
-              <span className="cb-badge border-2 font-medium px-2 py-1 text-sm">
-                {badge}
-              </span>
+              <Badge>{badge}</Badge>
             </Fragment>
           )}
         </span>
@@ -49,7 +56,11 @@ export default function Checkbox({
       {hint && (
         <p
           id={`${id}-hint`}
-          className="cb-field-hint mt-2 text-gray-800 text-sm"
+          className={classnames([
+            'cb-field-hint cb-checkbox-hint text-sm',
+            // The badge is taller than its line of text.
+            badge ? '-mt-1' : '-mt-2',
+          ])}
         >
           {hint}
         </p>

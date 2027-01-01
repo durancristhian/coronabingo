@@ -1,14 +1,6 @@
-// Shapes, colours and placement of the bingo cage.
+// Shapes and placement of the bingo cage.
 import { AXIS, BALL, CAMERA, createScene, FLOOR, PITCH, Scene } from './physics'
 import { add, cross, mul, norm, V3 } from './vectors'
-
-// Canvas cannot read CSS tokens: keep in step with design-system.css.
-export const COLORS = ['#ffd166', '#75c9a7', '#ff8c82', '#c9bdf4', '#f4a261']
-export const SHADES = ['#e6b440', '#58ab8a', '#e0695f', '#a898de', '#d98645']
-export const INK = '#2c3850'
-export const PAPER = '#fffdf8'
-/** One colour per ten. */
-export const colorIndex = (n: number) => Math.floor(n / 10) % COLORS.length
 
 const E1: V3 = norm(cross([0, 1, 0], AXIS))
 const E2: V3 = cross(AXIS, E1)

@@ -1,13 +1,12 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import { Fragment, ReactNode } from 'react'
+import { Fragment } from 'react'
 import { ChevronDownIcon } from '~/components/icons'
 
 interface Props {
   'aria-label'?: string
   disabled?: boolean
   hint?: string
-  icon?: ReactNode
   id: string
   label?: string
   onChange?: (value: string) => void
@@ -19,7 +18,6 @@ export default function Select({
   'aria-label': ariaLabel,
   disabled = false,
   hint = '',
-  icon = <ChevronDownIcon />,
   id,
   label,
   onChange,
@@ -39,9 +37,8 @@ export default function Select({
             aria-label={ariaLabel || label}
             className={classnames([
               'cb-select',
-              'appearance-none bg-white border-2 border-gray-300 h-12 p-2 pr-6 rounded w-full',
+              'appearance-none h-12 p-2 pr-6 w-full',
               'duration-150 ease-in-out transition',
-              'disabled:opacity-50',
             ])}
             value={value}
             onChange={event => onChange && onChange(event.target.value)}
@@ -57,20 +54,22 @@ export default function Select({
             ))}
           </select>
           <div
-            className="absolute right-0 transform -translate-x-1/2 -translate-y-1/2"
+            className={classnames([
+              'absolute right-0 transform -translate-x-1/2 -translate-y-1/2',
+              disabled && 'text-gray-800',
+            ])}
             style={{
               top: '50%',
             }}
           >
-            <span aria-hidden="true">{icon}</span>
+            <span aria-hidden="true">
+              <ChevronDownIcon />
+            </span>
           </div>
         </div>
       </label>
       {hint && (
-        <p
-          id={`${id}-hint`}
-          className="cb-field-hint mt-1 text-gray-800 text-sm"
-        >
+        <p id={`${id}-hint`} className="cb-field-hint mt-1 text-sm">
           {hint}
         </p>
       )}

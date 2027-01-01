@@ -55,7 +55,7 @@ export default function Share({ content }: Props) {
             <RoundedButton
               id="copy-to-clipboard"
               Icon={SquaresStackedIcon}
-              iconBgColor="bg-gray-500"
+              color="yellow"
               label={t('common:copy')}
               onClick={showToast}
             />
@@ -63,14 +63,14 @@ export default function Share({ content }: Props) {
           <RoundedButton
             id="share-whatsapp"
             Icon={WhatsAppIcon}
-            iconBgColor="bg-whatsapp"
+            color="whatsapp"
             label={t('common:whatsapp-share')}
             onClick={shareOnWhatsApp}
           />
           <RoundedButton
             id="share-telegram"
             Icon={TelegramIcon}
-            iconBgColor="bg-telegram"
+            color="telegram"
             label={t('common:telegram-share')}
             onClick={shareOnTelegram}
           />

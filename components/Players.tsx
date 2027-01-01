@@ -1,10 +1,12 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import { FormEvent, useState } from 'react'
+import { FormEvent, useRef, useState } from 'react'
 import Button from '~/components/Button'
+import Heading from '~/components/Heading'
 import InputText from '~/components/InputText'
 import Message from '~/components/Message'
 import NotAdded from '~/components/NotAdded'
+import PersonRow from '~/components/PersonRow'
 import PlayerSearch from '~/components/PlayerSearch'
 import { PlusIcon, TrashCanIcon } from '~/components/icons'
 import usePendingOperation from '~/hooks/usePendingOperation'
@@ -24,6 +26,9 @@ interface Props {
   removePlayer: (room: Room, player: Player) => Promise<void>
 }
 
+/** In milliseconds. Longer than keyboards wait before repeating a held key. */
+const SAME_ACTION = 1000
+
 export default function Players({
   adding,
   addPlayer,
@@ -36,6 +41,9 @@ export default function Players({
 }: Props) {
   const { t } = useTranslation()
   const [name, setName] = useState('')
+  const [nameRejected, setNameRejected] = useState(false)
+  const nameField = useRef<HTMLInputElement>(null)
+  const lastAdd = useRef(0)
   const [search, setSearch] = useState('')
   const [removeError, setRemoveError] = useState(false)
   const { pending, run } = usePendingOperation()
@@ -45,6 +53,11 @@ export default function Players({
   )
   const newName = name.trim()
   const isCurrentNameRepeated = players.some(p => p.name === newName)
+  const nameError = !newName
+    ? t('admin:players.name-missing')
+    : isCurrentNameRepeated
+    ? t('admin:players.name-repeated')
+    : undefined
   const isFull = players.length >= ticketsMetadata.maxPlayers
 
   const onRemovePlayer = (player: Player) => {
@@ -63,6 +76,15 @@ export default function Players({
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
+    // A double click or a held Enter arrives again with the field already empty.
+    const isRepeat = !name && Date.now() - lastAdd.current < SAME_ACTION
+    if (isRepeat || !nameError) lastAdd.current = Date.now()
+    if (isRepeat) return
+    if (nameError) {
+      setNameRejected(true)
+      nameField.current?.focus()
+      return
+    }
 
     // The field stays free, so the next person can be added right away.
     addPlayer(room, newName).catch(() => {
@@ -70,6 +92,7 @@ export default function Players({
     })
 
     setName('')
+    setNameRejected(false)
     // The filter could hide the person who was just added.
     setSearch('')
   }
@@ -84,37 +107,47 @@ export default function Players({
           <Message type="error">{t('admin:players.remove-error')}</Message>
         </div>
       )}
-      <p className="flex items-center">
-        <span className="mr-1">{t('admin:players.title')}</span>
-        <span className={classnames([isFull && 'text-red-600'])}>
-          {t('admin:players.amount', {
-            amount: players.length,
-            max: ticketsMetadata.maxPlayers,
-          })}
-        </span>
+      {/* A new node, or a slow browser translator could put back an earlier
+          amount. */}
+      <Heading key={players.length} type="h3">
+        {t('roomId:people', { count: players.length })}
+      </Heading>
+      <p
+        className={classnames([
+          'mt-2 text-sm',
+          isFull ? 'cb-field-error' : 'text-gray-800',
+        ])}
+      >
+        {t(isFull ? 'admin:players.full' : 'admin:players.limit', {
+          max: ticketsMetadata.maxPlayers,
+        })}
       </p>
       <form onSubmit={onSubmit}>
         <fieldset
           className="min-w-0"
           disabled={isFull || isFormDisabled || pending}
         >
-          <div className="flex items-end">
+          <div className="flex items-start">
             <div className="cb-player-field flex-auto">
               <InputText
+                error={nameRejected ? nameError : undefined}
                 id="name"
+                inputRef={nameField}
                 label={t('admin:players.field-name')}
-                onChange={setName}
+                onChange={value => {
+                  setNameRejected(false)
+                  setName(value)
+                }}
                 value={name}
               />
             </div>
-            <div className="mb-4 ml-4">
+            <div className="cb-player-add mb-4 ml-4">
               <Button
                 id="add-player"
                 aria-label={t('admin:players.add-player')}
                 className="w-full"
                 color="green"
                 type="submit"
-                disabled={!newName || isCurrentNameRepeated}
                 iconLeft={<PlusIcon />}
               />
             </div>
@@ -129,33 +162,10 @@ export default function Players({
         />
       )}
       {!!players.length && (
-        <div
-          className="cb-list border-gray-300 border-t-2 mt-4 -mx-4"
-          id="players-list"
-        >
+        <div className="cb-list border-t-2 mt-4" id="players-list">
           {matches.map(({ player, index }) => (
-            <div
-              key={player.id}
-              className={classnames([
-                'cb-list-row cb-player-row',
-                'border-b-2 border-gray-300 flex items-center justify-between px-4 py-2',
-                player.id === room.adminId && 'cb-player-row--host',
-              ])}
-            >
-              <div className="cb-player-details flex flex-auto items-center">
-                <p className="cb-player-name">{player.name}</p>
-                {player.id === room.adminId && (
-                  <span className="cb-badge border-2 font-medium px-2 py-1 text-sm">
-                    {t('admin:players.admin')}
-                  </span>
-                )}
-                {adding.includes(player) && (
-                  <span className="cb-player-saving text-gray-800 text-sm">
-                    {t('admin:players.saving')}
-                  </span>
-                )}
-              </div>
-              <div className="cb-player-actions">
+            <PersonRow
+              action={
                 <Button
                   aria-label={t('admin:players.remove-player', {
                     name: player.name,
@@ -168,8 +178,17 @@ export default function Players({
                   }
                   iconLeft={<TrashCanIcon />}
                 />
-              </div>
-            </div>
+              }
+              isHost={player.id === room.adminId}
+              key={player.id}
+              name={player.name}
+            >
+              {adding.includes(player) && (
+                <span className="cb-player-saving text-gray-800 text-sm">
+                  {t('admin:players.saving')}
+                </span>
+              )}
+            </PersonRow>
           ))}
         </div>
       )}

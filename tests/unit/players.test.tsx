@@ -254,16 +254,63 @@ test('someone whose save fails after leaving the form is still named', async () 
   expect(result.current.notAdded).toEqual([])
 })
 
-test('blank and repeated names cannot be added', async () => {
+test('blank and repeated names say what to fix', async () => {
   const setup = await openSetup()
   setup.show()
   await setup.ready()
   setup.snapshot('Alice')
   const button = screen.getByRole('button', { name: 'Add player' })
-  for (const value of ['   ', ' Alice ']) {
-    fireEvent.change(nameField(), { target: { value } })
-    expect(button).toBeDisabled()
+  for (const [name, error] of [
+    ['   ', "Enter the player's name."],
+    [' Alice ', 'That name is already on the list. Enter another one.'],
+  ]) {
+    button.focus()
+    add(name)
+    expect(nameField()).toHaveFocus()
+    expect(nameField()).toHaveAccessibleDescription(error)
+    expect(nameField()).toHaveValue(name)
+    fireEvent.change(nameField(), { target: { value: 'Bruno' } })
+    expect(nameField()).toBeValid()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   }
+  expect(setup.commits).toHaveLength(0)
+})
+
+test('repeating the action that added someone is not an empty name', async () => {
+  const setup = await openSetup()
+  setup.show()
+  await setup.ready()
+  setup.snapshot('Alice')
+  const now = vi.spyOn(Date, 'now').mockReturnValue(10000)
+  const button = screen.getByRole('button', { name: 'Add player' })
+  fireEvent.change(nameField(), { target: { value: 'Bruno' } })
+  fireEvent.click(button)
+  // A held Enter keeps repeating for longer than one pause.
+  for (const time of [10500, 11400, 12300]) {
+    now.mockReturnValue(time)
+    fireEvent.click(button)
+  }
+  await waitFor(() => expect(screen.getByText('Bruno')).toBeInTheDocument())
+  expect(setup.commits).toHaveLength(1)
+  expect(nameField()).toBeValid()
+  now.mockReturnValue(13400)
+  fireEvent.click(button)
+  expect(nameField()).toHaveAccessibleDescription("Enter the player's name.")
+  now.mockRestore()
+})
+
+test('an earlier error does not come back after adding someone', async () => {
+  const setup = await openSetup()
+  setup.show()
+  await setup.ready()
+  setup.snapshot('Alice')
+  add('Alice')
+  expect(nameField()).toBeInvalid()
+  setup.snapshot()
+  fireEvent.click(screen.getByRole('button', { name: 'Add player' }))
+  await waitFor(() => expect(setup.commits).toHaveLength(1))
+  expect(nameField()).toHaveValue('')
+  expect(nameField()).toBeValid()
 })
 
 test('a failed roster subscription is reported as an error', async () => {

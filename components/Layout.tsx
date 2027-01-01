@@ -5,13 +5,13 @@ import Banner from '~/components/Banner'
 import Feedback, { isWritingFeedback } from '~/components/Feedback'
 import Footer from '~/components/Footer'
 import Header from '~/components/Header'
+import Message from '~/components/Message'
 import useRoom from '~/hooks/useRoom'
 import pkg from '~/package.json'
 import { getNoLocalStorageEventParams } from '~/utils/analyticsEvents'
 import { isRoomOld } from '~/utils/isRoomOld'
 import { isThereLocalStorageSupport } from '~/utils/isThereLocalStorageSupport'
 import Ads from './Ads'
-import Box from './Box'
 import Container from './Container'
 import { logEvent as log } from '~/utils/gtag'
 
@@ -78,9 +78,7 @@ export default function Layout({
     }
 
     return (
-      <Box>
-        <p className="text-center">{t('common:no-local-storage-support')}</p>
-      </Box>
+      <Message type="error">{t('common:no-local-storage-support')}</Message>
     )
   }
 
@@ -93,9 +91,7 @@ export default function Layout({
       >
         {t('common:skip-to-content')}
       </a>
-      {isStaging && (
-        <Banner type="emphasis">{t('common:staging', { version })}</Banner>
-      )}
+      {isStaging && <Banner>{t('common:staging', { version })}</Banner>}
       <Header isHeading={!hasOwnTitle} />
       {!hideAds && <Ads />}
       <main

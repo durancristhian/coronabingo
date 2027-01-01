@@ -194,6 +194,10 @@ Screens judge with the numbers that the [cage](#bingo-cage) has revealed, never 
 
 Only the host sees [who is close to winning](../components/CloseToWinning.tsx), which leaves the host out. It counts people who marked at least one number in this game, because the list can include someone who never came. [usePlayersInPlay](../hooks/usePlayersInPlay.ts) reads the list once and then each person until their first mark, instead of reading again with every mark. Someone who never marks can still claim.
 
+## Browser translators
+
+Chrome's translator replaces each text with `<font>` elements, and a late answer still writes the text it was asked for. React then updates a text that is no longer in the page, or loses its update. Give a text that changes during a game a parent element of its own, with a `key` that changes with it. If it shares a paragraph, put the key on the paragraph: translating half of it again can empty the rest. Do not turn translation off, because people who do not read Spanish or English need it. [browser-translation.spec.ts](../tests/ui/browser-translation.spec.ts) imitates this translator; those of Safari, Edge and Firefox were not tested.
+
 ## Lost connection
 
 [ConnectionNotice](../components/ConnectionNotice.tsx) tells the host and players, in a toast, that called numbers may be missing. Only Firestore decides: the toast shows while the room's snapshots come from the local copy, after five seconds with the page visible, and leaves when the server confirms the room again. Someone can close it, which lasts until the next cut or until they come back from another app still disconnected.
@@ -332,7 +336,7 @@ npm run ui-tests:ci
 
 [PageMetadata.tsx](../components/PageMetadata.tsx) owns localized titles, descriptions, and social metadata. The homepages, the printable kit and the About, Contact and Privacy pages are indexable in both languages. Their canonical and reciprocal `es`, `en`, and `x-default` links use the Production domain, independently of query parameters or fragments. Legacy `/es` links remain supported.
 
-Every page except errors shares the image of the language in its address, from [`assets/social/`](../assets/social/): 1200×630 px, and under 600 KB as WhatsApp asks. Import it as a [static graphic](#static-graphics), because Facebook only updates an image under a new URL. Room and player pages omit `og:url`: they are static files that do not know their room, and the homepage address could take a guest there instead.
+Every page except errors shares the image of the language in its address, from [`assets/social/`](../assets/social/): 1200×630 px, and under 600 KB as WhatsApp asks. They are screenshots of a [kitchen sink scene](../kitchen-sink/ShareImage.tsx) made with the app's own components: when the card, the cage, the tag or the brand change, run `node scripts/share-image.js <development server URL>`. Import it as a [static graphic](#static-graphics), because Facebook only updates an image under a new URL. Room and player pages omit `og:url`: they are static files that do not know their room, and the homepage address could take a guest there instead.
 
 The [homepage](../pages/index.tsx) also renders localized instructions and FAQs in its initial HTML, independently of opening the video tutorial. Keep this public copy consistent with the actual room setup and player flow.
 

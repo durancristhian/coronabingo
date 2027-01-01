@@ -2,6 +2,7 @@ import useTranslation from 'next-translate/useTranslation'
 import { useEffect, useRef, useState } from 'react'
 import Balls from '~/components/Balls'
 import Confetti from '~/components/Confetti'
+import Heading from '~/components/Heading'
 import { CardRowIcon, TrophyIcon } from '~/components/icons'
 import Message from '~/components/Message'
 import useToast from '~/hooks/useToast'
@@ -49,11 +50,11 @@ function PrizeNotice({ onClose, winners }: NoticeProps) {
       <div className="cb-prize-notice">
         {groups.map(({ people, type }, index) => (
           <div className={index ? 'mt-4' : undefined} key={type}>
-            <p className="cb-prize-title">
+            <Heading type="p">
               {people.length > 1
                 ? t(`playerId:prizes.${type}.shared`)
                 : t(`playerId:prizes.${type}.won`, { name: people[0].name })}
-            </p>
+            </Heading>
             {people.map(winner => (
               <div key={winner.playerId}>
                 {people.length > 1 && (
@@ -95,11 +96,11 @@ function LostNotice({ lost, number, onClose }: LostNoticeProps) {
     >
       <div className="cb-prize-notice">
         {lost.map(({ names, type }) => (
-          <p className="cb-prize-title" key={type}>
+          <Heading key={type} type="p">
             {t(`playerId:prizes.${type}.lost`, {
               names: joinNames(names, lang),
             })}
-          </p>
+          </Heading>
         ))}
         <p>
           {t('playerId:prizes.number-removed', { number })} {reopened}
@@ -127,7 +128,7 @@ function NextGameNotice({ onClose }: { onClose: () => void }) {
       type="prize"
     >
       <div>
-        <p className="cb-prize-title">{t('playerId:prizes.next-game')}</p>
+        <Heading type="p">{t('playerId:prizes.next-game')}</Heading>
         <p>{t('playerId:prizes.next-game-detail')}</p>
       </div>
     </Message>

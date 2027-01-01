@@ -6,9 +6,5 @@ interface Props {
 }
 
 export default function Box({ children, className = '' }: Props) {
-  return (
-    <div className={`cb-box bg-white p-4 rounded shadow ${className}`}>
-      {children}
-    </div>
-  )
+  return <div className={`cb-box ${className}`}>{children}</div>
 }

@@ -19,11 +19,7 @@ export default function Tickets({ player, version }: Props) {
   const { t } = useTranslation()
 
   if (!tickets) {
-    return (
-      <Box>
-        <LoadError />
-      </Box>
-    )
+    return <LoadError />
   }
 
   return (
@@ -45,7 +41,7 @@ export default function Tickets({ player, version }: Props) {
             <p className="font-semibold uppercase" id={`ticket-${ticket.id}`}>
               {t('common:ticket', { count: 1, ticketId: ticket.id })}
             </p>
-            <div className="cb-ticket-grid border-l-2 border-gray-900 flex flex-wrap mt-2">
+            <div className="cb-ticket-grid border-l-2 flex flex-wrap mt-2">
               <Cells
                 ticketNumbers={ticket.numbers}
                 selectedNumbers={getMarked(ticket)}

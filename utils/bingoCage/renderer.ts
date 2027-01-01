@@ -1,20 +1,16 @@
 // Draws the bingo cage on a 2D canvas. A sphere projects to a circle, so flat
 // colour and outlines need no WebGL or 3D library.
+import { COLORS, colorIndex, INK, PAPER, SHADES } from './colors'
 import { BALL, Drum, FLOOR, Loose, PITCH } from './physics'
 import { Quat, qaxis, qmul, qrot, V3 } from './vectors'
 import {
-  COLORS,
-  colorIndex,
   crank,
   HALF_MERIDIANS,
-  INK,
   Lens,
   onCage,
-  PAPER,
   POSTS,
   project,
   RINGS,
-  SHADES,
 } from './stage'
 
 interface Renderer {
@@ -170,7 +166,7 @@ export function createRenderer(
       }
     }
     ctx.lineJoin = 'round'
-    ctx.strokeStyle = front ? INK : '#b3abc9'
+    ctx.strokeStyle = front ? INK : COLORS[3]
     ctx.lineWidth = front ? Math.max(1.2, lens.k * 0.017) : 1.2
     ctx.stroke()
   }

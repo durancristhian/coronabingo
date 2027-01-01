@@ -59,6 +59,11 @@ for (const locale of ['es', 'en']) {
                 { exact: true },
               ),
             ).toBeVisible()
+            await expect(
+              page.getByRole('link', {
+                name: locale === 'en' ? 'Go to the home page' : 'Ir al inicio',
+              }),
+            ).toHaveAttribute('href', locale === 'en' ? '/en' : '/')
           }
           expect(errors, `${path}: ${phase} ${attempt}`).toEqual([])
         }

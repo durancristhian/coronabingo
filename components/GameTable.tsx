@@ -1,5 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import BingoCage from '~/components/BingoCage'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
@@ -114,7 +114,7 @@ export default function GameTable({ isAdmin, player, room }: Props) {
       <div className="cb-game-cards">
         <Tickets player={player} version={room.ticketsVersion} />
         {room.prizeClaims && (
-          <div className="mt-4">
+          <Fragment>
             <PrizeClaims
               player={player}
               prizes={prizes}
@@ -127,14 +127,12 @@ export default function GameTable({ isAdmin, player, room }: Props) {
               revealed={revealed}
               room={room}
             />
-          </div>
+          </Fragment>
         )}
       </div>
       <div className="cb-game-controls">
         <Box>
-          <Heading textAlign="center" type="h2">
-            {t('playerId:called-numbers')}
-          </Heading>
+          <Heading type="h2">{t('playerId:called-numbers')}</Heading>
           <div className="mt-4">
             {isAdmin && !room.bingoSpinner ? (
               <PhysicalDrawBoard key={room.timesPlayed} room={room} />
@@ -144,7 +142,11 @@ export default function GameTable({ isAdmin, player, room }: Props) {
           </div>
         </Box>
         <div className="mt-4">
-          <Options isAdmin={isAdmin} room={room} />
+          <Options
+            isAdmin={isAdmin}
+            isOver={prizes.some(({ type }) => type === 'bingo')}
+            room={room}
+          />
         </div>
       </div>
     </div>

@@ -3,6 +3,8 @@ import { Event, Response } from '@sentry/types'
 import { afterEach, expect, it, vi } from 'vitest'
 
 vi.mock('~/public/css/styles.css', () => ({}))
+// Its JSX is compiled for development, and this test pretends to be production.
+vi.mock('~/components/Crash', () => ({ default: () => null }))
 vi.mock('next/font/google', () => ({
   Atkinson_Hyperlegible_Next: () => ({ style: { fontFamily: 'test' } }),
   Bricolage_Grotesque: () => ({ style: { fontFamily: 'test' } }),

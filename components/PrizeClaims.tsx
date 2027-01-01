@@ -128,7 +128,7 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
   }
 
   return (
-    <Box>
+    <Box className="mt-4">
       <h2 className="visually-hidden">{t('playerId:prizes.title')}</h2>
       <div className="cb-claims">
         {PRIZE_TYPES.map(type => {
@@ -150,20 +150,25 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
                 aria-disabled={isMine || !isOpen || !!checking}
                 className="w-full"
                 color={isShared ? 'yellow' : 'green'}
-                iconLeft={isChecking ? null : ICONS[type]}
+                iconLeft={ICONS[type]}
                 id={`claim-${type}`}
                 onClick={() => {
                   if (!isMine && isOpen && !checking) void claim(type)
                 }}
                 onKeyDown={ignoreHeldEnter}
               >
-                {isChecking
-                  ? t('playerId:prizes.checking')
-                  : t(
-                      isShared
-                        ? 'playerId:prizes.me-too'
-                        : `playerId:prizes.${type}.claim`,
-                    )}
+                {isChecking ? (
+                  // Smaller, to fit next to the icon in the narrowest column.
+                  <span className="text-sm">
+                    {t('playerId:prizes.checking')}
+                  </span>
+                ) : (
+                  t(
+                    isShared
+                      ? 'playerId:prizes.me-too'
+                      : `playerId:prizes.${type}.claim`,
+                  )
+                )}
               </Button>
               <p className="cb-claim-hint" id={`claim-${type}-hint`}>
                 {t(`playerId:prizes.${type}.${hint}`)}
@@ -199,7 +204,9 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
         {answer.key && answer.on === numbersShown && !hasWon(answer.type) && (
           // A new node, so the same answer to another tap is read out again.
           <div className="mt-4" key={answer.id}>
-            <Message type="information">
+            <Message
+              type={answer.key === 'claim-error' ? 'error' : 'information'}
+            >
               {t(`playerId:prizes.${answer.key}`, answer.values)}
             </Message>
           </div>

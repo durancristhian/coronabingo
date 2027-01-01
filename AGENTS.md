@@ -46,6 +46,7 @@ Update versioned documentation for durable contracts and workflow changes. Make 
 ## Validation and delivery
 
 - Code baseline: `npm run lint:check`, `npm run build`, and `git diff --check`. Use focused checks during development and the baseline before handoff. See the development guide for checks triggered by locales, card data, analytics, and gameplay.
+- When a change adds, removes or alters a component, variant, state, token or main screen, reflect it in the development-only `/kitchen-sink` page ([specimens and scenes](kitchen-sink/)) as part of the same change. Specimens import the app's own modules, so edits inside an existing component show up by themselves. Production must keep answering 404 there.
 - Documentation-only changes require content, link, command, and diff checks. Commit hooks still apply; inspect their changes and repeat affected checks.
 - Exercise affected user journeys at the task's verified URL. Use separate host/player contexts for synchronization, both languages for shared UI/copy, and relevant mobile/desktop widths for layout. Prefer realistic flows and meaningful boundaries; test small logic at the appropriate level.
 - Reuse results only for unchanged code, environment, and scope. Distinguish local, CI, Preview, and Production evidence. A successful build or ready deployment does not prove gameplay or deployed Firebase rules.
