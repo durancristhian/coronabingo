@@ -1,6 +1,8 @@
 import { Ticket } from '~/interfaces/custom/Ticket'
 import { Prize, PrizeType, RoomBase } from '~/interfaces/models/Room'
 
+export const PRIZE_TYPES: PrizeType[] = ['line', 'bingo']
+
 const ROWS = [0, 1, 2]
 const ROW_LENGTH = 9
 
@@ -45,22 +47,20 @@ export interface LostPrize {
 
 /** What the room has to know when correcting a number takes prizes away. */
 export const getLostPrizes = (before: Prize[], after: Prize[]): LostPrize[] =>
-  (['line', 'bingo'] as const)
-    .map(type => ({
-      names: before
-        .filter(
-          prize =>
-            prize.type === type &&
-            !after.some(
-              kept => kept.type === type && kept.playerId === prize.playerId,
-            ),
-        )
-        .map(({ name }) => name),
-      // A bingo also closes the line.
-      reopens: !after.some(kept => kept.type === type || kept.type === 'bingo'),
-      type,
-    }))
-    .filter(({ names }) => names.length)
+  PRIZE_TYPES.map(type => ({
+    names: before
+      .filter(
+        prize =>
+          prize.type === type &&
+          !after.some(
+            kept => kept.type === type && kept.playerId === prize.playerId,
+          ),
+      )
+      .map(({ name }) => name),
+    // A bingo also closes the line.
+    reopens: !after.some(kept => kept.type === type || kept.type === 'bingo'),
+    type,
+  })).filter(({ names }) => names.length)
 
 interface Chance {
   /** The number that completed it. */

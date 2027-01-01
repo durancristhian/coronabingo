@@ -8,7 +8,12 @@ import useToast from '~/hooks/useToast'
 import { Prize, PrizeType, Room } from '~/interfaces/models/Room'
 import { joinNames } from '~/utils/joinNames'
 import { prefersReducedMotion } from '~/utils/prefersReducedMotion'
-import { getLostPrizes, isPrizeOpen, LostPrize } from '~/utils/prizes'
+import {
+  getLostPrizes,
+  isPrizeOpen,
+  LostPrize,
+  PRIZE_TYPES,
+} from '~/utils/prizes'
 
 const VISIBLE_FOR = 8000
 /** Time to read each other winner. */
@@ -22,27 +27,42 @@ interface NoticeProps {
 
 function PrizeNotice({ onClose, winners }: NoticeProps) {
   const { t } = useTranslation()
-  const [{ name, type }] = winners
-  const isShared = winners.length > 1
+  // Both at once when a corrected number brings them back.
+  const groups = PRIZE_TYPES.map(type => ({
+    people: winners.filter(winner => winner.type === type),
+    type,
+  })).filter(({ people }) => people.length)
 
   return (
     <Message
       closeLabel={t('common:close')}
-      icon={type === 'line' ? <CardRowIcon /> : <TrophyIcon />}
+      icon={
+        groups.some(({ type }) => type === 'bingo') ? (
+          <TrophyIcon />
+        ) : (
+          <CardRowIcon />
+        )
+      }
       onClose={onClose}
       type="prize"
     >
       <div className="cb-prize-notice">
-        <p className="cb-prize-title">
-          {isShared
-            ? t(`playerId:prizes.${type}.shared`)
-            : t(`playerId:prizes.${type}.won`, { name })}
-        </p>
-        {winners.map(winner => (
-          <div key={winner.playerId}>
-            {isShared && <p className="font-semibold mt-2">{winner.name}</p>}
-            {/* A whole card would fill the screen. */}
-            {type === 'line' && <Balls numbers={winner.numbers} />}
+        {groups.map(({ people, type }, index) => (
+          <div className={index ? 'mt-4' : undefined} key={type}>
+            <p className="cb-prize-title">
+              {people.length > 1
+                ? t(`playerId:prizes.${type}.shared`)
+                : t(`playerId:prizes.${type}.won`, { name: people[0].name })}
+            </p>
+            {people.map(winner => (
+              <div key={winner.playerId}>
+                {people.length > 1 && (
+                  <p className="font-semibold mt-2">{winner.name}</p>
+                )}
+                {/* A whole card would fill the screen. */}
+                {type === 'line' && <Balls numbers={winner.numbers} />}
+              </div>
+            ))}
           </div>
         ))}
       </div>
@@ -59,6 +79,13 @@ interface LostNoticeProps {
 
 function LostNotice({ lost, number, onClose }: LostNoticeProps) {
   const { lang, t } = useTranslation()
+  let reopened = ''
+  if (lost.every(({ reopens }) => reopens)) {
+    reopened = t('playerId:prizes.reopened', { count: lost.length })
+  } else if (lost.some(({ reopens }) => reopens)) {
+    // Someone keeps the line: an open line means that there is no bingo.
+    reopened = t('playerId:prizes.bingo.reopened')
+  }
 
   return (
     <Message
@@ -75,9 +102,7 @@ function LostNotice({ lost, number, onClose }: LostNoticeProps) {
           </p>
         ))}
         <p>
-          {t('playerId:prizes.number-removed', { number })}{' '}
-          {lost.every(({ reopens }) => reopens) &&
-            t('playerId:prizes.reopened', { count: lost.length })}
+          {t('playerId:prizes.number-removed', { number })} {reopened}
         </p>
       </div>
     </Message>
@@ -117,8 +142,8 @@ interface Props {
 }
 
 type News = { id: number } & (
-  | { type: PrizeType }
-  | { lost: LostPrize[]; number: number; type: 'lost' }
+  | { kind: 'won'; types: PrizeType[] }
+  | { kind: 'lost'; lost: LostPrize[]; number: number }
 )
 
 const keyOf = ({ playerId, type }: Prize) => `${type}:${playerId}`
@@ -141,7 +166,9 @@ export default function PrizeNotices({
   const [news, setNews] = useState<News>()
   /** The news it celebrates, which can be closed before. */
   const [celebrating, setCelebrating] = useState(0)
-  const winners = prizes.filter(({ type }) => type === news?.type)
+  const winners = prizes.filter(
+    ({ type }) => news?.kind === 'won' && news.types.includes(type),
+  )
   // Their own notice comes first, in the next render.
   const isNew = (prize: Prize) =>
     !told.current.some(known => keyOf(known) === keyOf(prize))
@@ -157,8 +184,8 @@ export default function PrizeNotices({
     const added = prizes.filter(isNew)
     told.current = prizes
     if (added.length) {
-      const { type } = added[added.length - 1]
-      setNews({ id: ++lastId.current, type })
+      const types = added.map(({ type }) => type)
+      setNews({ id: ++lastId.current, kind: 'won', types })
       return
     }
     const lost = getLostPrizes(before, prizes)
@@ -166,7 +193,7 @@ export default function PrizeNotices({
       .flatMap(({ numbers }) => numbers)
       .find(value => !revealed.includes(value))
     if (lost.length && number) {
-      setNews({ id: ++lastId.current, lost, number, type: 'lost' })
+      setNews({ id: ++lastId.current, kind: 'lost', lost, number })
     }
   }, [prizes.map(keyOf).join()])
 
@@ -176,7 +203,7 @@ export default function PrizeNotices({
       () => setNews(undefined),
       VISIBLE_FOR + MORE_PER_WINNER * Math.max(0, winners.length - 1),
     )
-    if (news.type === 'lost') setCelebrating(0)
+    if (news.kind === 'lost') setCelebrating(0)
     else if (!prefersReducedMotion()) setCelebrating(news.id)
     return () => window.clearTimeout(timer)
   }, [news])
@@ -188,8 +215,8 @@ export default function PrizeNotices({
   }, [celebrating])
 
   let shown = isWaiting ? 'waiting' : ''
-  if (news && (news.type === 'lost' || winners.length))
-    shown = `${news.type}:${news.id}`
+  if (news && (news.kind === 'lost' || winners.length))
+    shown = `news:${news.id}`
 
   useEffect(() => {
     if (!shown) return
@@ -197,7 +224,7 @@ export default function PrizeNotices({
     const toastId = showToast(
       close => {
         if (shown === 'waiting') return <NextGameNotice onClose={close} />
-        if (news?.type !== 'lost') {
+        if (news?.kind !== 'lost') {
           return <PrizeNotice onClose={close} winners={winners} />
         }
         const { lost, number } = news

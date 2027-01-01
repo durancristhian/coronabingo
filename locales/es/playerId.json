@@ -109,7 +109,8 @@
       "announce-one": "¿Anunciar que {{name}} tiene bingo?",
       "lost": "El bingo de {{names}} ya no vale",
       "will-be-lost": "El bingo de {{names}} dejará de valer.",
-      "will-reopen": "El bingo de {{names}} dejará de valer y se podrá volver a cantar."
+      "will-reopen": "El bingo de {{names}} dejará de valer y se podrá volver a cantar.",
+      "reopened": "Ya se puede volver a cantar bingo."
     }
   },
   "replay": {

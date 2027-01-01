@@ -209,3 +209,38 @@ test('a number can take the line and the bingo away', async () => {
   await pass(1000)
   expect(shownToast()).toBe('')
 })
+
+test('two prizes that come back are announced together', async () => {
+  const game = openGame(card)
+  const numbers = [...card].reverse()
+  game.change({
+    prizes: [
+      line(),
+      line({ name: 'Eva', numbers: card, playerId: 'eva', type: 'bingo' }),
+    ],
+  })
+  await pass(0)
+  game.change({ selectedNumbers: numbers.slice(0, -1) })
+  await pass(1000)
+  game.change({ selectedNumbers: [row[0], ...numbers.slice(0, -1)] })
+  await pass(1000)
+  expect(shownToast()).toContain('¡Ana cantó línea!')
+  expect(shownToast()).toContain('¡Eva cantó bingo!')
+})
+
+test('the bingo can open again while someone keeps the line', async () => {
+  const game = openGame(card)
+  game.change({
+    prizes: [
+      line(),
+      line({ name: 'Eva', numbers: card.slice(5, 10), playerId: 'eva' }),
+      line({ numbers: card, type: 'bingo' }),
+    ],
+  })
+  await pass(0)
+  game.change({ selectedNumbers: card.slice(1).reverse() })
+  await pass(1000)
+  expect(shownToast()).toContain(
+    `Se quitó el ${row[0]}. Ya se puede volver a cantar bingo.`,
+  )
+})

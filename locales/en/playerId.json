@@ -109,7 +109,8 @@
       "announce-one": "Announce that {{name}} has bingo?",
       "lost": "{{names}}'s bingo no longer counts",
       "will-be-lost": "{{names}}'s bingo will no longer count.",
-      "will-reopen": "{{names}}'s bingo will no longer count and can be claimed again."
+      "will-reopen": "{{names}}'s bingo will no longer count and can be claimed again.",
+      "reopened": "Bingo can be claimed again."
     }
   },
   "empty-cells": {

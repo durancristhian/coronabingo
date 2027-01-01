@@ -14,9 +14,8 @@ import { giveUpInTime } from '~/utils/giveUpInTime'
 import { logEvent } from '~/utils/gtag'
 import ignoreHeldEnter from '~/utils/ignoreHeldEnter'
 import { joinNames } from '~/utils/joinNames'
-import { getBestChance, isPrizeOpen } from '~/utils/prizes'
+import { getBestChance, isPrizeOpen, PRIZE_TYPES } from '~/utils/prizes'
 
-const PRIZES: PrizeType[] = ['line', 'bingo']
 const ICONS = { bingo: <TrophyIcon />, line: <CardRowIcon /> }
 /** Naming more would repeat the card. */
 const NAMED_NUMBERS = 2
@@ -132,7 +131,7 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
     <Box>
       <h2 className="visually-hidden">{t('playerId:prizes.title')}</h2>
       <div className="cb-claims">
-        {PRIZES.map(type => {
+        {PRIZE_TYPES.map(type => {
           const winners = prizes.filter(prize => prize.type === type)
           const isMine =
             hasWon(type) || (saved?.type === type && saved.on === numbersShown)
@@ -175,7 +174,7 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
       </div>
       {!!prizes.length && (
         <ul className="cb-claimed">
-          {PRIZES.map(type => {
+          {PRIZE_TYPES.map(type => {
             const names = prizes
               .filter(prize => prize.type === type)
               .map(({ name }) => name)

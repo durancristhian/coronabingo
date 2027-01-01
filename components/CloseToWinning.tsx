@@ -17,9 +17,8 @@ import Replay from '~/components/Replay'
 import usePlayersInPlay from '~/hooks/usePlayersInPlay'
 import { Prize, PrizeType, Room } from '~/interfaces/models/Room'
 import { getTickets } from '~/utils/getTickets'
-import { getCandidates, isPrizeOpen } from '~/utils/prizes'
+import { getCandidates, isPrizeOpen, PRIZE_TYPES } from '~/utils/prizes'
 
-const PRIZES: PrizeType[] = ['line', 'bingo']
 const REPLAY_DESCRIPTION = 'next-game-description'
 
 interface Props {
@@ -96,7 +95,7 @@ export default function CloseToWinning({ prizes, revealed, room }: Props) {
         </Heading>
       </div>
       <p className="text-gray-600 text-sm">{t('playerId:prizes.only-you')}</p>
-      {PRIZES.filter(type => isShown[type]).map(type => {
+      {PRIZE_TYPES.filter(type => isShown[type]).map(type => {
         const { oneAway, ready, winners } = sections[type]
         const name = <strong>{t(`playerId:prizes.${type}.name`)}:</strong>
         const text = `playerId:prizes.${type}`
