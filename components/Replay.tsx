@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import Button from '~/components/Button'
 import Message from '~/components/Message'
 import { GearIcon, PlayIcon } from '~/components/icons'
+import useDelayedTaps from '~/hooks/useDelayedTaps'
 import usePendingOperation from '~/hooks/usePendingOperation'
 import useRestart from '~/hooks/useRestart'
 import { Room } from '~/interfaces/models/Room'
@@ -12,14 +13,11 @@ import {
   getRoomRestartedEventParams,
   getRoomStartedEventParams,
 } from '~/utils/analyticsEvents'
+import { giveUpInTime } from '~/utils/giveUpInTime'
 import { logEvent as log } from '~/utils/gtag'
 import ignoreHeldEnter from '~/utils/ignoreHeldEnter'
+import { getPrizes } from '~/utils/prizes'
 import { shuffleTickets } from '~/utils/shuffleTickets'
-
-/** The second tap of a double tap lands where the dialog has just opened. */
-const IGNORE_TAPS_FOR = 500
-/** A lost connection may say nothing for a minute. */
-const GIVE_UP_AFTER = 10000
 
 interface Props {
   descriptionId: string
@@ -34,15 +32,12 @@ export default function Replay({ descriptionId, room }: Props) {
   const [error, setError] = useState(false)
   const setup = useRestart(room)
   const attempt = useRef<AbortController>()
-  const [acceptsTaps, setAcceptsTaps] = useState(false)
+  const acceptsTaps = useDelayedTaps()
   // Once replayed, the new game closes this dialog as soon as it arrives.
   const inProgress = pending || replayed || setup.inProgress
-  const calledCount = room.selectedNumbers?.length || 0
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setAcceptsTaps(true), IGNORE_TAPS_FOR)
-    return () => window.clearTimeout(timer)
-  }, [])
+  const called = room.selectedNumbers || []
+  // Everyone already saw who won, so there is no card left to check.
+  const hasBingo = getPrizes(room, called).some(({ type }) => type === 'bingo')
 
   // Closing the dialog cancels what has not been saved.
   useEffect(() => () => attempt.current?.abort(), [])
@@ -65,6 +60,7 @@ export default function Replay({ descriptionId, room }: Props) {
         hideNumbersMeaning: room.hideNumbersMeaning,
         playNumber: playNumber + 1,
         playerCount,
+        prizeClaims: room.prizeClaims ?? false,
         usesOnlineSpinner: room.bingoSpinner,
       }),
     )
@@ -75,26 +71,22 @@ export default function Replay({ descriptionId, room }: Props) {
       setError(false)
       const current = new AbortController()
       attempt.current = current
-      const timer = window.setTimeout(() => current.abort(), GIVE_UP_AFTER)
-      const cancelled = new Promise<never>((_, reject) => {
-        current.signal.addEventListener('abort', reject)
-      })
       try {
-        await Promise.race([startNextGame(current.signal), cancelled])
+        await giveUpInTime(current, startNextGame)
       } catch {
         setError(true)
-      } finally {
-        window.clearTimeout(timer)
       }
     })
 
   return (
     <Fragment>
       <div id={descriptionId}>
-        {calledCount ? (
+        {called.length ? (
           <Fragment>
-            <p>{t('playerId:replay.description', { count: calledCount })}</p>
-            <p className="mt-4">{t('playerId:replay.check-winner')}</p>
+            <p>{t('playerId:replay.description', { count: called.length })}</p>
+            {!hasBingo && (
+              <p className="mt-4">{t('playerId:replay.check-winner')}</p>
+            )}
           </Fragment>
         ) : (
           <p>{t('playerId:replay.description-no-numbers')}</p>

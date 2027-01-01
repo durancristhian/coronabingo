@@ -53,7 +53,7 @@
     },
     "win": {
       "question": "How do you win?",
-      "answer": "The first person to complete a row wins the line. The first to complete a card wins bingo. The app doesn't mark cards or decide who wins: check the winning card against the called numbers."
+      "answer": "The first person to complete a row wins the line. The first to complete a card wins bingo. Whoever completes one taps a button: the app checks their card and tells the whole room. Each player still marks their own cards. If you would rather just say it out loud, you can turn those buttons off in room setup."
     },
     "remote": {
       "question": "Can we play remotely?",

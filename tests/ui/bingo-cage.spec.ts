@@ -214,7 +214,7 @@ for (const locale of ['es', 'en']) {
         .selectOption('en')
       await expect(page).toHaveURL(/\/en\/room\//)
     }
-    const card = page.locator('.cb-game-last-numbers .cb-box')
+    const card = page.locator('.cb-game-last-numbers > .cb-box')
     const widths = [320, 390, 768, 1024, 1280]
     const emptyHeights: number[] = []
     for (const width of widths) {

@@ -31,6 +31,7 @@ export type AnalyticsCageFailure =
   | 'no_canvas'
   | 'stalled'
   | 'too_slow'
+export type AnalyticsClaimResult = 'error' | 'late' | 'not_yet' | 'won'
 /** How a room got from one game to the next. */
 export type AnalyticsReplayPath = 'room_setup' | 'same_players'
 export type AnalyticsSoundCatalog = 'extra' | 'standard'
@@ -99,6 +100,13 @@ export interface AnalyticsEventMap {
   print_kit_downloaded: AnalyticsEventContext & {
     card_count: number
   }
+  prize_claimed: AnalyticsEventContext & {
+    /** The host can announce it for someone who did not use the button. */
+    claimed_by: 'host' | 'player'
+    play_number: number
+    prize: 'bingo' | 'line'
+    result: AnalyticsClaimResult
+  }
   room_created: AnalyticsEventContext & {
     room_created_date: string
   }
@@ -113,6 +121,7 @@ export interface AnalyticsEventMap {
     play_kind: 'first_play' | 'replay'
     play_number: number
     player_count: number
+    prize_claims: 'off' | 'on'
     /** Only in a replay. */
     replay_path?: AnalyticsReplayPath
     room_created_date: string

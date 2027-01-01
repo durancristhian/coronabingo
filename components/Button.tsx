@@ -32,6 +32,7 @@ interface BaseProps {
   iconRight?: ReactNode
   id: string
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void
+  onFocus?: () => void
   onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void
   type?: 'submit' | 'button'
 }

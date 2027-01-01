@@ -8,6 +8,8 @@ import SelectedNumbers from '~/components/SelectedNumbers'
 import { same } from '~/hooks/useBingoCage'
 import { Room } from '~/interfaces/models/Room'
 import roomApi from '~/models/room'
+import { joinNames } from '~/utils/joinNames'
+import { getLostPrizes, getPrizes } from '~/utils/prizes'
 
 /**
  * Well over what a slow connection needs to save one tap or to bring it back.
@@ -30,7 +32,7 @@ const without = (numbers: number[], number: number) =>
  * Mount one per game, so nothing shown outlives it.
  */
 export default function PhysicalDrawBoard({ room }: { room: Room }) {
-  const { t } = useTranslation()
+  const { lang, t } = useTranslation()
   const inRoom = room.selectedNumbers || []
   const [unsaved, setUnsaved] = useState<Tap[]>([])
   // What the last tap left in the room, and the lists it had before.
@@ -152,6 +154,13 @@ export default function PhysicalDrawBoard({ room }: { room: Room }) {
     else record({ number, called: true })
   }
 
+  const lost = removing
+    ? getLostPrizes(
+        getPrizes(room, called),
+        getPrizes(room, without(called, removing)),
+      )
+    : []
+
   return (
     <Fragment>
       {error && (
@@ -171,9 +180,27 @@ export default function PhysicalDrawBoard({ room }: { room: Room }) {
           onRequestClose={() => setRemoving(undefined)}
           title={t('playerId:remove-number.title', { number: removing })}
         >
-          <p id="remove-number-description">
-            {t('playerId:remove-number.description')}
-          </p>
+          <div id="remove-number-description">
+            <p>{t('playerId:remove-number.description')}</p>
+            {!!lost.length && (
+              <div className="mt-4">
+                <Message type="information">
+                  <div className="cb-prize-notice">
+                    {lost.map(({ names, reopens, type }) => (
+                      <p key={type}>
+                        {t(
+                          `playerId:prizes.${type}.${
+                            reopens ? 'will-reopen' : 'will-be-lost'
+                          }`,
+                          { names: joinNames(names, lang) },
+                        )}
+                      </p>
+                    ))}
+                  </div>
+                </Message>
+              </div>
+            )}
+          </div>
           <div className="mt-8 text-center">
             <Button
               id="remove-number"
