@@ -1,14 +1,10 @@
-import Router from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
-import { Fragment, useRef, useState } from 'react'
+import { Fragment } from 'react'
 import Button from '~/components/Button'
 import Message from '~/components/Message'
 import { ArrowRotateLeftIcon } from '~/components/icons'
-import useRoomCode from '~/hooks/useRoomCode'
+import useRestart from '~/hooks/useRestart'
 import { Room } from '~/interfaces/models/Room'
-import roomApi from '~/models/room'
-import { getRoomRestartedEventParams } from '~/utils/analyticsEvents'
-import { logEvent as log } from '~/utils/gtag'
 import ignoreHeldEnter from '~/utils/ignoreHeldEnter'
 
 interface Props {
@@ -16,69 +12,27 @@ interface Props {
 }
 
 export default function Restart({ room }: Props) {
-  const { lang, t } = useTranslation()
-  const { logout } = useRoomCode()
-  const replayInProgress = useRef(false)
-  const [inProgress, setInProgress] = useState(false)
-  const [replayError, setReplayError] = useState(false)
-
-  const replay = async () => {
-    if (replayInProgress.current) return
-
-    replayInProgress.current = true
-    setInProgress(true)
-    setReplayError(false)
-
-    let restarted: boolean
-    try {
-      restarted = await roomApi.restartGame(room)
-    } catch {
-      replayInProgress.current = false
-      setInProgress(false)
-      setReplayError(true)
-      return
-    }
-
-    if (restarted) {
-      log(
-        'room_restarted',
-        getRoomRestartedEventParams({
-          createdAt: room.date.toDate(),
-          language: lang,
-          playNumber: room.timesPlayed,
-        }),
-      )
-    } else {
-      // Room setup may stay on this screen, with the next game in progress.
-      replayInProgress.current = false
-      setInProgress(false)
-    }
-
-    if (room.activateAdminCode) {
-      logout()
-    }
-
-    Router.push('/room/[roomId]/admin', `/room/${room.id}/admin`)
-  }
+  const { t } = useTranslation()
+  const { error, inProgress, restart } = useRestart(room)
 
   return (
     <Fragment>
-      <p>{t('playerId:replay.description')}</p>
-      {replayError && (
+      <p>{t('playerId:restart.description')}</p>
+      {error && (
         <div role="alert">
-          <Message type="error">{t('playerId:replay.error')}</Message>
+          <Message type="error">{t('playerId:restart.error')}</Message>
         </div>
       )}
       <div className="mt-8 text-center">
         <Button
           id="confirm"
-          onClick={replay}
+          onClick={restart}
           onKeyDown={ignoreHeldEnter}
           color="red"
           aria-disabled={inProgress}
           iconLeft={<ArrowRotateLeftIcon />}
         >
-          {t('playerId:replay.reboot-game')}
+          {t('playerId:restart.confirm')}
         </Button>
       </div>
     </Fragment>

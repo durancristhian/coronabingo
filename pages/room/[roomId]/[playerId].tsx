@@ -8,6 +8,7 @@ import Heading from '~/components/Heading'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Message from '~/components/Message'
+import NewGame from '~/components/NewGame'
 import RoomCode from '~/components/RoomCode'
 import Sounds from '~/components/Sounds'
 import { BackgroundCellContextProvider } from '~/contexts/BackgroundCell'
@@ -90,12 +91,14 @@ export default function RoomPlayer() {
             })}
           </Heading>
         </div>
+        {/* Another game may start at once: nothing of this one stays open. */}
         <GameTable
-          key={room.id}
+          key={`${room.id}:${room.timesPlayed}`}
           isAdmin={isAdmin}
           player={player}
           room={room}
         />
+        <NewGame key={room.id} playNumber={room.timesPlayed} />
         <Confetti type={room.confettiType} />
         <Sounds isAdmin={isAdmin} room={room} />
       </BackgroundCellContextProvider>

@@ -27,8 +27,19 @@
   "celebrations": "Festejos",
   "no-numbers": "No salieron números todavía.",
   "replay": {
+    "title": "Jugar otra partida",
+    "description_one": "Se borrará el número que salió y todos recibirán cartones nuevos. No se puede deshacer.",
+    "description_other": "Se borrarán los {{count}} números que salieron y todos recibirán cartones nuevos. No se puede deshacer.",
+    "description-no-numbers": "Todos recibirán cartones nuevos.",
+    "check-winner": "¿Alguien cantó bingo? Revisa su cartón antes: también va a cambiar.",
+    "same-players": "Jugar con las mismas personas",
+    "change-setup": "Cambiar personas u opciones",
+    "started": "Empezó otra partida. Estos son tus cartones nuevos.",
+    "error": "No pudimos empezar otra partida. Inténtalo de nuevo."
+  },
+  "restart": {
     "error": "No pudimos reiniciar la partida. Inténtalo de nuevo.",
-    "reboot-game": "Reiniciar partida",
+    "confirm": "Reiniciar partida",
     "description": "Se borrarán los números que salieron y volverás a preparar la sala. Podrás cambiar quiénes juegan y quién dirige. Al empezar, se repartirán nuevos cartones y se borrarán las marcas."
   },
   "empty-cells": {

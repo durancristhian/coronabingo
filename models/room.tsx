@@ -1,7 +1,7 @@
 import { Player } from '~/interfaces/models/Player'
 import { Room, RoomBase } from '~/interfaces/models/Room'
 import playerApi from '~/models/player'
-import { changeSetup } from '~/models/setup'
+import { changeSetup, Transaction } from '~/models/setup'
 import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
 import { roomsRef, runTransaction, Timestamp } from '~/utils/firebase'
 
@@ -66,25 +66,53 @@ const startGame = (room: Room, players: Player[], assignments: string[]) =>
     })
   })
 
-/** Says whether it restarted this game, or the room ignored the change. */
-const restartGame = (room: Room) => {
+/** Says whether it ended this game, or the room ignored the change. */
+const endGame = (
+  room: Room,
+  end: (transaction: Transaction, next: Partial<RoomBase>) => void,
+) => {
   let attempted = false
   return runTransaction(async transaction => {
     const snapshot = await transaction.get(room.ref)
     const current = snapshot.data() as RoomBase | undefined
-    // Another device may have restarted it already, or even started the next.
+    // Another device may have ended it already, or even started the next.
     if (!current?.readyToPlay || current.timesPlayed !== room.timesPlayed) {
       // Unless it was this one: Firestore runs again when an answer is lost.
       return attempted
     }
-    transaction.update(room.ref, {
+    end(transaction, {
       ...clearedGame,
-      readyToPlay: false,
       timesPlayed: (room.timesPlayed || 1) + 1,
     })
     attempted = true
     return true
   })
+}
+
+/** Back to room setup, where people and options can change. */
+const restartGame = (room: Room) =>
+  endGame(room, (transaction, next) => {
+    transaction.update(room.ref, { ...next, readyToPlay: false })
+  })
+
+/**
+ * Starts the next game in one step, with everyone in the room and the same
+ * options. Returns how many people play, or nothing when the room ignored it.
+ */
+const replayGame = async (room: Room, assignments: string[]) => {
+  // The list cannot change during a game. Asking the server fails at once
+  // without connection, instead of replaying when nobody expects it.
+  const { docs } = await room.ref
+    .collection('players')
+    .get({ source: 'server' })
+  const replayed = await endGame(room, (transaction, next) => {
+    // The game being played may still use the earlier cards.
+    transaction.update(room.ref, { ...next, ticketsVersion: 2 })
+    docs.forEach(({ ref }, index) => {
+      transaction.update(ref, playerApi.prepareForGame(assignments[index]))
+    })
+  })
+  return replayed ? docs.length : undefined
 }
 
 /**
@@ -142,6 +170,7 @@ const roomApi = {
   clearSound,
   createRoom,
   startGame,
+  replayGame,
   restartGame,
 }
 

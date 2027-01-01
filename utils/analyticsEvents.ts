@@ -4,6 +4,7 @@ import {
   AnalyticsFirstUse,
   AnalyticsLanguage,
   AnalyticsPageType,
+  AnalyticsReplayPath,
   AnalyticsSoundCatalog,
   AnalyticsSoundKey,
 } from '~/interfaces/analytics/Events'
@@ -36,6 +37,7 @@ interface RoomStartedEventOptions {
   language: string
   playNumber: number
   playerCount: number
+  replayPath: AnalyticsReplayPath
   usesOnlineSpinner: boolean
 }
 
@@ -45,6 +47,7 @@ export const getRoomStartedEventParams = ({
   language,
   playNumber,
   playerCount,
+  replayPath,
   usesOnlineSpinner,
 }: RoomStartedEventOptions): AnalyticsEventMap['room_started'] => ({
   ...getEventContext(language),
@@ -52,6 +55,7 @@ export const getRoomStartedEventParams = ({
   play_kind: playNumber === 1 ? 'first_play' : 'replay',
   play_number: playNumber,
   player_count: playerCount,
+  ...(playNumber > 1 && { replay_path: replayPath }),
   room_created_date: getRoomCreatedDate(createdAt),
   spinner_mode: usesOnlineSpinner ? 'online' : 'physical',
 })
@@ -60,15 +64,18 @@ interface RoomRestartedEventOptions {
   createdAt: Date
   language: string
   playNumber: number
+  replayPath: AnalyticsReplayPath
 }
 
 export const getRoomRestartedEventParams = ({
   createdAt,
   language,
   playNumber,
+  replayPath,
 }: RoomRestartedEventOptions): AnalyticsEventMap['room_restarted'] => ({
   ...getEventContext(language),
   first_restart: playNumber === 1 ? 'yes' : 'no',
+  replay_path: replayPath,
   restart_number: playNumber,
   room_created_date: getRoomCreatedDate(createdAt),
 })

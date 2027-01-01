@@ -99,7 +99,10 @@ for (const locale of ['es', 'en']) {
     await page.locator('#reboot-game:visible').click()
     const dialog = page.getByRole('dialog')
     const button = dialog.getByRole('button', {
-      name: locale === 'en' ? 'Restart game' : 'Reiniciar partida',
+      name:
+        locale === 'en'
+          ? 'Change players or options'
+          : 'Cambiar personas u opciones',
     })
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))

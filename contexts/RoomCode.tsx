@@ -1,25 +1,16 @@
 import { createContext, ReactNode, useState } from 'react'
 
-interface Grant {
-  roomId: string
-  playNumber: number
-}
-
+/** The room whose code this tab entered. A reload forgets it. */
 const RoomCodeContext = createContext<{
-  grant: Grant | null
-  grantAccess: (grant: Grant) => void
-  revokeAccess: () => void
-}>({ grant: null, grantAccess: () => undefined, revokeAccess: () => undefined })
+  grantedRoomId: string | null
+  grantAccess: (roomId: string) => void
+}>({ grantedRoomId: null, grantAccess: () => undefined })
 
 export function RoomCodeContextProvider({ children }: { children: ReactNode }) {
-  const [grant, setGrant] = useState<Grant | null>(null)
+  const [grantedRoomId, setGrantedRoomId] = useState<string | null>(null)
   return (
     <RoomCodeContext.Provider
-      value={{
-        grant,
-        grantAccess: setGrant,
-        revokeAccess: () => setGrant(null),
-      }}
+      value={{ grantedRoomId, grantAccess: setGrantedRoomId }}
     >
       {children}
     </RoomCodeContext.Provider>

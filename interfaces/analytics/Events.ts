@@ -31,6 +31,8 @@ export type AnalyticsCageFailure =
   | 'no_canvas'
   | 'stalled'
   | 'too_slow'
+/** How a room got from one game to the next. */
+export type AnalyticsReplayPath = 'room_setup' | 'same_players'
 export type AnalyticsSoundCatalog = 'extra' | 'standard'
 export type AnalyticsSoundKey =
   | 'cardi_b_coronavirus'
@@ -102,6 +104,7 @@ export interface AnalyticsEventMap {
   }
   room_restarted: AnalyticsEventContext & {
     first_restart: 'no' | 'yes'
+    replay_path: AnalyticsReplayPath
     restart_number: number
     room_created_date: string
   }
@@ -110,6 +113,8 @@ export interface AnalyticsEventMap {
     play_kind: 'first_play' | 'replay'
     play_number: number
     player_count: number
+    /** Only in a replay. */
+    replay_path?: AnalyticsReplayPath
     room_created_date: string
     spinner_mode: 'online' | 'physical'
   }
