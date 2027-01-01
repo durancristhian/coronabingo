@@ -17,6 +17,7 @@ import {
   playersData,
   won,
 } from './fixtures'
+import ShareImage from './ShareImage'
 import World, { WorldProps } from './World'
 
 interface Scene extends Omit<WorldProps, 'children'> {
@@ -289,6 +290,12 @@ export const otherScenes: Scene[] = [
     page: <NotFound />,
     pathname: '/404',
     title: 'Página que no existe',
+  },
+  {
+    file: 'assets/social',
+    id: 'imagen-para-compartir',
+    page: <ShareImage />,
+    title: 'Imagen para compartir, para ver a 600 px de ancho',
   },
 ]
 

@@ -280,6 +280,55 @@
   width: 16rem;
 }
 
+/* Measures in the 600×315 of half the published image. */
+.shareImage {
+  background: var(--cb-purple)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' fill='%23bfb1f0'%3E%3Ccircle cx='7' cy='7' r='2.6'/%3E%3Ccircle cx='21' cy='21' r='2.6'/%3E%3C/svg%3E")
+    0 0 / 22px;
+  height: 315px;
+  overflow: hidden;
+  position: relative;
+  width: 600px;
+}
+
+.shareImage canvas {
+  /* Its stand would stick out from behind the card. */
+  clip-path: inset(0 0 120px);
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.shareText {
+  left: 32px;
+  position: absolute;
+  top: 36px;
+}
+
+.shareTitle {
+  margin-top: 10px;
+  width: 200px;
+  zoom: 1.35;
+}
+
+.shareTag {
+  margin-top: 20px;
+  zoom: 1.1;
+}
+
+.shareCard {
+  position: absolute;
+  right: 14px;
+  top: 122px;
+  transform: rotate(-4deg) scale(0.8);
+  transform-origin: right top;
+  width: 400px;
+  /* With the padding, smooth edges in spite of the turn. */
+  padding: 8px;
+  will-change: transform;
+}
+
 .caption {
   color: #595959;
   font-family: system-ui, sans-serif;
