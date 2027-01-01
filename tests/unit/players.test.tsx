@@ -254,16 +254,26 @@ test('someone whose save fails after leaving the form is still named', async () 
   expect(result.current.notAdded).toEqual([])
 })
 
-test('blank and repeated names cannot be added', async () => {
+test('blank and repeated names say what to fix', async () => {
   const setup = await openSetup()
   setup.show()
   await setup.ready()
   setup.snapshot('Alice')
   const button = screen.getByRole('button', { name: 'Add player' })
-  for (const value of ['   ', ' Alice ']) {
-    fireEvent.change(nameField(), { target: { value } })
-    expect(button).toBeDisabled()
+  for (const [name, error] of [
+    ['   ', "Enter the player's name."],
+    [' Alice ', 'That name is already on the list. Enter another one.'],
+  ]) {
+    button.focus()
+    add(name)
+    expect(nameField()).toHaveFocus()
+    expect(nameField()).toHaveAccessibleDescription(error)
+    expect(nameField()).toHaveValue(name)
+    fireEvent.change(nameField(), { target: { value: 'Bruno' } })
+    expect(nameField()).toBeValid()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   }
+  expect(setup.commits).toHaveLength(0)
 })
 
 test('a failed roster subscription is reported as an error', async () => {

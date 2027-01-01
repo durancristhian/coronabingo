@@ -1,6 +1,6 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import { FormEvent, useState } from 'react'
+import { FormEvent, useRef, useState } from 'react'
 import Button from '~/components/Button'
 import InputText from '~/components/InputText'
 import Message from '~/components/Message'
@@ -36,6 +36,8 @@ export default function Players({
 }: Props) {
   const { t } = useTranslation()
   const [name, setName] = useState('')
+  const [nameRejected, setNameRejected] = useState(false)
+  const nameField = useRef<HTMLInputElement>(null)
   const [search, setSearch] = useState('')
   const [removeError, setRemoveError] = useState(false)
   const { pending, run } = usePendingOperation()
@@ -45,6 +47,11 @@ export default function Players({
   )
   const newName = name.trim()
   const isCurrentNameRepeated = players.some(p => p.name === newName)
+  const nameError = !newName
+    ? t('admin:players.name-missing')
+    : isCurrentNameRepeated
+    ? t('admin:players.name-repeated')
+    : undefined
   const isFull = players.length >= ticketsMetadata.maxPlayers
 
   const onRemovePlayer = (player: Player) => {
@@ -63,6 +70,11 @@ export default function Players({
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
+    if (nameError) {
+      setNameRejected(true)
+      nameField.current?.focus()
+      return
+    }
 
     // The field stays free, so the next person can be added right away.
     addPlayer(room, newName).catch(() => {
@@ -98,23 +110,27 @@ export default function Players({
           className="min-w-0"
           disabled={isFull || isFormDisabled || pending}
         >
-          <div className="flex items-end">
+          <div className="flex items-start">
             <div className="cb-player-field flex-auto">
               <InputText
+                error={nameRejected ? nameError : undefined}
                 id="name"
+                inputRef={nameField}
                 label={t('admin:players.field-name')}
-                onChange={setName}
+                onChange={value => {
+                  setNameRejected(false)
+                  setName(value)
+                }}
                 value={name}
               />
             </div>
-            <div className="mb-4 ml-4">
+            <div className="cb-player-add mb-4 ml-4">
               <Button
                 id="add-player"
                 aria-label={t('admin:players.add-player')}
                 className="w-full"
                 color="green"
                 type="submit"
-                disabled={!newName || isCurrentNameRepeated}
                 iconLeft={<PlusIcon />}
               />
             </div>

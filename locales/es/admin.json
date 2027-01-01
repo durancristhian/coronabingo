@@ -21,6 +21,8 @@
     "title": "Personas que van a jugar:",
     "amount": "{{amount}} de {{max}}",
     "field-name": "Nombre *",
+    "name-missing": "Escribe el nombre de la persona.",
+    "name-repeated": "Ese nombre ya está en la lista. Escribe otro.",
     "admin": "Dirige el juego",
     "add-player": "Agregar persona",
     "remove-player": "Eliminar a {{name}}",
