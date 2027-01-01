@@ -1,9 +1,9 @@
-import classnames from 'classnames'
 import Trans from 'next-translate/Trans'
 import useTranslation from 'next-translate/useTranslation'
 import dynamic from 'next/dynamic'
 import { ReactElement, useState } from 'react'
 import Anchor from '~/components/Anchor'
+import { Ball } from '~/components/Balls'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
 import CreateRoom from '~/components/CreateRoom'
@@ -61,9 +61,9 @@ const TutorialVideo = dynamic(() => import('~/components/TutorialVideo'), {
 })
 
 const steps = [
-  { color: 'bg-yellow-300', id: 'prepare' },
-  { color: 'bg-green-300', id: 'share' },
-  { color: 'bg-red-300', id: 'play' },
+  { color: 'var(--cb-yellow)', id: 'prepare' },
+  { color: 'var(--cb-green)', id: 'share' },
+  { color: 'var(--cb-red)', id: 'play' },
 ]
 
 export const getStaticProps = loadPageTranslations('index')
@@ -130,11 +130,8 @@ export default function Index() {
         <ol className="cb-steps">
           {steps.map(({ color, id }, index) => (
             <li className="cb-step" key={id}>
-              <span
-                aria-hidden="true"
-                className={classnames('cb-step-ball', color)}
-              >
-                <span>{index + 1}</span>
+              <span aria-hidden="true">
+                <Ball color={color} number={index + 1} size="medium" />
               </span>
               <div>
                 <Heading type="h3">

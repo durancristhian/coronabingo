@@ -566,25 +566,6 @@ html {
   grid-template-columns: 3rem minmax(0, 1fr);
 }
 
-.coronabingo-ui .cb-step-ball {
-  block-size: 3rem;
-  border: 2px solid var(--cb-line);
-  border-radius: 50%;
-  display: grid;
-  inline-size: 3rem;
-  place-items: center;
-}
-
-.coronabingo-ui .cb-step-ball > span {
-  background: var(--cb-surface);
-  block-size: 2rem;
-  border-radius: 50%;
-  display: grid;
-  font-weight: 700;
-  inline-size: 2rem;
-  place-items: center;
-}
-
 @media (min-width: 900px) {
   .coronabingo-ui .cb-home-hero {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -865,8 +846,54 @@ html {
   width: 3rem;
 }
 
+/* One ball everywhere: each size sets the ball and its label. */
+.coronabingo-ui .cb-ball {
+  border: 2px solid var(--cb-line);
+  border-radius: 50%;
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
 .coronabingo-ui .cb-ball > span {
   background: var(--cb-surface);
+  border-radius: 50%;
+  display: grid;
+  font-weight: 700;
+  line-height: 1;
+  place-items: center;
+}
+
+.coronabingo-ui .cb-small-ball {
+  height: 2.375rem;
+  width: 2.375rem;
+}
+
+.coronabingo-ui .cb-small-ball > span {
+  font-size: 0.9375rem;
+  height: 1.625rem;
+  width: 1.625rem;
+}
+
+.coronabingo-ui .cb-medium-ball {
+  height: 3rem;
+  width: 3rem;
+}
+
+.coronabingo-ui .cb-medium-ball > span {
+  height: 2rem;
+  width: 2rem;
+}
+
+.coronabingo-ui .cb-large-ball {
+  height: 75px;
+  width: 75px;
+}
+
+.coronabingo-ui .cb-large-ball > span {
+  font-size: 25px;
+  height: 45px;
+  width: 45px;
 }
 
 /* The canvas and the text over it share the measures in utils/bingoCage/stage. */
@@ -948,29 +975,6 @@ html {
 
 .coronabingo-ui .cb-cage-previous:focus-visible {
   border-radius: var(--cb-radius-control);
-}
-
-.coronabingo-ui .cb-small-ball {
-  border: 2px solid var(--cb-line);
-  border-radius: 50%;
-  display: grid;
-  flex: none;
-  height: 2.375rem;
-  place-items: center;
-  width: 2.375rem;
-}
-
-.coronabingo-ui .cb-small-ball > span {
-  align-items: center;
-  background: var(--cb-surface);
-  border-radius: 50%;
-  display: flex;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  height: 1.625rem;
-  justify-content: center;
-  line-height: 1;
-  width: 1.625rem;
 }
 
 .coronabingo-ui .cb-option-button {

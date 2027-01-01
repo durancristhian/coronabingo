@@ -1,11 +1,29 @@
+import classnames from 'classnames'
 import { COLORS, colorIndex } from '~/utils/bingoCage/stage'
 
+const sizes = {
+  small: 'cb-small-ball',
+  medium: 'cb-medium-ball',
+  large: 'cb-large-ball',
+}
+
+interface Props {
+  /** Only for balls that are not a drawn number: those go by their ten. */
+  color?: string
+  number: number
+  size?: keyof typeof sizes
+}
+
 /** A number as a ball of the cage. */
-export function Ball({ number }: { number: number }) {
+export function Ball({
+  number,
+  color = COLORS[colorIndex(number)],
+  size = 'small',
+}: Props) {
   return (
     <span
-      className="cb-small-ball"
-      style={{ background: COLORS[colorIndex(number)] }}
+      className={classnames('cb-ball', sizes[size])}
+      style={{ background: color }}
     >
       <span>{number}</span>
     </span>

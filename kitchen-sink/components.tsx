@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useState } from 'react'
 import Anchor from '~/components/Anchor'
 import BackgroundCells from '~/components/BackgroundCells'
+import { Ball } from '~/components/Balls'
 import Band from '~/components/Band'
 import Banner from '~/components/Banner'
 import BingoCage from '~/components/BingoCage'
@@ -714,6 +715,29 @@ function Game() {
   return (
     <Group id="juego" title="Juego">
       <CageSpecimen />
+      <Specimen
+        name="Ball"
+        note="La única bolilla: contorno oscuro y el color de su decena. Los pasos del inicio no son números cantados y eligen su color."
+        path="components/Balls.tsx"
+      >
+        <State name="Chica: números anteriores">
+          <div className={css.row}>
+            {[7, 12, 25, 36, 47, 50, 66, 71, 83, 90].map(n => (
+              <Ball key={n} number={n} />
+            ))}
+          </div>
+        </State>
+        <State name="Mediana: pasos del inicio">
+          <div className={css.row}>
+            <Ball color="var(--cb-yellow)" number={1} size="medium" />
+            <Ball color="var(--cb-green)" number={2} size="medium" />
+            <Ball color="var(--cb-red)" number={3} size="medium" />
+          </div>
+        </State>
+        <State name="Grande: último número sin bolillero">
+          <Ball number={25} size="large" />
+        </State>
+      </Specimen>
       <Specimen
         name="LastNumbers y Pelotita"
         note="Reemplaza al bolillero cuando no se puede dibujar."

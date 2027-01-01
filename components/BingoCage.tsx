@@ -1,15 +1,10 @@
 import useTranslation from 'next-translate/useTranslation'
 import { ReactNode, RefObject, useEffect, useRef, useState } from 'react'
 import Anchor from '~/components/Anchor'
+import { Ball } from '~/components/Balls'
 import Heading from '~/components/Heading'
 import LastNumbers from '~/components/LastNumbers'
-import {
-  CAGE_HEIGHT,
-  COLORS,
-  colorIndex,
-  DREAM_SIZE,
-  TEXT_AREA,
-} from '~/utils/bingoCage/stage'
+import { CAGE_HEIGHT, DREAM_SIZE, TEXT_AREA } from '~/utils/bingoCage/stage'
 import dreamIllustrations from '~/utils/dreamIllustrations'
 
 interface Props {
@@ -122,12 +117,8 @@ export default function BingoCage({
           tabIndex={0}
         >
           {previous.map(n => (
-            <li
-              className="cb-small-ball"
-              key={n}
-              style={{ background: COLORS[colorIndex(n)] }}
-            >
-              <span data-testid="called-number">{n}</span>
+            <li key={n} data-testid="called-number">
+              <Ball number={n} />
             </li>
           ))}
         </ol>

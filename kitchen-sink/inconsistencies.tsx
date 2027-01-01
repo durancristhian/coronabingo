@@ -13,13 +13,9 @@ import {
   XIcon,
 } from '~/components/icons'
 import InputText from '~/components/InputText'
-import LastNumbers from '~/components/LastNumbers'
 import Message from '~/components/Message'
 import RoundedButton from '~/components/RoundedButton'
 import Select from '~/components/Select'
-import SelectedNumbers from '~/components/SelectedNumbers'
-import { COLORS, colorIndex } from '~/utils/bingoCage/stage'
-import { CALLED } from './fixtures'
 import { Section, State } from './frame'
 import css from './KitchenSink.module.css'
 
@@ -171,48 +167,6 @@ const issues: Issue[] = [
             value="Bingo de fin de año"
           />
         ),
-      },
-    ],
-  },
-  {
-    recommendation:
-      'Una sola bolilla, la del bolillero: contorno oscuro y color según la decena. El tablero puede conservar su círculo verde, porque marca un estado.',
-    text:
-      'Hay cuatro dibujos de bolilla además del animado. El que reemplaza al bolillero cuando no se puede dibujar usa un amarillo y un gris anteriores a la paleta, sin contorno, y pierde el color de cada decena.',
-    title: 'Cada bolilla es distinta',
-    versions: [
-      {
-        name: 'inline en components/BingoCage.tsx',
-        sample: (
-          <ol className="cb-cage-previous">
-            {CALLED.slice(0, 5).map(n => (
-              <li key={n} style={{ background: COLORS[colorIndex(n)] }}>
-                <span>{n}</span>
-              </li>
-            ))}
-          </ol>
-        ),
-      },
-      {
-        name: 'components/LastNumbers.tsx, components/Pelotita.tsx',
-        sample: (
-          <LastNumbers
-            hideNumbersMeaning
-            selectedNumbers={CALLED.slice(0, 5)}
-          />
-        ),
-      },
-      {
-        name: 'inline en pages/index.tsx',
-        sample: (
-          <span className="cb-step-ball bg-yellow-300">
-            <span>1</span>
-          </span>
-        ),
-      },
-      {
-        name: 'components/SelectedNumbers.tsx',
-        sample: <SelectedNumbers selectedNumbers={CALLED} />,
       },
     ],
   },
