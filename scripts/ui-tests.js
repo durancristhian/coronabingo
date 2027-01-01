@@ -219,9 +219,9 @@ async function main() {
     )
     console.log(`UI test ports: ${JSON.stringify(config.ports)}`)
     if (!buildOnly) {
-      if (javaMajor(env) < 21) {
+      if (javaMajor(env) < 25) {
         throw new Error(
-          'Java 21+ is required. See docs/development.md for installation.',
+          'Java 25+ is required. See docs/development.md for installation.',
         )
       }
     }

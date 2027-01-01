@@ -2,6 +2,10 @@
   cursor: pointer;
 }
 
+.Toastify__toast + .Toastify__toast {
+  margin-top: 0.5rem;
+}
+
 .Toastify__toast-container {
   position: fixed;
   transform: translate3d(0, 0, 9999px);

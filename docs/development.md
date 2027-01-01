@@ -6,6 +6,8 @@ Setup, validation, and implementation references for Coronabingo. For a project 
 
 Use the Node version in `.nvmrc` and npm version in `package.json`. Dependencies are locked in `package-lock.json`. Dependency install scripts are reviewed in `allowScripts` in `package.json`: approvals are pinned to the reviewed version, so an upgrade reports the package again. Manage that field with `npm install-scripts`.
 
+[Dependabot](../.github/dependabot.yml) proposes minor and patch npm updates in one pull request a month; vulnerabilities appear as alerts on GitHub. Update major versions, `.nvmrc` and `packageManager` by hand.
+
 Prepare tooling without starting services or creating gameplay data:
 
 ```bash
@@ -14,7 +16,7 @@ bash scripts/setup-worktree.sh
 npm run check:development # Confirms a completed setup
 ```
 
-The command activates `.nvmrc` through nvm when needed, checks the npm version in `package.json`, runs `npm ci`, and installs/verifies Chromium and the Firestore emulator download. Install Java 21+ first and, on Linux, Chromium's system libraries using the [browser prerequisites](#one-time-setup). Reruns reinstall dependencies safely.
+The command activates `.nvmrc` through nvm when needed, checks the npm version in `package.json`, runs `npm ci`, and installs/verifies Chromium and the Firestore emulator download. Install Java 25+ first and, on Linux, Chromium's system libraries using the [browser prerequisites](#one-time-setup). Reruns reinstall dependencies safely.
 
 Setup keeps the installers' existing download caches and recreates worktree-owned dependencies with `npm ci --no-audit`. The audit downloads large registry metadata again whenever dependencies publish new versions, which made some setups about three times slower; `npm audit` runs it on demand. Measured dependency and browser snapshot copies provided no benefit, so there is no custom snapshot cache. T3's project action runs this command automatically when it creates a worktree and waits for it before starting the agent; that host configuration is outside Git. Setup records its completion in ignored `.local/`; `npm run check:development` verifies that record against the active runtime, the lockfile, installed dependencies, `.env`, Java, Chromium and the emulator download, and reports whether T3 ran it.
 
@@ -47,7 +49,7 @@ Room screens have no `getServerSideProps` or `getInitialProps`, so one static fi
 After setup, discover the relevant Pages Router guide in this checkout's installed Next.js package. For example:
 
 ```bash
-rg --files node_modules/next/dist/docs | rg '/02-pages/.*(lazy-loading|webpack|custom-document)'
+rg --files node_modules/next/dist/docs | rg '/pages/.*(lazy-loading|webpack|custom-document)'
 ```
 
 Read the returned path in the next operation; directory numbering and file extensions can change between versions. A missing package requires completing setup. For a skill reference, resolve its exact link relative to the installed `SKILL.md`; if the target is missing, inspect that skill's file listing before choosing a replacement.
@@ -270,25 +272,25 @@ A profile imitates the screen, touch and browser engine. It is not iOS Safari: t
 
 ### One-time setup
 
-Setup requires Java 21+ and installs the lockfile-selected Chromium and Firestore emulator. On macOS:
+Setup requires Java 25+ and installs the lockfile-selected Chromium and Firestore emulator. On macOS:
 
 ```bash
 # The runner detects Homebrew's keg-only JDK.
-brew install openjdk@21
+brew install openjdk@25
 bash scripts/setup-worktree.sh
 ```
 
-On Linux and WSL, install a Java 21+ runtime on `PATH` once; setup installs the browser itself. Its Chromium launch also needs system libraries: if it reports them missing, install them once from the checkout, which then has the lockfile's Playwright, and rerun setup. On Ubuntu:
+On Linux and WSL, install a Java 25+ runtime on `PATH` once; setup installs the browser itself. Its Chromium launch also needs system libraries: if it reports them missing, install them once from the checkout, which then has the lockfile's Playwright, and rerun setup. On Ubuntu:
 
 ```bash
 # A headless JRE is enough; Java on PATH needs no JAVA_HOME.
-sudo apt install --no-install-recommends openjdk-21-jre-headless
+sudo apt install --no-install-recommends openjdk-25-jre-headless
 bash scripts/setup-worktree.sh
 npx playwright install-deps --dry-run chromium # Lists missing libraries
 npx playwright install-deps chromium           # Asks for sudo; rerun setup after
 ```
 
-Native Windows is unsupported by the process-group runner. Browser and npm tool versions follow the lockfile; rerun the browser installer after a Playwright update.
+Native Windows is unsupported by the process-group runner. Browser and npm tool versions follow the lockfile; rerun the browser installer after a Playwright update. The Firestore emulator installer deletes other versions from its shared cache. When checkouts need different versions at once, export `FIREBASE_EMULATORS_PATH` as the absolute path of a folder in the checkout's `.local/` before every command there, including setup, `check:development` and the UI runner. Without it, `check:development` reports the emulator as missing, and rerunning setup deletes the version that the other checkouts use.
 
 ### Run and inspect
 
@@ -308,7 +310,7 @@ Startup waits for the owned emulator to announce readiness and checks a unique r
 
 Run `npm run test:ui-runner` for fast setup and runner regression checks. For UI changes, use the canonical [responsive verification reference](../.better-web-ui.md#responsive-verification). CI runs these in its `checks` job, except the interactive browser tests, which run in the first `ui` shard because they need its browser.
 
-On a lock error, inspect `.ui-tests-lock/owner.json` and verify its process and services have exited before removing the lock directory. If Java is missing, put Java 21+ on `PATH`, or set `JAVA_HOME` to an installation outside `PATH`, such as a JDK the runner does not detect.
+On a lock error, inspect `.ui-tests-lock/owner.json` and verify its process and services have exited before removing the lock directory. If Java is missing, put Java 25+ on `PATH`, or set `JAVA_HOME` to an installation outside `PATH`, such as a JDK the runner does not detect.
 
 The runner stops its services on completion, failure, or Ctrl-C. Data is not exported. Tests use zero retries and one worker, or two in CI, so a test must only change its own rooms: reject writes with [denied-writes.ts](../tests/ui/denied-writes.ts) instead of replacing the emulator rules. Failures retain screenshots, traces, and reports in `test-results/` and `playwright-report/`; emulator logs are in `tests/ui/*-debug.log`.
 
