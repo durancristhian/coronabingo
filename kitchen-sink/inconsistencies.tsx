@@ -5,14 +5,8 @@ import Button, { buttonClassName } from '~/components/Button'
 import Checkbox from '~/components/Checkbox'
 import LoadError from '~/components/Error'
 import Heading from '~/components/Heading'
-import {
-  SquaresStackedIcon,
-  TrashCanIcon,
-  TrayArrowDownIcon,
-  XIcon,
-} from '~/components/icons'
+import { TrashCanIcon, TrayArrowDownIcon, XIcon } from '~/components/icons'
 import Message from '~/components/Message'
-import RoundedButton from '~/components/RoundedButton'
 import Select from '~/components/Select'
 import { Section, State } from './frame'
 import css from './KitchenSink.module.css'
@@ -85,44 +79,6 @@ const issues: Issue[] = [
               Reintentar
             </button>
           </div>
-        ),
-      },
-    ],
-  },
-  {
-    recommendation:
-      'Pasarlos a la paleta: --cb-red-strong para el límite, --cb-line para la línea y el lila o el amarillo para Copiar, con el ícono oscuro.',
-    text:
-      'Tres lugares conservan colores fríos de Tailwind. El rojo del límite no llega al contraste mínimo (4,1 de 4,5) y el ícono blanco de Copiar apenas se distingue de su fondo (2,3 de 3).',
-    title: 'Colores que no son de la paleta',
-    versions: [
-      {
-        name: 'Límite de personas, components/Players.tsx',
-        sample: (
-          <p>
-            Personas que van a jugar:{' '}
-            <span className="text-red-600">720 de 720</span>
-          </p>
-        ),
-      },
-      {
-        name: 'Línea de «partida en curso», components/GameInProgress.tsx',
-        sample: (
-          <Box>
-            <p>Arriba</p>
-            <div className="border-gray-300 border-t-2 mt-4 pt-4">Abajo</div>
-          </Box>
-        ),
-      },
-      {
-        name: 'Copiar, components/Copy.tsx',
-        sample: (
-          <RoundedButton
-            Icon={SquaresStackedIcon}
-            iconBgColor="bg-gray-500"
-            id="ks-issue-copy"
-            label="Copiar"
-          />
         ),
       },
     ],

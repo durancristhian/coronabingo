@@ -47,7 +47,7 @@ export default function GameInProgress({ notAdded, room }: Props) {
           {t('playerId:back-to-room')}
         </Button>
       </div>
-      <div className="border-gray-300 border-t-2 mt-8 pt-8">
+      <div className="cb-divider mt-8 pt-8">
         <Restart room={room} />
       </div>
     </Box>

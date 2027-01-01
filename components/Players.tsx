@@ -98,7 +98,7 @@ export default function Players({
       )}
       <p className="flex items-center">
         <span className="mr-1">{t('admin:players.title')}</span>
-        <span className={classnames([isFull && 'text-red-600'])}>
+        <span className={classnames([isFull && 'cb-player-count--full'])}>
           {t('admin:players.amount', {
             amount: players.length,
             max: ticketsMetadata.maxPlayers,

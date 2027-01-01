@@ -2,6 +2,7 @@ import { PlayerBase } from '~/interfaces/models/Player'
 import { Prize, PrizeType, RoomBase } from '~/interfaces/models/Room'
 import { getTickets } from '~/utils/getTickets'
 import { getBestChance } from '~/utils/prizes'
+import ticketsMetadata from '~/public/tickets-metadata.json'
 
 /** Invented people, with the lengths that real lists have. */
 const names = [
@@ -40,6 +41,16 @@ export const playersData: PlayerData[] = names.map((name, index) => ({
   // One mark is enough for the app to count someone as playing.
   ...(index ? { [index * 2 + 1]: [0] } : marks),
 }))
+
+/** As many people as a room takes. */
+export const fullRoom: PlayerData[] = Array.from(
+  { length: ticketsMetadata.maxPlayers },
+  (_, index) => ({
+    ...playersData[index % names.length],
+    id: `persona-${index + 1}`,
+    name: `${names[index % names.length]} ${index + 1}`,
+  }),
+)
 
 export const roomData: RoomBase = {
   activateAdminCode: false,

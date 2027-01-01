@@ -705,6 +705,10 @@ html {
   }
 }
 
+.coronabingo-ui .cb-divider {
+  border-top: 2px solid var(--cb-line);
+}
+
 /* Undoes the padding of its box, to reach both edges. */
 .coronabingo-ui .cb-list {
   border-color: var(--cb-line);
@@ -724,6 +728,10 @@ html {
 /* People have a colored row of their own: the host's. */
 .coronabingo-ui .cb-list-row:not(.cb-player-row):nth-child(even) {
   background: var(--cb-yellow-soft);
+}
+
+.coronabingo-ui .cb-player-count--full {
+  color: var(--cb-red-strong);
 }
 
 .coronabingo-ui .cb-player-field,

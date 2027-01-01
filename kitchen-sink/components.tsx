@@ -179,19 +179,19 @@ function Buttons() {
         <div className={css.row}>
           <RoundedButton
             Icon={SquaresStackedIcon}
-            iconBgColor="bg-gray-500"
+            color="yellow"
             id="ks-rounded-copy"
             label="Copiar"
           />
           <RoundedButton
             Icon={WhatsAppIcon}
-            iconBgColor="bg-whatsapp"
+            color="whatsapp"
             id="ks-rounded-whatsapp"
             label="WhatsApp"
           />
           <RoundedButton
             Icon={TelegramIcon}
-            iconBgColor="bg-telegram"
+            color="telegram"
             id="ks-rounded-telegram"
             label="Telegram"
           />

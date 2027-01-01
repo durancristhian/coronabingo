@@ -10,6 +10,7 @@ import { printableKitPath } from '~/utils/localizedPaths'
 import {
   CALLED_FOR_BINGO,
   CALLED_FOR_LINE,
+  fullRoom,
   HOST_ID,
   LONG_NAME,
   PLAYER_ID,
@@ -95,6 +96,15 @@ export const otherScenes: Scene[] = [
     pathname: SETUP,
     room: { activateAdminCode: true, readyToPlay: false },
     title: 'Preparar sala, guardando, con un error y con código',
+  },
+  {
+    file: 'pages/room/[roomId]/admin.tsx',
+    id: 'preparar-llena',
+    page: <SetupPage />,
+    pathname: SETUP,
+    players: fullRoom,
+    room: { readyToPlay: false },
+    title: 'Preparar sala, con todas las personas que entran',
   },
   {
     components: ['GameInProgress', 'Restart'],
