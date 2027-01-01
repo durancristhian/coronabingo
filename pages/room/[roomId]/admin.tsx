@@ -303,7 +303,6 @@ export default function RoomAdmin() {
                   {room.code.split(',').map((emoji, index) => {
                     return (
                       <RoomCodeCell
-                        highlighted
                         emoji={emoji as keyof Emojis}
                         index={index}
                         isChecked={false}

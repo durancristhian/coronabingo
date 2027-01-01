@@ -990,11 +990,14 @@ html {
 }
 
 .coronabingo-ui .cb-room-code-cell--checked {
-  background: var(--cb-yellow);
+  background: var(--cb-green-soft);
 }
 
-.coronabingo-ui .cb-room-code-cell--highlighted {
-  background: var(--cb-green-soft);
+.coronabingo-ui .cb-room-code-cell--empty {
+  background: var(--cb-surface-muted);
+  border-color: var(--cb-line-muted);
+  border-style: dashed;
+  box-shadow: none;
 }
 
 .coronabingo-ui .cb-background-option {

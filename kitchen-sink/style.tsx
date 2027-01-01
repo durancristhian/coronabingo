@@ -30,10 +30,15 @@ const rules: { rules: Rule[]; title: string }[] = [
           'Las franjas lilas son para lo que trata sobre Coronabingo y no sobre el juego.',
       },
       {
+        source: GUIDE,
+        text:
+          'Verde suave con un tilde es lo elegido. Amarillo es lo que está pasando ahora, como un sonido que suena. Naranja es solo de las marcas del cartón.',
+      },
+      {
         inferred: true,
         source: CSS,
         text:
-          'El naranja es solo de las marcas del cartón. Los tonos «strong» son para íconos, errores y bordes, nunca para fondos.',
+          'Los tonos «strong» son para íconos, errores y bordes, nunca para fondos.',
       },
     ],
   },
