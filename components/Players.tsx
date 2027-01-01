@@ -107,7 +107,9 @@ export default function Players({
           <Message type="error">{t('admin:players.remove-error')}</Message>
         </div>
       )}
-      <Heading type="h3">
+      {/* A new node, or a slow browser translator could put back an earlier
+          amount. */}
+      <Heading key={players.length} type="h3">
         {t('roomId:people', { count: players.length })}
       </Heading>
       <p

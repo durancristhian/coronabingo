@@ -194,6 +194,10 @@ Screens judge with the numbers that the [cage](#bingo-cage) has revealed, never 
 
 Only the host sees [who is close to winning](../components/CloseToWinning.tsx), which leaves the host out. It counts people who marked at least one number in this game, because the list can include someone who never came. [usePlayersInPlay](../hooks/usePlayersInPlay.ts) reads the list once and then each person until their first mark, instead of reading again with every mark. Someone who never marks can still claim.
 
+## Browser translators
+
+Chrome's translator replaces each text with `<font>` elements, and a late answer still writes the text it was asked for. React then updates a text that is no longer in the page, or loses its update. Give a text that changes during a game a parent element of its own, with a `key` that changes with it. If it shares a paragraph, put the key on the paragraph: translating half of it again can empty the rest. Do not turn translation off, because people who do not read Spanish or English need it. [browser-translation.spec.ts](../tests/ui/browser-translation.spec.ts) imitates this translator; those of Safari, Edge and Firefox were not tested.
+
 ## Lost connection
 
 [ConnectionNotice](../components/ConnectionNotice.tsx) tells the host and players, in a toast, that called numbers may be missing. Only Firestore decides: the toast shows while the room's snapshots come from the local copy, after five seconds with the page visible, and leaves when the server confirms the room again. Someone can close it, which lasts until the next cut or until they come back from another app still disconnected.

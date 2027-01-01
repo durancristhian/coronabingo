@@ -39,7 +39,9 @@ export default function useToast() {
   const { t } = useTranslation()
 
   const renderToast = (translationKey: string, messageType: MessageType) => (
-    <div className="w-full">
+    // A new node for each text: React cannot update one that a browser
+    // translator replaced.
+    <div className="w-full" key={translationKey}>
       <Message type={messageType}>{t(translationKey)}</Message>
     </div>
   )

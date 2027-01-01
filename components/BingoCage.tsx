@@ -69,7 +69,9 @@ export default function BingoCage({
           <canvas ref={canvasRef} aria-hidden="true" />
           <div className="cb-cage-meaning" style={TEXT_AREA}>
             {last && (
-              <p>
+              // A new node, or a slow browser translator could put back the
+              // text of the previous number.
+              <p key={last}>
                 <span className="visually-hidden" data-testid="called-number">
                   {last}
                 </span>{' '}
