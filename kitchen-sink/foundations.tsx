@@ -8,7 +8,7 @@ import * as icons from '~/components/icons'
 import Loading from '~/components/Loading'
 import { ConfettiType } from '~/interfaces/custom/ConfettiType'
 import { Emojis } from '~/interfaces/custom/Emojis'
-import { COLORS, INK, PAPER, SHADES } from '~/utils/bingoCage/stage'
+import { COLORS, INK, PAPER, SHADES } from '~/utils/bingoCage/colors'
 import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
 import dreamIllustrations from '~/utils/dreamIllustrations'
 import emojiLabels from '~/utils/emojiLabels.json'
@@ -329,7 +329,7 @@ function Graphics() {
       <Specimen
         name="Colores del bolillero"
         note="Copiados de los tokens, porque el dibujo no puede leerlos."
-        path="utils/bingoCage/stage.ts"
+        path="utils/bingoCage/colors.ts"
       >
         <div className={css.swatches}>
           {[...COLORS, ...SHADES, INK, PAPER].map(color => (

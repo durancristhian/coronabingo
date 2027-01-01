@@ -1,5 +1,5 @@
 import classnames from 'classnames'
-import { COLORS, colorIndex } from '~/utils/bingoCage/stage'
+import { COLORS, colorIndex } from '~/utils/bingoCage/colors'
 
 const sizes = {
   small: 'cb-small-ball',
