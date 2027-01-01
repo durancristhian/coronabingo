@@ -47,7 +47,7 @@ Room screens have no `getServerSideProps` or `getInitialProps`, so one static fi
 After setup, discover the relevant Pages Router guide in this checkout's installed Next.js package. For example:
 
 ```bash
-rg --files node_modules/next/dist/docs | rg '/02-pages/.*(lazy-loading|webpack|custom-document)'
+rg --files node_modules/next/dist/docs | rg '/pages/.*(lazy-loading|webpack|custom-document)'
 ```
 
 Read the returned path in the next operation; directory numbering and file extensions can change between versions. A missing package requires completing setup. For a skill reference, resolve its exact link relative to the installed `SKILL.md`; if the target is missing, inspect that skill's file listing before choosing a replacement.
@@ -278,7 +278,7 @@ npx playwright install-deps --dry-run chromium # Lists missing libraries
 npx playwright install-deps chromium           # Asks for sudo; rerun setup after
 ```
 
-Native Windows is unsupported by the process-group runner. Browser and npm tool versions follow the lockfile; rerun the browser installer after a Playwright update. The Firestore emulator installer deletes other versions from its shared cache. When checkouts need different versions at once, set `FIREBASE_EMULATORS_PATH` to a folder of each checkout's `.local/`.
+Native Windows is unsupported by the process-group runner. Browser and npm tool versions follow the lockfile; rerun the browser installer after a Playwright update. The Firestore emulator installer deletes other versions from its shared cache. When checkouts need different versions at once, export `FIREBASE_EMULATORS_PATH` as the absolute path of a folder in the checkout's `.local/` before every command there, including setup, `check:development` and the UI runner. Without it, `check:development` reports the emulator as missing, and rerunning setup deletes the version that the other checkouts use.
 
 ### Run and inspect
 

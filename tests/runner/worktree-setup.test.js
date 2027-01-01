@@ -148,7 +148,7 @@ test('check passes only while setup inputs and tooling still match', t => {
     /Use Node 24.21.0/,
   )
   assert.match(
-    setupProblem(root, record, { ...probes, javaMajor: 21 }),
+    setupProblem(root, record, { ...probes, javaMajor: 24 }),
     /Java 25\+/,
   )
   assert.match(
