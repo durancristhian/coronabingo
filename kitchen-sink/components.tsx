@@ -175,6 +175,13 @@ function Buttons() {
             onClick={nothing}
           />
           <OptionButton
+            color="green"
+            Icon={ArrowRotateLeftIcon}
+            id="ks-option-green"
+            label="Verde"
+            onClick={nothing}
+          />
+          <OptionButton
             color="red"
             Icon={ArrowRotateLeftIcon}
             id="ks-option-red"

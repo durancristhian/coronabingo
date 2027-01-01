@@ -35,6 +35,7 @@ export default function RoundedButton({
       <div
         className={classnames([
           'cb-rounded-action-icon',
+          'duration-150 ease-in-out transition',
           'h-16 flex items-center justify-center p-2 rounded-full w-16',
           COLORS[color],
         ])}

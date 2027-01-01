@@ -142,7 +142,11 @@ export default function GameTable({ isAdmin, player, room }: Props) {
           </div>
         </Box>
         <div className="mt-4">
-          <Options isAdmin={isAdmin} room={room} />
+          <Options
+            isAdmin={isAdmin}
+            isOver={prizes.some(({ type }) => type === 'bingo')}
+            room={room}
+          />
         </div>
       </div>
     </div>

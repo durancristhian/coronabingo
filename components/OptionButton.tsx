@@ -2,6 +2,7 @@ import classnames from 'classnames'
 import React from 'react'
 
 const COLORS = {
+  green: 'bg-green-300',
   red: 'bg-red-300',
   yellow: 'bg-yellow-300',
 }

@@ -22,7 +22,7 @@ const rules: { rules: Rule[]; title: string }[] = [
       {
         source: GUIDE,
         text:
-          'El color de un botón dice qué hace: verde avanza la partida, amarillo acompaña, rojo borra lo que la partida tiene.',
+          'El color de un botón dice qué hace: verde avanza la partida, amarillo acompaña, rojo borra lo que la partida tiene. «Jugar otra partida» pasa de rojo a verde cuando alguien canta bingo.',
       },
       {
         source: GUIDE,
@@ -70,6 +70,16 @@ const rules: { rules: Rule[]; title: string }[] = [
         source: `${GUIDE}, ${CSS}`,
         text:
           'Contorno oscuro de 2 px y sombra corrida sin desenfoque. Esquinas de 12 px en controles y de 18 px en cajas.',
+      },
+      {
+        source: GUIDE,
+        text:
+          'Las partes de una caja se dividen con la línea oscura de 2 px. La gris fina separa lo que va dentro de una misma parte, como los nombres.',
+      },
+      {
+        source: GUIDE,
+        text:
+          'Los botones miden 48 px de alto. Los de cantar, 56, porque se tocan con apuro.',
       },
       {
         source: GUIDE,

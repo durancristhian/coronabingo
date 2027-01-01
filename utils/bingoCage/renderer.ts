@@ -166,7 +166,7 @@ export function createRenderer(
       }
     }
     ctx.lineJoin = 'round'
-    ctx.strokeStyle = front ? INK : '#b3abc9'
+    ctx.strokeStyle = front ? INK : COLORS[3]
     ctx.lineWidth = front ? Math.max(1.2, lens.k * 0.017) : 1.2
     ctx.stroke()
   }

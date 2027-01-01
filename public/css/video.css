@@ -1,6 +1,6 @@
 .cb-tutorial-video {
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #253149;
+  background: var(--cb-ink);
   border-radius: 8px;
 }

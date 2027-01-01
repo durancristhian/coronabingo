@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Ball } from '~/components/Balls'
+import { prefersReducedMotion } from '~/utils/prefersReducedMotion'
 
 interface Props {
   index: number
@@ -17,7 +18,7 @@ export default function Pelotita({ index, number }: Props) {
 
   useEffect(() => {
     const element = ref.current
-    if (!element || !element.animate) return
+    if (!element || !element.animate || prefersReducedMotion()) return
 
     const from = {
       opacity: index === 0 ? 0 : 1,

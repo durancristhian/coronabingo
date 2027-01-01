@@ -1198,7 +1198,7 @@ html {
 }
 
 .coronabingo-ui .cb-near-section {
-  border-block-start: 2px solid var(--cb-line-faint);
+  border-block-start: 2px solid var(--cb-line);
   margin-block-start: 1rem;
   padding-block-start: 0.75rem;
 }
