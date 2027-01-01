@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/browser'
 import I18nProvider from 'next-translate/I18nProvider'
-import App from 'next/app'
+import App, { AppProps } from 'next/app'
 import {
   Atkinson_Hyperlegible_Next,
   Bricolage_Grotesque,
@@ -8,6 +8,7 @@ import {
 import Head from 'next/head'
 import Router from 'next/router'
 import React from 'react'
+import Crash from '~/components/Crash'
 import PageMetadata from '~/components/PageMetadata'
 import Toasts from '~/components/Toasts'
 import Providers from '~/contexts'
@@ -46,7 +47,23 @@ if (process.env.NODE_ENV === 'production' && process.env.SENTRY_DSN) {
   })
 }
 
-export default class Coronabingo extends App {
+interface State {
+  /** The address that broke. Any other one, such as the previous, still works. */
+  crashedAt: string | null
+}
+
+export default class Coronabingo extends App<
+  { err?: Error },
+  AppProps['pageProps'],
+  State
+> {
+  state: State = { crashedAt: null }
+
+  // Without this, React leaves the page empty after an error.
+  static getDerivedStateFromError(): State {
+    return { crashedAt: Router.asPath }
+  }
+
   private trackPageview = () => {
     // next/head updates in a passive effect; wait until after the first paint.
     window.requestAnimationFrame(() => {
@@ -65,12 +82,27 @@ export default class Coronabingo extends App {
   }
 
   componentDidMount() {
+    const { err, router } = this.props
+    // The code of the page failed to start. Next would load it again to complete
+    // the address, and show its own error screen instead of `pages/_error`. That
+    // second failure was the one Sentry heard about.
+    if (err instanceof Error) {
+      router.isSsr = false
+      Sentry.captureException(err)
+    }
+
     if (process.env.GA_TRACKING_ID) {
       updateAnalyticsPageContext()
       Router.events.on('beforeHistoryChange', updateAnalyticsPageContext)
       Router.events.on('routeChangeComplete', this.trackPageview)
       this.trackPageview()
     }
+  }
+
+  componentDidUpdate() {
+    const { crashedAt } = this.state
+    if (crashedAt !== null && crashedAt !== this.props.router.asPath)
+      this.setState({ crashedAt: null })
   }
 
   componentWillUnmount() {
@@ -82,31 +114,43 @@ export default class Coronabingo extends App {
     const { Component, pageProps, router } = this.props
     const language = router.locale === 'en' ? 'en' : 'es'
 
+    const head = (
+      <Head>
+        {/* As a child, React would escape the quotes of the font names. */}
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `
+          :root {
+            --cb-font-heading: ${headingFont.style.fontFamily};
+          }
+          body.coronabingo-ui {
+            font-family: ${bodyFont.style.fontFamily};
+          }
+        `,
+          }}
+        />
+        <link rel="icon" href="/favicon.ico" />
+        <meta
+          name="viewport"
+          content="width=device-width,initial-scale=1,maximum-scale=5"
+        />
+      </Head>
+    )
+
+    if (this.state.crashedAt === router.asPath)
+      return (
+        <React.Fragment>
+          {head}
+          <Crash />
+        </React.Fragment>
+      )
+
     return (
       <I18nProvider
         lang={language}
         namespaces={{ ...appTranslations[language], ...pageProps.namespaces }}
       >
-        <Head>
-          {/* As a child, React would escape the quotes of the font names. */}
-          <style
-            dangerouslySetInnerHTML={{
-              __html: `
-            :root {
-              --cb-font-heading: ${headingFont.style.fontFamily};
-            }
-            body.coronabingo-ui {
-              font-family: ${bodyFont.style.fontFamily};
-            }
-          `,
-            }}
-          />
-          <link rel="icon" href="/favicon.ico" />
-          <meta
-            name="viewport"
-            content="width=device-width,initial-scale=1,maximum-scale=5"
-          />
-        </Head>
+        {head}
         <PageMetadata />
         <AdScriptProvider>
           <Providers>

@@ -1,4 +1,5 @@
 import { ReactNode } from 'react'
+import Crash from '~/components/Crash'
 import NotFound from '~/pages/404'
 import About from '~/pages/about'
 import PrintableKit from '~/pages/cartones-de-bingo-para-imprimir'
@@ -290,6 +291,21 @@ export const otherScenes: Scene[] = [
     page: <NotFound />,
     pathname: '/404',
     title: 'Página que no existe',
+  },
+  {
+    components: ['Crash'],
+    file: 'pages/_app.tsx',
+    id: 'cierre-en-la-sala',
+    page: <Crash />,
+    pathname: PLAYER,
+    title: 'La app falló en una sala',
+  },
+  {
+    file: 'pages/_error.tsx',
+    id: 'cierre',
+    page: <Crash />,
+    pathname: '/',
+    title: 'La app falló en otra página',
   },
   {
     file: 'assets/social',
