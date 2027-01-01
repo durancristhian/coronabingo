@@ -189,7 +189,7 @@ test('host and player create, play, reload and restart a room', async ({
       await host.locator('#reboot-game:visible').click()
       await host
         .getByRole('dialog')
-        .getByRole('button', { name: 'Reiniciar partida' })
+        .getByRole('button', { name: 'Cambiar personas u opciones' })
         .evaluate(button => {
           const confirm = button as HTMLButtonElement
           confirm.click()
@@ -213,6 +213,7 @@ test('host and player create, play, reload and restart a room', async ({
       ])
       expect(events[4].eventParams).toEqual({
         first_restart: 'yes',
+        replay_path: 'room_setup',
         restart_number: 1,
         room_created_date: events[0].eventParams.room_created_date,
         schema_version: 'v1',
@@ -289,6 +290,7 @@ test('host and player create, play, reload and restart a room', async ({
         play_kind: 'replay',
         play_number: 2,
         player_count: 2,
+        replay_path: 'room_setup',
         room_created_date: events[0].eventParams.room_created_date,
         schema_version: 'v1',
         spinner_mode: 'online',

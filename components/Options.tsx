@@ -5,7 +5,7 @@ import Celebrations from '~/components/Celebrations'
 import Modal from '~/components/Modal'
 import OptionButton from '~/components/OptionButton'
 import Pato from '~/components/Pato'
-import Restart from '~/components/Restart'
+import Replay from '~/components/Replay'
 import {
   ArrowRotateLeftIcon,
   FaceSmileIcon,
@@ -20,10 +20,14 @@ interface Props {
   room: Room
 }
 
+/** Read out with the dialog's name, because it cannot be undone. */
+const replayDescriptionId = 'replay-description'
+
 interface Option {
   buttonId: string
   color: 'red' | 'yellow'
   content: ReactNode
+  descriptionId?: string
   Icon: React.ComponentType<{ className?: string }>
   label: string
   title?: ReactNode
@@ -68,9 +72,10 @@ export default function Options({ isAdmin, room }: Props) {
       {
         buttonId: 'reboot-game',
         color: 'red',
-        content: <Restart room={room} />,
+        content: <Replay descriptionId={replayDescriptionId} room={room} />,
+        descriptionId: replayDescriptionId,
         Icon: ArrowRotateLeftIcon,
-        label: t('playerId:replay.reboot-game'),
+        label: t('playerId:replay.title'),
       },
     )
   }
@@ -90,9 +95,10 @@ export default function Options({ isAdmin, room }: Props) {
         ))}
       </div>
       {options.map(
-        ({ buttonId, content, label, title }) =>
+        ({ buttonId, content, descriptionId, label, title }) =>
           buttonId === openId && (
             <Modal
+              aria={{ describedby: descriptionId }}
               contentLabel={label}
               isOpen
               key={buttonId}

@@ -15,8 +15,9 @@ const copy = {
     lobby: 'Información de la sala',
     play: 'Jugar',
     remote: '¿Podemos jugar a distancia?',
-    restart: 'Reiniciar partida',
-    consequence: 'Se borrarán los números que salieron',
+    replay: 'Jugar otra partida',
+    changeSetup: 'Cambiar personas u opciones',
+    consequence: 'Todos recibirán cartones nuevos.',
     close: 'Cerrar',
     share: 'Compartir link',
   },
@@ -33,8 +34,9 @@ const copy = {
     lobby: 'Room information',
     play: 'Play',
     remote: 'Can we play remotely?',
-    restart: 'Restart game',
-    consequence: 'This clears the called numbers',
+    replay: 'Play another game',
+    changeSetup: 'Change players or options',
+    consequence: 'This deals everyone new cards.',
     close: 'Close',
     share: 'Share link',
   },
@@ -100,17 +102,15 @@ for (const language of ['es', 'en'] as const) {
 
       await openCards(page, 'Ana', text.play)
       await capture('cards')
-      await page
-        .getByRole('button', { name: text.restart, exact: true })
-        .click()
+      await page.getByRole('button', { name: text.replay, exact: true }).click()
       const dialog = page.getByRole('dialog', {
-        name: text.restart,
+        name: text.replay,
         exact: true,
       })
       await expect(dialog).toContainText(text.consequence)
-      await capture('restart')
+      await capture('replay')
       await dialog
-        .getByRole('button', { name: text.restart, exact: true })
+        .getByRole('button', { name: text.changeSetup, exact: true })
         .click()
       await expect(
         page.getByRole('heading', { name: text.setup }),

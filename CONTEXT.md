@@ -11,6 +11,10 @@ A shared space with a host, players, assigned cards, and game options. One room 
 One play session in a room, with its own called numbers and card marks.
 _Avoid_: Room when referring to a single play session.
 
+**Replay**:
+Another game in the same room that starts at once, with the same players and options, new cards, and a fresh draw.
+_Avoid_: Restart, which goes through room setup.
+
 **Restart**:
 The transition to preparation for another game in the same room, with a fresh draw and fresh card marks.
 

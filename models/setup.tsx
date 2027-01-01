@@ -2,7 +2,7 @@ import { Player } from '~/interfaces/models/Player'
 import { Room, RoomBase, SetupChoices } from '~/interfaces/models/Room'
 import { runTransaction } from '~/utils/firebase'
 
-type Transaction = Parameters<Parameters<typeof runTransaction>[0]>[0]
+export type Transaction = Parameters<Parameters<typeof runTransaction>[0]>[0]
 
 export class GameInProgressError extends Error {}
 

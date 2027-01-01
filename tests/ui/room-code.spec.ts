@@ -3,6 +3,8 @@ import { test, expect } from './fixtures'
 import {
   configureRoom,
   createRoom,
+  newGameNotice,
+  replayGame,
   restartGame,
   startReadyRoom,
   testPlayerNames,
@@ -36,7 +38,7 @@ async function selectCode(page: Page, code: string[]) {
   }
 }
 
-test('the host room code protects each game while players enter normally', async ({
+test('the host enters the room code once and players never do', async ({
   page: host,
   playerPage: player,
 }) => {
@@ -138,7 +140,7 @@ test('the host room code protects each game while players enter normally', async
   )
 
   await test.step(
-    'A second host context grants access for the current game',
+    'Another device of the host has to enter it too',
     async () => {
       await player.goto(lobbyURL)
       await openPlayerLink(player, testPlayerNames.host)
@@ -151,23 +153,40 @@ test('the host room code protects each game while players enter normally', async
   )
 
   await test.step(
-    'Restarting and starting again requires the host code again',
+    'Neither another game nor going through setup asks for it again',
     async () => {
+      const codeTitle = 'Elige los 3 emojis del código de la sala, en orden.'
+      // Asking for it even for an instant would hide the cage.
+      for (const page of [host, player]) {
+        await page.evaluate(title => {
+          const asked = () => document.body.innerText.includes(title)
+          new MutationObserver(() => {
+            if (asked()) document.body.dataset.askedForCode = 'yes'
+          }).observe(document.body, { childList: true, subtree: true })
+        }, codeTitle)
+      }
+      await replayGame(host)
+      for (const page of [host, player]) {
+        await expect(page.getByText(newGameNotice)).toBeVisible()
+        await expect(page.getByTestId('bingo-card')).toHaveCount(2)
+      }
+
       await restartGame(host)
       await expect(
         player.getByText('Están preparando la sala. Espera un momento...'),
       ).toBeVisible()
-
       await startReadyRoom(host)
-      await expect(
-        player.getByText('Elige los 3 emojis del código de la sala, en orden.'),
-      ).toBeVisible()
-      await expect(player.getByTestId('bingo-card')).toHaveCount(0)
-      await openPlayerLink(host, testPlayerNames.host)
-      await expect(
-        host.getByText('Elige los 3 emojis del código de la sala, en orden.'),
-      ).toBeVisible()
-      await expect(host.getByTestId('bingo-card')).toHaveCount(0)
+      await expect(player.getByTestId('bingo-card')).toHaveCount(2)
+      await openCards(host, testPlayerNames.host)
+      await expect(host.getByTestId('bingo-card')).toHaveCount(2)
+      for (const page of [host, player]) {
+        await expect(page.locator('body')).not.toHaveAttribute(
+          'data-asked-for-code',
+        )
+      }
+
+      await player.reload()
+      await expect(player.getByText(codeTitle)).toBeVisible()
     },
   )
 })
