@@ -14,7 +14,6 @@ const showCards = (version?: number) =>
         playNumber={1}
         playerId="player"
         roomId="room"
-        trackCardOpened={false}
       >
         <Tickets
           player={({ id: 'player', tickets: '1,2' } as unknown) as Player}

@@ -1,14 +1,14 @@
-import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
 import { ReactNode, RefObject, useEffect, useRef, useState } from 'react'
 import Anchor from '~/components/Anchor'
 import Heading from '~/components/Heading'
 import LastNumbers from '~/components/LastNumbers'
 import {
+  CAGE_HEIGHT,
   COLORS,
   colorIndex,
-  dreamSize,
-  textArea,
+  DREAM_SIZE,
+  TEXT_AREA,
 } from '~/utils/bingoCage/stage'
 import dreamIllustrations from '~/utils/dreamIllustrations'
 
@@ -17,7 +17,6 @@ interface Props {
   children?: ReactNode
   /** Shows the plain numbers instead of the cage. */
   failed: boolean
-  height: number
   hideNumbersMeaning: boolean
   revealed: number[]
 }
@@ -26,7 +25,6 @@ export default function BingoCage({
   canvasRef,
   children,
   failed,
-  height,
   hideNumbersMeaning,
   revealed,
 }: Props) {
@@ -73,13 +71,10 @@ export default function BingoCage({
           />
         </div>
       ) : (
-        <div
-          className={classnames('cb-cage', { 'cb-cage--large': height > 200 })}
-          style={{ height }}
-        >
+        <div className="cb-cage" style={{ height: CAGE_HEIGHT }}>
           <h2 className="visually-hidden">{t('common:bingo-spinner')}</h2>
           <canvas ref={canvasRef} aria-hidden="true" />
-          <div className="cb-cage-meaning" style={textArea(height)}>
+          <div className="cb-cage-meaning" style={TEXT_AREA}>
             {last && (
               <p>
                 <span className="visually-hidden" data-testid="called-number">
@@ -100,7 +95,7 @@ export default function BingoCage({
           {dream && (
             <span
               className="cb-dream-illustration cb-cage-dream"
-              style={{ width: dreamSize(height) }}
+              style={{ width: DREAM_SIZE }}
             >
               <img
                 src={dreamIllustrations[last]}

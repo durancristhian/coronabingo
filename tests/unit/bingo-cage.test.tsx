@@ -10,26 +10,22 @@ import { Translation } from './fixtures'
 const results: CageResult[] = []
 let cage: ReturnType<typeof useBingoCage>
 let frameDelay = 16
-let boxWidth = 300
 
 interface ScreenProps {
   called: number[]
   hideMeaning?: boolean
-  large?: boolean
 }
 
-function Screen({ called, hideMeaning = false, large = false }: ScreenProps) {
+function Screen({ called, hideMeaning = false }: ScreenProps) {
   cage = useBingoCage({
     called,
     dream: !hideMeaning,
-    large,
     onResult: result => results.push(result),
   })
   return (
     <BingoCage
       canvasRef={cage.canvasRef}
       failed={cage.failed}
-      height={cage.height}
       hideNumbersMeaning={hideMeaning}
       revealed={cage.revealed}
     />
@@ -71,12 +67,9 @@ const trackImages = () => {
 beforeEach(() => {
   results.length = 0
   frameDelay = 16
-  boxWidth = 300
   vi.useFakeTimers()
   canvas(drawing())
-  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(
-    () => boxWidth,
-  )
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300)
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -347,21 +340,8 @@ test('a setup error is a drawing error, not a missing canvas', () => {
   expect(results).toEqual(['draw_error'])
 })
 
-test('the shared-screen cage is large only where it fits', () => {
-  const large = (
-    <Translation language="es">
-      <Screen called={[7]} large />
-    </Translation>
-  )
-  render(large).unmount()
-  expect(cage.height).toBe(152)
-  boxWidth = 600
-  render(large)
-  expect(cage.height).toBe(280)
-})
-
 test('the drum releases the called ball and keeps the others inside', () => {
-  const { scene } = arrange(300, 152, true)
+  const { scene } = arrange(300, true)
   const drum = new Drum(scene, [])
   const called: number[] = []
   for (let n = 90; n > 0; n -= 1) {

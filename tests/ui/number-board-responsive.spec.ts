@@ -1,10 +1,5 @@
 import { test, expect } from './fixtures'
-import {
-  createReadyRoom,
-  openCards,
-  setRoomField,
-  testPlayerNames,
-} from './room-setup'
+import { createReadyRoom, openCards, testPlayerNames } from './room-setup'
 
 test('number board keeps ten numbers per row across responsive widths', async ({
   page,
@@ -125,34 +120,5 @@ for (const locale of ['es', 'en']) {
     await host.locator('#next-number').click()
     await expect(host.getByTestId('called-number')).toHaveCount(1)
     await expect(player.getByTestId('called-number')).toHaveCount(1)
-
-    // Streamer mode has no setup control; enable it only in the owned emulator.
-    await setRoomField(host, 'streamerView', { booleanValue: true })
-    await expect(host.getByTestId('bingo-card')).toHaveCount(0)
-    await expect(player.getByTestId('bingo-card')).toHaveCount(2)
-    for (const width of [320, 1023, 1024, 1280]) {
-      await host.setViewportSize({ width, height: 800 })
-      await expect(host.locator('#ticket-numbers')).toBeVisible()
-      await expect(host.locator('#ticket-numbers > *')).toHaveCount(90)
-      const layout = await host.locator('.cb-game-table').evaluate(table => {
-        const bounds = table.getBoundingClientRect()
-        const parent = table.parentElement!.getBoundingClientRect()
-        return {
-          ratio: bounds.width / parent.width,
-          centered:
-            Math.abs(
-              bounds.left - parent.left - (parent.width - bounds.width) / 2,
-            ) < 2,
-          noOverflow: document.documentElement.scrollWidth <= window.innerWidth,
-        }
-      })
-      expect(layout.ratio).toBeCloseTo(width >= 1024 ? 2 / 3 : 1, 2)
-      expect(layout.centered).toBe(true)
-      expect(layout.noOverflow).toBe(true)
-      await expect(host.locator('.cb-cage')).toHaveCSS(
-        'height',
-        width >= 1023 ? '280px' : '152px',
-      )
-    }
   })
 }

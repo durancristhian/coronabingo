@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnalyticsCageFailure } from '~/interfaces/analytics/Events'
 import { Drum } from '~/utils/bingoCage/physics'
 import { createRenderer } from '~/utils/bingoCage/renderer'
-import { arrange, getCageHeight } from '~/utils/bingoCage/stage'
+import { arrange, CAGE_HEIGHT } from '~/utils/bingoCage/stage'
 import dreamIllustrations from '~/utils/dreamIllustrations'
 import { prefersReducedMotion } from '~/utils/prefersReducedMotion'
 
@@ -23,8 +23,6 @@ interface Options {
   called: number[]
   /** Leaves room for the dream illustration next to the ball. */
   dream: boolean
-  /** For a host sharing the screen, when there is room for it. */
-  large: boolean
   onResult: (result: CageResult) => void
 }
 
@@ -37,12 +35,11 @@ export const same = (a: number[], b: number[]) =>
  * number away before its ball arrives.
  */
 export default function useBingoCage(options: Options) {
-  const { called, dream, large } = options
+  const { called, dream } = options
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [revealed, setRevealed] = useState(called)
   const [failure, setFailure] = useState<AnalyticsCageFailure | null>(null)
   const [waiting, setWaiting] = useState(false)
-  const [height, setHeight] = useState(() => getCageHeight(0, large))
 
   // Read from animation frames and timers, which outlive a render.
   const latest = useRef(options)
@@ -132,11 +129,8 @@ export default function useBingoCage(options: Options) {
 
     try {
       const measure = () => {
-        const { dream: withDream, large: asLarge } = latest.current
         width = box.clientWidth
-        const cageHeight = getCageHeight(width, asLarge)
-        setHeight(cageHeight)
-        return { cageHeight, ...arrange(width, cageHeight, withDream) }
+        return arrange(width, latest.current.dream)
       }
       const { fontFamily } = getComputedStyle(document.body)
       const renderer = createRenderer(canvas, context, fontFamily)
@@ -185,10 +179,10 @@ export default function useBingoCage(options: Options) {
       resize.current = () => {
         if (!alive || failureRef.current || !box.clientWidth) return
         try {
-          const { cageHeight, lens, scene } = measure()
+          const { lens, scene } = measure()
           ratio = wantedRatio()
           drum.setScene(scene)
-          renderer.resize(width, cageHeight, ratio, lens)
+          renderer.resize(width, CAGE_HEIGHT, ratio, lens)
           // Resizing clears the canvas: draw now or it blinks.
           renderer.render(drum)
         } catch (error) {
@@ -224,7 +218,7 @@ export default function useBingoCage(options: Options) {
     }
   }, [failure])
 
-  useEffect(() => resize.current(), [large, dream])
+  useEffect(() => resize.current(), [dream])
 
   useEffect(() => {
     // Any room update brings a new array; only its numbers matter.
@@ -280,7 +274,6 @@ export default function useBingoCage(options: Options) {
     busy: waiting || !same(called, revealed),
     canvasRef,
     failed: failure !== null,
-    height,
     /** Lets the next draw start when the requested one could not be saved. */
     release,
     /** Starts the mix, which hides the network wait. False if already busy. */

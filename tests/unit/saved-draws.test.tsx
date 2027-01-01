@@ -6,7 +6,7 @@ import { Room } from '~/interfaces/models/Room'
 import { database } from './database'
 import { roomFixture, Translation } from './fixtures'
 
-const playing = { readyToPlay: true, selectedNumbers: [7], streamerView: true }
+const playing = { readyToPlay: true, selectedNumbers: [7] }
 let server: Room
 
 /** The screen only gets the rooms the test shows, as with a dead listener. */

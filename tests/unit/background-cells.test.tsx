@@ -12,7 +12,6 @@ const openCard = () =>
         playNumber={1}
         playerId="ana"
         roomId="room-a"
-        trackCardOpened={false}
       >
         <BackgroundCells />
         {Array.from({ length: 6 }, (_, index) => (

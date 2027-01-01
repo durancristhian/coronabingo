@@ -669,22 +669,12 @@ html {
   min-inline-size: 0;
 }
 
-.coronabingo-ui .cb-game-table--streamer {
-  grid-template-areas: 'last' 'controls';
-}
-
 @media (min-width: 1024px) {
   .coronabingo-ui .cb-game-table {
     grid-template-columns: calc(100% / 3) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     grid-template-areas: 'last cards' 'controls cards';
     align-items: start;
-  }
-
-  .coronabingo-ui .cb-game-table--streamer {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'last' 'controls';
-    inline-size: calc(200% / 3);
   }
 }
 
@@ -916,14 +906,6 @@ html {
 .coronabingo-ui .cb-cage-dream img {
   height: auto;
   width: 100%;
-}
-
-.coronabingo-ui .cb-cage--large .cb-cage-meaning {
-  font-size: 1.125rem;
-}
-
-.coronabingo-ui .cb-cage--large .cb-cage-meaning strong {
-  font-size: 1.75rem;
 }
 
 .coronabingo-ui .cb-cage-previous {

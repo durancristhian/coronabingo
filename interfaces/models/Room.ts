@@ -18,7 +18,6 @@ export interface RoomBase {
   /** Which cards the current game uses. Without it, the earlier ones. */
   ticketsVersion?: number
   timesPlayed: number
-  streamerView: boolean
 }
 
 /** What room setup lets the host choose, besides who plays. */
