@@ -56,15 +56,21 @@ export default function useToast() {
   }
 
   /** For a state that can last: it stays until it ends or someone closes it. */
-  const createClosableToast = (translationKey: string) =>
-    toast(
+  const createClosableToast = (translationKey: string) => {
+    const toastId = toast(
       <div className="w-full">
-        <Message closeLabel={t('common:close')} type="information">
+        <Message
+          closeLabel={t('common:close')}
+          onClose={() => toast.dismiss(toastId)}
+          type="information"
+        >
           {t(translationKey)}
         </Message>
       </div>,
       toastConfig,
     )
+    return toastId
+  }
 
   return {
     createClosableToast,

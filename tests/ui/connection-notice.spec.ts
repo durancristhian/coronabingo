@@ -88,7 +88,15 @@ for (const locale of ['es', 'en'] as const) {
     await host.context().setOffline(true)
     await expect(notice(host, text)).toBeInViewport({ ratio: 1 })
     await expect(notice(player, text)).toHaveCount(0)
-    await host.getByRole('button', { name: close, exact: true }).click()
+    // The library takes a click that slips sideways for a drag.
+    await host.getByRole('button', { name: close, exact: true }).hover()
+    const { x, y, width, height } = (await host
+      .getByRole('button', { name: close, exact: true })
+      .boundingBox())!
+    await host.mouse.move(x + width / 2, y + height / 2)
+    await host.mouse.down()
+    await host.mouse.move(x + width / 2 + 2, y + height / 2)
+    await host.mouse.up()
     await expect(notice(host, text)).toHaveCount(0)
     await host.context().setOffline(false)
     await expect(next).toHaveAttribute('aria-disabled', 'false')

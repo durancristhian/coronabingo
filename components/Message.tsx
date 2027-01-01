@@ -22,12 +22,18 @@ const COLORS = {
 
 interface Props {
   children: ReactNode
-  /** Adds a close button, for a toast: a click anywhere on one closes it. */
   closeLabel?: string
+  /** Adds a close button, which needs its label. */
+  onClose?: () => void
   type: MessageType
 }
 
-export default function Message({ children, closeLabel, type }: Props) {
+export default function Message({
+  children,
+  closeLabel,
+  onClose,
+  type,
+}: Props) {
   return (
     <div
       className={classnames([
@@ -43,10 +49,11 @@ export default function Message({ children, closeLabel, type }: Props) {
         {ICONS[type]}
       </div>
       {children}
-      {closeLabel && (
+      {onClose && (
         <button
           aria-label={closeLabel}
           className="cb-message-close"
+          onClick={onClose}
           title={closeLabel}
           type="button"
         >
