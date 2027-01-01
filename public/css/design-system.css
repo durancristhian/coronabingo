@@ -371,7 +371,9 @@ html {
 
 /* Still readable: people look here for what is missing. */
 .coronabingo-ui .cb-button:disabled,
-.coronabingo-ui .cb-button[aria-disabled='true'] {
+.coronabingo-ui .cb-button[aria-disabled='true'],
+.coronabingo-ui .cb-input:disabled,
+.coronabingo-ui .cb-select:disabled {
   background: var(--cb-surface-muted);
   border-color: var(--cb-line-muted);
   box-shadow: none;
@@ -381,9 +383,14 @@ html {
 }
 
 .coronabingo-ui .cb-button--quiet:disabled {
-  background: transparent;
   border-color: transparent;
-  opacity: 0.6;
+}
+
+/* Safari on iPhone fades these on its own. */
+.coronabingo-ui .cb-input:disabled,
+.coronabingo-ui .cb-select:disabled {
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
 }
 
 .coronabingo-ui .cb-field-label-text {
@@ -466,6 +473,28 @@ html {
   height: 1.25rem;
   min-width: 1.25rem;
   width: 1.25rem;
+}
+
+/* Browsers draw an unavailable mark too faint to see, and ignore the accent
+   color. High contrast modes keep theirs. */
+@media (forced-colors: none) {
+  .coronabingo-ui .cb-checkbox-input:disabled {
+    appearance: none;
+    background: var(--cb-surface-muted);
+    border: 2px solid var(--cb-line-muted);
+    border-radius: 0.25rem;
+    cursor: not-allowed;
+    opacity: 1;
+    padding: 0.125rem;
+  }
+
+  .coronabingo-ui .cb-checkbox-input:disabled:checked::before {
+    background: var(--cb-muted);
+    clip-path: polygon(14% 44%, 0 58%, 38% 94%, 100% 20%, 85% 7%, 37% 65%);
+    content: '';
+    display: block;
+    height: 100%;
+  }
 }
 
 .coronabingo-ui .cb-banner {

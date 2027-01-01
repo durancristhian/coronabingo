@@ -143,35 +143,6 @@ const issues: Issue[] = [
   },
   {
     recommendation:
-      'Dar a los campos el gris de los botones y sacar la transparencia.',
-    text:
-      'Un botón no disponible es gris y se lee bien (contraste 5,2). Un campo no disponible queda al 50 % y casi no se lee (contraste 2,9). Se ve cada vez que se guarda o empieza una partida.',
-    title: 'Lo no disponible se ve de dos maneras',
-    versions: [
-      {
-        name: 'components/Button.tsx',
-        sample: (
-          <Button disabled iconLeft={<PlusIcon />} id="ks-issue-disabled">
-            Crear sala
-          </Button>
-        ),
-      },
-      {
-        name:
-          'components/InputText.tsx, components/Select.tsx, components/Checkbox.tsx',
-        sample: (
-          <InputText
-            disabled
-            id="ks-issue-disabled-field"
-            label="Nombre de la sala *"
-            value="Bingo de fin de año"
-          />
-        ),
-      },
-    ],
-  },
-  {
-    recommendation:
       'Pasarlos a la paleta: --cb-red-strong para el límite, --cb-line para la línea y el lila o el amarillo para Copiar, con el ícono oscuro.',
     text:
       'Tres lugares conservan colores fríos de Tailwind. El rojo del límite no llega al contraste mínimo (4,1 de 4,5) y el ícono blanco de Copiar apenas se distingue de su fondo (2,3 de 3).',

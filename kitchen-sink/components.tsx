@@ -347,6 +347,21 @@ function Fields() {
           onChange={nothing}
           value
         />
+        <Checkbox
+          disabled
+          id="ks-checkbox-disabled-off"
+          label="No disponible, sin marcar"
+          onChange={nothing}
+          value={false}
+        />
+        <Checkbox
+          badge="Nuevo"
+          disabled
+          id="ks-checkbox-disabled-badge"
+          label="No disponible, con etiqueta"
+          onChange={nothing}
+          value
+        />
       </Specimen>
       <Search />
     </Group>

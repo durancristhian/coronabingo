@@ -1,5 +1,1 @@
-module.exports = {
-  variants: {
-    opacity: ['disabled'],
-  },
-}
+module.exports = {}

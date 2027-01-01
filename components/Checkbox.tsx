@@ -1,3 +1,4 @@
+import classnames from 'classnames'
 import { Fragment } from 'react'
 
 interface Props {
@@ -23,11 +24,14 @@ export default function Checkbox({
     <Fragment>
       <label
         htmlFor={id}
-        className="cb-checkbox cursor-pointer flex items-center"
+        className={classnames([
+          'cb-checkbox flex items-center',
+          disabled ? 'cursor-not-allowed text-gray-800' : 'cursor-pointer',
+        ])}
       >
         <input
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className="cb-checkbox-input block p-2 duration-150 ease-in-out transition disabled:opacity-50"
+          className="cb-checkbox-input block p-2 duration-150 ease-in-out transition"
           type="checkbox"
           id={id}
           checked={value}

@@ -41,7 +41,6 @@ export default function Select({
               'cb-select',
               'appearance-none bg-white border-2 border-gray-300 h-12 p-2 pr-6 rounded w-full',
               'duration-150 ease-in-out transition',
-              'disabled:opacity-50',
             ])}
             value={value}
             onChange={event => onChange && onChange(event.target.value)}
@@ -57,7 +56,10 @@ export default function Select({
             ))}
           </select>
           <div
-            className="absolute right-0 transform -translate-x-1/2 -translate-y-1/2"
+            className={classnames([
+              'absolute right-0 transform -translate-x-1/2 -translate-y-1/2',
+              disabled && 'text-gray-800',
+            ])}
             style={{
               top: '50%',
             }}

@@ -46,7 +46,6 @@ export default function InputText({
             'border-2 border-gray-300 h-12 mt-1 p-2 rounded',
             'duration-150 ease-in-out transition',
             readonly && 'bg-gray-200',
-            'disabled:opacity-50',
           ])}
           id={id}
           ref={inputRef}
