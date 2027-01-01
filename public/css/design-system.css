@@ -722,10 +722,6 @@ html {
   background: var(--cb-yellow-soft);
 }
 
-.coronabingo-ui .cb-player-count--full {
-  color: var(--cb-red-strong);
-}
-
 .coronabingo-ui .cb-player-field,
 .coronabingo-ui .cb-player-details {
   min-inline-size: 0;

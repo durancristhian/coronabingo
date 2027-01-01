@@ -2,6 +2,7 @@ import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
 import { FormEvent, useRef, useState } from 'react'
 import Button from '~/components/Button'
+import Heading from '~/components/Heading'
 import InputText from '~/components/InputText'
 import Message from '~/components/Message'
 import NotAdded from '~/components/NotAdded'
@@ -97,14 +98,18 @@ export default function Players({
           <Message type="error">{t('admin:players.remove-error')}</Message>
         </div>
       )}
-      <p className="flex items-center">
-        <span className="mr-1">{t('admin:players.title')}</span>
-        <span className={classnames([isFull && 'cb-player-count--full'])}>
-          {t('admin:players.amount', {
-            amount: players.length,
-            max: ticketsMetadata.maxPlayers,
-          })}
-        </span>
+      <Heading type="h3">
+        {t('roomId:people', { count: players.length })}
+      </Heading>
+      <p
+        className={classnames([
+          'mt-2 text-sm',
+          isFull ? 'cb-field-error' : 'text-gray-800',
+        ])}
+      >
+        {t(isFull ? 'admin:players.full' : 'admin:players.limit', {
+          max: ticketsMetadata.maxPlayers,
+        })}
       </p>
       <form onSubmit={onSubmit}>
         <fieldset

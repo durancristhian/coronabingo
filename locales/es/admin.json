@@ -18,8 +18,8 @@
   "field-prize-claims": "Cantar línea y bingo con un botón",
   "field-submit": "Empezar partida",
   "players": {
-    "title": "Personas que van a jugar:",
-    "amount": "{{amount}} de {{max}}",
+    "limit": "En una sala entran hasta {{max}} personas.",
+    "full": "La sala está llena: entran hasta {{max}} personas.",
     "field-name": "Nombre *",
     "name-missing": "Escribe el nombre de la persona.",
     "name-repeated": "Ese nombre ya está en la lista. Escribe otro.",

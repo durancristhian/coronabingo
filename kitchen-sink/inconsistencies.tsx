@@ -1,7 +1,6 @@
 import { ReactNode } from 'react'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
-import Heading from '~/components/Heading'
 import { XIcon } from '~/components/icons'
 import Message from '~/components/Message'
 import { Section, State } from './frame'
@@ -18,23 +17,6 @@ interface Issue {
 }
 
 const issues: Issue[] = [
-  {
-    recommendation:
-      'Mostrar en Preparar sala el mismo título que en la sala, con el límite en la ayuda.',
-    text:
-      'La cantidad de personas es un título en la sala y texto común en Preparar sala, donde la lista queda sin encabezado.',
-    title: 'La lista de personas tiene título en un lado y en el otro no',
-    versions: [
-      {
-        name: 'pages/room/[roomId].tsx',
-        sample: <Heading type="h3">Van a jugar 8 personas</Heading>,
-      },
-      {
-        name: 'components/Players.tsx',
-        sample: <p>Personas que van a jugar: 8 de 720</p>,
-      },
-    ],
-  },
   {
     recommendation: 'Un botón de ícono sin caja, con la X a 20 px.',
     text:
