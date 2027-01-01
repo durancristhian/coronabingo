@@ -109,8 +109,9 @@ const nextConfig = {
   },
   webpack: (config, { isServer }) => {
     // Next does not track these files: without this, a cached build would keep
-    // the CSS made with their earlier version.
+    // the CSS made with their earlier version. The lockfile covers the plugins.
     config.cache.buildDependencies.postcss = [
+      join(__dirname, 'package-lock.json'),
       join(__dirname, 'postcss.config.js'),
       join(__dirname, 'scripts/postcss-content-dependencies.js'),
     ]

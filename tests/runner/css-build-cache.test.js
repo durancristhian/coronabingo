@@ -13,6 +13,7 @@ test('a cached build publishes the classes of the current source', t => {
   for (const source of [
     'i18n.json',
     'next.config.js',
+    'package-lock.json',
     'postcss.config.js',
     'scripts/postcss-content-dependencies.js',
     'tailwind.config.js',
