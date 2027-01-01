@@ -3,6 +3,8 @@ import { Room } from '~/interfaces/models/Room'
 
 export const database = {
   doc: vi.fn(),
+  isServerReachable: vi.fn(),
+  reconnect: vi.fn(),
   runTransaction: vi.fn(),
 }
 

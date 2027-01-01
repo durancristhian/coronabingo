@@ -40,6 +40,7 @@ const screenOf = (player: Player, timesPlayed: number) => (
   <Translation>
     <RoomContext.Provider
       value={{
+        outdated: false,
         saving: false,
         state: {
           type: REMOTE_DATA.SUCCESS,

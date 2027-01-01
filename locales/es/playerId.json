@@ -4,6 +4,7 @@
   "room-not-ready-cards": "Cuando empiece la partida, vas a ver aquí tus cartones.",
   "unexisting-player": "No encontramos a esta persona en la sala. Revisa el link que usaste para entrar.",
   "back-to-room": "Volver a la sala",
+  "no-connection": "Sin conexión. Puede que falten números que ya salieron.",
   "mark-error": "No pudimos guardar esta marca. Intenta marcar el número de nuevo.",
   "last-numbers": "Últimos números",
   "called-numbers": "Números que salieron",
