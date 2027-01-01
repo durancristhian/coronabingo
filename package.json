@@ -39,7 +39,7 @@
     },
     "dependencies": {
         "@fullhuman/postcss-purgecss": "^2.1.0",
-        "@next/bundle-analyzer": "16.3.6",
+        "@next/bundle-analyzer": "16.5.3",
         "@sentry/browser": "^5.15.0",
         "@types/node": "24.13.6",
         "@types/react": "18.3.31",
@@ -60,7 +60,7 @@
         "knuth-shuffle": "^1.0.8",
         "lint-staged": "^10.1.2",
         "negotiator": "1.1.0",
-        "next": "16.3.6",
+        "next": "16.5.3",
         "next-translate": "3.0.0",
         "postcss-import": "^12.0.1",
         "prettier": "^1.19.1",
@@ -94,7 +94,7 @@
         "node": "24.x",
         "npm": "11.x"
     },
-    "packageManager": "npm@11.19.0",
+    "packageManager": "npm@11.21.3",
     "allowScripts": {
         "husky@4.3.8": true,
         "re2@1.26.1": true,
