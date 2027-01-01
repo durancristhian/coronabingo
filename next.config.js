@@ -35,6 +35,9 @@ const nextConfig = {
     typescript: { tsconfigPath: 'tsconfig.ui-tests.json' },
   }),
   i18n: { locales, defaultLocale, localeDetection },
+  // By default Next adds its own instructions for agents to AGENTS.md, and
+  // fails an agent's first build when the installed version has an advisory.
+  experimental: { agentUpgrade: false },
   images: { disableStaticImages: true },
   productionBrowserSourceMaps: true,
   headers: async () => [

@@ -14,7 +14,7 @@ function toolEnvironment(root, inherited = process.env) {
   // Homebrew's keg-only JDK does not replace macOS's /usr/bin/java stub.
   if (!env.JAVA_HOME && process.platform === 'darwin') {
     for (const prefix of ['/opt/homebrew', '/usr/local']) {
-      const javaHome = `${prefix}/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home`
+      const javaHome = `${prefix}/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home`
       if (fs.existsSync(`${javaHome}/bin/java`)) {
         env.JAVA_HOME = javaHome
         break
