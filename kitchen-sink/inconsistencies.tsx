@@ -33,40 +33,7 @@ interface Issue {
   title: string
 }
 
-const row = (className: string, style?: object) => (
-  <Box>
-    <div
-      className={`cb-list border-gray-300 border-t-2 ${className}`}
-      style={style}
-    >
-      <div className="cb-list-row cb-player-row cb-player-row--host border-b-2 border-gray-300 flex items-center px-4 py-2">
-        Lucía
-      </div>
-    </div>
-  </Box>
-)
-
 const issues: Issue[] = [
-  {
-    recommendation:
-      'Que la lista use el mismo valor que la caja (--cb-surface-padding) para llegar siempre al borde.',
-    text:
-      'Las listas quieren ir de borde a borde, pero restan 16 px fijos y la caja tiene hasta 24 de relleno. En un teléfono llegan; en una computadora queda una franja de 8 px a cada lado.',
-    title: 'Las listas no llegan al borde de su caja',
-    versions: [
-      {
-        name:
-          'Hoy. 3 usos: components/Players.tsx, components/Pato.tsx, pages/room/[roomId].tsx',
-        sample: row('-mx-4'),
-      },
-      {
-        name: 'Propuesta',
-        sample: row('', {
-          marginInline: 'calc(var(--cb-surface-padding) * -1)',
-        }),
-      },
-    ],
-  },
   {
     recommendation:
       'Conservar los cuatro tamaños, pero como variantes de Heading, y usar el grande en todas las páginas públicas.',

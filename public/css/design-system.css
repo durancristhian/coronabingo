@@ -695,8 +695,10 @@ html {
   }
 }
 
+/* Undoes the padding of its box, to reach both edges. */
 .coronabingo-ui .cb-list {
   border-color: var(--cb-line);
+  margin-inline: calc(var(--cb-surface-padding) * -1);
 }
 
 .coronabingo-ui .cb-list:empty {

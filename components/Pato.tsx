@@ -62,7 +62,7 @@ export default function Pato({ extraSounds, room }: Props) {
   }
 
   return (
-    <div className="cb-list border-gray-300 border-t-2 -mx-4">
+    <div className="cb-list border-gray-300 border-t-2">
       {sounds.map(({ analyticsKey, language, name, url }) => {
         return (
           <div
