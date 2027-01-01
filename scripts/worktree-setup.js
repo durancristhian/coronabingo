@@ -264,8 +264,7 @@ async function main() {
   )
 }
 
-async function check() {
-  const root = path.resolve(__dirname, '..')
+async function inspectSetup(root) {
   const record = readSetupRecord(root)
   const env = toolEnvironment(root)
   const npm = spawnSync('npm', ['--version'], {
@@ -292,6 +291,12 @@ async function check() {
     chromiumReady,
     emulatorReady,
   })
+  return { npm, problem, record }
+}
+
+async function check() {
+  const root = path.resolve(__dirname, '..')
+  const { npm, problem, record } = await inspectSetup(root)
   if (problem) throw new Error(problem)
   const head = revision(root, 'HEAD')
   console.log(
@@ -313,9 +318,61 @@ async function check() {
   )
 }
 
+/** A server or test run of this checkout, which a reinstall would break. */
+function findRunningTool(root) {
+  const options = { encoding: 'utf8' }
+  const { error, stdout } = spawnSync(
+    'lsof',
+    ['-a', '-d', 'cwd', '-Fpn'],
+    options,
+  )
+  if (error) return 'an unknown process (lsof is not installed)'
+  const folder = fs.realpathSync(root)
+  const pids = stdout
+    .split(/^p/m)
+    .filter(entry => entry.split('\n').includes(`n${folder}`))
+    .map(entry => entry.split('\n')[0])
+  if (!pids.length) return null
+  const list = ['-ww', '-o', 'pid=,args=', '-p', pids.join()]
+  const tool = /^\s*\d+ next-server|node_modules\/(\.bin\/)?(next|vitest|@?playwright)\b|scripts\/ui-tests\.js/
+  const found = spawnSync('ps', list, options)
+    .stdout.split('\n')
+    .find(line => tool.test(line))
+  return found ? `process ${found.trim()}` : null
+}
+
+/** Runs after each pull or merge, which is already complete. */
+async function update() {
+  const root = path.resolve(__dirname, '..')
+  const { problem } = await inspectSetup(root)
+  if (!problem) return
+  const command = 'bash scripts/setup-worktree.sh'
+  const running = findRunningTool(root)
+  if (running) {
+    console.log(
+      `This checkout needs setup, but it is in use by ${running}.\nStop it, then run: ${command}`,
+    )
+    return
+  }
+  console.log(`Updating this checkout: ${problem}`)
+  // A new process loads the new dependencies. Git's variables for the hook
+  // would redirect its commands, and Husky must not rewrite a running hook.
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')),
+  )
+  const { status } = spawnSync(process.execPath, [__filename], {
+    cwd: root,
+    env: { ...env, HUSKY_SKIP_INSTALL: '1' },
+    stdio: 'inherit',
+  })
+  if (status !== 0) {
+    console.log(`The pull is complete, but setup failed. Retry: ${command}`)
+  }
+}
+
 if (require.main === module) {
   const task =
-    process.argv[2] === 'check' && process.argv.length === 3 ? check : main
+    (process.argv.length === 3 && { check, update }[process.argv[2]]) || main
   task().catch(error => {
     console.error(error.message)
     process.exitCode = 1
@@ -323,6 +380,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  findRunningTool,
   javaMajor,
   launchedByT3,
   preserveEnvironment,

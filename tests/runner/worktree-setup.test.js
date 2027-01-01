@@ -1,10 +1,11 @@
 const assert = require('node:assert/strict')
-const { spawnSync } = require('node:child_process')
+const { spawn, spawnSync } = require('node:child_process')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const { test } = require('node:test')
 const {
+  findRunningTool,
   launchedByT3,
   preserveEnvironment,
   readSetupRecord,
@@ -173,4 +174,25 @@ test('check passes only while setup inputs and tooling still match', t => {
   fs.rmSync(path.join(root, '.env'))
   fs.symlinkSync(path.join(root, 'package.json'), path.join(root, '.env'))
   assert.match(setupProblem(root, record, probes), /\.env is missing/)
+})
+
+test('finds a server of this checkout, not of another or other programs', async t => {
+  const root = fixture(t)
+  const other = fixture(t)
+  const start = async (cwd, file) => {
+    fs.mkdirSync(path.join(cwd, path.dirname(file)), { recursive: true })
+    fs.writeFileSync(
+      path.join(cwd, file),
+      'console.log(1); setInterval(() => {}, 1000)',
+    )
+    const child = spawn(process.execPath, [file, 'dev'], { cwd })
+    t.after(() => child.kill())
+    await new Promise(resolve => child.stdout.once('data', resolve))
+    return child
+  }
+  await start(other, 'node_modules/next/dist/bin/next')
+  await start(root, 'node_modules/typescript/lib/tsserver.js')
+  assert.equal(findRunningTool(root), null)
+  const server = await start(root, 'node_modules/next/dist/bin/next')
+  assert.match(findRunningTool(root), new RegExp(`^process ${server.pid} `))
 })
