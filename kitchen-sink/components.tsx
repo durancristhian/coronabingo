@@ -13,6 +13,7 @@ import ButtonLink from '~/components/ButtonLink'
 import Celebrations from '~/components/Celebrations'
 import Cells from '~/components/Cells'
 import Checkbox from '~/components/Checkbox'
+import CloseButton from '~/components/CloseButton'
 import Copy from '~/components/Copy'
 import DownloadSpreadsheet from '~/components/DownloadSpreadsheet'
 import LoadError from '~/components/Error'
@@ -202,6 +203,16 @@ function Buttons() {
             id="ks-rounded-telegram"
             label="Telegram"
           />
+        </div>
+      </Specimen>
+      <Specimen name="CloseButton" path="components/CloseButton.tsx">
+        <div className={css.compare}>
+          <State name="Sin caja: avisos y búsqueda">
+            <CloseButton label="Cerrar" />
+          </State>
+          <State name="Con caja: ventanas, donde es el único control">
+            <CloseButton boxed label="Cerrar" />
+          </State>
         </div>
       </Specimen>
       <Specimen name="Anchor" path="components/Anchor.tsx">

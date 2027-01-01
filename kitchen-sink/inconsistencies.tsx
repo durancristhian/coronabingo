@@ -1,12 +1,6 @@
 import { ReactNode } from 'react'
-import Box from '~/components/Box'
-import Button from '~/components/Button'
-import { XIcon } from '~/components/icons'
-import Message from '~/components/Message'
 import { Section, State } from './frame'
 import css from './KitchenSink.module.css'
-
-const nothing = () => undefined
 
 interface Issue {
   /** The competing versions, with their path and how many places use them. */
@@ -17,53 +11,6 @@ interface Issue {
 }
 
 const issues: Issue[] = [
-  {
-    recommendation: 'Un botón de ícono sin caja, con la X a 20 px.',
-    text:
-      'La X mide 18 px en las ventanas, 16 en los avisos y 24 en la búsqueda. La caja de la ventana sí se justifica: es su único control.',
-    title: 'Tres botones de cerrar',
-    versions: [
-      {
-        name: 'components/Modal.tsx',
-        sample: (
-          <button
-            aria-label="Cerrar"
-            className="cb-modal-close text-lg"
-            type="button"
-          >
-            <XIcon />
-          </button>
-        ),
-      },
-      {
-        name: 'components/Message.tsx',
-        sample: (
-          <Message closeLabel="Cerrar" onClose={nothing} type="information">
-            Sin conexión.
-          </Message>
-        ),
-      },
-      {
-        name: 'components/PlayerSearch.tsx',
-        sample: (
-          <div className="relative">
-            <input
-              aria-label="Buscar por nombre"
-              className="cb-input cb-search-input border-2 h-12 p-2 w-full"
-              defaultValue="juan"
-            />
-            <button
-              aria-label="Borrar búsqueda"
-              className="cb-search-clear"
-              type="button"
-            >
-              <XIcon />
-            </button>
-          </div>
-        ),
-      },
-    ],
-  },
   {
     recommendation: 'Borrarlo en un cambio aparte, que no se ve en pantalla.',
     text:

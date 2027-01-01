@@ -446,19 +446,14 @@ html {
 }
 
 .coronabingo-ui .cb-search-clear {
-  align-items: center;
-  border-radius: var(--cb-radius-control);
-  display: flex;
-  font-size: 1.5rem;
-  inline-size: 3rem;
-  inset-block: 0;
-  inset-inline-end: 0;
-  justify-content: center;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
   position: absolute;
 }
 
+/* Outside, it would cross the edge of the field. */
 .coronabingo-ui .cb-search-clear:focus-visible {
-  outline-offset: -5px;
+  outline-offset: -3px;
 }
 
 .coronabingo-ui .cb-field-hint,
@@ -547,14 +542,11 @@ html {
   background: var(--cb-purple);
 }
 
+/* Centered on the first line of text, which is 1.5rem tall, and takes no more
+   height than it. */
 .coronabingo-ui .cb-message-close {
-  align-items: center;
-  block-size: 2.75rem;
-  border-radius: 999px;
-  display: flex;
-  flex: 0 0 2.75rem;
-  justify-content: center;
-  margin-block: -0.5rem;
+  align-self: flex-start;
+  margin-block: -0.625rem;
   margin-inline: auto -0.5rem;
 }
 
@@ -1312,16 +1304,20 @@ html {
   }
 }
 
-.coronabingo-ui .cb-modal-close {
+.coronabingo-ui .cb-close {
   align-items: center;
-  background: var(--cb-surface);
-  border: 2px solid var(--cb-line);
+  block-size: 2.75rem;
   border-radius: 999px;
   display: flex;
-  flex: 0 0 2.75rem;
-  block-size: 2.75rem;
+  flex: none;
+  font-size: 1.25rem;
+  inline-size: 2.75rem;
   justify-content: center;
-  min-inline-size: 2.75rem;
+}
+
+.coronabingo-ui .cb-close--boxed {
+  background: var(--cb-surface);
+  border: 2px solid var(--cb-line);
 }
 
 .coronabingo-ui .cb-spinner {

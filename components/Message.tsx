@@ -1,11 +1,11 @@
 import classnames from 'classnames'
 import { ReactNode } from 'react'
+import CloseButton from '~/components/CloseButton'
 import {
   InfoCircleIcon,
   ThumbDownIcon,
   ThumbUpIcon,
   TrophyIcon,
-  XIcon,
 } from '~/components/icons'
 import { MessageType } from '~/interfaces/custom/Message'
 
@@ -66,15 +66,11 @@ export default function Message({
         children
       )}
       {onClose && (
-        <button
-          aria-label={closeLabel}
+        <CloseButton
           className="cb-message-close"
+          label={closeLabel}
           onClick={onClose}
-          title={closeLabel}
-          type="button"
-        >
-          <XIcon />
-        </button>
+        />
       )}
     </div>
   )
