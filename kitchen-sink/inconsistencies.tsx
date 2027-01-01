@@ -6,13 +6,11 @@ import Checkbox from '~/components/Checkbox'
 import LoadError from '~/components/Error'
 import Heading from '~/components/Heading'
 import {
-  PlusIcon,
   SquaresStackedIcon,
   TrashCanIcon,
   TrayArrowDownIcon,
   XIcon,
 } from '~/components/icons'
-import InputText from '~/components/InputText'
 import Message from '~/components/Message'
 import RoundedButton from '~/components/RoundedButton'
 import Select from '~/components/Select'
@@ -86,56 +84,6 @@ const issues: Issue[] = [
             >
               Reintentar
             </button>
-          </div>
-        ),
-      },
-    ],
-  },
-  {
-    recommendation:
-      'Dejar el botón activo y decir qué falta, como en Crear sala. También avisar cuando el nombre ya está en la lista, porque hoy el botón se apaga sin explicación.',
-    text:
-      'La guía pide que, si falta un solo dato, el botón siga activo y lo diga. Crear sala lo cumple; agregar una persona, no.',
-    title: 'Agregar una persona se apaga sin decir por qué',
-    versions: [
-      {
-        name: 'Cumple: components/CreateRoom.tsx, al tocar sin nombre',
-        sample: (
-          <>
-            <InputText
-              error="Escribe un nombre para la sala."
-              id="ks-issue-name"
-              label="Nombre de la sala *"
-              onChange={nothing}
-              value=""
-            />
-            <Button color="green" iconLeft={<PlusIcon />} id="ks-issue-create">
-              Crear sala
-            </Button>
-          </>
-        ),
-      },
-      {
-        name: 'No cumple: components/Players.tsx, con un nombre repetido',
-        sample: (
-          <div className="flex items-end">
-            <div className="cb-player-field flex-auto">
-              <InputText
-                id="ks-issue-player"
-                label="Nombre *"
-                onChange={nothing}
-                value="Lucía"
-              />
-            </div>
-            <div className="mb-4 ml-4">
-              <Button
-                aria-label="Agregar persona"
-                color="green"
-                disabled
-                iconLeft={<PlusIcon />}
-                id="ks-issue-add"
-              />
-            </div>
           </div>
         ),
       },

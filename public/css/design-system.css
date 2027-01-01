@@ -731,6 +731,11 @@ html {
   min-inline-size: 0;
 }
 
+/* Level with the field: its margin and its label. An error grows below both. */
+.coronabingo-ui .cb-player-add {
+  margin-block-start: 2.75rem;
+}
+
 .coronabingo-ui .cb-player-details {
   flex-wrap: wrap;
   gap: 0.25rem 0.5rem;

@@ -39,14 +39,18 @@ test('searching filters both lists without changing the room', async ({
       await expect(host.getByText('3 de 720')).toBeVisible()
 
       // A hidden name is still taken.
-      await host
-        .getByRole('textbox', { name: 'Nombre *', exact: true })
-        .fill('Mariana Paz')
-      await expect(
-        host.getByRole('button', { name: 'Agregar persona' }),
-      ).toBeDisabled()
+      await addPlayer(host, 'Mariana Paz')
+      const name = host.getByRole('textbox', { name: 'Nombre *', exact: true })
+      await expect(name).toBeFocused()
+      await expect(name).toHaveAccessibleDescription(
+        'Ese nombre ya está en la lista. Escribe otro.',
+      )
+      await expect(host.getByText('3 de 720')).toBeVisible()
 
-      await addPlayer(host, 'Carla')
+      await name.fill('Carla')
+      await expect(name).toHaveAccessibleDescription('')
+      await name.press('Enter')
+      await expect(name).toBeFocused()
       await expect(search(host)).toHaveValue('')
       await expect(setupRows(host)).toHaveCount(4)
 
