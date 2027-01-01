@@ -260,6 +260,26 @@
   margin-inline: auto;
 }
 
+.shareImages {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+
+.shareImages > * {
+  margin-top: 0 !important;
+}
+
+.shareImages img {
+  height: auto;
+  width: 100%;
+}
+
+.shareImages img + img {
+  margin-top: 1rem;
+  width: 16rem;
+}
+
 .caption {
   color: #595959;
   font-family: system-ui, sans-serif;

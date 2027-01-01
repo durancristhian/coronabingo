@@ -1,5 +1,7 @@
 import useTranslation from 'next-translate/useTranslation'
 import { ReactNode, useEffect, useRef, useState } from 'react'
+import shareEn from '~/assets/social/coronabingo-en.jpg'
+import shareEs from '~/assets/social/coronabingo-es.jpg'
 import * as brandIcons from '~/components/BrandIcons'
 import Confetti from '~/components/Confetti'
 import Emoji from '~/components/Emoji'
@@ -14,6 +16,11 @@ import dreamIllustrations from '~/utils/dreamIllustrations'
 import emojiLabels from '~/utils/emojiLabels.json'
 import { Choice, Group, Section, Specimen, State } from './frame'
 import css from './KitchenSink.module.css'
+
+const SHARE_IMAGES = [
+  ['Español', shareEs],
+  ['Inglés', shareEn],
+]
 
 const TOKENS_PATH = 'public/css/design-system.css'
 
@@ -355,6 +362,33 @@ function Graphics() {
                 width={48}
               />
             </Icon>
+          ))}
+        </div>
+      </Specimen>
+      <Specimen
+        name="Imagen para compartir"
+        note="La que se ve al pegar un link de la app en un chat o una red. Las chicas tienen el ancho de un mensaje en el celular."
+        path="assets/social, components/PageMetadata.tsx"
+        wide
+      >
+        <div className={css.shareImages}>
+          {SHARE_IMAGES.map(([language, image]) => (
+            <State key={language} name={language}>
+              <img
+                alt=""
+                height={630}
+                loading="lazy"
+                src={image}
+                width={1200}
+              />
+              <img
+                alt=""
+                height={630}
+                loading="lazy"
+                src={image}
+                width={1200}
+              />
+            </State>
           ))}
         </div>
       </Specimen>
