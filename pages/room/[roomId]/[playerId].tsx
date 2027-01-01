@@ -3,9 +3,7 @@ import useTranslation from 'next-translate/useTranslation'
 import { useEffect } from 'react'
 import Box from '~/components/Box'
 import Confetti from '~/components/Confetti'
-import ConnectionNotice from '~/components/ConnectionNotice'
 import GameTable from '~/components/GameTable'
-import Heading from '~/components/Heading'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Message from '~/components/Message'
@@ -86,15 +84,6 @@ export default function RoomPlayer() {
         roomId={room.id}
         trackCardOpened={!enableStreamerView}
       >
-        <div className="cb-game-title mb-4">
-          <ConnectionNotice />
-          <Heading textAlign="center" type="h2">
-            {t('playerId:title', {
-              playerName: player.name,
-              roomName: room.name,
-            })}
-          </Heading>
-        </div>
         <GameTable
           key={room.id}
           isAdmin={isAdmin}

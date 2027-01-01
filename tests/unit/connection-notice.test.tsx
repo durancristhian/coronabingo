@@ -2,10 +2,17 @@ import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import ConnectionNotice from '~/components/ConnectionNotice'
 import { RoomContext } from '~/contexts/Room'
+import useConnectionLost from '~/hooks/useConnectionLost'
 import { REMOTE_DATA } from '~/interfaces/custom/RemoteData'
 import { database } from './database'
 import { Translation } from './fixtures'
 
+const Screen = () => (
+  <ConnectionNotice
+    lost={useConnectionLost()}
+    onVisibilityChange={() => undefined}
+  />
+)
 const view = (outdated: boolean) => (
   <Translation>
     <RoomContext.Provider
@@ -16,7 +23,7 @@ const view = (outdated: boolean) => (
         updateRoom: async () => undefined,
       }}
     >
-      <ConnectionNotice />
+      <Screen />
     </RoomContext.Provider>
   </Translation>
 )
@@ -31,6 +38,13 @@ const notice = () => screen.getByRole('status').textContent
 
 beforeEach(() => {
   vi.useFakeTimers()
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      disconnect = vi.fn()
+      observe = vi.fn()
+    },
+  )
 })
 afterEach(() => {
   vi.restoreAllMocks()
@@ -94,6 +108,9 @@ test('a check that disagrees with Firestore makes it connect again, and shows no
   expect(database.reconnect).toHaveBeenCalledTimes(1)
   database.isServerReachable.mockResolvedValue(true)
   await wait(20)
+  expect(database.reconnect).toHaveBeenCalledTimes(2)
+  // If only Firestore keeps failing, its growing waits are left alone.
+  await wait(120)
   expect(database.reconnect).toHaveBeenCalledTimes(2)
 })
 

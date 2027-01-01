@@ -9,7 +9,7 @@ Use this map to find entry points, then follow their imports. Commands and setup
 | Room and player screens | [Room page](../../pages/room/[roomId].tsx), [player page](../../pages/room/[roomId]/[playerId].tsx) |
 | Shared state and writes | [Room](../../contexts/Room.tsx), [Player](../../contexts/Player.tsx), [Players](../../contexts/Players.tsx), [room model](../../models/room.tsx), [player model](../../models/player.tsx), [Firestore](../../utils/firebase.ts) |
 | Bingo cage and called numbers | [GameTable](../../components/GameTable.tsx), [reveal and fallback](../../hooks/useBingoCage.ts), [drawing](../../utils/bingoCage/); [contract](../development.md#bingo-cage) |
-| Lost connection notice | [ConnectionNotice](../../components/ConnectionNotice.tsx), [server check and reconnection](../../utils/firebase.ts); [contract](../development.md#lost-connection) |
+| Lost connection notice | [useConnectionLost](../../hooks/useConnectionLost.ts), [ConnectionNotice](../../components/ConnectionNotice.tsx), [server check and reconnection](../../utils/firebase.ts); [contract](../development.md#lost-connection) |
 | Number board | [SelectedNumbers](../../components/SelectedNumbers.tsx), [responsive regression](../../tests/ui/number-board-responsive.spec.ts) |
 | Cards and marks | [Tickets](../../components/Tickets.tsx), [Cells](../../components/Cells.tsx), [player state](../../contexts/Player.tsx) |
 | Player search in both lists | [PlayerSearch](../../components/PlayerSearch.tsx), [matching](../../utils/searchPlayers.ts) |
