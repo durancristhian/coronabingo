@@ -2,10 +2,12 @@ import Link from 'next/link'
 import useTranslation from 'next-translate/useTranslation'
 import { useEffect } from 'react'
 import Box from '~/components/Box'
+import { buttonClassName } from '~/components/Button'
 import Confetti from '~/components/Confetti'
 import ConnectionNotice from '~/components/ConnectionNotice'
 import GameTable from '~/components/GameTable'
 import Heading from '~/components/Heading'
+import { ChevronsLeftIcon } from '~/components/icons'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Message from '~/components/Message'
@@ -38,16 +40,21 @@ export default function RoomPlayer() {
   if (!player) {
     return (
       <Layout>
-        <Message type="error">
-          <div>
-            <p>{t('playerId:unexisting-player')}</p>
+        <Message
+          actions={
             <Link
+              className={buttonClassName('yellow', 'cb-kit-link')}
               href={`/room/${room.id}`}
-              className="cb-text-link inline-block mt-2 font-medium text-blue-800 underline"
             >
-              {t('playerId:back-to-room')}
+              <span className="cb-button-content">
+                <ChevronsLeftIcon />
+                {t('playerId:back-to-room')}
+              </span>
             </Link>
-          </div>
+          }
+          type="error"
+        >
+          {t('playerId:unexisting-player')}
         </Message>
       </Layout>
     )

@@ -1,6 +1,8 @@
 import useTranslation from 'next-translate/useTranslation'
-import { useRef, useState } from 'react'
-import Anchor from '~/components/Anchor'
+import { Fragment, useRef, useState } from 'react'
+import Button, { buttonClassName } from '~/components/Button'
+import { ArrowsCycleIcon, PlayCircleIcon } from '~/components/icons'
+import Message from '~/components/Message'
 import { getTutorialEventParams } from '~/utils/analyticsEvents'
 import { tutorials } from '~/utils/tutorials'
 import { getWatchedFraction } from '~/utils/videoProgress'
@@ -28,18 +30,35 @@ export default function TutorialVideo() {
   }
 
   return failed ? (
-    <div role="alert" className="text-center">
-      <p>{t('index:tutorial-load-error')}</p>
-      <button
-        type="button"
-        className="mt-4 mr-4 font-medium text-blue-800 underline"
-        onClick={() => setFailed(false)}
+    <div role="alert">
+      <Message
+        actions={
+          <Fragment>
+            <Button
+              iconLeft={<ArrowsCycleIcon />}
+              id="tutorial-retry"
+              onClick={() => setFailed(false)}
+            >
+              {t('index:tutorial-retry')}
+            </Button>
+            <a
+              className={buttonClassName('yellow', 'cb-kit-link')}
+              href={tutorial.src}
+              id="tutorial-video-fallback"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <span className="cb-button-content">
+                <PlayCircleIcon />
+                {t('index:tutorial-open-video')}
+              </span>
+            </a>
+          </Fragment>
+        }
+        type="error"
       >
-        {t('index:tutorial-retry')}
-      </button>
-      <Anchor href={tutorial.src} id="tutorial-video-fallback">
-        {t('index:tutorial-open-video')}
-      </Anchor>
+        {t('index:tutorial-load-error')}
+      </Message>
     </div>
   ) : (
     <video

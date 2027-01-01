@@ -21,9 +21,11 @@ import Header from '~/components/Header'
 import Heading from '~/components/Heading'
 import {
   ArrowRotateLeftIcon,
+  ArrowsCycleIcon,
   ChevronsLeftIcon,
   ChevronsRightIcon,
   GearIcon,
+  PlayCircleIcon,
   PlayIcon,
   PlusIcon,
   SquaresStackedIcon,
@@ -404,7 +406,30 @@ function Messages() {
             <Message type="success">Sala lista para jugar.</Message>
           </State>
           <State name="Error">
-            <Message type="error">La sala no existe.</Message>
+            <Message type="error">Sala bloqueada.</Message>
+          </State>
+          <State name="Con acciones, como el tutorial que no carga">
+            <Message
+              actions={
+                <>
+                  <Button iconLeft={<ArrowsCycleIcon />} id="ks-message-retry">
+                    Reintentar
+                  </Button>
+                  <a
+                    className={buttonClassName('yellow', 'cb-kit-link')}
+                    href="#mensajes"
+                  >
+                    <span className="cb-button-content">
+                      <PlayCircleIcon />
+                      Abrir video
+                    </span>
+                  </a>
+                </>
+              }
+              type="error"
+            >
+              No pudimos cargar el tutorial.
+            </Message>
           </State>
           <State name="Premio">
             <Message type="prize">¡Lucía cantó línea!</Message>

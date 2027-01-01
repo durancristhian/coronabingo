@@ -24,6 +24,8 @@ const COLORS = {
 }
 
 interface Props {
+  /** What can be done about it: buttons, or links that look like them. */
+  actions?: ReactNode
   children: ReactNode
   closeLabel?: string
   /** Instead of the one of its type. */
@@ -34,6 +36,7 @@ interface Props {
 }
 
 export default function Message({
+  actions,
   children,
   closeLabel,
   icon,
@@ -54,7 +57,14 @@ export default function Message({
       >
         {icon || ICONS[type]}
       </div>
-      {children}
+      {actions ? (
+        <div className="min-w-0">
+          <div>{children}</div>
+          <div className="flex flex-wrap gap-3 mt-4">{actions}</div>
+        </div>
+      ) : (
+        children
+      )}
       {onClose && (
         <button
           aria-label={closeLabel}

@@ -19,11 +19,7 @@ export default function Tickets({ player, version }: Props) {
   const { t } = useTranslation()
 
   if (!tickets) {
-    return (
-      <Box>
-        <LoadError />
-      </Box>
-    )
+    return <LoadError />
   }
 
   return (

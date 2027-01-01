@@ -199,7 +199,9 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
         {answer.key && answer.on === numbersShown && !hasWon(answer.type) && (
           // A new node, so the same answer to another tap is read out again.
           <div className="mt-4" key={answer.id}>
-            <Message type="information">
+            <Message
+              type={answer.key === 'claim-error' ? 'error' : 'information'}
+            >
               {t(`playerId:prizes.${answer.key}`, answer.values)}
             </Message>
           </div>

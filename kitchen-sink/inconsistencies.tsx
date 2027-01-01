@@ -3,7 +3,6 @@ import Anchor from '~/components/Anchor'
 import Box from '~/components/Box'
 import Button, { buttonClassName } from '~/components/Button'
 import Checkbox from '~/components/Checkbox'
-import LoadError from '~/components/Error'
 import Heading from '~/components/Heading'
 import { TrashCanIcon, TrayArrowDownIcon, XIcon } from '~/components/icons'
 import Message from '~/components/Message'
@@ -22,38 +21,6 @@ interface Issue {
 }
 
 const issues: Issue[] = [
-  {
-    recommendation:
-      'Usar siempre Message, con su acción adentro cuando haya una. Sumar «Ir al inicio» a la sala que no existe, que hoy no ofrece ningún botón.',
-    text:
-      'Cuando algo no carga o no existe, cada lugar lo dice a su manera, y dos de ellas ni siquiera parecen un error.',
-    title: 'Tres formas de decir que algo falló',
-    versions: [
-      {
-        name: 'components/Message.tsx. La más usada',
-        sample: <Message type="error">La sala no existe.</Message>,
-      },
-      {
-        name:
-          'components/Error.tsx. 2 usos: utils/renderUnavailableRoom.tsx, components/Tickets.tsx',
-        sample: <LoadError />,
-      },
-      {
-        name: 'inline. 2 usos: pages/index.tsx, components/TutorialVideo.tsx',
-        sample: (
-          <div className="text-center">
-            <p>No pudimos cargar el tutorial.</p>
-            <button
-              className="mt-4 font-medium text-blue-800 underline"
-              type="button"
-            >
-              Reintentar
-            </button>
-          </div>
-        ),
-      },
-    ],
-  },
   {
     recommendation: 'Acercar la ayuda a la casilla y alinearla con su texto.',
     text:

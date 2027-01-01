@@ -11,8 +11,9 @@ import Faq from '~/components/Faq'
 import Heading from '~/components/Heading'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
+import Message from '~/components/Message'
 import Modal from '~/components/Modal'
-import { PlayCircleIcon } from '~/components/icons'
+import { ArrowsCycleIcon, PlayCircleIcon } from '~/components/icons'
 import { getTutorialEventParams } from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
 import { homeFaqQuestions, homeFaqValues } from '~/utils/homeFaq'
@@ -36,15 +37,21 @@ function TutorialLoading({ error, retry }: TutorialLoadingProps) {
 
   if (error) {
     return (
-      <div className="text-center" role="alert">
-        <p>{t('index:tutorial-load-error')}</p>
-        <button
-          type="button"
-          className="mt-4 font-medium text-blue-800 underline"
-          onClick={onRetry}
+      <div role="alert">
+        <Message
+          actions={
+            <Button
+              iconLeft={<ArrowsCycleIcon />}
+              id="tutorial-retry"
+              onClick={onRetry}
+            >
+              {t('index:tutorial-retry')}
+            </Button>
+          }
+          type="error"
         >
-          {t('index:tutorial-retry')}
-        </button>
+          {t('index:tutorial-load-error')}
+        </Message>
       </div>
     )
   }

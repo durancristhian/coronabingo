@@ -11,7 +11,7 @@ import PrizeClaims from '~/components/PrizeClaims'
 import PrizeNotices from '~/components/PrizeNotices'
 import usePlayers from '~/hooks/usePlayers'
 import useRoom from '~/hooks/useRoom'
-import { Prize } from '~/interfaces/models/Room'
+import { Prize, Room } from '~/interfaces/models/Room'
 import { Candidate, getPrizes } from '~/utils/prizes'
 import {
   CALLED,
@@ -44,6 +44,7 @@ const BINGO = {
 }
 
 const claimStates = {
+  failed: { called: CALLED_FOR_LINE, prizes: [] },
   mine: {
     called: CALLED_FOR_LINE,
     prizes: [won('line', 1, CALLED_FOR_LINE)],
@@ -54,8 +55,12 @@ const claimStates = {
   shared: LINE,
 }
 
+const unreachable = ({
+  get: () => Promise.reject(new Error('unreachable')),
+} as unknown) as Room['ref']
+
 /** As the game screen does: the prizes come from the room. */
-function Claims() {
+function Claims({ failed }: { failed: boolean }) {
   const { room } = useRoom()
   const { players } = usePlayers()
   if (!room) return null
@@ -65,7 +70,7 @@ function Claims() {
       player={players[0]}
       prizes={getPrizes(room, room.selectedNumbers)}
       revealed={room.selectedNumbers}
-      room={room}
+      room={failed ? { ...room, ref: unreachable } : room}
     />
   )
 }
@@ -86,6 +91,7 @@ function ClaimsSpecimen() {
             ['mine', 'Ya la cantaste'],
             ['shared', 'La cantó otra persona'],
             ['over', 'Terminó'],
+            ['failed', 'No se puede comprobar'],
           ]}
           value={state}
         />
@@ -95,7 +101,7 @@ function ClaimsSpecimen() {
       path="components/PrizeClaims.tsx"
     >
       <World key={state} room={{ prizes, selectedNumbers: called }}>
-        <Claims />
+        <Claims failed={state === 'failed'} />
       </World>
     </Specimen>
   )
