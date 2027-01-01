@@ -73,6 +73,8 @@ npm run build
 npm run start -- --port 3124
 ```
 
+Production CSS keeps only the classes named in the `content` of [postcss.config.js](../postcss.config.js); add any other file that names one. Cached builds follow the same list, which `npm run test:ui-runner` checks.
+
 For bundle reports, use `ANALYZE_BUNDLE=1 npm run build` and inspect `.next/analyze/`. Compare equivalent builds and report byte savings separately from measured loading performance.
 
 ## Public agent discovery
