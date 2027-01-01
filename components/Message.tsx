@@ -4,6 +4,7 @@ import {
   InfoCircleIcon,
   ThumbDownIcon,
   ThumbUpIcon,
+  TrophyIcon,
   XIcon,
 } from '~/components/icons'
 import { MessageType } from '~/interfaces/custom/Message'
@@ -11,18 +12,22 @@ import { MessageType } from '~/interfaces/custom/Message'
 const ICONS = {
   error: <ThumbDownIcon />,
   information: <InfoCircleIcon />,
+  prize: <TrophyIcon />,
   success: <ThumbUpIcon />,
 }
 
 const COLORS = {
   error: 'bg-red-200 border-red-600',
   information: 'bg-yellow-200 border-orange-600',
+  prize: 'cb-message--prize',
   success: 'bg-green-200 border-green-600',
 }
 
 interface Props {
   children: ReactNode
   closeLabel?: string
+  /** Instead of the one of its type. */
+  icon?: ReactNode
   /** Adds a close button, which needs its label. */
   onClose?: () => void
   type: MessageType
@@ -31,6 +36,7 @@ interface Props {
 export default function Message({
   children,
   closeLabel,
+  icon,
   onClose,
   type,
 }: Props) {
@@ -46,7 +52,7 @@ export default function Message({
         aria-hidden="true"
         className={`cb-message-icon cb-message-icon--${type} mr-4`}
       >
-        {ICONS[type]}
+        {icon || ICONS[type]}
       </div>
       {children}
       {onClose && (

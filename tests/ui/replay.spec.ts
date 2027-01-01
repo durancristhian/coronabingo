@@ -106,6 +106,7 @@ test('everyone gets new cards in one step, without leaving the game @mobile', as
     play_kind: 'replay',
     play_number: 2,
     player_count: 2,
+    prize_claims: 'on',
     replay_path: 'same_players',
     room_created_date: date,
     spinner_mode: 'online',

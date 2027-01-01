@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 
 interface Props {
+  badge?: string
   disabled?: boolean
   hint?: string
   id: string
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export default function Checkbox({
+  badge,
   disabled,
   hint = '',
   id,
@@ -32,7 +34,17 @@ export default function Checkbox({
           onChange={event => onChange(event.target.checked)}
           disabled={disabled}
         />
-        <span className="flex-auto pl-4 py-2">{label}</span>
+        <span className="flex-auto pl-4 py-2">
+          {label}
+          {badge && (
+            <Fragment>
+              {' '}
+              <span className="cb-badge border-2 font-medium px-2 py-1 text-sm">
+                {badge}
+              </span>
+            </Fragment>
+          )}
+        </span>
       </label>
       {hint && (
         <p

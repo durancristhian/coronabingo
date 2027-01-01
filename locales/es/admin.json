@@ -13,6 +13,9 @@
   "room-code": "Código de acceso a la sala",
   "field-bingo-spinner-hint": "Desmarca esta opción si van a usar un bolillero físico.",
   "field-bingo-spinner": "Usar bolillero online",
+  "new": "Nuevo",
+  "field-prize-claims-hint": "Cada persona canta desde su pantalla, o quien dirige lo anuncia por ella. La aplicación comprueba el cartón y avisa a toda la sala. Si nadie usa los botones, se juega como siempre.",
+  "field-prize-claims": "Cantar línea y bingo con un botón",
   "field-submit": "Empezar partida",
   "players": {
     "title": "Personas que van a jugar:",

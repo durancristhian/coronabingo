@@ -5,8 +5,8 @@ import Cells from '~/components/Cells'
 import LoadError from '~/components/Error'
 import Message from '~/components/Message'
 import useCardMarks from '~/hooks/useCardMarks'
-import useTickets from '~/hooks/useTickets'
 import { Player } from '~/interfaces/models/Player'
+import { getTickets } from '~/utils/getTickets'
 
 interface Props {
   player: Player
@@ -14,7 +14,7 @@ interface Props {
 }
 
 export default function Tickets({ player, version }: Props) {
-  const tickets = useTickets(player.tickets, version)
+  const tickets = getTickets(player.tickets, version)
   const { error, getMarked, changeMarked } = useCardMarks(player)
   const { t } = useTranslation()
 

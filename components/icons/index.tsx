@@ -50,6 +50,16 @@ export function ArrowsCycleIcon(props: IconProps) {
   )
 }
 
+export function CardRowIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M5 3L19 3A2 2 0 0 1 21 5L21 19A2 2 0 0 1 19 21L5 21A2 2 0 0 1 3 19L3 5A2 2 0 0 1 5 3Z" />
+      <path d="M3 8h18M3 16h18" />
+      <path d="M8 12h.01M12 12h.01M16 12h.01" />
+    </IconBase>
+  )
+}
+
 export function CheckIcon(props: IconProps) {
   return (
     <IconBase {...props}>
@@ -132,6 +142,15 @@ export function InfoCircleIcon(props: IconProps) {
       <circle cx="12" cy="12" r="10" />
       <path d="M12 16v-4" />
       <path d="M12 8h.01" />
+    </IconBase>
+  )
+}
+
+export function MegaphoneIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M9 7L18.713 4.086A1 1 0 0 1 20 5.044L20 16.956A1 1 0 0 1 18.713 17.914L9 15L5 15A2 2 0 0 1 3 13L3 9A2 2 0 0 1 5 7Z" />
+      <path d="M7 15L7 19A1 1 0 0 0 8 20L10 20A1 1 0 0 0 11 19L11 15.5" />
     </IconBase>
   )
 }
@@ -237,6 +256,18 @@ export function TrayArrowDownIcon(props: IconProps) {
       <path d="M3 15L3 19A2 2 0 0 0 5 21L19 21A2 2 0 0 0 21 19L21 15" />
       <path d="M12 3v12" />
       <path d="M7 10l5 5 5-5" />
+    </IconBase>
+  )
+}
+
+export function TrophyIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M7 5A2 2 0 0 1 9 3L15 3A2 2 0 0 1 17 5L17 10A5 5 0 0 1 7 10Z" />
+      <path d="M7 6L4 6A1 1 0 0 0 3 7A4 4 0 0 0 7 11" />
+      <path d="M17 6L20 6A1 1 0 0 1 21 7A4 4 0 0 1 17 11" />
+      <path d="M12 15v6" />
+      <path d="M7 21h10" />
     </IconBase>
   )
 }

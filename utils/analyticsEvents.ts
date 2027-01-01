@@ -1,5 +1,6 @@
 import {
   AnalyticsCageFailure,
+  AnalyticsClaimResult,
   AnalyticsEventMap,
   AnalyticsFirstUse,
   AnalyticsLanguage,
@@ -37,6 +38,7 @@ interface RoomStartedEventOptions {
   language: string
   playNumber: number
   playerCount: number
+  prizeClaims: boolean
   replayPath: AnalyticsReplayPath
   usesOnlineSpinner: boolean
 }
@@ -47,6 +49,7 @@ export const getRoomStartedEventParams = ({
   language,
   playNumber,
   playerCount,
+  prizeClaims,
   replayPath,
   usesOnlineSpinner,
 }: RoomStartedEventOptions): AnalyticsEventMap['room_started'] => ({
@@ -55,6 +58,7 @@ export const getRoomStartedEventParams = ({
   play_kind: playNumber === 1 ? 'first_play' : 'replay',
   play_number: playNumber,
   player_count: playerCount,
+  prize_claims: prizeClaims ? 'on' : 'off',
   ...(playNumber > 1 && { replay_path: replayPath }),
   room_created_date: getRoomCreatedDate(createdAt),
   spinner_mode: usesOnlineSpinner ? 'online' : 'physical',
@@ -78,6 +82,28 @@ export const getRoomRestartedEventParams = ({
   replay_path: replayPath,
   restart_number: playNumber,
   room_created_date: getRoomCreatedDate(createdAt),
+})
+
+interface PrizeClaimedEventOptions {
+  claimedBy: AnalyticsEventMap['prize_claimed']['claimed_by']
+  language: string
+  playNumber: number
+  prize: AnalyticsEventMap['prize_claimed']['prize']
+  result: AnalyticsClaimResult
+}
+
+export const getPrizeClaimedEventParams = ({
+  claimedBy,
+  language,
+  playNumber,
+  prize,
+  result,
+}: PrizeClaimedEventOptions): AnalyticsEventMap['prize_claimed'] => ({
+  ...getEventContext(language),
+  claimed_by: claimedBy,
+  play_number: playNumber,
+  prize,
+  result,
 })
 
 interface BingoCageResultEventOptions {

@@ -1,12 +1,14 @@
 import { Player } from '~/interfaces/models/Player'
-import { Room, RoomBase } from '~/interfaces/models/Room'
+import { Prize, PrizeType, Room, RoomBase } from '~/interfaces/models/Room'
 import playerApi from '~/models/player'
 import { changeSetup, Transaction } from '~/models/setup'
 import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
+import { getPrizes, isPrizeOpen } from '~/utils/prizes'
 import { roomsRef, runTransaction, Timestamp } from '~/utils/firebase'
 
 /** What a new game clears. */
 const clearedGame = {
+  prizes: [],
   selectedNumbers: [],
   soundToPlay: '',
   soundCommandId: '',
@@ -35,6 +37,8 @@ const createRoom = async (room: Partial<RoomBase>) => {
   await roomDoc.set(
     Object.assign({}, defaultRoomData, room, {
       date: Timestamp.fromDate(createdAt),
+      // Not a default: the next start would turn it on in earlier rooms.
+      prizeClaims: true,
     }),
   )
 
@@ -53,6 +57,7 @@ const startGame = (room: Room, players: Player[], assignments: string[]) =>
       adminId: room.adminId,
       bingoSpinner: room.bingoSpinner,
       hideNumbersMeaning: room.hideNumbersMeaning ?? false,
+      prizeClaims: room.prizeClaims ?? false,
       readyToPlay: true,
       // Our own cards, dealt in this same write.
       ticketsVersion: 2,
@@ -167,6 +172,68 @@ const changeCalledNumber = (room: Room, number?: number, called = true) => {
   })
 }
 
+interface ClaimOptions {
+  type: PrizeType
+  winners: Pick<Prize, 'name' | 'numbers' | 'playerId'>[]
+  /** The numbers on the screen that claims, newest first. */
+  seen: number[]
+}
+
+/**
+ * Saves one claim, or everyone the host announces. Returns false when it was
+ * too late to share the prize, and nothing when the room ignored it. Once
+ * cancelled it writes nothing, unless the save was already on its way.
+ */
+const claimPrize = (
+  room: Room,
+  { seen, type, winners }: ClaimOptions,
+  signal: AbortSignal,
+) =>
+  runTransaction(async transaction => {
+    const snapshot = await transaction.get(room.ref)
+    const current = snapshot.data() as RoomBase | undefined
+    if (
+      !current?.readyToPlay ||
+      !current.prizeClaims ||
+      current.timesPlayed !== room.timesPlayed
+    )
+      return
+    const called = current.selectedNumbers || []
+    const prizes = getPrizes(current, called)
+    // A number may have been corrected meanwhile.
+    const complete = winners.filter(({ numbers }) =>
+      numbers.every(number => called.includes(number)),
+    )
+    if (!complete.length) return
+    const added = complete.filter(
+      ({ playerId }) =>
+        !prizes.some(
+          prize => prize.type === type && prize.playerId === playerId,
+        ),
+    )
+    // Already saved by another device, or by this one when its answer is lost.
+    if (!added.length) return true
+    // A claim counts for the numbers its screen showed: the next ball may have
+    // been drawn while it was on its way.
+    if (!isPrizeOpen(prizes, type, seen)) return false
+    if (signal.aborted) throw new Error('The claim was cancelled')
+    transaction.update(room.ref, {
+      prizes: [
+        ...prizes,
+        ...added.map(({ name, numbers, playerId }) => ({
+          game: current.timesPlayed,
+          name,
+          newest: seen[0],
+          numbers,
+          playerId,
+          turn: seen.length,
+          type,
+        })),
+      ],
+    })
+    return true
+  })
+
 const clearSound = (room: Room) =>
   runTransaction(async transaction => {
     const snapshot = await transaction.get(room.ref)
@@ -182,6 +249,7 @@ const clearSound = (room: Room) =>
 
 const roomApi = {
   changeCalledNumber,
+  claimPrize,
   clearSound,
   createRoom,
   startGame,

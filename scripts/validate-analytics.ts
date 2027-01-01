@@ -12,6 +12,7 @@ import {
   getPrintKitDownloadedEventParams,
   getRoomCreatedEventParams,
   getRoomRestartedEventParams,
+  getPrizeClaimedEventParams,
   getRoomStartedEventParams,
   getSoundUsedEventParams,
   getSpreadsheetDownloadedEventParams,
@@ -36,6 +37,7 @@ const roomStartedParams = getRoomStartedEventParams({
   language: 'en',
   playNumber: 2,
   playerCount: 14,
+  prizeClaims: true,
   replayPath: 'same_players',
   usesOnlineSpinner: false,
 })
@@ -131,12 +133,30 @@ assert.deepStrictEqual(roomStartedParams, {
   play_kind: 'replay',
   play_number: 2,
   player_count: 14,
+  prize_claims: 'on',
   replay_path: 'same_players',
   room_created_date: '2026-09-27',
   schema_version: 'v1',
   spinner_mode: 'physical',
   ui_language: 'en',
 })
+assert.deepStrictEqual(
+  getPrizeClaimedEventParams({
+    claimedBy: 'host',
+    language: 'es',
+    playNumber: 2,
+    prize: 'line',
+    result: 'won',
+  }),
+  {
+    claimed_by: 'host',
+    play_number: 2,
+    prize: 'line',
+    result: 'won',
+    schema_version: 'v1',
+    ui_language: 'es',
+  },
+)
 assert.deepStrictEqual(roomRestartedParams, {
   first_restart: 'yes',
   replay_path: 'room_setup',

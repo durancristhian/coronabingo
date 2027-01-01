@@ -13,6 +13,9 @@
   "room-code": "Room access code",
   "field-bingo-spinner-hint": "Uncheck this if you're using a physical bingo cage.",
   "field-bingo-spinner": "Use online bingo caller",
+  "new": "New",
+  "field-prize-claims-hint": "Each player claims from their own screen, or the host announces it for them. The app checks the card and tells the whole room. If nobody uses the buttons, you play as always.",
+  "field-prize-claims": "Claim line and bingo with a button",
   "field-submit": "Start game",
   "players": {
     "title": "Players:",
