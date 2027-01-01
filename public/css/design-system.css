@@ -1082,6 +1082,10 @@ html {
   margin-block-start: 0.5rem;
 }
 
+.coronabingo-ui .cb-prize-notice > p + p {
+  margin-block-start: 0.5rem;
+}
+
 .coronabingo-ui .cb-prize-title {
   font-size: 1.25rem;
   font-weight: 700;

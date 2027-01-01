@@ -6,8 +6,9 @@ import { CardRowIcon, TrophyIcon } from '~/components/icons'
 import Message from '~/components/Message'
 import useToast from '~/hooks/useToast'
 import { Prize, PrizeType, Room } from '~/interfaces/models/Room'
+import { joinNames } from '~/utils/joinNames'
 import { prefersReducedMotion } from '~/utils/prefersReducedMotion'
-import { isPrizeOpen } from '~/utils/prizes'
+import { getLostPrizes, isPrizeOpen, LostPrize } from '~/utils/prizes'
 
 const VISIBLE_FOR = 8000
 /** Time to read each other winner. */
@@ -49,6 +50,40 @@ function PrizeNotice({ onClose, winners }: NoticeProps) {
   )
 }
 
+interface LostNoticeProps {
+  lost: LostPrize[]
+  onClose: () => void
+  /** The one that was removed. */
+  number: number
+}
+
+function LostNotice({ lost, number, onClose }: LostNoticeProps) {
+  const { lang, t } = useTranslation()
+
+  return (
+    <Message
+      closeLabel={t('common:close')}
+      onClose={onClose}
+      type="information"
+    >
+      <div className="cb-prize-notice">
+        {lost.map(({ names, type }) => (
+          <p className="cb-prize-title" key={type}>
+            {t(`playerId:prizes.${type}.lost`, {
+              names: joinNames(names, lang),
+            })}
+          </p>
+        ))}
+        <p>
+          {t('playerId:prizes.number-removed', { number })}{' '}
+          {lost.every(({ reopens }) => reopens) &&
+            t('playerId:prizes.reopened', { count: lost.length })}
+        </p>
+      </div>
+    </Message>
+  )
+}
+
 /** For everyone but the host, who has the button. */
 function NextGameNotice({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
@@ -81,12 +116,18 @@ interface Props {
   room: Room
 }
 
+type News = { id: number } & (
+  | { type: PrizeType }
+  | { lost: LostPrize[]; number: number; type: 'lost' }
+)
+
 const keyOf = ({ playerId, type }: Prize) => `${type}:${playerId}`
 
 /**
- * Tells everyone who won, and then that the host is deciding what comes next.
- * One notice at a time: a shared prize replaces the first one. Opening the page
- * is not news: only later prizes are announced.
+ * Tells everyone who won, or that a corrected number took a prize away, and then
+ * that the host is deciding what comes next. One notice at a time: a shared
+ * prize replaces the first one. Opening the page is not news: only later changes
+ * are announced, also when calling the number again brings the prize back.
  */
 export default function PrizeNotices({
   isAdmin,
@@ -95,13 +136,16 @@ export default function PrizeNotices({
   room,
 }: Props) {
   const { dismissToast, showToast } = useToast()
-  const seen = useRef(new Set(prizes.map(keyOf)))
-  const [news, setNews] = useState<{ id: number; type: PrizeType }>()
+  const told = useRef(prizes)
+  const lastId = useRef(0)
+  const [news, setNews] = useState<News>()
   /** The news it celebrates, which can be closed before. */
   const [celebrating, setCelebrating] = useState(0)
   const winners = prizes.filter(({ type }) => type === news?.type)
   // Their own notice comes first, in the next render.
-  const hasNews = prizes.some(prize => !seen.current.has(keyOf(prize)))
+  const isNew = (prize: Prize) =>
+    !told.current.some(known => keyOf(known) === keyOf(prize))
+  const hasNews = prizes.some(isNew)
   const isWaiting =
     !isAdmin &&
     !hasNews &&
@@ -109,20 +153,31 @@ export default function PrizeNotices({
     isPrizeOpen(prizes, 'bingo', revealed)
 
   useEffect(() => {
-    const added = prizes.filter(prize => !seen.current.has(keyOf(prize)))
-    if (!added.length) return
-    added.forEach(prize => seen.current.add(keyOf(prize)))
-    const { type } = added[added.length - 1]
-    setNews({ id: seen.current.size, type })
+    const before = told.current
+    const added = prizes.filter(isNew)
+    told.current = prizes
+    if (added.length) {
+      const { type } = added[added.length - 1]
+      setNews({ id: ++lastId.current, type })
+      return
+    }
+    const lost = getLostPrizes(before, prizes)
+    const number = before
+      .flatMap(({ numbers }) => numbers)
+      .find(value => !revealed.includes(value))
+    if (lost.length && number) {
+      setNews({ id: ++lastId.current, lost, number, type: 'lost' })
+    }
   }, [prizes.map(keyOf).join()])
 
   useEffect(() => {
     if (!news) return
     const timer = window.setTimeout(
       () => setNews(undefined),
-      VISIBLE_FOR + MORE_PER_WINNER * (winners.length - 1),
+      VISIBLE_FOR + MORE_PER_WINNER * Math.max(0, winners.length - 1),
     )
-    if (!prefersReducedMotion()) setCelebrating(news.id)
+    if (news.type === 'lost') setCelebrating(0)
+    else if (!prefersReducedMotion()) setCelebrating(news.id)
     return () => window.clearTimeout(timer)
   }, [news])
 
@@ -133,18 +188,21 @@ export default function PrizeNotices({
   }, [celebrating])
 
   let shown = isWaiting ? 'waiting' : ''
-  if (news && winners.length) shown = `${news.type}:${news.id}`
+  if (news && (news.type === 'lost' || winners.length))
+    shown = `${news.type}:${news.id}`
 
   useEffect(() => {
     if (!shown) return
     let replaced = false
     const toastId = showToast(
-      close =>
-        shown === 'waiting' ? (
-          <NextGameNotice onClose={close} />
-        ) : (
-          <PrizeNotice onClose={close} winners={winners} />
-        ),
+      close => {
+        if (shown === 'waiting') return <NextGameNotice onClose={close} />
+        if (news?.type !== 'lost') {
+          return <PrizeNotice onClose={close} winners={winners} />
+        }
+        const { lost, number } = news
+        return <LostNotice lost={lost} number={number} onClose={close} />
+      },
       () => {
         if (!replaced) setNews(undefined)
       },

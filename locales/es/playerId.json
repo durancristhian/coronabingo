@@ -35,6 +35,9 @@
     "claim-error": "No pudimos comprobar tu cartón. Dilo en voz alta y vuelve a intentarlo.",
     "next-game": "¿Otra partida?",
     "next-game-detail": "Quien dirige está decidiendo.",
+    "number-removed": "Se quitó el {{number}}.",
+    "reopened_one": "Ya se puede volver a cantar.",
+    "reopened_other": "Ya se pueden volver a cantar.",
     "near-title": "Cerca de ganar",
     "winners-title": "Quiénes ganaron",
     "only-you": "Solo tú ves esta tarjeta.",
@@ -75,7 +78,10 @@
       "announce": "Anunciar línea",
       "who": "¿Quién ganó la línea?",
       "who-else": "¿Quién más ganó la línea?",
-      "announce-one": "¿Anunciar que {{name}} tiene línea?"
+      "announce-one": "¿Anunciar que {{name}} tiene línea?",
+      "lost": "La línea de {{names}} ya no vale",
+      "will-be-lost": "La línea de {{names}} dejará de valer.",
+      "will-reopen": "La línea de {{names}} dejará de valer y se podrá volver a cantar."
     },
     "bingo": {
       "name": "Bingo",
@@ -100,7 +106,10 @@
       "announce": "Anunciar bingo",
       "who": "¿Quién ganó el bingo?",
       "who-else": "¿Quién más ganó el bingo?",
-      "announce-one": "¿Anunciar que {{name}} tiene bingo?"
+      "announce-one": "¿Anunciar que {{name}} tiene bingo?",
+      "lost": "El bingo de {{names}} ya no vale",
+      "will-be-lost": "El bingo de {{names}} dejará de valer.",
+      "will-reopen": "El bingo de {{names}} dejará de valer y se podrá volver a cantar."
     }
   },
   "replay": {

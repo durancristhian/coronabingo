@@ -62,6 +62,10 @@ const isOff = (name: string) =>
   button(name).getAttribute('aria-disabled') === 'true'
 const pass = (milliseconds: number) =>
   act(async () => void (await vi.advanceTimersByTimeAsync(milliseconds)))
+/** One that is leaving stays in the page: nothing ends its animation here. */
+const shownToast = () =>
+  document.querySelector('.Toastify__toast:not([class*=bounce-exit])')
+    ?.textContent || ''
 const confetti = () => document.querySelectorAll('.confetti-base').length
 
 const line = (changes: Partial<Prize> = {}): Prize => ({
@@ -141,4 +145,67 @@ test('reduced motion has the notice without confetti', async () => {
   await pass(0)
   expect(screen.getByText('¡Ana cantó línea!')).toBeTruthy()
   expect(confetti()).toBe(0)
+})
+
+test('removing a number of the prize tells everyone, and so does its return', async () => {
+  const game = openGame(row)
+  game.change({ prizes: [line()] })
+  await pass(0)
+  expect(confetti()).toBe(20)
+  const newestFirst = [next, ...[...row].reverse()]
+  game.change({ selectedNumbers: newestFirst })
+  game.change({ selectedNumbers: newestFirst.slice(1) })
+  await pass(0)
+  expect(shownToast()).toContain('¡Ana cantó línea!')
+
+  game.change({ selectedNumbers: [next, ...row.slice(1)] })
+  await pass(1000)
+  expect(shownToast()).toBe(
+    `La línea de Ana ya no valeSe quitó el ${row[0]}. Ya se puede volver a cantar.`,
+  )
+  expect(confetti()).toBe(0)
+  expect(isOff('¡Línea!')).toBe(false)
+  game.speak('en')
+  await pass(0)
+  expect(shownToast()).toContain("Ana's line no longer counts")
+  game.speak('es')
+
+  game.change({ selectedNumbers: [row[0], next, ...row.slice(1)] })
+  await pass(1000)
+  expect(shownToast()).toContain('¡Ana cantó línea!')
+})
+
+test('a shared prize that someone keeps does not open again', async () => {
+  const game = openGame(card)
+  const shared = [
+    line(),
+    line({ name: 'Eva', numbers: card.slice(5, 10), playerId: 'eva' }),
+  ]
+  game.change({ prizes: shared })
+  await pass(0)
+  game.change({ selectedNumbers: card.slice(1).reverse() })
+  await pass(1000)
+  expect(shownToast()).toBe(`La línea de Ana ya no valeSe quitó el ${row[0]}. `)
+})
+
+test('a number can take the line and the bingo away', async () => {
+  const game = openGame(card)
+  game.change({
+    prizes: [
+      line(),
+      line({ newest: card[14], numbers: card, turn: 15, type: 'bingo' }),
+      line({ name: 'Eva', numbers: card, playerId: 'eva', type: 'bingo' }),
+    ],
+  })
+  await pass(12000)
+  await pass(1000)
+  expect(shownToast()).toContain('¿Otra partida?')
+  game.change({ selectedNumbers: card.slice(1).reverse() })
+  await pass(1000)
+  expect(shownToast()).toBe(
+    `La línea de Ana ya no valeEl bingo de Ana y Eva ya no valeSe quitó el ${row[0]}. Ya se pueden volver a cantar.`,
+  )
+  await pass(9000)
+  await pass(1000)
+  expect(shownToast()).toBe('')
 })

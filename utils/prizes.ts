@@ -36,6 +36,32 @@ export const isPrizeOpen = (
   return seen.indexOf(first.newest) <= 0 && seen.length <= first.turn
 }
 
+export interface LostPrize {
+  names: string[]
+  /** Nobody holds it now, so it can be claimed again. */
+  reopens: boolean
+  type: PrizeType
+}
+
+/** What the room has to know when correcting a number takes prizes away. */
+export const getLostPrizes = (before: Prize[], after: Prize[]): LostPrize[] =>
+  (['line', 'bingo'] as const)
+    .map(type => ({
+      names: before
+        .filter(
+          prize =>
+            prize.type === type &&
+            !after.some(
+              kept => kept.type === type && kept.playerId === prize.playerId,
+            ),
+        )
+        .map(({ name }) => name),
+      // A bingo also closes the line.
+      reopens: !after.some(kept => kept.type === type || kept.type === 'bingo'),
+      type,
+    }))
+    .filter(({ names }) => names.length)
+
 interface Chance {
   /** The number that completed it. */
   completedWith?: number

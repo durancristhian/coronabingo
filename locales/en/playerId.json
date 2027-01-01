@@ -35,6 +35,9 @@
     "claim-error": "We couldn't check your card. Say it out loud and try again.",
     "next-game": "Another game?",
     "next-game-detail": "The host is deciding.",
+    "number-removed": "{{number}} was removed.",
+    "reopened_one": "It can be claimed again.",
+    "reopened_other": "They can be claimed again.",
     "near-title": "Close to winning",
     "winners-title": "Winners",
     "only-you": "Only you can see this box.",
@@ -75,7 +78,10 @@
       "announce": "Announce line",
       "who": "Who won the line?",
       "who-else": "Who else won the line?",
-      "announce-one": "Announce that {{name}} has a line?"
+      "announce-one": "Announce that {{name}} has a line?",
+      "lost": "{{names}}'s line no longer counts",
+      "will-be-lost": "{{names}}'s line will no longer count.",
+      "will-reopen": "{{names}}'s line will no longer count and can be claimed again."
     },
     "bingo": {
       "name": "Bingo",
@@ -100,7 +106,10 @@
       "announce": "Announce bingo",
       "who": "Who won the bingo?",
       "who-else": "Who else won the bingo?",
-      "announce-one": "Announce that {{name}} has bingo?"
+      "announce-one": "Announce that {{name}} has bingo?",
+      "lost": "{{names}}'s bingo no longer counts",
+      "will-be-lost": "{{names}}'s bingo will no longer count.",
+      "will-reopen": "{{names}}'s bingo will no longer count and can be claimed again."
     }
   },
   "empty-cells": {

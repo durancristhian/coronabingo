@@ -307,3 +307,55 @@ test('the host of a physical draw has the same card', async ({
   await line(host).click()
   await expect(toast(host)).toContainText(`¡${ana} cantó línea!`)
 })
+
+test('removing a number that gave a prize warns the host and then the room @mobile', async ({
+  page: host,
+  playerPage: player,
+}) => {
+  await createReadyRoom(host, 'Bolillero propio')
+  await player.goto(host.url())
+  await openCards(host, ana)
+  await openCards(player, bruno)
+  const [[row]] = await readCards(player)
+  const [other] = without(
+    Array.from({ length: 90 }, (_, index) => index + 1),
+    row,
+  )
+  await call(host, [...row, other])
+  await expectCalled(player, 6)
+  await line(player).click()
+  await expect(toast(host)).toContainText(`¡${bruno} cantó línea!`)
+
+  const cell = (number: number) =>
+    host
+      .locator('#ticket-numbers')
+      .getByRole('button', { name: String(number), exact: true })
+  const question = host.getByRole('dialog')
+  await cell(other).click()
+  await expect(question).not.toContainText('dejará de valer')
+  await host.keyboard.press('Escape')
+
+  await cell(row[0]).click()
+  await expect(question).toHaveAccessibleDescription(
+    new RegExp(
+      `La línea de ${bruno} dejará de valer y se podrá volver a cantar\\.`,
+    ),
+  )
+  await expectNoHorizontalOverflow(host)
+  await host.locator('#remove-number').click()
+  for (const page of [host, player]) {
+    await expect(toast(page)).toHaveCount(1)
+    await expect(toast(page)).toContainText(`La línea de ${bruno} ya no vale`)
+    await expect(toast(page)).toContainText(
+      `Se quitó el ${row[0]}. Ya se puede volver a cantar.`,
+    )
+    await expect(line(page)).not.toHaveAttribute('aria-disabled', 'true')
+    await expectNoHorizontalOverflow(page)
+  }
+
+  await cell(row[0]).click()
+  await expect(
+    toast(player).filter({ hasText: `¡${bruno} cantó línea!` }),
+  ).toBeVisible()
+  await expect(line(host)).toHaveAttribute('aria-disabled', 'true')
+})

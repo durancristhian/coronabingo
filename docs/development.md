@@ -186,7 +186,7 @@ Card marks also show before Firestore confirms them. [useCardMarks](../hooks/use
 
 A room with `prizeClaims` lets each player claim line and bingo, and the host announce them. New rooms start with it; earlier ones keep it off until someone ticks it. [prizes.ts](../utils/prizes.ts) holds the rules and [claimPrize](../models/room.tsx) saves the winners in the room, in one transaction.
 
-Each prize carries its game number, because a tab with an earlier release can restart without clearing them, and its winning numbers, so correcting a called number hides the prize and calling it again restores it, unless someone else won meanwhile. `newest` and `turn` are the newest number, and how many there were, on the screen that claimed: others can share the prize only until another one is called. The count decides once that number is corrected. This covers the usual corrections, but one in the same turn can still close the prize early or leave it open for one more number. A claim counts for the numbers its screen showed, since the next ball may be drawn while it travels.
+Each prize carries its game number, because a tab with an earlier release can restart without clearing them, and its winning numbers, so correcting a called number hides the prize and calling it again restores it, unless someone else won meanwhile. The host is warned before removing such a number, and the room is told when a prize stops counting and when it comes back. `newest` and `turn` are the newest number, and how many there were, on the screen that claimed: others can share the prize only until another one is called. The count decides once that number is corrected. This covers the usual corrections, but one in the same turn can still close the prize early or leave it open for one more number. A claim counts for the numbers its screen showed, since the next ball may be drawn while it travels.
 
 Screens judge with the numbers that the [cage](#bingo-cage) has revealed, never with the called ones, or a claim would give the next ball away. Firestore rules do not check cards: like the rest of the game, this trusts the people in the room.
 
@@ -350,7 +350,7 @@ The fit guard hides the complete manual unit while its served dimensions exceed 
 
 `replay_path` says how each game after the first began: `same_players` in one step, or `room_setup`. `room_started` carries it only when `play_kind` is `replay`, and that is the event to compare them with. `room_restarted` carries it too, and also counts the restarts that never led to another game; a replay sends both events. GA4 needs the parameter registered as an event-scoped custom dimension to report it, and never fills in earlier events.
 
-`prize_claimed` counts each answer to a claim, with `claimed_by`, `prize` and `result`, and `room_started` says in `prize_claims` whether the room has the buttons. They need the same registration in GA4.
+`prize_claimed` counts each answer to a claim, with `claimed_by`, `prize` and `result`, and `room_started` says in `prize_claims` whether the room has the buttons. They are registered in GA4.
 
 See [Homepage tutorial](../docs/tutorial.md) for localized video assets, caching and playback analytics.
 
