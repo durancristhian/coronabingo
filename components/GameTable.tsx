@@ -1,4 +1,3 @@
-import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
 import { useState } from 'react'
 import BingoCage from '~/components/BingoCage'
@@ -33,11 +32,9 @@ export default function GameTable({ isAdmin, player, room }: Props) {
   const [drawError, setDrawError] = useState(false)
   const { pending, run } = usePendingOperation()
   const { called, showSaved } = useCalledNumbers(room)
-  const streamerView = isAdmin && room.streamerView
   const cage = useBingoCage({
     called,
     dream: !room.hideNumbersMeaning,
-    large: streamerView,
     onResult: result =>
       logEvent(
         'bingo_cage_result',
@@ -70,17 +67,12 @@ export default function GameTable({ isAdmin, player, room }: Props) {
   )
 
   return (
-    <div
-      className={classnames('cb-game-table max-w-6xl mx-auto', {
-        'cb-game-table--streamer': streamerView,
-      })}
-    >
+    <div className="cb-game-table max-w-6xl mx-auto">
       <div className="cb-game-last-numbers">
         <Box>
           <BingoCage
             canvasRef={cage.canvasRef}
             failed={cage.failed}
-            height={cage.height}
             hideNumbersMeaning={room.hideNumbersMeaning}
             revealed={cage.revealed}
           >
@@ -107,11 +99,9 @@ export default function GameTable({ isAdmin, player, room }: Props) {
           </BingoCage>
         </Box>
       </div>
-      {streamerView ? null : (
-        <div className="cb-game-cards">
-          <Tickets player={player} version={room.ticketsVersion} />
-        </div>
-      )}
+      <div className="cb-game-cards">
+        <Tickets player={player} version={room.ticketsVersion} />
+      </div>
       <div className="cb-game-controls">
         <Box>
           <Heading textAlign="center" type="h2">

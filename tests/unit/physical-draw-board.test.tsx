@@ -21,7 +21,6 @@ function openBoard(selectedNumbers: number[] = []) {
   server = roomFixture({
     readyToPlay: true,
     bingoSpinner: false,
-    streamerView: true,
     selectedNumbers,
   })
   const page = (room: Room) => (

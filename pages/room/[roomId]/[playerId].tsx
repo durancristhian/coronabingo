@@ -75,15 +75,12 @@ export default function RoomPlayer() {
     )
   }
 
-  const enableStreamerView = room.adminId === player.id && room.streamerView
-
   return (
     <Layout type="large">
       <BackgroundCellContextProvider
         playNumber={room.timesPlayed}
         playerId={player.id}
         roomId={room.id}
-        trackCardOpened={!enableStreamerView}
       >
         <div className="cb-game-title mb-4">
           <Heading textAlign="center" type="h2">

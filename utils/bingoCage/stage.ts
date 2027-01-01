@@ -62,48 +62,43 @@ export function project(p: V3, lens: Lens): Projected {
   return { x: lens.cx + p[0] * s, y: lens.cy - y * s, z, s }
 }
 
-/** The large cage needs width for the ball and the meaning beside it. */
-export const getCageHeight = (width: number, large: boolean) =>
-  large && width >= 480 ? 280 : 152
-
-/** Space for the dream illustration next to the ball, in CSS pixels. */
-export const dreamSize = (height: number) => (height > 200 ? 104 : 56)
+/** In CSS pixels, like the measures below. */
+export const CAGE_HEIGHT = 152
+/** Space for the dream illustration next to the ball. */
+export const DREAM_SIZE = 56
 const GAP = 6
 /** Room for the outlines inside the canvas. */
 const EDGE = 2
-const unit = (height: number) => height / 3.02
-const ballSize = (height: number) => height * 0.4
+const UNIT = CAGE_HEIGHT / 3.02
+const BALL_SIZE = CAGE_HEIGHT * 0.4
 
 /** Free area over the resting ball, at the right of the cage. */
-export const textArea = (height: number) => ({
-  height: height - ballSize(height) - 14,
-  left: EDGE + unit(height) * 2.55,
-})
+export const TEXT_AREA = {
+  height: CAGE_HEIGHT - BALL_SIZE - 14,
+  left: EDGE + UNIT * 2.55,
+}
 
 /** Wider than tall: cage at the left; ball, then dream, at the right. */
 export function arrange(
   width: number,
-  height: number,
   dream: boolean,
 ): { lens: Lens; scene: Scene } {
-  const k = unit(height)
   const lens = {
-    k,
-    cx: EDGE + k * 1.43,
-    cy: EDGE + k * 1.02,
+    k: UNIT,
+    cx: EDGE + UNIT * 1.43,
+    cy: EDGE + UNIT * 1.02,
     end: width - EDGE,
   }
-  const ball = ballSize(height)
   // Size and place of the resting ball, from pixels back to world units.
   let near = 2.5
-  let s = k
+  let s = UNIT
   for (let i = 0; i < 3; i++) {
     s = project([0, FLOOR + BALL * near, 0.8], lens).s
-    near = ball / 2 / (BALL * s)
+    near = BALL_SIZE / 2 / (BALL * s)
   }
-  const side = dream ? dreamSize(height) : 0
-  const x = width - side - GAP - ball / 2
+  const side = dream ? DREAM_SIZE : 0
+  const x = width - side - GAP - BALL_SIZE / 2
   // The previous ball leaves behind the dream, or shrinks away without it.
-  const exit = (dream ? ball / 2 + GAP + side / 2 : ball / 2) / s
+  const exit = (dream ? BALL_SIZE / 2 + GAP + side / 2 : BALL_SIZE / 2) / s
   return { lens, scene: createScene((x - lens.cx) / s, near, exit) }
 }
