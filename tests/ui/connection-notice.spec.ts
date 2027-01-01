@@ -169,9 +169,12 @@ test('a connection that carries no data is noticed although the device says it i
     await expect(notice(player, text)).toBeVisible({ timeout: 45_000 })
     expect(await player.evaluate(() => navigator.onLine)).toBe(true)
     await expect(player.getByTestId('called-number')).toHaveCount(0)
+    await player.locator('#language').selectOption('en')
+    await expect(notice(player, copy.en.notice)).toBeVisible()
+    await expect(player.getByRole('alert')).toHaveCount(1)
 
     network.setCut(false)
-    await expect(notice(player, text)).toHaveCount(0, { timeout: 45_000 })
+    await expect(player.getByRole('alert')).toHaveCount(0, { timeout: 45_000 })
     await expect(player.getByTestId('called-number')).toHaveCount(1)
   } finally {
     await browser.close()

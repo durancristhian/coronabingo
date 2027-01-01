@@ -1,14 +1,14 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { ToastContainer } from 'react-toastify'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import ConnectionNotice from '~/components/ConnectionNotice'
+import Toasts from '~/components/Toasts'
 import { RoomContext } from '~/contexts/Room'
 import { REMOTE_DATA } from '~/interfaces/custom/RemoteData'
 import { database } from './database'
 import { Translation } from './fixtures'
 
-const view = (outdated: boolean) => (
-  <Translation>
+const view = (outdated: boolean, language: 'en' | 'es' = 'en') => (
+  <Translation language={language}>
     <RoomContext.Provider
       value={{
         outdated,
@@ -19,7 +19,7 @@ const view = (outdated: boolean) => (
     >
       <ConnectionNotice />
     </RoomContext.Provider>
-    <ToastContainer />
+    <Toasts />
   </Translation>
 )
 const advance = (milliseconds: number) =>
@@ -71,6 +71,22 @@ test('closing it lasts until the next cut', async () => {
   rerender(view(true))
   await wait(5)
   expect(notice()).not.toBe('')
+})
+
+test('another language translates the same notice, and does not bring a closed one back', async () => {
+  const { rerender } = render(view(true))
+  await wait(5)
+  rerender(view(true, 'es'))
+  await wait(1)
+  // Only one: getByRole fails with more.
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'Sin conexión. Puede que falten números que ya salieron.',
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+  await wait(1)
+  rerender(view(true))
+  await wait(1)
+  expect(notice()).toBe('')
 })
 
 test('time in another app does not count as a cut', async () => {
