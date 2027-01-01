@@ -78,8 +78,7 @@ const rules: { rules: Rule[]; title: string }[] = [
       },
       {
         source: GUIDE,
-        text:
-          'Los botones miden 48 px de alto. Los de cantar, 56, porque se tocan con apuro.',
+        text: 'Los botones miden 48 px de alto.',
       },
       {
         source: GUIDE,
