@@ -346,40 +346,6 @@ const issues: Issue[] = [
     ],
   },
   {
-    recommendation: 'Darle el mismo espacio que en «Jugar otra partida».',
-    text:
-      'En una partida en curso, si falla el reinicio, el error aparece pegado al texto de arriba (components/Restart.tsx).',
-    title: 'Un error pegado al texto',
-    versions: [
-      {
-        name: 'components/Restart.tsx',
-        sample: (
-          <>
-            <p>Se borrarán los números que salieron.</p>
-            <div>
-              <Message type="error">
-                No pudimos reiniciar la partida. Inténtalo de nuevo.
-              </Message>
-            </div>
-          </>
-        ),
-      },
-      {
-        name: 'components/Replay.tsx',
-        sample: (
-          <>
-            <p>Se borrarán los números que salieron.</p>
-            <div className="mt-4">
-              <Message type="error">
-                No pudimos empezar otra partida. Inténtalo de nuevo.
-              </Message>
-            </div>
-          </>
-        ),
-      },
-    ],
-  },
-  {
     recommendation: 'Borrarlo en un cambio aparte, que no se ve en pantalla.',
     text:
       'Banner tiene dos colores que nadie usa. Box, Message, InputText y las listas llevan clases de Tailwind que el CSS propio pisa por completo, como «shadow», «rounded» o «border-gray-300». Un botón sin caja en espera (aria-disabled) muestra una caja gris, aunque hoy ninguna pantalla lo usa así.',

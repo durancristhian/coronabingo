@@ -19,7 +19,7 @@ export default function Restart({ room }: Props) {
     <Fragment>
       <p>{t('playerId:restart.description')}</p>
       {error && (
-        <div role="alert">
+        <div role="alert" className="mt-4">
           <Message type="error">{t('playerId:restart.error')}</Message>
         </div>
       )}
