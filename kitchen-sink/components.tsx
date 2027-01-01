@@ -795,16 +795,8 @@ function Tools() {
           />
           <RoomCodeCell emoji="snail" index={1} isChecked onClick={nothing} />
           <RoomCodeCell
-            emoji="snail"
-            highlighted
-            index={2}
-            isChecked={false}
-            onClick={nothing}
-          />
-          <RoomCodeCell
             emoji={null}
-            highlighted
-            index={3}
+            index={2}
             isChecked={false}
             onClick={nothing}
           />

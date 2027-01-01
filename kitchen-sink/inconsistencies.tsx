@@ -6,7 +6,6 @@ import Checkbox from '~/components/Checkbox'
 import LoadError from '~/components/Error'
 import Heading from '~/components/Heading'
 import {
-  CheckIcon,
   PlusIcon,
   SquaresStackedIcon,
   TrashCanIcon,
@@ -16,7 +15,6 @@ import {
 import InputText from '~/components/InputText'
 import LastNumbers from '~/components/LastNumbers'
 import Message from '~/components/Message'
-import RoomCodeCell from '~/components/RoomCodeCell'
 import RoundedButton from '~/components/RoundedButton'
 import Select from '~/components/Select'
 import SelectedNumbers from '~/components/SelectedNumbers'
@@ -285,42 +283,6 @@ const issues: Issue[] = [
             id="ks-issue-copy"
             label="Copiar"
           />
-        ),
-      },
-    ],
-  },
-  {
-    recommendation:
-      'Usar el verde suave para «elegido» en toda la app y dejar el amarillo para lo que está pasando ahora, como un sonido que suena. El naranja queda para las marcas.',
-    text:
-      'El fondo elegido es verde suave con un tilde, pero el emoji elegido es amarillo. En esa misma pantalla, el verde suave señala los lugares vacíos del código.',
-    title: '«Elegido» cambia de color según la pantalla',
-    versions: [
-      {
-        name: 'components/BackgroundCells.tsx',
-        sample: (
-          <div className="cb-background-option bg-green-200 flex items-center justify-between w-full">
-            <div className="cb-background-option-preview bg-blue-300 w-16" />
-            <div className="flex flex-auto items-center mx-4">Azul</div>
-            <div className="mr-4">
-              <CheckIcon className="text-xl" />
-            </div>
-          </div>
-        ),
-      },
-      {
-        name: 'components/RoomCodeCell.tsx: elegido y lugar vacío',
-        sample: (
-          <div className="flex gap-4">
-            <RoomCodeCell emoji="snail" index={0} isChecked onClick={nothing} />
-            <RoomCodeCell
-              emoji={null}
-              highlighted
-              index={1}
-              isChecked={false}
-              onClick={nothing}
-            />
-          </div>
         ),
       },
     ],

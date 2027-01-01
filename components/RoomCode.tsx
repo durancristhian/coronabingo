@@ -60,7 +60,6 @@ export default function RoomCode({ roomCode }: Props) {
         {emojiCode.map((emoji, index) => {
           return (
             <RoomCodeCell
-              highlighted
               emoji={emoji}
               index={index}
               isChecked={false}

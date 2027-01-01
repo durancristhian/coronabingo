@@ -32,13 +32,18 @@ const rules: { rules: Rule[]; title: string }[] = [
       {
         source: GUIDE,
         text:
+          'Verde suave con un tilde es lo elegido. Amarillo es lo que está pasando ahora, como un sonido que suena. Naranja es solo de las marcas del cartón.',
+      },
+      {
+        source: GUIDE,
+        text:
           'Los avisos lilas son para quien gana y lo que sigue. Un anillo marca el único botón que importa en ese momento.',
       },
       {
         inferred: true,
         source: CSS,
         text:
-          'El naranja es solo de las marcas del cartón. Los tonos «strong» son para íconos, errores y bordes, nunca para fondos.',
+          'Los tonos «strong» son para íconos, errores y bordes, nunca para fondos.',
       },
     ],
   },
