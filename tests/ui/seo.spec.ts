@@ -221,7 +221,46 @@ test('discovery files list only canonical public pages and errors remain 404', a
   expect(robots.status()).toBe(200)
   expect(robots.headers()['content-type']).toContain('text/plain')
   expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`)
-  expect(await robots.text()).not.toMatch(/^Disallow:\s*\S/m)
+  const groups = (await robots.text())
+    .replace(/^#.*\n/gm, '')
+    .split(/\n{2,}/)
+    .map(group => group.trim().split('\n'))
+  const rulesFor = (agent: string) =>
+    groups
+      .filter(lines =>
+        lines.some(
+          line => line.toLowerCase() === `user-agent: ${agent.toLowerCase()}`,
+        ),
+      )
+      .map(lines => lines.filter(line => /^(Dis)?allow:/i.test(line)))
+  // Search engines must reach the rooms to read their noindex, and a shared
+  // room needs its preview: none of them may have rules of their own.
+  expect(rulesFor('*')).toEqual([['Allow: /']])
+  for (const agent of [
+    'Googlebot',
+    'Bingbot',
+    'OAI-SearchBot',
+    'Mediapartners-Google',
+    'facebookexternalhit',
+    'WhatsApp',
+  ])
+    expect(rulesFor(agent)).toEqual([])
+  // AI agents may read the public pages, not use the game.
+  for (const agent of [
+    'Claude-User',
+    'Claude-Agent',
+    'ChatGPT-User',
+    'GPTBot',
+    'ClaudeBot',
+  ])
+    expect(rulesFor(agent)).toEqual([
+      [
+        'Allow: /',
+        'Disallow: /room/',
+        'Disallow: /es/room/',
+        'Disallow: /en/room/',
+      ],
+    ])
 
   const sitemap = await request.get('/sitemap.xml')
   expect(sitemap.status()).toBe(200)
