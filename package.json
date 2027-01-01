@@ -29,6 +29,7 @@
     },
     "husky": {
         "hooks": {
+            "post-merge": "bash scripts/setup-worktree.sh update",
             "pre-commit": "npm run validate-locales && npm run typecheck && lint-staged"
         }
     },
