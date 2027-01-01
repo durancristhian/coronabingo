@@ -9,6 +9,7 @@ Allow: /
 # Agents and tools that act for a person.
 User-agent: ChatGPT-User
 User-agent: Claude-User
+User-agent: Claude-Agent
 User-agent: Perplexity-User
 User-agent: Google-Agent
 User-agent: Google-GeminiNotebook
@@ -25,7 +26,6 @@ User-agent: Amazonbot
 User-agent: MistralAI-Training
 User-agent: CCBot
 Allow: /
-Disallow: /api/
 Disallow: /room/
 Disallow: /es/room/
 Disallow: /en/room/

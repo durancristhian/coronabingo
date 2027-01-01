@@ -125,7 +125,7 @@ local evidence does not prove CDN behavior or search ranking.
 AI agents may read the public pages, so assistants can recommend the game, but not create or join rooms or play. The privacy page states the rule for people and for agents that drive an ordinary browser; [robots.txt](../public/robots.txt) and [llms.txt](../public/llms.txt) repeat it. Change the three together, in both languages.
 
 - These files ask; they do not block. Several vendors say that agents acting for a person may ignore robots.txt.
-- Keep AI search crawlers, such as `OAI-SearchBot`, out of the named group: like other search engines, they must reach a room to read its `noindex`.
+- Keep search engines, AI search crawlers such as `OAI-SearchBot`, link previews and AdSense out of the named group. Search needs to reach a room to read its `noindex`.
 - Do not forbid copying the code: this repository is public under MIT.
 - Agents working on this repository for the owner follow the testing limits in [AGENTS.md](../AGENTS.md#workspaces-and-data).
 

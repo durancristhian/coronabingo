@@ -227,16 +227,35 @@ test('discovery files list only canonical public pages and errors remain 404', a
     .map(group => group.trim().split('\n'))
   const rulesFor = (agent: string) =>
     groups
-      .filter(lines => lines.includes(`User-agent: ${agent}`))
+      .filter(lines =>
+        lines.some(
+          line => line.toLowerCase() === `user-agent: ${agent.toLowerCase()}`,
+        ),
+      )
       .map(lines => lines.filter(line => /^(Dis)?allow:/i.test(line)))
-  // Search engines must reach the rooms to read their noindex.
+  // Search engines must reach the rooms to read their noindex, and a shared
+  // room needs its preview: none of them may have rules of their own.
   expect(rulesFor('*')).toEqual([['Allow: /']])
+  for (const agent of [
+    'Googlebot',
+    'Bingbot',
+    'OAI-SearchBot',
+    'Mediapartners-Google',
+    'facebookexternalhit',
+    'WhatsApp',
+  ])
+    expect(rulesFor(agent)).toEqual([])
   // AI agents may read the public pages, not use the game.
-  for (const agent of ['Claude-User', 'ChatGPT-User', 'GPTBot'])
+  for (const agent of [
+    'Claude-User',
+    'Claude-Agent',
+    'ChatGPT-User',
+    'GPTBot',
+    'ClaudeBot',
+  ])
     expect(rulesFor(agent)).toEqual([
       [
         'Allow: /',
-        'Disallow: /api/',
         'Disallow: /room/',
         'Disallow: /es/room/',
         'Disallow: /en/room/',
