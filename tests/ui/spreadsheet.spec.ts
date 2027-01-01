@@ -1,5 +1,5 @@
 import { stat } from 'node:fs/promises'
-import { Page } from '@playwright/test'
+import { Page, Route } from '@playwright/test'
 import { readAnalyticsEvents } from './analytics'
 import { test, expect } from './fixtures'
 import { configureRoom, createReadyRoom, createRoom } from './room-setup'
@@ -79,9 +79,7 @@ test('a spreadsheet that cannot load stays hidden until the connection returns',
 }) => {
   let failing = true
   let failures = 0
-  await page.route('**/_next/static/chunks/**', async route => {
-    // Nothing left to inspect; a download may outlast the test.
-    if (!failing) return route.fallback()
+  const inspect = async (route: Route) => {
     const response = await route.fetch()
     if (failing && (await response.text()).includes('Zipclex')) {
       failures += 1
@@ -89,6 +87,13 @@ test('a spreadsheet that cannot load stays hidden until the connection returns',
       return
     }
     await route.fulfill({ response })
+  }
+  const inspections: Promise<void>[] = []
+  await page.route('**/_next/static/chunks/**', route => {
+    if (!failing) return route.fallback()
+    const inspection = inspect(route)
+    inspections.push(inspection)
+    return inspection
   })
 
   await createRoom(page, roomName)
@@ -102,6 +107,9 @@ test('a spreadsheet that cannot load stays hidden until the connection returns',
   await expect(page.getByText('Links para cada persona')).toHaveCount(0)
 
   failing = false
+  // The next screen downloads meanwhile. An inspection still running when the
+  // test ends would fail it, or the next one.
+  await Promise.all(inspections)
   await page.evaluate(() => window.dispatchEvent(new Event('online')))
   await expect(downloadButton(page)).toBeVisible()
 })
