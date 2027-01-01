@@ -16,7 +16,7 @@ bash scripts/setup-worktree.sh
 npm run check:development # Confirms a completed setup
 ```
 
-The command activates `.nvmrc` through nvm when needed, checks the npm version in `package.json`, runs `npm ci`, and installs/verifies Chromium and the Firestore emulator download. Install Java 25+ first and, on Linux, Chromium's system libraries using the [browser prerequisites](#one-time-setup). Reruns reinstall dependencies safely.
+The command activates `.nvmrc` through nvm when needed, checks the npm version in `package.json`, runs `npm ci`, and installs/verifies Chromium and the Firestore emulator download. Install Java 25+ first and, on Linux, Chromium's system libraries using the [browser prerequisites](#one-time-setup). Reruns reinstall dependencies safely. After a `git pull` or merge that changes dependencies or the Node version, a Git hook asks for a rerun.
 
 Setup keeps the installers' existing download caches and recreates worktree-owned dependencies with `npm ci --no-audit`. The audit downloads large registry metadata again whenever dependencies publish new versions, which made some setups about three times slower; `npm audit` runs it on demand. Measured dependency and browser snapshot copies provided no benefit, so there is no custom snapshot cache. T3's project action runs this command automatically when it creates a worktree and waits for it before starting the agent; that host configuration is outside Git. Setup records its completion in ignored `.local/`; `npm run check:development` verifies that record against the active runtime, the lockfile, installed dependencies, `.env`, Java, Chromium and the emulator download, and reports whether T3 ran it.
 

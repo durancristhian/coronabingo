@@ -29,6 +29,7 @@
     },
     "husky": {
         "hooks": {
+            "post-merge": "git diff --quiet ORIG_HEAD HEAD -- .nvmrc package.json package-lock.json || echo 'Dependencies or the Node version changed. Run: bash scripts/setup-worktree.sh'",
             "pre-commit": "npm run validate-locales && npm run typecheck && lint-staged"
         }
     },
