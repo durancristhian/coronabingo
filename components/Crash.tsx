@@ -26,9 +26,11 @@ export default function Crash() {
       </Head>
       <header className="cb-header px-4 py-3">
         <Container size="large">
-          <a className="cb-brand text-xl md:text-2xl" href={home}>
-            Coronabingo
-          </a>
+          <h1 className="text-xl md:text-2xl">
+            <a className="cb-brand" href={home}>
+              Coronabingo
+            </a>
+          </h1>
         </Container>
       </header>
       <main className="cb-layout-main flex-auto">

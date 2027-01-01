@@ -26,6 +26,9 @@ interface Props {
   removePlayer: (room: Room, player: Player) => Promise<void>
 }
 
+/** In milliseconds. Longer than keyboards wait before repeating a held key. */
+const SAME_ACTION = 1000
+
 export default function Players({
   adding,
   addPlayer,
@@ -40,6 +43,7 @@ export default function Players({
   const [name, setName] = useState('')
   const [nameRejected, setNameRejected] = useState(false)
   const nameField = useRef<HTMLInputElement>(null)
+  const lastAdd = useRef(0)
   const [search, setSearch] = useState('')
   const [removeError, setRemoveError] = useState(false)
   const { pending, run } = usePendingOperation()
@@ -72,6 +76,10 @@ export default function Players({
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
+    // A double click or a held Enter arrives again with the field already empty.
+    const isRepeat = !name && Date.now() - lastAdd.current < SAME_ACTION
+    if (isRepeat || !nameError) lastAdd.current = Date.now()
+    if (isRepeat) return
     if (nameError) {
       setNameRejected(true)
       nameField.current?.focus()
@@ -84,6 +92,7 @@ export default function Players({
     })
 
     setName('')
+    setNameRejected(false)
     // The filter could hide the person who was just added.
     setSearch('')
   }
@@ -136,8 +145,6 @@ export default function Players({
                 aria-label={t('admin:players.add-player')}
                 className="w-full"
                 color="green"
-                // The second click of a double click would find the field empty.
-                onClick={event => event.detail > 1 && event.preventDefault()}
                 type="submit"
                 iconLeft={<PlusIcon />}
               />
