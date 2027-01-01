@@ -155,7 +155,11 @@ export default function CloseToWinning({ prizes, revealed, room }: Props) {
                       />
                     }
                     id={`announce-${type}`}
-                    onClick={() => setOpenPrize(type)}
+                    onClick={() => {
+                      // Safari does not focus a button when it is clicked.
+                      focused.current = type
+                      setOpenPrize(type)
+                    }}
                     onFocus={() => {
                       focused.current = type
                     }}

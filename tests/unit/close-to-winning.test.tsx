@@ -208,3 +208,11 @@ test('the focus stays when someone claims before the host opens the dialog', () 
   card.change({ prizes: [prizeOf('Bruno', BRUNO, both.length)] })
   expect(document.activeElement?.textContent).toBe('Cerca de ganar')
 })
+
+test('the focus stays in browsers that do not focus a clicked button', () => {
+  const people = peopleOf({ bruno: person('Bruno', BRUNO) })
+  const card = openCard(people, both)
+  act(() => screen.getByRole('button', { name: 'Anunciar línea' }).click())
+  card.change({ prizes: [prizeOf('Bruno', BRUNO, both.length)] })
+  expect(document.activeElement?.textContent).toBe('Cerca de ganar')
+})
