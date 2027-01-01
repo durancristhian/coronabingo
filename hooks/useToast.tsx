@@ -14,6 +14,28 @@ const toastConfig = {
   position: toast.POSITION.BOTTOM_LEFT,
 }
 
+interface ClosableToastProps {
+  onClose: () => void
+  translationKey: string
+}
+
+/** Translates by itself, because the language can change while it shows. */
+function ClosableToast({ onClose, translationKey }: ClosableToastProps) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="w-full">
+      <Message
+        closeLabel={t('common:close')}
+        onClose={onClose}
+        type="information"
+      >
+        {t(translationKey)}
+      </Message>
+    </div>
+  )
+}
+
 export default function useToast() {
   const { t } = useTranslation()
 
@@ -55,7 +77,20 @@ export default function useToast() {
     dismissAfter(toastId, messageType, dismissAfterMs)
   }
 
+  /** For a state that can last: it stays until it ends or someone closes it. */
+  const createClosableToast = (translationKey: string) => {
+    const toastId = toast(
+      <ClosableToast
+        onClose={() => toast.dismiss(toastId)}
+        translationKey={translationKey}
+      />,
+      toastConfig,
+    )
+    return toastId
+  }
+
   return {
+    createClosableToast,
     createToast,
     dismissToast: toast.dismiss,
     updateToast,

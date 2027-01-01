@@ -8,8 +8,8 @@ import {
 import Head from 'next/head'
 import Router from 'next/router'
 import React from 'react'
-import { ToastContainer } from 'react-toastify'
 import PageMetadata from '~/components/PageMetadata'
+import Toasts from '~/components/Toasts'
 import Providers from '~/contexts'
 import { AdScriptProvider } from '~/contexts/AdScript'
 import i18n from '~/i18n.json'
@@ -113,7 +113,7 @@ export default class Coronabingo extends App {
             <Component {...pageProps} />
           </Providers>
         </AdScriptProvider>
-        <ToastContainer />
+        <Toasts />
       </I18nProvider>
     )
   }

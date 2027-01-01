@@ -1,6 +1,7 @@
 import { act, render, renderHook, screen } from '@testing-library/react'
-import { toast, ToastContainer } from 'react-toastify'
+import { toast } from 'react-toastify'
 import { beforeEach, expect, test, vi } from 'vitest'
+import Toasts from '~/components/Toasts'
 import useToast from '~/hooks/useToast'
 import { Translation } from './fixtures'
 
@@ -9,7 +10,7 @@ beforeEach(() => {
 })
 
 function setup() {
-  render(<ToastContainer />)
+  render(<Toasts />)
   return renderHook(() => useToast(), { wrapper: Translation }).result.current
 }
 
@@ -44,4 +45,27 @@ test('a message with its own time keeps it', async () => {
   expect(toast.isActive(id)).toBe(true)
   await wait(200)
   expect(toast.isActive(id)).toBe(false)
+})
+
+test('changes at the same moment are all shown', async () => {
+  const { createToast, dismissToast, updateToast } = setup()
+  const closed = createToast('common:close', 'information')
+  const saving = createToast('admin:saving', 'information')
+  await wait(100)
+  expect(screen.getAllByRole('alert')).toHaveLength(2)
+
+  updateToast('admin:error', 'error', saving)
+  // An update takes one more turn than the rest, so they meet.
+  setTimeout(() => dismissToast(closed), 0)
+  setTimeout(() => createToast('common:copied', 'success'), 0)
+  await wait(100)
+  expect(toast.isActive(closed)).toBe(false)
+  expect(screen.getByText(/We couldn.t/)).toBeVisible()
+  expect(screen.getAllByRole('alert')).toHaveLength(2)
+
+  createToast('common:close', 'success')
+  dismissToast(saving)
+  await wait(100)
+  expect(toast.isActive(saving)).toBe(false)
+  expect(screen.getAllByRole('alert')).toHaveLength(2)
 })
