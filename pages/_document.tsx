@@ -32,7 +32,7 @@ export default class extends Document {
             </Fragment>
           )}
         </Head>
-        <body className="coronabingo-ui font-sans leading-normal text-gray-900 text-base">
+        <body className="coronabingo-ui">
           <Main />
           <NextScript />
         </body>

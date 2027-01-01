@@ -62,14 +62,14 @@ export default function Pato({ extraSounds, room }: Props) {
   }
 
   return (
-    <div className="cb-list border-gray-300 border-t-2">
+    <div className="cb-list border-t-2">
       {sounds.map(({ analyticsKey, language, name, url }) => {
         return (
           <div
             key={analyticsKey}
             className={classnames([
               'cb-list-row',
-              'border-b-2 border-gray-300 flex items-center justify-between py-2',
+              'border-b-2 flex items-center justify-between py-2',
               room.soundToPlay === url && 'cb-list-row--active',
             ])}
           >

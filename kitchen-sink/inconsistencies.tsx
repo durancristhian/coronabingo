@@ -10,14 +10,7 @@ interface Issue {
   title: string
 }
 
-const issues: Issue[] = [
-  {
-    recommendation: 'Borrarlo en un cambio aparte, que no se ve en pantalla.',
-    text:
-      'Banner tiene dos colores que nadie usa. Box, Message, InputText y las listas llevan clases de Tailwind que el CSS propio pisa por completo, como «shadow», «rounded» o «border-gray-300». Un botón sin caja en espera (aria-disabled) muestra una caja gris, aunque hoy ninguna pantalla lo usa así.',
-    title: 'Estilos sin efecto',
-  },
-]
+const issues: Issue[] = []
 
 export function InconsistenciesSection() {
   return (

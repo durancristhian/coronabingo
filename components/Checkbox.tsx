@@ -34,7 +34,7 @@ export default function Checkbox({
       >
         <input
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className="cb-checkbox-input block p-2 duration-150 ease-in-out transition"
+          className="cb-checkbox-input p-2 duration-150 ease-in-out transition"
           type="checkbox"
           id={id}
           checked={value}
@@ -57,7 +57,7 @@ export default function Checkbox({
         <p
           id={`${id}-hint`}
           className={classnames([
-            'cb-field-hint cb-checkbox-hint text-gray-800 text-sm',
+            'cb-field-hint cb-checkbox-hint text-sm',
             // The badge is taller than its line of text.
             badge ? '-mt-1' : '-mt-2',
           ])}

@@ -17,10 +17,10 @@ const ICONS = {
 }
 
 const COLORS = {
-  error: 'bg-red-200 border-red-600',
-  information: 'bg-yellow-200 border-orange-600',
+  error: 'bg-red-200',
+  information: 'bg-yellow-200',
   prize: 'cb-message--prize',
-  success: 'bg-green-200 border-green-600',
+  success: 'bg-green-200',
 }
 
 interface Props {
@@ -44,13 +44,7 @@ export default function Message({
   type,
 }: Props) {
   return (
-    <div
-      className={classnames([
-        'cb-message',
-        'border-l-2 flex p-4',
-        COLORS[type],
-      ])}
-    >
+    <div className={classnames(['cb-message', 'flex p-4', COLORS[type]])}>
       <div
         aria-hidden="true"
         className={`cb-message-icon cb-message-icon--${type} mr-4`}

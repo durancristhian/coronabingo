@@ -489,15 +489,7 @@ function Messages() {
         <LoadError />
       </Specimen>
       <Specimen name="Banner" path="components/Banner.tsx">
-        <State name="emphasis, el único en uso (Staging)">
-          <Banner type="emphasis">Staging v1.23.1</Banner>
-        </State>
-        <State name="information">
-          <Banner type="information">Sin uso en la app</Banner>
-        </State>
-        <State name="error">
-          <Banner type="error">Sin uso en la app</Banner>
-        </State>
+        <Banner>Staging v1.23.1</Banner>
       </Specimen>
     </Group>
   )
@@ -762,7 +754,7 @@ function CardSpecimen() {
                 setBackgroundCell: () => true,
               }}
             >
-              <div className="cb-ticket-grid border-l-2 border-gray-900 flex flex-wrap">
+              <div className="cb-ticket-grid border-l-2 flex flex-wrap">
                 <Cells
                   onSelectNumber={toggle}
                   selectedNumbers={marked}

@@ -87,7 +87,7 @@ export default function ShareImage() {
           <p className="font-semibold uppercase">
             {t('common:ticket', { count: 1, ticketId: CARD.id })}
           </p>
-          <div className="cb-ticket-grid border-l-2 border-gray-900 flex flex-wrap mt-2">
+          <div className="cb-ticket-grid border-l-2 flex flex-wrap mt-2">
             <Cells
               onSelectNumber={nothing}
               selectedNumbers={MARKED}

@@ -116,7 +116,7 @@ export default function Feedback() {
       <div>
         <textarea
           aria-describedby="feedback-hint"
-          className="cb-input cb-feedback-input border-2 p-2 w-full"
+          className="cb-input cb-feedback-input p-2 w-full"
           id={FIELD_ID}
           maxLength={FEEDBACK_MAX_LENGTH}
           onChange={event => {

@@ -153,10 +153,7 @@ export default function Players({
         />
       )}
       {!!players.length && (
-        <div
-          className="cb-list border-gray-300 border-t-2 mt-4"
-          id="players-list"
-        >
+        <div className="cb-list border-t-2 mt-4" id="players-list">
           {matches.map(({ player, index }) => (
             <PersonRow
               action={

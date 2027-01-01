@@ -29,7 +29,7 @@ export default function PlayerSearch({ onChange, results, value }: Props) {
   }
 
   return (
-    <div className="cb-field my-4">
+    <div className="my-4">
       <label className="cb-field-label-text" htmlFor="player-search">
         {t('common:player-search.label')}
       </label>
@@ -37,7 +37,7 @@ export default function PlayerSearch({ onChange, results, value }: Props) {
         <input
           autoComplete="off"
           autoCorrect="off"
-          className="cb-input cb-search-input border-2 h-12 p-2 w-full"
+          className="cb-input cb-search-input h-12 p-2 w-full"
           enterKeyHint="done"
           id="player-search"
           onChange={event => onChange(event.target.value)}

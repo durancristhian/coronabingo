@@ -61,7 +61,7 @@ export default function Header({ isHeading = true }: Props) {
   const Brand = isHeading ? 'h1' : 'p'
 
   const brand = (
-    <a href={href} className="cb-brand duration-150 ease-in-out transition">
+    <a href={href} className="cb-brand">
       Coronabingo
     </a>
   )

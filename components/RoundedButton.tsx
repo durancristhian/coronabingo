@@ -27,8 +27,7 @@ export default function RoundedButton({
     <button
       className={classnames([
         'cb-rounded-action',
-        'flex flex-col items-center justify-center mx-2 p-1 rounded text-center',
-        'duration-150 ease-in-out transition',
+        'flex flex-col items-center justify-center mx-2 p-1 rounded',
       ])}
       onClick={onClick}
       id={id}

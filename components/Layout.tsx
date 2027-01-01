@@ -91,9 +91,7 @@ export default function Layout({
       >
         {t('common:skip-to-content')}
       </a>
-      {isStaging && (
-        <Banner type="emphasis">{t('common:staging', { version })}</Banner>
-      )}
+      {isStaging && <Banner>{t('common:staging', { version })}</Banner>}
       <Header isHeading={!hasOwnTitle} />
       {!hideAds && <Ads />}
       <main

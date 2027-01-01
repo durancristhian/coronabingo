@@ -386,7 +386,8 @@ html {
   transform: none;
 }
 
-.coronabingo-ui .cb-button--quiet:disabled {
+.coronabingo-ui .cb-button--quiet:disabled,
+.coronabingo-ui .cb-button--quiet[aria-disabled='true'] {
   border-color: transparent;
 }
 
@@ -1327,17 +1328,6 @@ html {
   border-top-color: var(--cb-green-strong);
 }
 
-.coronabingo-ui .Toastify__toast {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  color: var(--cb-ink);
-  min-height: 0;
-  overflow: visible;
-  padding: 0;
-}
-
 .coronabingo-ui .bg-yellow-300 {
   background-color: var(--cb-yellow);
 }
@@ -1364,10 +1354,6 @@ html {
 
 .coronabingo-ui .bg-purple-200 {
   background-color: var(--cb-purple);
-}
-
-.coronabingo-ui .text-blue-800 {
-  color: var(--cb-ink);
 }
 
 @media (max-width: 374px) {

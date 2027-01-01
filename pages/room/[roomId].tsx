@@ -76,7 +76,7 @@ export default function RoomId() {
           results={matches.length}
           value={search}
         />
-        <div className="cb-list border-gray-300 border-t-2 mt-4">
+        <div className="cb-list border-t-2 mt-4">
           {matches.map(({ player, index }) => (
             <PersonRow
               action={

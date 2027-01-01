@@ -28,7 +28,7 @@ export default function OptionButton({
       aria-label={label}
       className={classnames([
         'cb-option-button',
-        'block h-12 rounded-full w-12',
+        'h-12 w-12',
         'duration-150 ease-in-out transition',
         COLORS[color],
       ])}

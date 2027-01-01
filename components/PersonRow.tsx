@@ -27,7 +27,7 @@ export default function PersonRow({
       {...rest}
       className={classnames([
         'cb-list-row cb-player-row',
-        'border-b-2 border-gray-300 flex items-center justify-between py-2',
+        'border-b-2 flex items-center justify-between py-2',
         isHost && 'cb-player-row--host',
       ])}
     >
