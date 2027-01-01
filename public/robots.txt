@@ -1,4 +1,33 @@
+# Search engines may read everything: rooms answer with noindex.
 User-agent: *
 Allow: /
+
+# Coronabingo is for people to play. AI agents may read the public pages to
+# tell people about it, but not create or join rooms or play, even when a
+# person asks. Rules: https://coronabingo.com.ar/privacy
+
+# Agents and tools that act for a person.
+User-agent: ChatGPT-User
+User-agent: Claude-User
+User-agent: Perplexity-User
+User-agent: Google-Agent
+User-agent: Google-GeminiNotebook
+User-agent: MistralAI-User
+User-agent: meta-externalfetcher
+User-agent: Amzn-User
+# Crawlers that collect content for AI models.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: Amazonbot
+User-agent: MistralAI-Training
+User-agent: CCBot
+Allow: /
+Disallow: /api/
+Disallow: /room/
+Disallow: /es/room/
+Disallow: /en/room/
 
 Sitemap: https://coronabingo.com.ar/sitemap.xml

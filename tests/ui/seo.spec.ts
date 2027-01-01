@@ -221,7 +221,27 @@ test('discovery files list only canonical public pages and errors remain 404', a
   expect(robots.status()).toBe(200)
   expect(robots.headers()['content-type']).toContain('text/plain')
   expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`)
-  expect(await robots.text()).not.toMatch(/^Disallow:\s*\S/m)
+  const groups = (await robots.text())
+    .replace(/^#.*\n/gm, '')
+    .split(/\n{2,}/)
+    .map(group => group.trim().split('\n'))
+  const rulesFor = (agent: string) =>
+    groups
+      .filter(lines => lines.includes(`User-agent: ${agent}`))
+      .map(lines => lines.filter(line => /^(Dis)?allow:/i.test(line)))
+  // Search engines must reach the rooms to read their noindex.
+  expect(rulesFor('*')).toEqual([['Allow: /']])
+  // AI agents may read the public pages, not use the game.
+  for (const agent of ['Claude-User', 'ChatGPT-User', 'GPTBot'])
+    expect(rulesFor(agent)).toEqual([
+      [
+        'Allow: /',
+        'Disallow: /api/',
+        'Disallow: /room/',
+        'Disallow: /es/room/',
+        'Disallow: /en/room/',
+      ],
+    ])
 
   const sitemap = await request.get('/sitemap.xml')
   expect(sitemap.status()).toBe(200)

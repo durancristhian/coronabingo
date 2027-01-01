@@ -120,6 +120,15 @@ local destinations. After publishing, repeat GET requests with both Accept
 values against the hosted URL and verify status, Content-Type, Vary and body;
 local evidence does not prove CDN behavior or search ranking.
 
+### Rules for AI agents
+
+AI agents may read the public pages, so assistants can recommend the game, but not create or join rooms or play. The privacy page states the rule for people and for agents that drive an ordinary browser; [robots.txt](../public/robots.txt) and [llms.txt](../public/llms.txt) repeat it. Change the three together, in both languages.
+
+- These files ask; they do not block. Several vendors say that agents acting for a person may ignore robots.txt.
+- Keep AI search crawlers, such as `OAI-SearchBot`, out of the named group: like other search engines, they must reach a room to read its `noindex`.
+- Do not forbid copying the code: this repository is public under MIT.
+- Agents working on this repository for the owner follow the testing limits in [AGENTS.md](../AGENTS.md#workspaces-and-data).
+
 ## Static graphics
 
 Import long-lived graphics from `assets/` instead of serving them from `public/`.
@@ -307,7 +316,7 @@ The [homepage](../pages/index.tsx) also renders localized instructions and FAQs 
 
 Room, setup, player, and error pages return `noindex` in their initial HTML and omit homepage canonical/alternate links. Game metadata uses generic translated text, never room names or player identifiers. `noindex` controls search indexing, not access to room data.
 
-[robots.txt](../public/robots.txt) allows crawling so search engines can read `noindex`; it advertises [sitemap.xml](../public/sitemap.xml), which lists only the canonical public pages. Keep this allowlist and the metadata rules consistent if adding public pages. SEO regression checks are in [seo.spec.ts](../tests/ui/seo.spec.ts), run with `npm run ui-tests -- tests/ui/seo.spec.ts` or the production UI suite.
+[robots.txt](../public/robots.txt) lets search engines crawl everything so they can read `noindex`, and keeps [AI agents](#rules-for-ai-agents) out of the game; it advertises [sitemap.xml](../public/sitemap.xml), which lists only the canonical public pages. Keep this allowlist and the metadata rules consistent if adding public pages. SEO regression checks are in [seo.spec.ts](../tests/ui/seo.spec.ts), run with `npm run ui-tests -- tests/ui/seo.spec.ts` or the production UI suite.
 
 ## Analytics and product references
 
