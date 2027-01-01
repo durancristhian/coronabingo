@@ -1,3 +1,4 @@
+import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import Balls from '~/components/Balls'
@@ -48,7 +49,7 @@ export default function AnnouncePrize({
   )
   const [error, setError] = useState('')
   const { pending, run } = usePendingOperation()
-  const taps = useDelayedTaps()
+  const acceptsTaps = useDelayedTaps()
   const attempt = useRef<AbortController>()
   const winners = candidates.filter(({ id }) => isOne || chosen.includes(id))
 
@@ -163,7 +164,9 @@ export default function AnnouncePrize({
           <Message type="error">{t(`playerId:prizes.${error}`)}</Message>
         </div>
       )}
-      <div className="mt-8" style={taps}>
+      <div
+        className={classnames(['mt-8', !acceptsTaps && 'pointer-events-none'])}
+      >
         <Button
           aria-disabled={pending}
           className="w-full"

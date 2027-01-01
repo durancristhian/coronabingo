@@ -1,10 +1,10 @@
-import { CSSProperties, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 /** The second tap of a double tap lands where the dialog has just opened. */
 const IGNORE_TAPS_FOR = 500
 
 /** For the buttons of a dialog whose action cannot be undone. */
-export default function useDelayedTaps(): CSSProperties {
+export default function useDelayedTaps(): boolean {
   const [acceptsTaps, setAcceptsTaps] = useState(false)
 
   useEffect(() => {
@@ -12,6 +12,5 @@ export default function useDelayedTaps(): CSSProperties {
     return () => window.clearTimeout(timer)
   }, [])
 
-  // Not a class: a cached build can miss one that no other file uses.
-  return { pointerEvents: acceptsTaps ? undefined : 'none' }
+  return acceptsTaps
 }

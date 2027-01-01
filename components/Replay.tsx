@@ -1,3 +1,4 @@
+import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import Button from '~/components/Button'
@@ -31,7 +32,7 @@ export default function Replay({ descriptionId, room }: Props) {
   const [error, setError] = useState(false)
   const setup = useRestart(room)
   const attempt = useRef<AbortController>()
-  const taps = useDelayedTaps()
+  const acceptsTaps = useDelayedTaps()
   // Once replayed, the new game closes this dialog as soon as it arrives.
   const inProgress = pending || replayed || setup.inProgress
   const called = room.selectedNumbers || []
@@ -98,7 +99,9 @@ export default function Replay({ descriptionId, room }: Props) {
           </Message>
         </div>
       )}
-      <div className="mt-8" style={taps}>
+      <div
+        className={classnames(['mt-8', !acceptsTaps && 'pointer-events-none'])}
+      >
         <Button
           id="replay-same-players"
           className="w-full"
