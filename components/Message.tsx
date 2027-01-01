@@ -2,18 +2,18 @@ import classnames from 'classnames'
 import { ReactNode } from 'react'
 import CloseButton from '~/components/CloseButton'
 import {
+  CircleCheckIcon,
   InfoCircleIcon,
-  ThumbDownIcon,
-  ThumbUpIcon,
+  TriangleAlertIcon,
   TrophyIcon,
 } from '~/components/icons'
 import { MessageType } from '~/interfaces/custom/Message'
 
 const ICONS = {
-  error: <ThumbDownIcon />,
+  error: <TriangleAlertIcon />,
   information: <InfoCircleIcon />,
   prize: <TrophyIcon />,
-  success: <ThumbUpIcon />,
+  success: <CircleCheckIcon />,
 }
 
 const COLORS = {
@@ -47,7 +47,7 @@ export default function Message({
     <div
       className={classnames([
         'cb-message',
-        'border-l-2 flex items-center p-4',
+        'border-l-2 flex p-4',
         COLORS[type],
       ])}
     >

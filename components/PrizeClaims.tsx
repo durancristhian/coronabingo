@@ -150,20 +150,25 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
                 aria-disabled={isMine || !isOpen || !!checking}
                 className="w-full"
                 color={isShared ? 'yellow' : 'green'}
-                iconLeft={isChecking ? null : ICONS[type]}
+                iconLeft={ICONS[type]}
                 id={`claim-${type}`}
                 onClick={() => {
                   if (!isMine && isOpen && !checking) void claim(type)
                 }}
                 onKeyDown={ignoreHeldEnter}
               >
-                {isChecking
-                  ? t('playerId:prizes.checking')
-                  : t(
-                      isShared
-                        ? 'playerId:prizes.me-too'
-                        : `playerId:prizes.${type}.claim`,
-                    )}
+                {isChecking ? (
+                  // Smaller, to fit next to the icon in the narrowest column.
+                  <span className="text-sm">
+                    {t('playerId:prizes.checking')}
+                  </span>
+                ) : (
+                  t(
+                    isShared
+                      ? 'playerId:prizes.me-too'
+                      : `playerId:prizes.${type}.claim`,
+                  )
+                )}
               </Button>
               <p className="cb-claim-hint" id={`claim-${type}-hint`}>
                 {t(`playerId:prizes.${type}.${hint}`)}

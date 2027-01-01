@@ -94,6 +94,15 @@ export function ChevronsRightIcon(props: IconProps) {
   )
 }
 
+export function CircleCheckIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M8 12l3 3 5-5" />
+    </IconBase>
+  )
+}
+
 export function CupSteamIcon(props: IconProps) {
   return (
     <IconBase {...props}>
@@ -229,24 +238,6 @@ export function SquaresStackedIcon(props: IconProps) {
   )
 }
 
-export function ThumbDownIcon(props: IconProps) {
-  return (
-    <IconBase {...props}>
-      <path d="M9.915 3L16.831 3A2 2 0 0 1 18.799 4.642L20.071 11.642A2 2 0 0 1 18.104 14L15 14A1 1 0 0 0 14 15L14 18.42A1 1 0 0 1 13.496 19.288L12.432 19.896A2 2 0 0 1 9.608 18.961L7 13L3 13A1 1 0 0 1 2 12L2 4A1 1 0 0 1 3 3Z" />
-      <path d="M7 13v-10" />
-    </IconBase>
-  )
-}
-
-export function ThumbUpIcon(props: IconProps) {
-  return (
-    <IconBase {...props}>
-      <path d="M5 11L7 11L9.608 5.039A2 2 0 0 1 12.432 4.104L13.496 4.712A1 1 0 0 1 14 5.58L14 9A1 1 0 0 0 15 10L18.104 10A2 2 0 0 1 20.071 12.358L18.799 19.358A2 2 0 0 1 16.831 21L3 21A1 1 0 0 1 2 20L2 12A1 1 0 0 1 3 11Z" />
-      <path d="M7 11v10" />
-    </IconBase>
-  )
-}
-
 export function TrashCanIcon(props: IconProps) {
   return (
     <IconBase {...props}>
@@ -265,6 +256,16 @@ export function TrayArrowDownIcon(props: IconProps) {
       <path d="M3 15L3 19A2 2 0 0 0 5 21L19 21A2 2 0 0 0 21 19L21 15" />
       <path d="M12 3v12" />
       <path d="M7 10l5 5 5-5" />
+    </IconBase>
+  )
+}
+
+export function TriangleAlertIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M13.732 3.901L21.698 17.7A2 2 0 0 1 19.966 20.7L4.034 20.7A2 2 0 0 1 2.302 17.7L10.268 3.901A2 2 0 0 1 13.732 3.901Z" />
+      <path d="M12 9v3.5" />
+      <path d="M12 16.5h.01" />
     </IconBase>
   )
 }

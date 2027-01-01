@@ -507,6 +507,7 @@ html {
 }
 
 .coronabingo-ui .cb-message {
+  align-items: flex-start;
   border: 2px solid var(--cb-line);
   border-radius: var(--cb-radius-control);
 }
@@ -516,6 +517,8 @@ html {
   display: flex;
   flex: 0 0 1.75rem;
   justify-content: center;
+  /* Centered on the first line, which is shorter than the icon. */
+  margin-block: calc((1lh - 1.75rem) / 2);
 }
 
 .coronabingo-ui .cb-message-icon svg {
@@ -538,7 +541,6 @@ html {
 /* purgecss end ignore */
 
 .coronabingo-ui .cb-message--prize {
-  align-items: flex-start;
   background: var(--cb-purple);
 }
 
