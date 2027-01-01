@@ -128,7 +128,7 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
   }
 
   return (
-    <Box>
+    <Box className="mt-4">
       <h2 className="visually-hidden">{t('playerId:prizes.title')}</h2>
       <div className="cb-claims">
         {PRIZE_TYPES.map(type => {
