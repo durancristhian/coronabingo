@@ -9,7 +9,7 @@ interface Props extends ComponentPropsWithoutRef<'a'> {
   children: ReactNode
   color: ButtonColor
   href: string
-  iconLeft?: ReactNode
+  iconLeft: ReactNode
 }
 
 /** A link that looks like a Button. */

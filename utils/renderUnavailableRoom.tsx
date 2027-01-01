@@ -1,26 +1,11 @@
 import { Translate } from 'next-translate'
-import useTranslation from 'next-translate/useTranslation'
-import { buttonClassName } from '~/components/Button'
 import Error from '~/components/Error'
+import HomeLink from '~/components/HomeLink'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Message from '~/components/Message'
 import { Room } from '~/interfaces/models/Room'
 import { isRoomOld } from '~/utils/isRoomOld'
-import { publicPath } from '~/utils/publicContent'
-
-function HomeLink() {
-  const { lang, t } = useTranslation()
-
-  return (
-    <a
-      className={buttonClassName('green', 'cb-kit-link')}
-      href={publicPath('/', lang)}
-    >
-      {t('common:not-found.home')}
-    </a>
-  )
-}
 
 /**
  * What a room page shows instead of a usable room. Call it, never render it as
@@ -61,7 +46,9 @@ export const renderUnavailableRoom = (
   if (isRoomOld(room)) {
     return (
       <Layout>
-        <Message type="error">{t('common:outdated-room')}</Message>
+        <Message actions={<HomeLink />} type="error">
+          {t('common:outdated-room')}
+        </Message>
       </Layout>
     )
   }

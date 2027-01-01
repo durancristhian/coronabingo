@@ -136,6 +136,15 @@ export function GearIcon(props: IconProps) {
   )
 }
 
+export function HouseIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M3.293 10.707L10.293 3.707A2.414 2.414 0 0 1 13.707 3.707L20.707 10.707A1 1 0 0 1 21 11.414L21 19A2 2 0 0 1 19 21L5 21A2 2 0 0 1 3 19L3 11.414A1 1 0 0 1 3.293 10.707Z" />
+      <path d="M9 21L9 15A1 1 0 0 1 10 14L14 14A1 1 0 0 1 15 15L15 21" />
+    </IconBase>
+  )
+}
+
 export function InfoCircleIcon(props: IconProps) {
   return (
     <IconBase {...props}>

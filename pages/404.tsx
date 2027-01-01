@@ -3,6 +3,8 @@ import Head from 'next/head'
 import Box from '~/components/Box'
 import ButtonLink from '~/components/ButtonLink'
 import Heading from '~/components/Heading'
+import HomeLink from '~/components/HomeLink'
+import { TrayArrowDownIcon } from '~/components/icons'
 import Layout from '~/components/Layout'
 import { printableKitPath } from '~/utils/localizedPaths'
 import { publicPath } from '~/utils/publicContent'
@@ -19,10 +21,12 @@ export default function NotFound() {
         <Heading type="h1">{t('common:not-found.title')}</Heading>
         <p className="mt-4">{t('common:not-found.description')}</p>
         <div className="flex flex-wrap gap-4 mt-8">
-          <ButtonLink color="green" href={publicPath('/', lang)}>
-            {t('common:not-found.home')}
-          </ButtonLink>
-          <ButtonLink color="yellow" href={publicPath(printableKitPath, lang)}>
+          <HomeLink />
+          <ButtonLink
+            color="yellow"
+            href={publicPath(printableKitPath, lang)}
+            iconLeft={<TrayArrowDownIcon />}
+          >
             {t('common:printable-kit')}
           </ButtonLink>
         </div>

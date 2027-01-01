@@ -20,6 +20,7 @@ import Faq from '~/components/Faq'
 import Feedback from '~/components/Feedback'
 import Footer from '~/components/Footer'
 import Header from '~/components/Header'
+import HomeLink from '~/components/HomeLink'
 import Heading from '~/components/Heading'
 import {
   ArrowRotateLeftIcon,
@@ -150,9 +151,6 @@ function Buttons() {
           >
             12 cartones (3 hojas)
           </ButtonLink>
-          <ButtonLink color="green" href="#botones">
-            Ir al inicio
-          </ButtonLink>
           <ButtonLink
             className="w-full"
             color="yellow"
@@ -162,6 +160,9 @@ function Buttons() {
             Ancho completo, con un texto tan largo que ocupa más de una línea
           </ButtonLink>
         </div>
+      </Specimen>
+      <Specimen name="HomeLink" path="components/HomeLink.tsx">
+        <HomeLink />
       </Specimen>
       <Specimen name="OptionButton" path="components/OptionButton.tsx">
         <div className={css.row}>
@@ -429,7 +430,7 @@ function Messages() {
             <Message type="success">Sala lista para jugar.</Message>
           </State>
           <State name="Error">
-            <Message type="error">Sala bloqueada.</Message>
+            <Message type="error">No pudimos quitar a la persona.</Message>
           </State>
           <State name="Con acciones, como el tutorial que no carga">
             <Message

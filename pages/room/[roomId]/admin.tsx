@@ -7,6 +7,7 @@ import Checkbox from '~/components/Checkbox'
 import Copy from '~/components/Copy'
 import GameInProgress from '~/components/GameInProgress'
 import Heading from '~/components/Heading'
+import HomeLink from '~/components/HomeLink'
 import InputText from '~/components/InputText'
 import Layout from '~/components/Layout'
 import Message from '~/components/Message'
@@ -109,7 +110,9 @@ export default function RoomAdmin() {
   if (room.locked) {
     return (
       <Layout>
-        <Message type="error">{t('common:locked-room')}</Message>
+        <Message actions={<HomeLink />} type="error">
+          {t('common:locked-room')}
+        </Message>
       </Layout>
     )
   }
