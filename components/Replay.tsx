@@ -1,6 +1,5 @@
-import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import Button from '~/components/Button'
 import Message from '~/components/Message'
 import { GearIcon, PlayIcon } from '~/components/icons'
@@ -18,6 +17,8 @@ import { shuffleTickets } from '~/utils/shuffleTickets'
 
 /** The second tap of a double tap lands where the dialog has just opened. */
 const IGNORE_TAPS_FOR = 500
+/** A lost connection may say nothing for a minute. */
+const GIVE_UP_AFTER = 10000
 
 interface Props {
   descriptionId: string
@@ -31,6 +32,7 @@ export default function Replay({ descriptionId, room }: Props) {
   const [replayed, setReplayed] = useState(false)
   const [error, setError] = useState(false)
   const setup = useRestart(room)
+  const attempt = useRef<AbortController>()
   const [acceptsTaps, setAcceptsTaps] = useState(false)
   // Once replayed, the new game closes this dialog as soon as it arrives.
   const inProgress = pending || replayed || setup.inProgress
@@ -41,35 +43,47 @@ export default function Replay({ descriptionId, room }: Props) {
     return () => window.clearTimeout(timer)
   }, [])
 
+  // Closing the dialog cancels what has not been saved.
+  useEffect(() => () => attempt.current?.abort(), [])
+
+  const startNextGame = async (signal: AbortSignal) => {
+    const playerCount = await roomApi.replayGame(room, shuffleTickets(), signal)
+    if (!playerCount) return
+    setReplayed(true)
+    const game = {
+      createdAt: room.date.toDate(),
+      language: lang,
+      replayPath: 'same_players' as const,
+    }
+    const playNumber = room.timesPlayed || 1
+    log('room_restarted', getRoomRestartedEventParams({ ...game, playNumber }))
+    log(
+      'room_started',
+      getRoomStartedEventParams({
+        ...game,
+        hideNumbersMeaning: room.hideNumbersMeaning,
+        playNumber: playNumber + 1,
+        playerCount,
+        usesOnlineSpinner: room.bingoSpinner,
+      }),
+    )
+  }
+
   const replay = () =>
     run(async () => {
       setError(false)
+      const current = new AbortController()
+      attempt.current = current
+      const timer = window.setTimeout(() => current.abort(), GIVE_UP_AFTER)
+      const cancelled = new Promise<never>((_, reject) => {
+        current.signal.addEventListener('abort', reject)
+      })
       try {
-        const playerCount = await roomApi.replayGame(room, shuffleTickets())
-        if (!playerCount) return
-        setReplayed(true)
-        const game = {
-          createdAt: room.date.toDate(),
-          language: lang,
-          replayPath: 'same_players' as const,
-        }
-        const playNumber = room.timesPlayed || 1
-        log(
-          'room_restarted',
-          getRoomRestartedEventParams({ ...game, playNumber }),
-        )
-        log(
-          'room_started',
-          getRoomStartedEventParams({
-            ...game,
-            hideNumbersMeaning: room.hideNumbersMeaning,
-            playNumber: playNumber + 1,
-            playerCount,
-            usesOnlineSpinner: room.bingoSpinner,
-          }),
-        )
+        await Promise.race([startNextGame(current.signal), cancelled])
       } catch {
         setError(true)
+      } finally {
+        window.clearTimeout(timer)
       }
     })
 
@@ -92,8 +106,10 @@ export default function Replay({ descriptionId, room }: Props) {
           </Message>
         </div>
       )}
+      {/* Not a class: a cached build can miss one that no other file uses. */}
       <div
-        className={classnames('mt-8', { 'pointer-events-none': !acceptsTaps })}
+        className="mt-8"
+        style={{ pointerEvents: acceptsTaps ? undefined : 'none' }}
       >
         <Button
           id="replay-same-players"

@@ -70,6 +70,7 @@ const startGame = (room: Room, players: Player[], assignments: string[]) =>
 const endGame = (
   room: Room,
   end: (transaction: Transaction, next: Partial<RoomBase>) => void,
+  isOurs?: (transaction: Transaction) => Promise<boolean>,
 ) => {
   let attempted = false
   return runTransaction(async transaction => {
@@ -77,8 +78,9 @@ const endGame = (
     const current = snapshot.data() as RoomBase | undefined
     // Another device may have ended it already, or even started the next.
     if (!current?.readyToPlay || current.timesPlayed !== room.timesPlayed) {
-      // Unless it was this one: Firestore runs again when an answer is lost.
-      return attempted
+      // Unless it was this one: Firestore runs again when an answer is lost,
+      // and also when another device wins.
+      return attempted && (!isOurs || isOurs(transaction))
     }
     end(transaction, {
       ...clearedGame,
@@ -98,20 +100,32 @@ const restartGame = (room: Room) =>
 /**
  * Starts the next game in one step, with everyone in the room and the same
  * options. Returns how many people play, or nothing when the room ignored it.
+ * Once cancelled it writes nothing, even if the connection comes back later.
  */
-const replayGame = async (room: Room, assignments: string[]) => {
-  // The list cannot change during a game. Asking the server fails at once
-  // without connection, instead of replaying when nobody expects it.
+const replayGame = async (
+  room: Room,
+  assignments: string[],
+  signal: AbortSignal,
+) => {
+  // The list cannot change during a game. Asking the server fails at once when
+  // Firestore knows that there is no connection.
   const { docs } = await room.ref
     .collection('players')
     .get({ source: 'server' })
-  const replayed = await endGame(room, (transaction, next) => {
-    // The game being played may still use the earlier cards.
-    transaction.update(room.ref, { ...next, ticketsVersion: 2 })
-    docs.forEach(({ ref }, index) => {
-      transaction.update(ref, playerApi.prepareForGame(assignments[index]))
-    })
-  })
+  const replayed = await endGame(
+    room,
+    (transaction, next) => {
+      if (signal.aborted) throw new Error('The replay was cancelled')
+      // The game being played may still use the earlier cards.
+      transaction.update(room.ref, { ...next, ticketsVersion: 2 })
+      docs.forEach(({ ref }, index) => {
+        transaction.update(ref, playerApi.prepareForGame(assignments[index]))
+      })
+    },
+    // The cards say which device dealt them.
+    async transaction =>
+      (await transaction.get(docs[0].ref)).data()?.tickets === assignments[0],
+  )
   return replayed ? docs.length : undefined
 }
 

@@ -1,16 +1,19 @@
 import { createContext, ReactNode, useState } from 'react'
 
-/** The room whose code this tab entered. A reload forgets it. */
+/** The rooms whose code this tab entered. A reload forgets them. */
 const RoomCodeContext = createContext<{
-  grantedRoomId: string | null
+  grantedRoomIds: string[]
   grantAccess: (roomId: string) => void
-}>({ grantedRoomId: null, grantAccess: () => undefined })
+}>({ grantedRoomIds: [], grantAccess: () => undefined })
 
 export function RoomCodeContextProvider({ children }: { children: ReactNode }) {
-  const [grantedRoomId, setGrantedRoomId] = useState<string | null>(null)
+  const [grantedRoomIds, setGrantedRoomIds] = useState<string[]>([])
   return (
     <RoomCodeContext.Provider
-      value={{ grantedRoomId, grantAccess: setGrantedRoomId }}
+      value={{
+        grantedRoomIds,
+        grantAccess: roomId => setGrantedRoomIds(ids => [...ids, roomId]),
+      }}
     >
       {children}
     </RoomCodeContext.Provider>

@@ -1,6 +1,7 @@
 import { Page } from '@playwright/test'
 import { readAnalyticsEvents } from './analytics'
 import { withDeniedWrites } from './denied-writes'
+import { firestorePort } from './environment'
 import { test, expect, expectNoHorizontalOverflow } from './fixtures'
 import {
   createReadyRoom,
@@ -138,6 +139,15 @@ test('two devices of the host start a single game', async ({
     .toBe((await cardNames(second)).join())
   // A third game would announce itself again.
   await expect(first.getByText(newGameNotice)).toHaveCount(1)
+  const replays = async () =>
+    (
+      await Promise.all(
+        [first, second].map(page => readAnalyticsEvents(page, 'room_started')),
+      )
+    )
+      .flat()
+      .filter(event => event.eventParams.play_kind === 'replay').length
+  await expect.poll(replays).toBe(1)
 })
 
 test('a failed replay keeps the game and never starts later by itself', async ({
@@ -240,4 +250,40 @@ test('en: the dialog fits a narrow phone and ignores a double tap', async ({
   await expect(
     host.getByText('A new game started. These are your new cards.'),
   ).toBeVisible()
+})
+
+test('a replay held by the network never starts after giving up on it', async ({
+  page: host,
+}) => {
+  await createReadyRoom(host, 'Red colgada', { useOnlineCaller: true })
+  await openCards(host, testPlayerNames.host)
+  const before = await cardNames(host)
+  let holding = true
+  const held: (() => void)[] = []
+  await host.route(
+    url => url.port === String(firestorePort),
+    async route => {
+      if (holding) await new Promise<void>(resolve => held.push(resolve))
+      await route.fallback()
+    },
+  )
+  await openReplay(host)
+  const dialog = host.getByRole('dialog')
+  const replay = dialog.getByRole('button', samePlayers)
+  await replay.click()
+  await expect(replay).toBeDisabled()
+  await expect.poll(() => held.length).toBeGreaterThan(0)
+  await expect(dialog.getByRole('alert')).toHaveText(
+    'No pudimos empezar otra partida. Inténtalo de nuevo.',
+  )
+  await replay.click()
+  await expect(replay).toBeDisabled()
+  await host.locator('#close-modal').click()
+  holding = false
+  held.forEach(release => release())
+
+  // By the time a draw is saved, a replay sent before it would be too.
+  await draw(host, 1)
+  expect(await cardNames(host)).toEqual(before)
+  expect(await readAnalyticsEvents(host, 'room_restarted')).toEqual([])
 })
