@@ -71,6 +71,7 @@ test('number board keeps ten numbers per row across responsive widths', async ({
     }
   }
   await lastNumber.click()
+  await page.getByRole('button', { name: 'Remove 90' }).click()
   await expect(page.getByTestId('called-number')).toHaveCount(0)
 })
 

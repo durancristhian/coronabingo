@@ -13,6 +13,11 @@
   "number-called-meaning": "Number {{number}}, {{meaning}}.",
   "next-number": "Next number",
   "no-bingo-spinner-description": "Mark the numbers below as you draw them from your bingo cage.",
+  "remove-number": {
+    "title": "Remove {{number}}?",
+    "description": "It will be removed from the called numbers for everyone in the room.",
+    "confirm": "Remove {{number}}"
+  },
   "show-confetti": "Show confetti",
   "hide-confetti": "Hide confetti",
   "show-pallbearers": "Show dancing pallbearers",

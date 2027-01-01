@@ -39,6 +39,13 @@ function openBoard(selectedNumbers: number[] = []) {
 const cell = (number: number) =>
   screen.getByRole('button', { name: String(number) })
 const tap = (number: number) => fireEvent.click(cell(number))
+const press = (name: string) =>
+  fireEvent.click(screen.getByRole('button', { name }))
+/** Taps a called number and accepts the question. */
+const remove = (number: number) => {
+  tap(number)
+  press(`Remove ${number}`)
+}
 const pressed = () =>
   screen
     .getAllByRole('button', { pressed: true })
@@ -103,10 +110,56 @@ test('quick taps are saved one at a time and in order', async () => {
   expect(pressed()).toEqual([7, 8, 9])
 })
 
-test('the last tap on a number decides, even before the first is saved', async () => {
+test('a called number stays until its removal is confirmed', async () => {
+  openBoard([7, 4])
+  tap(4)
+  const dialog = screen.getByRole('dialog', { name: 'Remove 4?' })
+  expect(dialog.getAttribute('aria-describedby')).toBe(
+    screen.getByText(/for everyone in the room/).id,
+  )
+  expect(pressed()).toEqual([4, 7])
+  press('Close')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(pressed()).toEqual([4, 7])
+  expect(saves).toHaveLength(0)
+
+  remove(4)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(pressed()).toEqual([7])
+  await saves[0].confirm()
+  expect(server.selectedNumbers).toEqual([7])
+})
+
+test('a called number among quick taps does not disturb the new ones', async () => {
+  openBoard([4])
+  tap(7)
+  tap(8)
+  tap(4)
+  await saves[0].confirm()
+  press('Close')
+  tap(9)
+  expect(pressed()).toEqual([4, 7, 8, 9])
+  await saves[1].confirm()
+  await saves[2].confirm()
+  expect(saves).toHaveLength(3)
+  expect(server.selectedNumbers).toEqual([9, 8, 7, 4])
+})
+
+test('confirming never calls a number that another host already removed', async () => {
+  const game = openBoard([7, 4])
+  tap(4)
+  server = { ...server, selectedNumbers: [7] }
+  game.show()
+  press('Remove 4')
+  expect(pressed()).toEqual([7])
+  await saves[0].confirm()
+  expect(server.selectedNumbers).toEqual([7])
+})
+
+test('removing a number works even before it is saved', async () => {
   const game = openBoard()
   tap(7)
-  tap(7)
+  remove(7)
   noneIsPressed()
   await saves[0].confirm()
   game.show()
@@ -295,7 +348,7 @@ test('a silent connection stops showing the tap, and saving it brings it back', 
 
   // Taps stay in order behind the one that is stuck.
   tap(8)
-  tap(8)
+  remove(8)
   expect(pressed()).toEqual([4])
   expect(saves).toHaveLength(1)
   for (let index = 0; index < 4; index++) await saves[index].confirm()

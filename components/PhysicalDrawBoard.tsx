@@ -1,6 +1,9 @@
 import useTranslation from 'next-translate/useTranslation'
 import { Fragment, useEffect, useRef, useState } from 'react'
+import Button from '~/components/Button'
+import { TrashCanIcon } from '~/components/icons'
 import Message from '~/components/Message'
+import Modal from '~/components/Modal'
 import SelectedNumbers from '~/components/SelectedNumbers'
 import { same } from '~/hooks/useBingoCage'
 import { Room } from '~/interfaces/models/Room'
@@ -33,6 +36,8 @@ export default function PhysicalDrawBoard({ room }: { room: Room }) {
   // What the last tap left in the room, and the lists it had before.
   const [saved, setSaved] = useState<{ numbers: number[]; older: number[][] }>()
   const [error, setError] = useState(false)
+  // The called number whose removal waits for an answer.
+  const [removing, setRemoving] = useState<number>()
   // The first one is being saved. Hiding a tap does not take it out of here.
   const queue = useRef<Tap[]>([])
   const overdue = useRef(0)
@@ -133,13 +138,18 @@ export default function PhysicalDrawBoard({ room }: { room: Room }) {
     setError(failed)
   }
 
-  const onSelectNumber = (number: number) => {
-    const tap = { number, called: !called.includes(number) }
+  const record = (tap: Tap) => {
     setError(false)
     setUnsaved(current => [...current, tap])
     queue.current.push(tap)
     if (!overdue.current) waitForSave()
     if (queue.current.length === 1) void save()
+  }
+
+  /** A new number takes one tap. Removing one asks first: everyone loses it. */
+  const onSelectNumber = (number: number) => {
+    if (called.includes(number)) setRemoving(number)
+    else record({ number, called: true })
   }
 
   return (
@@ -153,6 +163,32 @@ export default function PhysicalDrawBoard({ room }: { room: Room }) {
         onSelectNumber={onSelectNumber}
         selectedNumbers={called}
       />
+      {removing && (
+        <Modal
+          aria={{ describedby: 'remove-number-description' }}
+          contentLabel={t('playerId:remove-number.title', { number: removing })}
+          isOpen
+          onRequestClose={() => setRemoving(undefined)}
+          title={t('playerId:remove-number.title', { number: removing })}
+        >
+          <p id="remove-number-description">
+            {t('playerId:remove-number.description')}
+          </p>
+          <div className="mt-8 text-center">
+            <Button
+              id="remove-number"
+              onClick={() => {
+                setRemoving(undefined)
+                record({ number: removing, called: false })
+              }}
+              color="red"
+              iconLeft={<TrashCanIcon />}
+            >
+              {t('playerId:remove-number.confirm', { number: removing })}
+            </Button>
+          </div>
+        </Modal>
+      )}
     </Fragment>
   )
 }
