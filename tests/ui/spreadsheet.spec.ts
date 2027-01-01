@@ -80,6 +80,8 @@ test('a spreadsheet that cannot load stays hidden until the connection returns',
   let failing = true
   let failures = 0
   await page.route('**/_next/static/chunks/**', async route => {
+    // Nothing left to inspect; a download may outlast the test.
+    if (!failing) return route.fallback()
     const response = await route.fetch()
     if (failing && (await response.text()).includes('Zipclex')) {
       failures += 1
