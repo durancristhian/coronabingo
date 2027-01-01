@@ -1,6 +1,11 @@
 import classnames from 'classnames'
 import { ReactNode } from 'react'
-import { InfoCircleIcon, ThumbDownIcon, ThumbUpIcon } from '~/components/icons'
+import {
+  InfoCircleIcon,
+  ThumbDownIcon,
+  ThumbUpIcon,
+  XIcon,
+} from '~/components/icons'
 import { MessageType } from '~/interfaces/custom/Message'
 
 const ICONS = {
@@ -17,10 +22,12 @@ const COLORS = {
 
 interface Props {
   children: ReactNode
+  /** Adds a close button, for a toast: a click anywhere on one closes it. */
+  closeLabel?: string
   type: MessageType
 }
 
-export default function Message({ children, type }: Props) {
+export default function Message({ children, closeLabel, type }: Props) {
   return (
     <div
       className={classnames([
@@ -36,6 +43,16 @@ export default function Message({ children, type }: Props) {
         {ICONS[type]}
       </div>
       {children}
+      {closeLabel && (
+        <button
+          aria-label={closeLabel}
+          className="cb-message-close"
+          title={closeLabel}
+          type="button"
+        >
+          <XIcon />
+        </button>
+      )}
     </div>
   )
 }

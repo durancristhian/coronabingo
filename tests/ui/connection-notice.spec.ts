@@ -8,14 +8,14 @@ import { createReadyRoom, openCards, testPlayerNames } from './room-setup'
 const copy = {
   es: {
     draw: 'Próximo número',
-    label: 'Sin conexión',
+    close: 'Cerrar',
     notice: 'Sin conexión. Puede que falten números que ya salieron.',
     path: '',
     play: 'Jugar',
   },
   en: {
     draw: 'Next number',
-    label: 'No connection',
+    close: 'Close',
     notice: 'No connection. Some called numbers may be missing.',
     path: '/en',
     play: 'Play',
@@ -23,51 +23,7 @@ const copy = {
 }
 
 const notice = (page: Page, text: string) =>
-  page.getByRole('status').filter({ hasText: text })
-/** Wherever someone looks during a game, something says it. */
-async function expectNoticeWhileScrolling(
-  page: Page,
-  { label, notice: text }: { label: string; notice: string },
-) {
-  const cards = page.getByTestId('bingo-card')
-  const board = page.locator('.cb-game-controls .cb-box').first()
-  for (const box of [cards.first(), cards.nth(1), board]) {
-    const before = await box.boundingBox()
-    await box.evaluate(element => element.scrollIntoView({ block: 'center' }))
-    await expect(async () => {
-      const seen = await Promise.all(
-        [notice(page, text), box.getByText(label, { exact: true })].map(
-          async item => {
-            if (!(await item.count())) return false
-            const { y, height } = (await item.boundingBox())!
-            return y >= 0 && y + height <= page.viewportSize()!.height
-          },
-        ),
-      )
-      expect(seen).toContain(true)
-    }).toPass()
-    expect((await box.boundingBox())!.height).toBe(before!.height)
-  }
-  // Labels sit on the edge of the boxes, never over a number.
-  const overlaps = await page.evaluate(() => {
-    const labels = [...document.querySelectorAll('.cb-connection-label')]
-    return [...document.querySelectorAll('.cb-ticket-cell')].filter(cell => {
-      const a = cell.getBoundingClientRect()
-      return labels.some(element => {
-        const b = element.getBoundingClientRect()
-        return (
-          a.left < b.right &&
-          b.left < a.right &&
-          a.top < b.bottom &&
-          b.top < a.bottom
-        )
-      })
-    }).length
-  })
-  expect(overlaps).toBe(0)
-  await page.evaluate(() => window.scrollTo(0, 0))
-  await expect(page.getByText(label, { exact: true })).toHaveCount(0)
-}
+  page.getByRole('alert').filter({ hasText: text })
 
 const firstMark = (page: Page) =>
   page
@@ -82,7 +38,7 @@ const top = async (page: Page) =>
     .boundingBox())!.y
 
 for (const locale of ['es', 'en'] as const) {
-  const { draw, notice: text, path, play } = copy[locale]
+  const { close, draw, notice: text, path, play } = copy[locale]
 
   test(`${locale}: host and player know that they lost the connection, and catch up @mobile`, async ({
     page: host,
@@ -106,7 +62,10 @@ for (const locale of ['es', 'en'] as const) {
     await expect(player.getByTestId('called-number')).toHaveCount(0)
     expect(await top(player)).toBe(before)
     await expectNoHorizontalOverflow(player)
-    await expectNoticeWhileScrolling(player, copy[locale])
+    // It stays in view wherever someone looks during a game.
+    const board = player.locator('.cb-game-controls .cb-box').first()
+    await board.scrollIntoViewIfNeeded()
+    await expect(notice(player, text)).toBeInViewport({ ratio: 1 })
     await firstMark(player).click()
     await expect(firstMark(player)).toHaveAttribute('aria-pressed', 'true')
 
@@ -114,12 +73,13 @@ for (const locale of ['es', 'en'] as const) {
     await expect(notice(player, text)).toHaveCount(0)
     await expect(player.getByTestId('called-number')).toHaveCount(1)
 
-    // Then the host.
+    // Then the host, who closes it.
     await host.context().setOffline(true)
-    await expect(notice(host, text)).toBeVisible()
+    await expect(notice(host, text)).toBeInViewport({ ratio: 1 })
     await expect(notice(player, text)).toHaveCount(0)
-    await host.context().setOffline(false)
+    await host.getByRole('button', { name: close, exact: true }).click()
     await expect(notice(host, text)).toHaveCount(0)
+    await host.context().setOffline(false)
     await expect(next).toHaveAttribute('aria-disabled', 'false')
     await next.click()
     await expect(player.getByTestId('called-number')).toHaveCount(2)
