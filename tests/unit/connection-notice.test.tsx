@@ -1,0 +1,122 @@
+import { act, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import ConnectionNotice from '~/components/ConnectionNotice'
+import { RoomContext } from '~/contexts/Room'
+import useConnectionLost from '~/hooks/useConnectionLost'
+import { REMOTE_DATA } from '~/interfaces/custom/RemoteData'
+import { database } from './database'
+import { Translation } from './fixtures'
+
+const Screen = () => (
+  <ConnectionNotice
+    lost={useConnectionLost()}
+    onVisibilityChange={() => undefined}
+  />
+)
+const view = (outdated: boolean) => (
+  <Translation>
+    <RoomContext.Provider
+      value={{
+        outdated,
+        saving: false,
+        state: { type: REMOTE_DATA.LOADING },
+        updateRoom: async () => undefined,
+      }}
+    >
+      <Screen />
+    </RoomContext.Provider>
+  </Translation>
+)
+const wait = (seconds: number) =>
+  act(() => vi.advanceTimersByTimeAsync(seconds * 1000))
+const setHidden = (hidden: boolean) =>
+  act(async () => {
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden)
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+const notice = () => screen.getByRole('status').textContent
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      disconnect = vi.fn()
+      observe = vi.fn()
+    },
+  )
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+test('only a lasting cut is announced, until the room is up to date again', async () => {
+  const { rerender } = render(view(false))
+  rerender(view(true))
+  await wait(4)
+  rerender(view(false))
+  await wait(4)
+  expect(notice()).toBe('')
+
+  rerender(view(true))
+  await wait(4)
+  expect(notice()).toBe('')
+  await wait(1)
+  expect(notice()).toBe('No connection. Some called numbers may be missing.')
+  rerender(view(false))
+  expect(notice()).toBe('')
+})
+
+test('time in another app does not count as a cut', async () => {
+  const { rerender } = render(view(false))
+  await setHidden(true)
+  rerender(view(true))
+  await wait(60)
+  await setHidden(false)
+  // Firestore may wait a minute to try again: coming back does not.
+  await wait(1)
+  expect(database.reconnect).toHaveBeenCalledTimes(1)
+  expect(notice()).toBe('')
+  rerender(view(false))
+  await wait(10)
+  expect(notice()).toBe('')
+})
+
+test('nothing is checked while the page is hidden', async () => {
+  render(view(false))
+  await wait(0)
+  await setHidden(true)
+  database.isServerReachable.mockClear()
+  await wait(120)
+  expect(database.isServerReachable).not.toHaveBeenCalled()
+})
+
+test('a check that disagrees with Firestore makes it connect again, and shows nothing by itself', async () => {
+  const { rerender } = render(view(false))
+  await wait(20)
+  expect(database.reconnect).not.toHaveBeenCalled()
+
+  database.isServerReachable.mockResolvedValue(false)
+  await wait(20)
+  expect(database.reconnect).toHaveBeenCalledTimes(1)
+  await wait(10)
+  expect(notice()).toBe('')
+
+  // Once Firestore knows, it retries at its own pace until there is an answer.
+  rerender(view(true))
+  await wait(40)
+  expect(database.reconnect).toHaveBeenCalledTimes(1)
+  database.isServerReachable.mockResolvedValue(true)
+  await wait(20)
+  expect(database.reconnect).toHaveBeenCalledTimes(2)
+  // If only Firestore keeps failing, its growing waits are left alone.
+  await wait(120)
+  expect(database.reconnect).toHaveBeenCalledTimes(2)
+})
+
+test('a check that never worked is ignored', async () => {
+  database.isServerReachable.mockResolvedValue(false)
+  render(view(false))
+  await wait(60)
+  expect(database.reconnect).not.toHaveBeenCalled()
+})

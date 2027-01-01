@@ -643,7 +643,42 @@ html {
 }
 
 .coronabingo-ui .cb-game-title {
+  display: grid;
   margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+/* The notice takes the place of the greeting, so nothing below it moves while
+   someone is marking a card. */
+.coronabingo-ui .cb-game-title > * {
+  align-self: center;
+  grid-area: 1 / 1;
+}
+
+.coronabingo-ui .cb-connection-notice:not(:empty) + * {
+  opacity: 0;
+}
+
+.coronabingo-ui .cb-connection-notice {
+  justify-self: center;
+  margin-block: -1.25rem;
+}
+
+.coronabingo-ui .cb-connection-notice .cb-message {
+  padding: 0.5rem 0.75rem;
+}
+
+/* On the edge of its box, over its padding: never over a number. */
+.coronabingo-ui .cb-connection-label {
+  background: var(--cb-yellow-soft);
+  border: 2px solid var(--cb-line);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  inset-block-start: -0.875rem;
+  inset-inline-end: 1rem;
+  line-height: 1.25rem;
+  padding-inline: 0.625rem;
+  pointer-events: none;
+  position: absolute;
 }
 
 .coronabingo-ui .cb-game-table {

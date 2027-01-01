@@ -17,7 +17,9 @@ import {
 async function loseConnection(page: Page) {
   let failures = 0
   page.on('requestfailed', request => {
-    if (new URL(request.url()).port === String(firestorePort)) failures++
+    const { pathname, port } = new URL(request.url())
+    // Not the game screen's own check, which asks for the root.
+    if (port === String(firestorePort) && pathname !== '/') failures++
   })
   await page.context().setOffline(true)
   await expect.poll(() => failures).toBeGreaterThan(1)
