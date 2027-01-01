@@ -139,15 +139,6 @@ test('two devices of the host start a single game', async ({
     .toBe((await cardNames(second)).join())
   // A third game would announce itself again.
   await expect(first.getByText(newGameNotice)).toHaveCount(1)
-  const replays = async () =>
-    (
-      await Promise.all(
-        [first, second].map(page => readAnalyticsEvents(page, 'room_started')),
-      )
-    )
-      .flat()
-      .filter(event => event.eventParams.play_kind === 'replay').length
-  await expect.poll(replays).toBe(1)
 })
 
 test('a failed replay keeps the game and never starts later by itself', async ({

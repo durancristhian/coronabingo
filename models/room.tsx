@@ -100,7 +100,8 @@ const restartGame = (room: Room) =>
 /**
  * Starts the next game in one step, with everyone in the room and the same
  * options. Returns how many people play, or nothing when the room ignored it.
- * Once cancelled it writes nothing, even if the connection comes back later.
+ * Once cancelled it writes nothing, even if the connection comes back later,
+ * unless the save was already on its way.
  */
 const replayGame = async (
   room: Room,
