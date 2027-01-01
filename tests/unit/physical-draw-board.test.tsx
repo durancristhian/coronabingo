@@ -4,7 +4,7 @@ import { beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 import GameTable from '~/components/GameTable'
 import PhysicalDrawBoard from '~/components/PhysicalDrawBoard'
 import { Player } from '~/interfaces/models/Player'
-import { Room } from '~/interfaces/models/Room'
+import { Prize, Room } from '~/interfaces/models/Room'
 import { database } from './database'
 import { roomFixture, Translation } from './fixtures'
 
@@ -115,7 +115,7 @@ test('a called number stays until its removal is confirmed', async () => {
   tap(4)
   const dialog = screen.getByRole('dialog', { name: 'Remove 4?' })
   expect(dialog.getAttribute('aria-describedby')).toBe(
-    screen.getByText(/for everyone in the room/).id,
+    screen.getByText(/for everyone in the room/).parentElement!.id,
   )
   expect(pressed()).toEqual([4, 7])
   press('Close')
@@ -272,6 +272,45 @@ test('numbers from two hosts are all kept, whichever arrives first', async () =>
   expect(pressed()).toEqual([7, 9])
   game.show({ selectedNumbers: [8, 7, 9] })
   expect(pressed()).toEqual([7, 8, 9])
+})
+
+test('removing a number says which prizes it takes away', () => {
+  const prize = (name: string, type: Prize['type'], numbers: number[]) => ({
+    game: 1,
+    name,
+    newest: 9,
+    numbers,
+    playerId: name,
+    turn: 5,
+    type,
+  })
+  const game = openBoard([9, 8, 7, 6, 5])
+  const ask = (number: number) => {
+    tap(number)
+    const text = screen.getByRole('dialog').textContent
+    press('Close')
+    return text
+  }
+  const ana = prize('Ana', 'line', [5, 6])
+  game.show({ prizes: [ana], timesPlayed: 1 })
+  expect(ask(9)).not.toContain('no longer count')
+  expect(ask(5)).toContain(
+    "Ana's line will no longer count and can be claimed again.",
+  )
+
+  // Someone else keeps it, and then a bingo closes it.
+  for (const other of ['line', 'bingo'] as const) {
+    game.show({ prizes: [ana, prize('Eva', other, [7, 8])], timesPlayed: 1 })
+    expect(ask(5)).toContain("Ana's line will no longer count.")
+  }
+  game.show({
+    prizes: [ana, prize('Eva', 'bingo', [5, 7])],
+    timesPlayed: 1,
+  })
+  expect(ask(5)).toContain(
+    "Ana's line will no longer count and can be claimed again." +
+      "Eva's bingo will no longer count and can be claimed again.",
+  )
 })
 
 test('a save confirmed right after the room renders stays shown', async () => {

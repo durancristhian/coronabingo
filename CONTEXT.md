@@ -43,6 +43,16 @@ A number recorded by the host as drawn in the current game and shared with the r
 **Card mark**:
 A player's selection of a number on their cards. Marks are distinct from the room's called numbers.
 
+**Line**:
+A prize for the first completed row of one card. It ends with the bingo.
+
+**Bingo**:
+The prize for the first completed card, which decides the game.
+
+**Claim**:
+Saying that you completed a line or bingo, with a button or out loud. The host can announce it for someone else. Others share the prize until another number is called.
+_Avoid_: Call, which is for numbers.
+
 **Number board**:
 The shared display of numbers 1–90 and their called state.
 

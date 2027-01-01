@@ -167,6 +167,7 @@ export default function RoomAdmin() {
           language: lang,
           playNumber: room.timesPlayed,
           playerCount: players.length,
+          prizeClaims: room.prizeClaims ?? false,
           replayPath: 'room_setup',
           usesOnlineSpinner: room.bingoSpinner,
         }),
@@ -267,6 +268,19 @@ export default function RoomAdmin() {
               choose({ bingoSpinner: value })
             }}
             value={room.bingoSpinner}
+            disabled={inProgress || playersPending}
+          />
+        </div>
+        <div className="mt-4">
+          <Checkbox
+            badge={t('admin:new')}
+            hint={t('admin:field-prize-claims-hint')}
+            id="prize-claims"
+            label={t('admin:field-prize-claims')}
+            onChange={value => {
+              choose({ prizeClaims: value })
+            }}
+            value={room.prizeClaims ?? false}
             disabled={inProgress || playersPending}
           />
         </div>

@@ -12,6 +12,7 @@ Use this map to find entry points, then follow their imports. Commands and setup
 | Lost connection notice | [useConnectionLost](../../hooks/useConnectionLost.ts), [ConnectionNotice](../../components/ConnectionNotice.tsx), [server check and reconnection](../../utils/firebase.ts); [contract](../development.md#lost-connection) |
 | Number board | [SelectedNumbers](../../components/SelectedNumbers.tsx), [responsive regression](../../tests/ui/number-board-responsive.spec.ts) |
 | Cards and marks | [Tickets](../../components/Tickets.tsx), [Cells](../../components/Cells.tsx), [player state](../../contexts/Player.tsx) |
+| Line and bingo | [Rules](../../utils/prizes.ts), [buttons](../../components/PrizeClaims.tsx), [notices](../../components/PrizeNotices.tsx), [host's card](../../components/CloseToWinning.tsx), [save](../../models/room.tsx); [contract](../development.md#line-and-bingo) |
 | Player search in both lists | [PlayerSearch](../../components/PlayerSearch.tsx), [matching](../../utils/searchPlayers.ts) |
 | Player feedback field | [Feedback](../../components/Feedback.tsx), [draft and focus state](../../utils/feedbackStore.ts), [endpoint](../../pages/api/feedback.ts), [delivery](../../utils/deliverFeedback.ts); [contract](../development.md#player-feedback) |
 | Global styles and design | [CSS directory](../../public/css/), [design system](../../public/css/design-system.css), [approved design context](../../.better-web-ui.md) |

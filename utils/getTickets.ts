@@ -9,7 +9,7 @@ const getCatalog = (version?: number): TicketNumbers[] | undefined => {
 }
 
 /** Undefined for a version this release does not know: never guess cards. */
-export default function useTickets(
+export function getTickets(
   ticketNumbers: string,
   version?: number,
 ): Ticket[] | undefined {

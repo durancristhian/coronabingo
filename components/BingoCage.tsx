@@ -122,7 +122,11 @@ export default function BingoCage({
           tabIndex={0}
         >
           {previous.map(n => (
-            <li key={n} style={{ background: COLORS[colorIndex(n)] }}>
+            <li
+              className="cb-small-ball"
+              key={n}
+              style={{ background: COLORS[colorIndex(n)] }}
+            >
               <span data-testid="called-number">{n}</span>
             </li>
           ))}

@@ -1,1 +1,1 @@
-export type MessageType = 'error' | 'information' | 'success'
+export type MessageType = 'error' | 'information' | 'prize' | 'success'
