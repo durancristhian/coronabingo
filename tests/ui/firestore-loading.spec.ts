@@ -1,3 +1,4 @@
+import { Route } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { readAnalyticsEvents } from './analytics'
 import { countRooms } from './room-setup'
@@ -37,7 +38,7 @@ for (const locale of ['es', 'en'] as const) {
       })
       let delivered = false
       // Inspect the actual script, avoiding assumptions about chunk names or IDs.
-      await page.route('**/_next/static/chunks/**', async route => {
+      const inspect = async (route: Route) => {
         const response = await route.fetch()
         const body = await response.text()
         if (body.includes('error parsing regexp')) {
@@ -57,6 +58,14 @@ for (const locale of ['es', 'en'] as const) {
           return
         }
         await route.fulfill({ response })
+      }
+      let inspecting = true
+      const inspections: Promise<void>[] = []
+      await page.route('**/_next/static/chunks/**', route => {
+        if (!inspecting) return route.fallback()
+        const inspection = inspect(route)
+        inspections.push(inspection)
+        return inspection
       })
 
       await page.goto(labels.path)
@@ -103,6 +112,10 @@ for (const locale of ['es', 'en'] as const) {
       await expect(
         page.getByRole('heading', { name: labels.setup, exact: true }),
       ).toBeVisible()
+      // Room setup keeps downloading the next screen. An inspection still running
+      // when the test ends would fail it, or the next one.
+      inspecting = false
+      await Promise.all(inspections)
       expect(regexEngine).toHaveLength(0)
       expect(await countRooms(page, roomName)).toBe(1)
       expect(await readAnalyticsEvents(page, 'room_created')).toHaveLength(1)

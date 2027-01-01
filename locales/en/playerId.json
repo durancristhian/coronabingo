@@ -32,8 +32,19 @@
     "url": "Or paste an image link from the internet"
   },
   "replay": {
+    "title": "Play another game",
+    "description_one": "This clears the called number and deals everyone new cards. It can't be undone.",
+    "description_other": "This clears the {{count}} called numbers and deals everyone new cards. It can't be undone.",
+    "description-no-numbers": "This deals everyone new cards.",
+    "check-winner": "Did someone call bingo? Check their card first: it changes too.",
+    "same-players": "Play with the same players",
+    "change-setup": "Change players or options",
+    "started": "A new game started. These are your new cards.",
+    "error": "We couldn't start another game. Try again."
+  },
+  "restart": {
     "error": "We couldn't restart the game. Try again.",
-    "reboot-game": "Restart game",
+    "confirm": "Restart game",
     "description": "This clears the called numbers and returns you to room setup. You can change the players and host. Starting the next game deals new cards and clears all marks."
   },
   "backgrounds": {

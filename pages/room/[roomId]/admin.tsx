@@ -167,6 +167,7 @@ export default function RoomAdmin() {
           language: lang,
           playNumber: room.timesPlayed,
           playerCount: players.length,
+          replayPath: 'room_setup',
           usesOnlineSpinner: room.bingoSpinner,
         }),
       )

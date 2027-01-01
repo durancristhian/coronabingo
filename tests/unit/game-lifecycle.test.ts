@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import roomApi from '~/models/room'
 import setupApi, { GameInProgressError } from '~/models/setup'
 import { Player } from '~/interfaces/models/Player'
@@ -17,7 +17,7 @@ function storedRoom(stored: Room | undefined) {
   const writes: Write[] = []
   database.runTransaction.mockImplementation(async operation => {
     const pending: Write[] = []
-    await operation({
+    const result = await operation({
       delete: (ref: unknown) => pending.push({ ref, type: 'delete' }),
       get: async () => ({ data: () => stored }),
       set: (ref: unknown, data: unknown) =>
@@ -26,6 +26,7 @@ function storedRoom(stored: Room | undefined) {
         pending.push({ data, ref, type: 'update' }),
     })
     writes.push(...pending)
+    return result
   })
   return writes
 }
@@ -221,3 +222,109 @@ test('a late restart cannot end the next game', async () => {
   await roomApi.restartGame(room)
   expect(writes).toEqual([])
 })
+
+const { signal } = new AbortController()
+
+/** A room being played, with the people its server list has. */
+const playedRoom = (ids: string[], changes: Partial<Room> = {}) => {
+  const get = vi.fn(async () => ({
+    docs: ids.map(id => ({ ref: { id } })),
+  }))
+  const room = roomFixture({
+    ref: ({ collection: () => ({ get }) } as unknown) as Room['ref'],
+    readyToPlay: true,
+    timesPlayed: 4,
+    selectedNumbers: [3],
+    confettiType: 'confetti',
+    ...changes,
+  })
+  return { get, room }
+}
+
+test('a replay deals new cards to everyone and keeps playing in one write', async () => {
+  const { get, room } = playedRoom(['host', 'guest'])
+  const writes = storedRoom(room)
+  expect(await roomApi.replayGame(room, ['1,2', '3,4', '5,6'], signal)).toBe(2)
+  // The list this browser kept could miss someone.
+  expect(get).toHaveBeenCalledWith({ source: 'server' })
+  expect(writes).toEqual([
+    {
+      ref: room.ref,
+      type: 'update',
+      data: {
+        selectedNumbers: [],
+        soundToPlay: '',
+        soundCommandId: '',
+        confettiType: '',
+        ticketsVersion: 2,
+        timesPlayed: 5,
+      },
+    },
+    {
+      ref: { id: 'host' },
+      type: 'update',
+      data: { 1: 'delete-field', 2: 'delete-field', tickets: '1,2' },
+    },
+    {
+      ref: { id: 'guest' },
+      type: 'update',
+      data: { 3: 'delete-field', 4: 'delete-field', tickets: '3,4' },
+    },
+  ])
+})
+
+test('a late replay cannot end the next game, nor one in room setup', async () => {
+  const { room } = playedRoom(['host'])
+  for (const changes of [{ timesPlayed: 5 }, { readyToPlay: false }]) {
+    const writes = storedRoom({ ...room, ...changes })
+    expect(await roomApi.replayGame(room, ['1,2'], signal)).toBeUndefined()
+    expect(writes).toEqual([])
+  }
+})
+
+test('a replay without the list of people changes nothing', async () => {
+  const { get, room } = playedRoom(['host'])
+  const writes = storedRoom(room)
+  get.mockRejectedValueOnce(new Error('Offline'))
+  await expect(roomApi.replayGame(room, ['1,2'], signal)).rejects.toThrow(
+    'Offline',
+  )
+  expect(writes).toEqual([])
+})
+
+test('a cancelled replay writes nothing when the connection comes back', async () => {
+  const { get, room } = playedRoom(['host'])
+  const writes = storedRoom(room)
+  const attempt = new AbortController()
+  get.mockImplementationOnce(async () => {
+    attempt.abort()
+    return { docs: [{ ref: { id: 'host' } }] }
+  })
+  await expect(
+    roomApi.replayGame(room, ['1,2'], attempt.signal),
+  ).rejects.toThrow('cancelled')
+  expect(writes).toEqual([])
+})
+
+test.each([
+  ['its answer is lost', '1,2', 1],
+  ['another device wins', '7,8', undefined],
+])(
+  'a replay counts as ours only if we dealt the cards: %s',
+  async (_, tickets, count) => {
+    const { room } = playedRoom(['host'])
+    database.runTransaction.mockImplementation(async operation => {
+      const attempt = (timesPlayed: number) =>
+        operation({
+          get: async (ref: unknown) => ({
+            data: () =>
+              ref === room.ref ? { ...room, timesPlayed } : { tickets },
+          }),
+          update: () => undefined,
+        })
+      await attempt(4)
+      return attempt(5)
+    })
+    expect(await roomApi.replayGame(room, ['1,2'], signal)).toBe(count)
+  },
+)

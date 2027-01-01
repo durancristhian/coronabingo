@@ -79,11 +79,23 @@ export async function restartGame(page: Page) {
   await page.locator('#reboot-game:visible').click()
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: 'Reiniciar partida' })
+    .getByRole('button', { name: 'Cambiar personas u opciones' })
     .click()
   await expect(
     page.getByRole('heading', { name: 'Preparar sala' }),
   ).toBeVisible()
+}
+
+export const newGameNotice =
+  'Empezó otra partida. Estos son tus cartones nuevos.'
+
+export async function replayGame(page: Page) {
+  await page.locator('#reboot-game:visible').click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Jugar con las mismas personas' })
+    .click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 }
 
 export async function openCards(

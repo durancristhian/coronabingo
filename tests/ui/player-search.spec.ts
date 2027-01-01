@@ -136,7 +136,7 @@ test('a restart hides the search and gives it back with its text', async ({
     .filter({ hasText: 'Ana' })
     .getByRole('button')
     .click()
-  await host.getByRole('button', { name: 'Reiniciar partida' }).click()
+  await host.getByRole('button', { name: 'Jugar otra partida' }).click()
   await host.locator('#confirm').click()
   await expect(player.getByText('Están preparando la sala.')).toBeVisible()
   await expect(search(player)).toHaveCount(0)

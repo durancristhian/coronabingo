@@ -36,12 +36,14 @@ const roomStartedParams = getRoomStartedEventParams({
   language: 'en',
   playNumber: 2,
   playerCount: 14,
+  replayPath: 'same_players',
   usesOnlineSpinner: false,
 })
 const roomRestartedParams = getRoomRestartedEventParams({
   createdAt,
   language: 'es',
   playNumber: 1,
+  replayPath: 'room_setup',
 })
 const celebrationUsedParams = getCelebrationUsedEventParams({
   celebrationType: 'pallbearers',
@@ -129,6 +131,7 @@ assert.deepStrictEqual(roomStartedParams, {
   play_kind: 'replay',
   play_number: 2,
   player_count: 14,
+  replay_path: 'same_players',
   room_created_date: '2026-09-27',
   schema_version: 'v1',
   spinner_mode: 'physical',
@@ -136,6 +139,7 @@ assert.deepStrictEqual(roomStartedParams, {
 })
 assert.deepStrictEqual(roomRestartedParams, {
   first_restart: 'yes',
+  replay_path: 'room_setup',
   restart_number: 1,
   room_created_date: '2026-09-27',
   schema_version: 'v1',

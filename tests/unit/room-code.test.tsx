@@ -14,7 +14,7 @@ import useRoomCode from '~/hooks/useRoomCode'
 import { REMOTE_DATA } from '~/interfaces/custom/RemoteData'
 import { roomFixture, Translation } from './fixtures'
 
-test('host access belongs to one room and one game', () => {
+test('host access lasts for every game of each room', () => {
   let room = roomFixture({ activateAdminCode: true, readyToPlay: true })
   const wrapper = ({ children }: { children: ReactNode }) => (
     <RoomCodeContextProvider>
@@ -35,12 +35,14 @@ test('host access belongs to one room and one game', () => {
   expect(result.current.loggedIn).toBe(true)
   room = { ...room, timesPlayed: 2 }
   rerender()
-  expect(result.current.loggedIn).toBe(false)
-  act(() => result.current.login())
   expect(result.current.loggedIn).toBe(true)
   room = { ...room, id: 'room-b' }
   rerender()
   expect(result.current.loggedIn).toBe(false)
+  act(() => result.current.login())
+  room = { ...room, id: 'room-a' }
+  rerender()
+  expect(result.current.loggedIn).toBe(true)
 })
 
 test('a picked emoji has a name in both the choices and the code', () => {
