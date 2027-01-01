@@ -15,6 +15,11 @@
   "number-called-meaning": "Salió el {{number}}, {{meaning}}.",
   "next-number": "Próximo número",
   "no-bingo-spinner-description": "Marca en la lista de abajo los números que van saliendo en tu bolillero.",
+  "remove-number": {
+    "title": "¿Quitar el {{number}}?",
+    "description": "Dejará de estar entre los números que salieron, para todos en la sala.",
+    "confirm": "Quitar el {{number}}"
+  },
   "show-confetti": "Mostrar confeti",
   "hide-confetti": "Ocultar confeti",
   "show-pallbearers": "Mostrar ghaneses del ataúd",

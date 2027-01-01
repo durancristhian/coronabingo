@@ -38,7 +38,6 @@ interface Props {
   playNumber: number
   playerId: string
   roomId: string
-  trackCardOpened: boolean
 }
 
 const BackgroundCellContextProvider = ({
@@ -46,7 +45,6 @@ const BackgroundCellContextProvider = ({
   playNumber,
   playerId,
   roomId,
-  trackCardOpened,
 }: Props) => {
   const { lang } = useTranslation()
   const [backgroundCell, setBackgroundCellState] = useState<Cell>(
@@ -65,7 +63,7 @@ const BackgroundCellContextProvider = ({
 
     setBackgroundCellState(selectedBackground)
 
-    if (trackCardOpened && markPlayerCardOpened(roomId, playerId, playNumber)) {
+    if (markPlayerCardOpened(roomId, playerId, playNumber)) {
       log(
         'player_card_opened',
         getPlayerCardOpenedEventParams({
@@ -75,7 +73,7 @@ const BackgroundCellContextProvider = ({
         }),
       )
     }
-  }, [lang, playNumber, playerId, roomId, trackCardOpened])
+  }, [lang, playNumber, playerId, roomId])
 
   const saveAndSetBackgroundCell = (selectedBackground: Cell) => {
     setBackgroundCellState(selectedBackground)

@@ -190,6 +190,7 @@ test('physical balls also leave the cage and corrections remove them', async ({
   await mark('7')
   await expect(numbers(player)).toHaveText(['7', '50'])
   await mark('50')
+  await host.getByRole('button', { name: 'Quitar el 50' }).click()
   await expect(numbers(player)).toHaveText(['7'])
   await expect(numbers(host)).toHaveText(['7'])
   // The player reads the board, so each called number says so.

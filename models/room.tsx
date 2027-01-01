@@ -24,7 +24,6 @@ const defaultRoomData: RoomBase = {
   locked: false,
   name: '',
   readyToPlay: false,
-  streamerView: false,
   timesPlayed: 1,
 }
 
