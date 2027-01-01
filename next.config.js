@@ -108,6 +108,13 @@ const nextConfig = {
     URL: process.env.URL,
   },
   webpack: (config, { isServer }) => {
+    // Next does not track these files: without this, a cached build would keep
+    // the CSS made with their earlier version.
+    config.cache.buildDependencies.postcss = [
+      join(__dirname, 'postcss.config.js'),
+      join(__dirname, 'scripts/postcss-content-dependencies.js'),
+    ]
+
     // Firestore ships a regular-expression engine and a Buffer polyfill that
     // only pipeline queries and the server need. Players never download them.
     if (!isServer) {

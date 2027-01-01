@@ -1,3 +1,4 @@
+import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import Button from '~/components/Button'
@@ -106,10 +107,8 @@ export default function Replay({ descriptionId, room }: Props) {
           </Message>
         </div>
       )}
-      {/* Not a class: a cached build can miss one that no other file uses. */}
       <div
-        className="mt-8"
-        style={{ pointerEvents: acceptsTaps ? undefined : 'none' }}
+        className={classnames(['mt-8', !acceptsTaps && 'pointer-events-none'])}
       >
         <Button
           id="replay-same-players"
