@@ -26,6 +26,8 @@ export default function Checkbox({
         htmlFor={id}
         className={classnames([
           'cb-checkbox flex items-center',
+          // The hint goes up into the row: taps there still reach the checkbox.
+          hint && 'relative',
           disabled ? 'cursor-not-allowed text-gray-800' : 'cursor-pointer',
         ])}
       >
@@ -38,7 +40,9 @@ export default function Checkbox({
           onChange={event => onChange(event.target.checked)}
           disabled={disabled}
         />
-        <span className="flex-auto pl-4 py-2">
+        <span
+          className={classnames(['flex-auto pl-4', hint ? 'py-3' : 'py-2'])}
+        >
           {label}
           {badge && (
             <Fragment>
@@ -53,7 +57,11 @@ export default function Checkbox({
       {hint && (
         <p
           id={`${id}-hint`}
-          className="cb-field-hint mt-2 text-gray-800 text-sm"
+          className={classnames([
+            'cb-field-hint cb-checkbox-hint text-gray-800 text-sm',
+            // The badge is taller than its line of text.
+            badge ? '-mt-1' : '-mt-2',
+          ])}
         >
           {hint}
         </p>

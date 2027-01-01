@@ -365,6 +365,26 @@ function Fields() {
           onChange={nothing}
           value
         />
+        <div className="mt-4">
+          <Checkbox
+            badge="Nuevo"
+            hint="Cada persona avisa desde su pantalla, y el juego revisa sus cartones."
+            id="ks-checkbox-help-badge"
+            label="Con etiqueta y ayuda"
+            onChange={nothing}
+            value
+          />
+        </div>
+        <div className="mt-4">
+          <Checkbox
+            disabled
+            hint="La ayuda empieza donde empieza el texto de la casilla."
+            id="ks-checkbox-help-disabled"
+            label="No disponible, con ayuda y un texto largo que ocupa más de una línea en el teléfono"
+            onChange={nothing}
+            value
+          />
+        </div>
       </Specimen>
       <Search />
     </Group>

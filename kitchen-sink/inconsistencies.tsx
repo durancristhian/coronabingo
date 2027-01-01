@@ -1,11 +1,9 @@
 import { ReactNode } from 'react'
 import Box from '~/components/Box'
 import Button, { buttonClassName } from '~/components/Button'
-import Checkbox from '~/components/Checkbox'
 import Heading from '~/components/Heading'
 import { TrashCanIcon, TrayArrowDownIcon, XIcon } from '~/components/icons'
 import Message from '~/components/Message'
-import Select from '~/components/Select'
 import { Section, State } from './frame'
 import css from './KitchenSink.module.css'
 
@@ -20,38 +18,6 @@ interface Issue {
 }
 
 const issues: Issue[] = [
-  {
-    recommendation: 'Acercar la ayuda a la casilla y alinearla con su texto.',
-    text:
-      'La ayuda de un menú queda a 4 px de su campo. La de una casilla, a 22 px de ella y empezando debajo del cuadrado, así que parece suelta.',
-    title: 'La ayuda de las casillas queda lejos',
-    versions: [
-      {
-        name: 'components/Select.tsx. InputText hace lo mismo',
-        sample: (
-          <Select
-            hint="Elige quién va a sacar los números."
-            id="ks-issue-select"
-            label="Dirige el juego"
-            options={[{ id: 'lucia', name: 'Lucía' }]}
-            value="lucia"
-          />
-        ),
-      },
-      {
-        name: 'components/Checkbox.tsx. 3 usos en Preparar sala',
-        sample: (
-          <Checkbox
-            hint="Desmarca esta opción si van a usar un bolillero físico."
-            id="ks-issue-checkbox"
-            label="Usar bolillero online"
-            onChange={nothing}
-            value
-          />
-        ),
-      },
-    ],
-  },
   {
     recommendation:
       'Mostrar en Preparar sala el mismo título que en la sala, con el límite en la ayuda.',

@@ -472,6 +472,11 @@ html {
   width: 1.25rem;
 }
 
+/* Lines up with the label: the box and the space beside it. */
+.coronabingo-ui .cb-checkbox-hint {
+  margin-inline-start: 2.25rem;
+}
+
 /* Browsers draw an unavailable mark too faint to see, and ignore the accent
    color. High contrast modes keep theirs. */
 @media (forced-colors: none) {
