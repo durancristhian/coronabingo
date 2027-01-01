@@ -106,7 +106,7 @@ export default function PrizeNotices({
     !isAdmin &&
     !hasNews &&
     prizes.some(({ type }) => type === 'bingo') &&
-    isPrizeOpen(prizes, 'bingo', revealed.length)
+    isPrizeOpen(prizes, 'bingo', revealed)
 
   useEffect(() => {
     const added = prizes.filter(prize => !seen.current.has(keyOf(prize)))

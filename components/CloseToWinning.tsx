@@ -36,7 +36,7 @@ export default function CloseToWinning({ prizes, revealed, room }: Props) {
   const { t } = useTranslation()
   const [newest] = revealed
   const [openPrize, setOpenPrize] = useState<PrizeType>()
-  const announced = useRef<PrizeType>()
+  const focused = useRef<PrizeType>()
   const titleRef = useRef<HTMLDivElement>(null)
   const [replaying, setReplaying] = useState(false)
   const players = usePlayersInPlay(room)
@@ -51,7 +51,7 @@ export default function CloseToWinning({ prizes, revealed, room }: Props) {
 
   const read = (type: PrizeType) => {
     const winners = prizes.filter(prize => prize.type === type)
-    const isOpen = isPrizeOpen(prizes, type, revealed.length)
+    const isOpen = isPrizeOpen(prizes, type, revealed)
     const { oneAway, ready } = getCandidates(type, people, revealed)
     return {
       // Once someone wins, the next one could no longer claim it.
@@ -77,12 +77,12 @@ export default function CloseToWinning({ prizes, revealed, room }: Props) {
     line: !isOver || !!sections.line.winners.length,
   }
 
-  // The dialog returns the focus to its button, which leaves with the last
-  // person: without this the keyboard would start again from the top.
+  // The announce button leaves with its last person: without this, the keyboard
+  // would start again from the top.
   useEffect(() => {
-    const type = announced.current
+    const type = focused.current
     if (openPrize || !type || sections[type].ready.length) return
-    announced.current = undefined
+    focused.current = undefined
     if (document.activeElement === document.body) {
       titleRef.current?.focus({ preventScroll: true })
     }
@@ -155,9 +155,9 @@ export default function CloseToWinning({ prizes, revealed, room }: Props) {
                       />
                     }
                     id={`announce-${type}`}
-                    onClick={() => {
-                      announced.current = type
-                      setOpenPrize(type)
+                    onClick={() => setOpenPrize(type)}
+                    onFocus={() => {
+                      focused.current = type
                     }}
                   >
                     {t(`${text}.announce`)}
@@ -197,7 +197,7 @@ export default function CloseToWinning({ prizes, revealed, room }: Props) {
           hasWinners={!!sections[openPrize].winners.length}
           onClose={() => setOpenPrize(undefined)}
           room={room}
-          turn={revealed.length}
+          seen={revealed}
           type={openPrize}
         />
       )}

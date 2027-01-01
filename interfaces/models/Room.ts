@@ -8,10 +8,12 @@ export interface Prize {
   /** An older tab can restart without clearing them: each one says its game. */
   game: number
   name: string
+  /** The newest number on the screen that claimed. The next one ends it. */
+  newest: number
   /** The row or the card. It wins only while all of them are called. */
   numbers: number[]
   playerId: string
-  /** How many numbers had been called when it was saved. One more ends it. */
+  /** How many numbers that screen showed, in case the newest is corrected. */
   turn: number
   type: PrizeType
 }

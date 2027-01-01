@@ -67,6 +67,7 @@ const confetti = () => document.querySelectorAll('.confetti-base').length
 const line = (changes: Partial<Prize> = {}): Prize => ({
   game: 1,
   name: 'Ana',
+  newest: row[4],
   numbers: row,
   playerId: 'ana',
   turn: 5,
@@ -95,6 +96,18 @@ test('a claim that fails after the next ball still says so', async () => {
   expect(screen.getByText(/^No pudimos comprobar tu cartón/)).toBeTruthy()
   expect(isOff('¡Línea!')).toBe(false)
   expect(isOff('¡Bingo!')).toBe(false)
+})
+
+test('an error leaves when the room brings the prize anyway', async () => {
+  database.runTransaction.mockReturnValue(new Promise(() => undefined))
+  const game = openGame(row)
+  await tap('¡Línea!')
+  await pass(10000)
+  expect(screen.getByText(/^No pudimos comprobar tu cartón/)).toBeTruthy()
+  game.change({ prizes: [line({ name: 'Bruno', playerId: 'bruno' })] })
+  await pass(0)
+  expect(screen.getByText('Ya la cantaste')).toBeTruthy()
+  expect(screen.queryByText(/^No pudimos comprobar/)).toBeNull()
 })
 
 test('the answer follows the language and leaves with the next number', async () => {

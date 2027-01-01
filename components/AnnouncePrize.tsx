@@ -32,7 +32,8 @@ interface Props {
   hasWinners: boolean
   onClose: () => void
   room: Room
-  turn: number
+  /** The numbers on the screen, newest first. */
+  seen: number[]
   type: PrizeType
 }
 
@@ -42,7 +43,7 @@ export default function AnnouncePrize({
   hasWinners,
   onClose,
   room,
-  turn,
+  seen,
   type,
 }: Props) {
   const { lang, t } = useTranslation()
@@ -50,11 +51,11 @@ export default function AnnouncePrize({
   const acceptsTaps = useDelayedTaps()
   const attempt = useRef<AbortController>()
   const [error, setError] = useState('')
-  // The room can bring the winners before the save answers: nobody leaves the
-  // dialog until then.
-  const shown = useRef(candidates)
-  if (!pending) shown.current = candidates
-  const people = shown.current
+  // The room can bring the winners before the save answers: the dialog does not
+  // change until then.
+  const shown = useRef({ hasWinners, people: candidates })
+  if (!pending) shown.current = { hasWinners, people: candidates }
+  const { people } = shown.current
   // Decided on opening. People can claim by themselves meanwhile, and the same
   // tap must never announce someone else.
   const [only] = useState(
@@ -102,7 +103,7 @@ export default function AnnouncePrize({
           roomApi.claimPrize(
             room,
             {
-              turn,
+              seen,
               type,
               winners: winners.map(({ id, name, numbers }) => ({
                 name,
@@ -125,7 +126,11 @@ export default function AnnouncePrize({
 
   const title = person
     ? t(`playerId:prizes.${type}.announce-one`, { name: person.name })
-    : t(`playerId:prizes.${type}.${hasWinners ? 'who-else' : 'who'}`)
+    : t(
+        `playerId:prizes.${type}.${
+          shown.current.hasWinners ? 'who-else' : 'who'
+        }`,
+      )
 
   return (
     <Modal
@@ -162,7 +167,7 @@ export default function AnnouncePrize({
                     `playerId:prizes.${
                       isTie
                         ? 'completed-same'
-                        : index || hasWinners
+                        : index || shown.current.hasWinners
                         ? 'group'
                         : 'group-first'
                     }`,

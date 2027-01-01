@@ -20,15 +20,20 @@ export const getPrizes = (
 
 /**
  * A prize can be shared only until another number is called, and bingo ends the
- * line. `turn` is how many numbers the screen shows: counting them, unlike
- * comparing the newest one, survives a correction.
+ * line. `seen` is what the screen shows, newest first. Without the prize's
+ * newest number, corrected since, how many there are decides.
  */
-export const isPrizeOpen = (prizes: Prize[], type: PrizeType, turn: number) => {
+export const isPrizeOpen = (
+  prizes: Prize[],
+  type: PrizeType,
+  seen: number[],
+) => {
   if (type === 'line' && prizes.some(prize => prize.type === 'bingo')) {
     return false
   }
   const first = prizes.find(prize => prize.type === type)
-  return !first || turn <= first.turn
+  if (!first) return true
+  return seen.indexOf(first.newest) <= 0 && seen.length <= first.turn
 }
 
 interface Chance {

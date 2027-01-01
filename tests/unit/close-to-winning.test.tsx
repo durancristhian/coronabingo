@@ -14,6 +14,13 @@ const rowOf = (id: number) =>
     .numbers.slice(0, 9)
     .filter((number): number is number => number !== null)
 
+// Two tickets whose first rows share no number.
+const BRUNO = 1
+const CARLA = Array.from({ length: 200 }, (_, index) => index + 2).find(
+  id => !rowOf(id).some(number => rowOf(BRUNO).includes(number)),
+)!
+const both = [...rowOf(BRUNO), ...rowOf(CARLA)]
+
 type Saved = { name: string; tickets: string; [ticket: number]: number[] }
 const person = (name: string, ticket: number, marked = true): Saved => ({
   name,
@@ -62,6 +69,7 @@ function peopleOf(saved: Record<string, Saved>) {
 const prizeOf = (name: string, ticket: number, turn: number): Prize => ({
   game: 1,
   name,
+  newest: both[both.length - 1],
   numbers: rowOf(ticket),
   playerId: name.toLowerCase(),
   turn,
@@ -107,13 +115,6 @@ const announceLine = () =>
 const confirm = () => screen.getByRole('button', { name: 'Anunciar a la sala' })
 const isTicked = (name: string) =>
   (screen.getByRole('checkbox', { name }) as HTMLInputElement).checked
-
-// Two tickets whose first rows share no number.
-const BRUNO = 1
-const CARLA = Array.from({ length: 200 }, (_, index) => index + 2).find(
-  id => !rowOf(id).some(number => rowOf(BRUNO).includes(number)),
-)!
-const both = [...rowOf(BRUNO), ...rowOf(CARLA)]
 
 beforeEach(() => {
   // The body would hide the dialog inside it.
@@ -198,4 +199,12 @@ test('the dialog leaves with its person, does not come back and keeps the focus'
   people.mark('carla')
   expect(screen.getByText('Carla')).toBeTruthy()
   expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+test('the focus stays when someone claims before the host opens the dialog', () => {
+  const people = peopleOf({ bruno: person('Bruno', BRUNO) })
+  const card = openCard(people, both)
+  act(() => screen.getByRole('button', { name: 'Anunciar línea' }).focus())
+  card.change({ prizes: [prizeOf('Bruno', BRUNO, both.length)] })
+  expect(document.activeElement?.textContent).toBe('Cerca de ganar')
 })

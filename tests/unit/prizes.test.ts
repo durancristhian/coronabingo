@@ -67,9 +67,11 @@ test('people are listed in the order their numbers were called', () => {
 })
 
 const LINE = [1, 2, 3, 4, 5]
+const FIVE = [5, 4, 3, 2, 1]
 const prize = (changes: Partial<Prize> = {}): Prize => ({
   game: 4,
   name: 'Ana',
+  newest: 5,
   numbers: LINE,
   playerId: 'ana',
   turn: 5,
@@ -87,12 +89,12 @@ const playing = (changes: Partial<Room> = {}) =>
 const claim = (
   room: Room,
   playerId: string,
-  { numbers = LINE, turn = 5, type = 'line' as Prize['type'] } = {},
+  { numbers = LINE, seen = FIVE, type = 'line' as Prize['type'] } = {},
   signal = new AbortController().signal,
 ) =>
   roomApi.claimPrize(
     room,
-    { turn, type, winners: [{ name: playerId, numbers, playerId }] },
+    { seen, type, winners: [{ name: playerId, numbers, playerId }] },
     signal,
   )
 
@@ -117,44 +119,57 @@ test('a prize is shared until another number is called', async () => {
   const next = { ...stored.read(), selectedNumbers: [60, 5, 4, 3, 2, 1] }
   const later = storedRoom(next)
   // This screen already showed the next number.
-  expect(await claim(room, 'cami', { turn: 6 })).toBe(false)
+  expect(await claim(room, 'cami', { seen: [60, ...FIVE] })).toBe(false)
   expect(later.read().prizes).toHaveLength(2)
   // This one claimed while the ball was on its way.
-  expect(await claim(room, 'dani', { turn: 5 })).toBe(true)
+  expect(await claim(room, 'dani', { seen: FIVE })).toBe(true)
   expect(later.read().prizes).toHaveLength(3)
   // Joining late does not reopen the prize.
-  expect(await claim(room, 'eva', { turn: 6 })).toBe(false)
+  expect(await claim(room, 'eva', { seen: [60, ...FIVE] })).toBe(false)
 })
 
 test('a claim counts even when two balls are drawn while it travels', async () => {
   const room = playing()
   const numbers = [70, 60, 5, 4, 3, 2, 1]
-  // Another one of the same turn was saved after the first of those balls.
+  // Another one of the same turn was saved after both balls.
   const stored = storedRoom({
     ...room,
-    prizes: [prize({ turn: 6 })],
+    prizes: [prize()],
     selectedNumbers: numbers,
   })
   expect(await claim(room, 'beto')).toBe(true)
   expect(stored.read().prizes).toHaveLength(2)
 })
 
-test('correcting the newest number neither closes nor reopens a prize', () => {
-  const prizes = [prize({ turn: 6 })]
+test('correcting a number neither closes nor reopens a prize', () => {
+  const isOpen = (...seen: number[]) =>
+    isPrizeOpen([prize({ newest: 60, turn: 6 })], 'line', seen)
   // 60 was a mistake for 61, and 60 comes out again later.
-  expect(isPrizeOpen(prizes, 'line', [5, 4, 3, 2, 1].length)).toBe(true)
-  expect(isPrizeOpen(prizes, 'line', [61, 5, 4, 3, 2, 1].length)).toBe(true)
-  expect(isPrizeOpen(prizes, 'line', [60, 61, 5, 4, 3, 2, 1].length)).toBe(
-    false,
-  )
+  expect(isOpen(...FIVE)).toBe(true)
+  expect(isOpen(61, ...FIVE)).toBe(true)
+  expect(isOpen(60, 61, ...FIVE)).toBe(false)
+  // An older number is removed, before and after the next one.
+  expect(isOpen(60, 5, 4, 3, 2)).toBe(true)
+  expect(isOpen(61, 60, 5, 4, 3, 2)).toBe(false)
+})
+
+test('whoever completes with the ball drawn during a claim cannot share it', async () => {
+  const room = playing()
+  const stored = storedRoom({ ...room, selectedNumbers: [60, ...FIVE] })
+  expect(await claim(room, 'ana')).toBe(true)
+  expect(await claim(room, 'carla', { seen: [60, ...FIVE] })).toBe(false)
+  expect(stored.read().prizes).toHaveLength(1)
 })
 
 test('a line nobody claimed stays open until the bingo', async () => {
   const room = playing({ selectedNumbers: [61, 60, 5, 4, 3, 2, 1] })
   storedRoom(room)
-  expect(await claim(room, 'ana', { turn: 7 })).toBe(true)
-  storedRoom({ ...room, prizes: [prize({ turn: 7, type: 'bingo' })] })
-  expect(await claim(room, 'ana', { turn: 7 })).toBe(false)
+  expect(await claim(room, 'ana', { seen: [61, 60, ...FIVE] })).toBe(true)
+  storedRoom({
+    ...room,
+    prizes: [prize({ newest: 61, turn: 7, type: 'bingo' })],
+  })
+  expect(await claim(room, 'ana', { seen: [61, 60, ...FIVE] })).toBe(false)
 })
 
 test('a claim is saved once, even when its answer is lost', async () => {

@@ -175,8 +175,8 @@ const changeCalledNumber = (room: Room, number?: number, called = true) => {
 interface ClaimOptions {
   type: PrizeType
   winners: Pick<Prize, 'name' | 'numbers' | 'playerId'>[]
-  /** How many numbers the screen that claims shows. */
-  turn: number
+  /** The numbers on the screen that claims, newest first. */
+  seen: number[]
 }
 
 /**
@@ -186,7 +186,7 @@ interface ClaimOptions {
  */
 const claimPrize = (
   room: Room,
-  { turn, type, winners }: ClaimOptions,
+  { seen, type, winners }: ClaimOptions,
   signal: AbortSignal,
 ) =>
   runTransaction(async transaction => {
@@ -215,7 +215,7 @@ const claimPrize = (
     if (!added.length) return true
     // A claim counts for the numbers its screen showed: the next ball may have
     // been drawn while it was on its way.
-    if (!isPrizeOpen(prizes, type, turn)) return false
+    if (!isPrizeOpen(prizes, type, seen)) return false
     if (signal.aborted) throw new Error('The claim was cancelled')
     transaction.update(room.ref, {
       prizes: [
@@ -223,9 +223,10 @@ const claimPrize = (
         ...added.map(({ name, numbers, playerId }) => ({
           game: current.timesPlayed,
           name,
+          newest: seen[0],
           numbers,
           playerId,
-          turn: called.length,
+          turn: seen.length,
           type,
         })),
       ],

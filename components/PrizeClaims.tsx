@@ -24,7 +24,8 @@ const NAMED_NUMBERS = 2
 interface Answer {
   id: number
   key: string
-  newest?: number
+  on?: string
+  type?: PrizeType
   values?: Record<string, number>
 }
 
@@ -41,26 +42,39 @@ interface Props {
  */
 export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
   const { lang, t } = useTranslation()
-  const turn = revealed.length
-  const [newest] = revealed
+  // Any change in the numbers ends what was said about them.
+  const numbersShown = revealed.join()
   // The next ball can show while a claim is on its way.
-  const latest = useRef(newest)
-  latest.current = newest
+  const latest = useRef(numbersShown)
+  latest.current = numbersShown
   const [checking, setChecking] = useState<PrizeType>()
   const locked = useRef(false)
   // The room takes a moment to bring back a claim this device saved.
-  const [saved, setSaved] = useState<{ newest: number; type: PrizeType }>()
+  const [saved, setSaved] = useState<{ on: string; type: PrizeType }>()
   // The key, because the language can change while it shows.
   const [answer, setAnswer] = useState<Answer>({ id: 0, key: '' })
   const tickets = getTickets(player.tickets, room.ticketsVersion)
   if (!tickets) return null
 
-  const reply = (key: string, values?: Record<string, number>) =>
-    setAnswer(({ id }) => ({ id: id + 1, key, newest: latest.current, values }))
+  const reply = (
+    type: PrizeType,
+    key: string,
+    values?: Record<string, number>,
+  ) =>
+    setAnswer(({ id }) => ({
+      id: id + 1,
+      key,
+      on: latest.current,
+      type,
+      values,
+    }))
+
+  const hasWon = (type?: PrizeType) =>
+    prizes.some(prize => prize.type === type && prize.playerId === player.id)
 
   const explainMissing = (type: PrizeType, missing: number[]) => {
     const isLong = missing.length > NAMED_NUMBERS
-    reply(`${type}.${isLong ? 'missing-many' : 'missing'}`, {
+    reply(type, `${type}.${isLong ? 'missing-many' : 'missing'}`, {
       count: missing.length,
       first: missing[0],
       second: missing[1],
@@ -89,24 +103,24 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
 
     locked.current = true
     setChecking(type)
-    reply('')
+    setAnswer(({ id }) => ({ id, key: '' }))
     try {
       const won = await giveUpInTime(new AbortController(), signal =>
         roomApi.claimPrize(
           room,
           {
-            turn,
+            seen: revealed,
             type,
             winners: [{ name: player.name, numbers, playerId: player.id }],
           },
           signal,
         ),
       )
-      if (won) setSaved({ newest, type })
-      if (won === false) reply('late')
+      if (won) setSaved({ on: numbersShown, type })
+      if (won === false) reply(type, 'late')
       if (won !== undefined) log(won ? 'won' : 'late')
     } catch {
-      reply('claim-error')
+      reply(type, 'claim-error')
       log('error')
     } finally {
       locked.current = false
@@ -121,9 +135,8 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
         {PRIZES.map(type => {
           const winners = prizes.filter(prize => prize.type === type)
           const isMine =
-            winners.some(({ playerId }) => playerId === player.id) ||
-            (saved?.type === type && saved.newest === newest)
-          const isOpen = isPrizeOpen(prizes, type, turn)
+            hasWon(type) || (saved?.type === type && saved.on === numbersShown)
+          const isOpen = isPrizeOpen(prizes, type, revealed)
           const isShared = isOpen && !isMine && !!winners.length
           const isChecking = checking === type
           let hint = isShared ? 'shared-hint' : 'hint'
@@ -184,7 +197,7 @@ export default function PrizeClaims({ player, prizes, revealed, room }: Props) {
         </ul>
       )}
       <div role="status">
-        {answer.key && answer.newest === newest && (
+        {answer.key && answer.on === numbersShown && !hasWon(answer.type) && (
           // A new node, so the same answer to another tap is read out again.
           <div className="mt-4" key={answer.id}>
             <Message type="information">
