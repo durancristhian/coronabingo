@@ -54,9 +54,7 @@ test('has the code of the next screen before someone opens it @mobile', async ({
 
   await configureRoom(page)
   scripts.length = 0
-  await page
-    .getByRole('button', { name: 'Empezar partida', exact: true })
-    .click()
+  await page.getByRole('button', { name: 'Abrir sala', exact: true }).click()
   await expect(page.getByTestId('player-row')).toHaveCount(2)
   await expectScreenCode(page, '[playerId]')
   expect(scripts.filter(url => url.includes('%5BroomId%5D-'))).toEqual([])

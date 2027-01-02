@@ -45,7 +45,7 @@
     },
     "join": {
       "question": "Do I need to create a room to join?",
-      "answer": "No. Use the shared room link. The person setting up the room needs to add your name before starting the game."
+      "answer": "No. Use the shared room link. The person setting up the room needs to add your name before opening it."
     },
     "draw": {
       "question": "Can we use a physical bingo cage?",

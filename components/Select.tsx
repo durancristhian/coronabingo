@@ -6,6 +6,7 @@ import { ChevronDownIcon } from '~/components/icons'
 interface Props {
   'aria-label'?: string
   disabled?: boolean
+  error?: string
   hint?: string
   id: string
   label?: string
@@ -17,6 +18,7 @@ interface Props {
 export default function Select({
   'aria-label': ariaLabel,
   disabled = false,
+  error,
   hint = '',
   id,
   label,
@@ -25,6 +27,10 @@ export default function Select({
   value,
 }: Props) {
   const { t } = useTranslation()
+  const describedBy = classnames({
+    [`${id}-error`]: !!error,
+    [`${id}-hint`]: !!hint,
+  })
 
   return (
     <Fragment>
@@ -32,7 +38,8 @@ export default function Select({
         {label && <span className="cb-field-label-text mb-1">{label}</span>}
         <div className="relative">
           <select
-            aria-describedby={hint ? `${id}-hint` : undefined}
+            aria-describedby={describedBy || undefined}
+            aria-invalid={error ? true : undefined}
             id={id}
             aria-label={ariaLabel || label}
             className={classnames([
@@ -68,6 +75,15 @@ export default function Select({
           </div>
         </div>
       </label>
+      {error && (
+        <p
+          id={`${id}-error`}
+          className="cb-field-error mt-1 text-sm"
+          role="alert"
+        >
+          {error}
+        </p>
+      )}
       {hint && (
         <p id={`${id}-hint`} className="cb-field-hint mt-1 text-sm">
           {hint}

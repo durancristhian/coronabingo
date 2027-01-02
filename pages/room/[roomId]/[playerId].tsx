@@ -59,14 +59,25 @@ export default function RoomPlayer() {
     )
   }
 
+  const greeting = (
+    <Heading type="h2">
+      {t('playerId:title', { playerName: player.name, roomName: room.name })}
+    </Heading>
+  )
+
   // Without cards, someone joined too late for this game.
   if (!room.readyToPlay || !player.tickets) {
     return (
       <Layout>
-        <Loading
-          message={t('playerId:room-not-ready')}
-          detail={t('playerId:room-not-ready-cards')}
-        />
+        <Box>
+          {greeting}
+          <div className="mt-6">
+            <Loading
+              message={t('playerId:room-not-ready')}
+              detail={t('playerId:room-not-ready-cards')}
+            />
+          </div>
+        </Box>
       </Layout>
     )
   }
@@ -84,20 +95,13 @@ export default function RoomPlayer() {
   }
 
   return (
-    <Layout type="large">
+    <Layout isGame type="large">
       <BackgroundCellContextProvider
         playNumber={room.timesPlayed}
         playerId={player.id}
         roomId={room.id}
       >
-        <div className="cb-game-title">
-          <Heading type="h2">
-            {t('playerId:title', {
-              playerName: player.name,
-              roomName: room.name,
-            })}
-          </Heading>
-        </div>
+        <div className="cb-game-title">{greeting}</div>
         {/* Another game may start at once: nothing of this one stays open. */}
         <GameTable
           key={`${room.id}:${room.timesPlayed}`}

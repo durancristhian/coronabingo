@@ -254,9 +254,8 @@ function Fields() {
     <Group id="campos" title="Campos">
       <Specimen name="InputText" path="components/InputText.tsx">
         <InputText
-          hint="Puedes cambiarlo cuando quieras."
           id="ks-input"
-          label="Con ayuda"
+          label="Con texto"
           onChange={setName}
           value={name}
         />
@@ -266,12 +265,6 @@ function Fields() {
           label="Con error"
           onChange={setError}
           value={error}
-        />
-        <InputText
-          id="ks-input-readonly"
-          label="Solo lectura, con texto largo"
-          readonly
-          value="https://coronabingo.com.ar/room/8dKq2mZxVbN4tLrPcW0a/3fHjYs6TgUeRnQ1oAiXk"
         />
         <InputText
           disabled
@@ -295,6 +288,16 @@ function Fields() {
           <Select
             id="ks-select-empty"
             label="Sin elegir"
+            options={playersData}
+            value=""
+          />
+        </div>
+        <div className="mt-4">
+          <Select
+            error="Elige quién dirige el juego."
+            hint="Elige quién va a sacar o marcar los números."
+            id="ks-select-error"
+            label="Con error"
             options={playersData}
             value=""
           />

@@ -411,21 +411,13 @@ html {
   min-inline-size: 0;
 }
 
-.coronabingo-ui .cb-input[aria-invalid='true'] {
+.coronabingo-ui :is(.cb-input, .cb-select)[aria-invalid='true'] {
   border-color: var(--cb-red-strong);
 }
 
 .coronabingo-ui .cb-field-error {
   color: var(--cb-red-strong);
   font-weight: 600;
-}
-
-.coronabingo-ui .cb-input[readonly] {
-  background: var(--cb-surface-muted);
-  border-color: var(--cb-line-muted);
-  border-style: dashed;
-  color: var(--cb-muted);
-  cursor: text;
 }
 
 .coronabingo-ui .cb-feedback-input {
@@ -678,39 +670,56 @@ html {
   margin-block-start: 1.5rem;
 }
 
-.coronabingo-ui .cb-game-title {
-  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+.coronabingo-ui .cb-page-content--game {
+  padding-top: 1rem;
 }
 
+@media (max-width: 639px) {
+  .coronabingo-ui .cb-game-title .cb-heading {
+    font-size: 1.125rem;
+    line-height: 1.3;
+  }
+}
+
+/* On a phone, in the order of the code. On a wide screen the cards stand at the
+   right, as tall as all the rest, which keeps its order at the left. */
 .coronabingo-ui .cb-game-table {
   position: relative;
   display: grid;
   gap: 1rem;
-  grid-template-areas: 'last' 'cards' 'controls';
-  margin-block-start: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  margin-block-start: 0.75rem;
 }
 
-.coronabingo-ui .cb-game-last-numbers {
-  grid-area: last;
-  min-inline-size: 0;
+/* After the bingo, who won and the next game come first. */
+.coronabingo-ui
+  .cb-game-table--over
+  > :not(.cb-game-last-numbers):not(.cb-game-near) {
+  order: 1;
 }
 
-.coronabingo-ui .cb-game-cards {
-  grid-area: cards;
-  min-inline-size: 0;
-}
-
-.coronabingo-ui .cb-game-controls {
-  grid-area: controls;
-  min-inline-size: 0;
+.coronabingo-ui .cb-game-tools {
+  justify-items: start;
 }
 
 @media (min-width: 1024px) {
   .coronabingo-ui .cb-game-table {
-    grid-template-columns: calc(100% / 3) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    grid-template-areas: 'last cards' 'controls cards';
     align-items: start;
+    grid-template-columns: calc(100% / 3) minmax(0, 1fr);
+    grid-template-rows: repeat(2, auto) 1fr;
+  }
+
+  .coronabingo-ui .cb-game-table--near {
+    grid-template-rows: repeat(3, auto) 1fr;
+  }
+
+  .coronabingo-ui .cb-game-table > * {
+    grid-column: 1;
+  }
+
+  .coronabingo-ui .cb-game-table > .cb-game-cards {
+    grid-column: 2;
+    grid-row: 1 / -1;
   }
 }
 
@@ -794,7 +803,22 @@ html {
 
 .coronabingo-ui .cb-ticket-cell {
   border-color: var(--cb-line);
-  min-height: 2.75rem;
+  height: 2.75rem;
+}
+
+.coronabingo-ui .cb-ticket-number {
+  font-size: 1.125rem;
+}
+
+@media (min-width: 640px) {
+  .coronabingo-ui .cb-ticket-cell {
+    height: 4rem;
+  }
+
+  .coronabingo-ui .cb-ticket-number {
+    font-size: 2.5rem;
+    line-height: 1;
+  }
 }
 
 /* The first row draws the top line: one on the grid would stick out by a hair. */
@@ -936,6 +960,7 @@ html {
 
 /* The canvas and the text over it share the measures in utils/bingoCage/stage. */
 .coronabingo-ui .cb-cage {
+  container-type: inline-size;
   position: relative;
 }
 

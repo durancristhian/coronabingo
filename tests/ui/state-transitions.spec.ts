@@ -127,7 +127,7 @@ test('a failed connection keeps loading until the database answers @mobile', asy
   const missingRoom = page.getByText('La sala no existe.')
 
   for (const [url, answer] of [
-    [roomUrl, page.getByRole('heading', { name: 'Información de la sala' })],
+    [roomUrl, page.getByRole('heading', { name: 'Conexión fallida' })],
     [cardsUrl, page.getByTestId('bingo-card').first()],
     [
       `${roomUrl}/admin`,

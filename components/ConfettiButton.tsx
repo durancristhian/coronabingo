@@ -39,7 +39,6 @@ export default function ConfettiButton({ room }: { room: Room }) {
   return (
     <Button
       aria-disabled={pending}
-      className="w-full"
       iconLeft={shown ? <FaceFrownIcon /> : <FaceSmileIcon />}
       id="toggle-confetti"
       onClick={() => void toggle()}

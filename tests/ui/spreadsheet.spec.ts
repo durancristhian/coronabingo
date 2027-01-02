@@ -99,9 +99,7 @@ test('a spreadsheet that cannot load stays hidden until the connection returns',
   await createRoom(page, roomName)
   await configureRoom(page)
   expect(failures).toBe(0)
-  await page
-    .getByRole('button', { name: 'Empezar partida', exact: true })
-    .click()
+  await page.getByRole('button', { name: 'Abrir sala', exact: true }).click()
   await expect(playerRows(page)).toHaveCount(2)
   await expect.poll(() => failures).toBeGreaterThan(0)
   await expect(page.getByText('Links para cada persona')).toHaveCount(0)
