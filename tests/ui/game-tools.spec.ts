@@ -47,7 +47,7 @@ test('a player keeps the optimized empty-cell background after reload', async ({
     )
   }, playerId)
   const optimizedAsset = player.waitForResponse(response =>
-    response.url().endsWith('/background-cells/coronavirus.svg'),
+    response.url().includes('/background-cells/coronavirus.svg?v='),
   )
   await player.reload()
   const assetResponse = await optimizedAsset
@@ -333,8 +333,8 @@ test('backgrounds and cursors stay in the browser for a week', async ({
 }) => {
   const week = 'public, max-age=604800'
   for (const [path, cacheControl] of [
-    ['/background-cells/coronavirus.svg', week],
-    ['/cursor/poroto-md.png', week],
+    ['/background-cells/coronavirus.svg?v=2', week],
+    ['/cursor/poroto-md.png?v=2', week],
   ]) {
     const response = await request.get(path)
     expect(response.status(), path).toBe(200)

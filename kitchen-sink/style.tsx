@@ -104,7 +104,7 @@ const rules: { rules: Rule[]; title: string }[] = [
       {
         source: GUIDE,
         text:
-          'Los significados de los números se dibujan con el mismo contorno y la paleta, y se muestran a 48 px o más.',
+          'Las ilustraciones van sin contorno: colores planos con una sola sombra, curvas suaves y pocos rasgos grandes. Los significados de los números se muestran a 48 px o más.',
       },
     ],
   },

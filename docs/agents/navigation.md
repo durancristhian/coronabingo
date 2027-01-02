@@ -17,6 +17,7 @@ Use this map to find entry points, then follow their imports. Commands and setup
 | Player search in both lists | [PlayerSearch](../../components/PlayerSearch.tsx), [matching](../../utils/searchPlayers.ts) |
 | Player feedback field | [Feedback](../../components/Feedback.tsx), [draft and focus state](../../utils/feedbackStore.ts), [endpoint](../../pages/api/feedback.ts), [delivery](../../utils/deliverFeedback.ts); [contract](../development.md#player-feedback) |
 | Global styles and design | [CSS directory](../../public/css/), [design system](../../public/css/design-system.css), [approved design context](../../.better-web-ui.md) |
+| Illustrations: meanings, emojis, card backgrounds, bean, favicon | [Guide and sources](../../design/illustrations/README.md), [generator](../../scripts/generate-illustrations.ts) |
 | Printable kit | [Page](../../pages/cartones-de-bingo-para-imprimir.tsx), [PDF generator](../../scripts/generate-print-kits.ts); [contract](../development.md#printable-kit) |
 | Translations | [Spanish](../../locales/es/), [English](../../locales/en/); use the namespace passed to `t()` to select the file |
 | Manual ads | [Ads](../../components/Ads.tsx), [AdScript](../../contexts/AdScript.tsx); [real-ad limits](../development.md#analytics-and-product-references) |

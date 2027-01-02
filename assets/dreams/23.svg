@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#2c3850" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-<path d="M32 28C25 14 13 9 9 16c-4 8 6 15 23 16Z" fill="#c9bdf4"/>
-<path d="M32 28C39 14 51 9 55 16c4 8-6 15-23 16Z" fill="#c9bdf4"/>
-<path d="M32 34c-9 0-18 5-15 13 3 7 12 1 15-9Z" fill="#c9bdf4"/>
-<path d="M32 34c9 0 18 5 15 13-3 7-12 1-15-9Z" fill="#c9bdf4"/>
-<circle cx="18" cy="19" r="3" fill="#fffdf8" stroke-width="2"/>
-<circle cx="46" cy="19" r="3" fill="#fffdf8" stroke-width="2"/>
-<path d="M32 22v24" stroke-width="5"/>
-<path d="M31 22c-1-5-3-8-6-10M33 22c1-5 3-8 6-10" stroke-width="2.5"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><clipPath id="c1"><path d="M31 30C26 14 12 5 4 9C0 14 4 28 12 33C20 36 28 35 31 30Z"/></clipPath><path d="M31 30C26 14 12 5 4 9C0 14 4 28 12 33C20 36 28 35 31 30Z" fill="#f59d52"/><g clip-path="url(#c1)"><path d="M26 27C22 18 14 11 9 13C8 18 11 26 16 29C21 31 25 30 26 27Z" fill="#ffcb55"/></g><g transform="matrix(-1 0 0 1 64 0)"><path d="M31 30C26 14 12 5 4 9C0 14 4 28 12 33C20 36 28 35 31 30Z" fill="#f59d52"/><g clip-path="url(#c1)"><path d="M26 27C22 18 14 11 9 13C8 18 11 26 16 29C21 31 25 30 26 27Z" fill="#ffcb55"/></g></g><clipPath id="c2"><path d="M31 31C22 32 12 36 11 44C11 52 18 58 23 55C29 51 31 42 31 31Z"/></clipPath><path d="M31 31C22 32 12 36 11 44C11 52 18 58 23 55C29 51 31 42 31 31Z" fill="#f4776c"/><g clip-path="url(#c2)"><ellipse cx="20" cy="46" rx="4.5" ry="6" transform="rotate(25 20 46)" fill="#ffb8b0"/></g><g transform="matrix(-1 0 0 1 64 0)"><path d="M31 31C22 32 12 36 11 44C11 52 18 58 23 55C29 51 31 42 31 31Z" fill="#f4776c"/><g clip-path="url(#c2)"><ellipse cx="20" cy="46" rx="4.5" ry="6" transform="rotate(25 20 46)" fill="#ffb8b0"/></g></g><path d="M32 18C35 18 35.5 24 35 32C35 44 34 52 32 54C30 52 29 44 29 32C28.5 24 29 18 32 18Z" fill="#2c3850"/><circle cx="32" cy="16.5" r="4" fill="#2c3850"/><path d="M31 14C30 8 26 5 23 5" fill="none" stroke="#2c3850" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="matrix(-1 0 0 1 64 0)"><path d="M31 14C30 8 26 5 23 5" fill="none" stroke="#2c3850" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
