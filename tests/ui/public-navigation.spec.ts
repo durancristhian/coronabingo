@@ -74,6 +74,18 @@ for (const lang of ['es', 'en']) {
         '_blank',
       )
     }
+    await participate.locator('#donate').click()
+    expect(await readAnalyticsEvents(page)).toEqual([
+      {
+        eventName: 'donation_opened',
+        eventParams: {
+          donation_place: 'footer',
+          schema_version: 'v1',
+          ui_language: lang,
+        },
+      },
+    ])
+    await page.bringToFront()
     for (const width of [320, 768, 1024, 1280]) {
       await page.setViewportSize({ width, height: 800 })
       await footer.scrollIntoViewIfNeeded()

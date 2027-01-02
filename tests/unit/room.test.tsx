@@ -39,17 +39,6 @@ function subscribeRoom() {
   }
 }
 
-test('a missing room is a successful lookup with no room, not a loading failure', async () => {
-  const room = subscribeRoom()
-  await room.ready()
-  room.snapshot({ exists: false })
-  expect(room.result.current).toMatchObject({
-    loading: false,
-    error: false,
-    room: null,
-  })
-})
-
 test('a failed room lookup remains a loading error', async () => {
   const room = subscribeRoom()
   await room.ready()

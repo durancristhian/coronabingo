@@ -1,6 +1,7 @@
 const { join } = require('path')
 
 const { locales, defaultLocale, localeDetection } = require('./i18n.json')
+const printKits = require('./utils/printKits.json')
 
 const uiTests = process.env.UI_TESTS === '1'
 let uiTestId
@@ -60,6 +61,16 @@ const nextConfig = {
       source: '/print-kits/:asset',
       headers: [{ key: 'X-Robots-Tag', value: 'noindex' }, immutable],
     },
+    // Vercel sends the name of the file, which wins over the link's `download`.
+    ...printKits[defaultLocale].map(({ cards }) => ({
+      source: `/print-kits/:kit(kit-\\w+-${cards}\\..+)`,
+      headers: [
+        {
+          key: 'Content-Disposition',
+          value: `inline; filename="coronabingo-${cards}.pdf"`,
+        },
+      ],
+    })),
     {
       source: '/tutorials/:asset',
       headers: [immutable],

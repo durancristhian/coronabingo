@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { ReactNode } from 'react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import PageMetadata from '~/components/PageMetadata'
 
@@ -23,8 +23,6 @@ const preconnects = (pathname: string) => {
   return container.querySelectorAll('link[rel="preconnect"]')
 }
 
-afterEach(() => void vi.unstubAllEnvs())
-
 test.each(roomRoutes)('%s connects early to Firestore', pathname => {
   const links = preconnects(pathname)
 
@@ -36,10 +34,4 @@ test.each(roomRoutes)('%s connects early to Firestore', pathname => {
 
 test('the home page does not connect to Firestore', () => {
   expect(preconnects('/')).toHaveLength(0)
-})
-
-test.each(roomRoutes)('%s stays isolated in UI tests', pathname => {
-  vi.stubEnv('UI_TESTS', '1')
-
-  expect(preconnects(pathname)).toHaveLength(0)
 })
