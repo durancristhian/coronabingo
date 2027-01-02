@@ -1134,6 +1134,8 @@ html {
   min-inline-size: 0;
   overflow-wrap: anywhere;
   overflow-y: auto;
+  /* Sideways, it closes the toast. */
+  touch-action: pan-y;
 }
 
 .coronabingo-ui .cb-prize-notice .cb-balls {

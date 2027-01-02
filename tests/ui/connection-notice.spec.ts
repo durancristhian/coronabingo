@@ -23,7 +23,10 @@ const copy = {
 }
 
 const notice = (page: Page, text: string) =>
-  page.locator('[data-sonner-toast]').filter({ hasText: text })
+  page
+    .getByRole('region', { name: /^(Avisos|Notifications)$/ })
+    .getByRole('listitem')
+    .filter({ hasText: text })
 
 const firstMark = (page: Page) =>
   page

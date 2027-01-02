@@ -1,4 +1,10 @@
-import { act, render, renderHook, screen } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import Toasts from '~/components/Toasts'
 import useToast from '~/hooks/useToast'
@@ -6,6 +12,8 @@ import { Translation } from './fixtures'
 
 beforeEach(() => {
   vi.useFakeTimers()
+  // jsdom has no pointers to capture.
+  Element.prototype.setPointerCapture = () => undefined
 })
 
 function setup() {
@@ -17,6 +25,7 @@ const wait = (milliseconds: number) =>
   act(async () => vi.advanceTimersByTimeAsync(milliseconds))
 /** React sees the change first, and then the toast takes a moment to leave. */
 const settle = async () => {
+  await wait(100)
   await wait(100)
   await wait(300)
 }
@@ -100,4 +109,73 @@ test('the oldest one stays in view under many others', async () => {
   const toasts = screen.getAllByRole('listitem')
   expect(toasts).toHaveLength(5)
   for (const toast of toasts) expect(toast.dataset.visible).toBe('true')
+})
+
+test('a toast that was touched closes on time, and so do the next ones', async () => {
+  const { createToast } = setup()
+  createToast('common:copied', 'information', 2000)
+  await wait(100)
+  const toast = screen.getByRole('listitem')
+  // A tap also counts as the mouse coming in, and no mouse leaves afterwards.
+  fireEvent.mouseEnter(toast)
+  fireEvent.pointerDown(toast)
+  fireEvent.pointerCancel(toast)
+  await wait(2000)
+  await settle()
+  expect(shown()).toEqual([])
+  createToast('common:copied', 'information', 2000)
+  await wait(2000)
+  await settle()
+  expect(shown()).toEqual([])
+})
+
+test('a swipe closes a toast that was scrolled before', async () => {
+  const { createToast } = setup()
+  createToast('admin:error', 'error')
+  await wait(100)
+  const toast = screen.getByRole('listitem')
+  const drag = (x: number, y: number) => {
+    fireEvent.pointerDown(toast, { clientX: 200, clientY: 200 })
+    fireEvent.pointerMove(toast, { clientX: 200 + x / 2, clientY: 200 + y / 2 })
+    fireEvent.pointerMove(toast, { clientX: 200 + x, clientY: 200 + y })
+  }
+  drag(0, -60)
+  fireEvent.pointerCancel(toast)
+  await settle()
+  expect(shown()).toEqual([ERROR])
+  drag(-60, 0)
+  fireEvent.pointerUp(toast)
+  await settle()
+  expect(shown()).toEqual([])
+})
+
+test('a toast never takes the focus from the field someone went to', async () => {
+  render(
+    <>
+      <button>Before</button>
+      <input />
+    </>,
+  )
+  const { createClosableToast, createToast } = setup()
+  const before = screen.getByRole('button', { name: 'Before' })
+  const field = screen.getByRole('textbox')
+  createClosableToast('playerId:no-connection')
+  createToast('admin:error', 'error')
+  await wait(100)
+
+  before.focus()
+  act(() => screen.getAllByRole('listitem')[0].focus())
+  act(() => field.focus())
+  expect(field).toHaveFocus()
+
+  before.focus()
+  const close = screen.getByRole('button', { name: 'Close' })
+  act(() => close.focus())
+  fireEvent.click(close)
+  await settle()
+  act(() => field.focus())
+  await wait(10000)
+  await settle()
+  expect(shown()).toEqual([])
+  expect(field).toHaveFocus()
 })

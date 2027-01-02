@@ -27,10 +27,15 @@ function ClosableToast({ onClose, translationKey }: ClosableToastProps) {
   )
 }
 
-const getDuration = (messageType: MessageType, milliseconds?: number) => {
-  if (milliseconds !== undefined) return milliseconds
+/** The library would stop its own timers after a touch. */
+const dismissAfter = (
+  toastId: ToastId,
+  messageType: MessageType,
+  milliseconds?: number,
+) => {
   // Something still being saved: it stays until its result replaces it.
-  return messageType === 'information' ? Infinity : RESULT_VISIBLE_FOR
+  if (messageType === 'information' && milliseconds === undefined) return
+  setTimeout(() => toast.dismiss(toastId), milliseconds ?? RESULT_VISIBLE_FOR)
 }
 
 export default function useToast() {
@@ -41,8 +46,8 @@ export default function useToast() {
     messageType: MessageType,
     dismissAfterMs?: number,
     id?: ToastId,
-  ) =>
-    toast.custom(
+  ) => {
+    const toastId = toast.custom(
       () => (
         // A new node for each text: React cannot update one that a browser
         // translator replaced.
@@ -50,8 +55,11 @@ export default function useToast() {
           <Message type={messageType}>{t(translationKey)}</Message>
         </div>
       ),
-      { duration: getDuration(messageType, dismissAfterMs), id },
+      { id },
     )
+    dismissAfter(toastId, messageType, dismissAfterMs)
+    return toastId
+  }
 
   const updateToast = (
     translationKey: string,
@@ -68,7 +76,6 @@ export default function useToast() {
     onClose?: () => void,
   ) =>
     toast.custom(id => render(() => toast.dismiss(id)), {
-      duration: Infinity,
       onDismiss: onClose,
     })
 
