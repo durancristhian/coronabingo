@@ -57,7 +57,7 @@ const nextConfig = {
     })),
     {
       // Content-versioned asset: publish changed bytes under a new filename.
-      source: '/background-cells/coronavirus.28e4692f.webp',
+      source: '/background-cells/coronavirus.6809d6ae.svg',
       headers: [immutable],
     },
     {

@@ -2,20 +2,21 @@ export type AnalyticsLanguage = 'en' | 'es'
 export type AnalyticsFirstUse = 'no' | 'yes'
 export type AnalyticsBackgroundKey =
   | 'blue'
+  | 'christmas'
   | 'clippy'
   | 'covid_19'
-  | 'cremona'
-  | 'custom_url'
-  | 'frameworks'
+  | 'football'
+  | 'fruits'
   | 'ghana_pallbearers'
   | 'green'
+  | 'hearts'
   | 'kun_aguero'
   | 'multicolor'
-  | 'orange'
+  | 'party'
+  | 'pets'
   | 'pikachu'
   | 'pokemon'
   | 'yellow'
-export type AnalyticsBackgroundSource = 'custom_url' | 'preset'
 export type AnalyticsPageType =
   | 'about'
   | 'contact'
@@ -49,7 +50,6 @@ interface TutorialEventParams extends AnalyticsEventContext {
 export interface AnalyticsEventMap {
   background_selected: AnalyticsEventContext & {
     background_key: AnalyticsBackgroundKey
-    background_source: AnalyticsBackgroundSource
   }
   bingo_cage_result: AnalyticsEventContext & {
     spinner_mode: 'online' | 'physical'
@@ -73,7 +73,6 @@ export interface AnalyticsEventMap {
   no_local_storage_support: AnalyticsEventContext
   player_card_opened: AnalyticsEventContext & {
     background_key: AnalyticsBackgroundKey
-    background_source: AnalyticsBackgroundSource
     play_number: number
   }
   print_kit_downloaded: AnalyticsEventContext & {

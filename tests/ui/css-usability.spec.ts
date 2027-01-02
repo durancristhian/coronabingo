@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test'
 import { test, expect } from './fixtures'
-import { BACKGROUND_CELL_VALUES } from '../../utils/backgroundCatalog'
+import { BACKGROUNDS } from '../../utils/backgroundCatalog'
 
 const copy = {
   es: {
@@ -200,11 +200,8 @@ for (const language of ['es', 'en'] as const) {
     await page.emulateMedia({ forcedColors: 'none' })
 
     // Themes decorate empty cells. Exercise the actual saved preference with
-    // every catalog theme and a custom image URL.
-    for (const [index, background] of [
-      ...BACKGROUND_CELL_VALUES,
-      { type: 'url', value: '/background-cells/kun-aguero.jpg' },
-    ].entries()) {
+    // every catalog theme.
+    for (const [index, background] of BACKGROUNDS.entries()) {
       await page.setViewportSize({ width: index % 2 ? 320 : 1280, height: 900 })
       await page.evaluate(({ type, value }) => {
         const playerId = location.pathname.split('/').pop()!
@@ -224,6 +221,7 @@ for (const language of ['es', 'en'] as const) {
     }
 
     for (const viewport of [
+      { width: 320, height: 568 },
       { width: 390, height: 844 },
       { width: 844, height: 390 },
       { width: 1280, height: 900 },
@@ -237,14 +235,15 @@ for (const language of ['es', 'en'] as const) {
         exact: true,
       })
       const initial = await close.boundingBox()
-      await dialog.locator('#background').scrollIntoViewIfNeeded()
+      const last = dialog.locator('.cb-background-option').last()
+      await last.scrollIntoViewIfNeeded()
       const scrolled = await close.boundingBox()
       expect(Math.abs(scrolled!.y - initial!.y)).toBeLessThanOrEqual(1)
       expect(scrolled!.y).toBeGreaterThanOrEqual(0)
       expect(scrolled!.width).toBeGreaterThanOrEqual(44)
       expect(scrolled!.height).toBeGreaterThanOrEqual(44)
       await expect(close).toBeInViewport()
-      await expect(dialog.locator('#background')).toBeInViewport()
+      await expect(last).toBeInViewport({ ratio: 1 })
       await close.click()
       await expect(dialog).toHaveCount(0)
       await expect(trigger).toBeFocused()

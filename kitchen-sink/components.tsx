@@ -56,10 +56,10 @@ import useBingoCage from '~/hooks/useBingoCage'
 import usePlayers from '~/hooks/usePlayers'
 import useRoom from '~/hooks/useRoom'
 import useToast from '~/hooks/useToast'
-import { Cell } from '~/interfaces/contexts/BackgroundCell'
+import { Background } from '~/interfaces/contexts/BackgroundCell'
 import { Room } from '~/interfaces/models/Room'
 import tickets from '~/public/tickets-v2.json'
-import { BACKGROUND_CELL_VALUES } from '~/utils/backgroundCatalog'
+import { BACKGROUNDS } from '~/utils/backgroundCatalog'
 import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
 import { markWriting, setFeedback } from '~/utils/feedbackStore'
 import { rememberPreparedRoom } from '~/utils/preparedRooms'
@@ -739,23 +739,16 @@ function CardSpecimen() {
   return (
     <Specimen
       name="Cells y EmptyCell"
-      note="El mismo cartón con cada fondo de celdas vacías. El último es un link propio."
+      note="El mismo cartón con cada fondo de celdas vacías."
       path="components/Cells.tsx, components/EmptyCell.tsx"
       wide
     >
       <div className={css.cards}>
-        {[
-          ...BACKGROUND_CELL_VALUES.map(({ analyticsKey, type, value }) => ({
-            name: analyticsKey as string,
-            type,
-            value,
-          })),
-          { name: 'custom_url', type: 'url', value: '/favicon.ico' },
-        ].map(({ name, type, value }) => (
-          <State key={name} name={name}>
+        {BACKGROUNDS.map(background => (
+          <State key={background.key} name={background.key}>
             <BackgroundCellContext.Provider
               value={{
-                backgroundCell: { type, value },
+                backgroundCell: background,
                 setBackgroundCell: () => true,
               }}
             >
@@ -775,18 +768,17 @@ function CardSpecimen() {
 }
 
 function BackgroundsSpecimen() {
-  const [backgroundCell, setBackgroundCell] = useState<Cell>({
-    type: 'color',
-    value: 'blue',
-  })
+  const [backgroundCell, setBackgroundCell] = useState<Background>(
+    BACKGROUNDS[1],
+  )
 
   return (
     <Specimen name="BackgroundCells" path="components/BackgroundCells.tsx">
       <BackgroundCellContext.Provider
         value={{
           backgroundCell,
-          setBackgroundCell: cell => {
-            setBackgroundCell(cell)
+          setBackgroundCell: background => {
+            setBackgroundCell(background)
             return true
           },
         }}

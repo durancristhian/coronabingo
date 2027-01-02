@@ -1,4 +1,5 @@
 import {
+  AnalyticsBackgroundKey,
   AnalyticsCageFailure,
   AnalyticsClaimResult,
   AnalyticsEventMap,
@@ -7,7 +8,6 @@ import {
   AnalyticsPageType,
   AnalyticsReplayPath,
 } from '~/interfaces/analytics/Events'
-import { BackgroundAnalyticsValue } from './backgroundAnalytics'
 import { printableKitPath } from './localizedPaths'
 import { readRecent, writeRecent } from './recentStorage'
 
@@ -179,18 +179,17 @@ export const getTutorialEventParams = (
   }
 }
 
-interface BackgroundEventOptions extends BackgroundAnalyticsValue {
+interface BackgroundEventOptions {
+  backgroundKey: AnalyticsBackgroundKey
   language: string
 }
 
 export const getBackgroundSelectedEventParams = ({
   backgroundKey,
-  backgroundSource,
   language,
 }: BackgroundEventOptions): AnalyticsEventMap['background_selected'] => ({
   ...getEventContext(language),
   background_key: backgroundKey,
-  background_source: backgroundSource,
 })
 
 interface PlayerCardOpenedEventOptions extends BackgroundEventOptions {

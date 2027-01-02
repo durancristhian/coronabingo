@@ -18,8 +18,7 @@ import {
   getTutorialEventParams,
   markFirstAnalyticsUseInPlay,
 } from '../utils/analyticsEvents'
-import { getBackgroundAnalyticsValue } from '../utils/backgroundAnalytics'
-import { BACKGROUND_CELL_VALUES } from '../utils/backgroundCatalog'
+import { BACKGROUNDS, findBackground } from '../utils/backgroundCatalog'
 import {
   logEvent,
   normalizeRoutePath,
@@ -51,20 +50,16 @@ const celebrationUsedParams = getCelebrationUsedEventParams({
   language: 'es',
   playNumber: 2,
 })
-const presetBackground = getBackgroundAnalyticsValue({
-  type: 'img',
-  value: 'coronavirus.gif',
-})
-const customBackground = getBackgroundAnalyticsValue({
-  type: 'url',
-  value: 'https://private.example/image.png',
-})
 const backgroundSelectedParams = getBackgroundSelectedEventParams({
-  ...customBackground,
+  // A link saved by an earlier version.
+  backgroundKey: findBackground({
+    type: 'url',
+    value: 'https://private.example/image.png',
+  }).key,
   language: 'en',
 })
 const playerCardOpenedParams = getPlayerCardOpenedEventParams({
-  ...presetBackground,
+  backgroundKey: findBackground({ type: 'img', value: 'coronavirus.gif' }).key,
   language: 'es',
   playNumber: 2,
 })
@@ -164,29 +159,21 @@ assert.deepStrictEqual(celebrationUsedParams, {
   ui_language: 'es',
 })
 assert.deepStrictEqual(backgroundSelectedParams, {
-  background_key: 'custom_url',
-  background_source: 'custom_url',
+  background_key: 'yellow',
   schema_version: 'v1',
   ui_language: 'en',
 })
 assert.deepStrictEqual(playerCardOpenedParams, {
   background_key: 'covid_19',
-  background_source: 'preset',
   play_number: 2,
   schema_version: 'v1',
   ui_language: 'es',
 })
 assert.strictEqual(
-  new Set(BACKGROUND_CELL_VALUES.map(({ analyticsKey }) => analyticsKey)).size,
-  BACKGROUND_CELL_VALUES.length,
-  'Preset analytics identities must be unique',
+  new Set(BACKGROUNDS.map(({ key }) => key)).size,
+  BACKGROUNDS.length,
+  'Background analytics identities must be unique',
 )
-for (const preset of BACKGROUND_CELL_VALUES) {
-  assert.deepStrictEqual(getBackgroundAnalyticsValue(preset), {
-    backgroundKey: preset.analyticsKey,
-    backgroundSource: 'preset',
-  })
-}
 assert.strictEqual(getAnalyticsPageType('/'), 'home')
 assert.strictEqual(getAnalyticsPageType('/room/[roomId]'), 'room_lobby')
 assert.strictEqual(

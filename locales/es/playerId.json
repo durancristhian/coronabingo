@@ -125,22 +125,24 @@
     "description": "Se borrarán los números que salieron y volverás a preparar la sala. Podrás cambiar quiénes juegan y quién dirige. Al empezar, se repartirán nuevos cartones y se borrarán las marcas."
   },
   "empty-cells": {
-    "title": "Fondo de las celdas vacías",
-    "url": "O pega el link a una imagen de internet"
+    "title": "Fondo de las celdas vacías"
   },
   "backgrounds": {
     "yellow": "Amarillo",
     "green": "Verde",
     "blue": "Azul",
-    "orange": "Naranja",
     "multicolor": "Multicolor",
+    "christmas": "Navidad",
+    "party": "Fiesta",
+    "pets": "Mascotas",
+    "hearts": "Corazones",
+    "fruits": "Frutas",
+    "football": "Fútbol",
     "pikachu": "Pikachu",
     "pokemon": "Pokemon",
-    "cremona": "Cremona",
     "covid_19": "COVID-19",
     "clippy": "Clippy",
     "ghana_pallbearers": "Ghaneses del ataúd",
-    "frameworks": "Frameworks",
     "kun_aguero": "Kun Agüero"
   },
   "dreams-link": "¿Qué es esto?",

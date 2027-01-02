@@ -109,8 +109,7 @@
     }
   },
   "empty-cells": {
-    "title": "Empty cell background",
-    "url": "Or paste an image link from the internet"
+    "title": "Empty cell background"
   },
   "replay": {
     "title": "Play another game",
@@ -132,15 +131,18 @@
     "yellow": "Yellow",
     "green": "Green",
     "blue": "Blue",
-    "orange": "Orange",
     "multicolor": "Multicolor",
+    "christmas": "Christmas",
+    "party": "Party",
+    "pets": "Pets",
+    "hearts": "Hearts",
+    "fruits": "Fruit",
+    "football": "Soccer",
     "pikachu": "Pikachu",
     "pokemon": "Pokemon",
-    "cremona": "Cremona",
     "covid_19": "COVID-19",
     "clippy": "Clippy",
     "ghana_pallbearers": "Dancing pallbearers",
-    "frameworks": "Frameworks",
     "kun_aguero": "Kun Agüero"
   },
   "dreams-link": "What's this?",

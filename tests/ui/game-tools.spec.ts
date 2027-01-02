@@ -28,7 +28,6 @@ test('a player keeps the optimized empty-cell background after reload', async ({
     eventName: 'player_card_opened',
     eventParams: {
       background_key: 'yellow',
-      background_source: 'preset',
       play_number: 1,
       schema_version: 'v1',
       ui_language: 'es',
@@ -48,16 +47,14 @@ test('a player keeps the optimized empty-cell background after reload', async ({
     )
   }, playerId)
   const optimizedAsset = player.waitForResponse(response =>
-    response.url().endsWith('/background-cells/coronavirus.28e4692f.webp'),
+    response.url().endsWith('/background-cells/coronavirus.6809d6ae.svg'),
   )
   await player.reload()
   const assetResponse = await optimizedAsset
   expect(assetResponse.status()).toBe(200)
-  expect(assetResponse.headers()['content-type']).toBe('image/webp')
+  expect(assetResponse.headers()['content-type']).toBe('image/svg+xml')
   await expect(
-    player
-      .getByTestId('bingo-card')
-      .locator('[style*="coronavirus.28e4692f.webp"]'),
+    player.getByTestId('bingo-card').locator('.cb-background-coronavirus'),
   ).toHaveCount(24)
   await expect
     .poll(() => readAnalyticsEvents(player, 'player_card_opened'))
@@ -77,7 +74,7 @@ test('a player keeps the optimized empty-cell background after reload', async ({
     .getByRole('dialog', { name: 'Fondo de las celdas vacías' })
     .getByRole('button', { name: 'COVID-19', exact: true })
   await expect(
-    coronavirusOption.locator('[style*="coronavirus.28e4692f.webp"]'),
+    coronavirusOption.locator('.cb-background-coronavirus'),
   ).toHaveCount(1)
   await expect(coronavirusOption).toHaveClass(/bg-green-200/)
 
@@ -86,10 +83,6 @@ test('a player keeps the optimized empty-cell background after reload', async ({
     .getByRole('button', { name: 'Azul', exact: true })
   await blueOption.click()
   await blueOption.click()
-
-  const privateBackgroundUrl = 'https://private.example/background.png'
-  await player.locator('#background').fill(privateBackgroundUrl)
-  await player.locator('#background').press('Tab')
 
   await player.evaluate(() => localStorage.removeItem('backgroundCell'))
   await coronavirusOption.click()
@@ -110,16 +103,6 @@ test('a player keeps the optimized empty-cell background after reload', async ({
         eventName: 'background_selected',
         eventParams: {
           background_key: 'blue',
-          background_source: 'preset',
-          schema_version: 'v1',
-          ui_language: 'es',
-        },
-      },
-      {
-        eventName: 'background_selected',
-        eventParams: {
-          background_key: 'custom_url',
-          background_source: 'custom_url',
           schema_version: 'v1',
           ui_language: 'es',
         },
@@ -128,7 +111,6 @@ test('a player keeps the optimized empty-cell background after reload', async ({
         eventName: 'background_selected',
         eventParams: {
           background_key: 'covid_19',
-          background_source: 'preset',
           schema_version: 'v1',
           ui_language: 'es',
         },
@@ -137,15 +119,77 @@ test('a player keeps the optimized empty-cell background after reload', async ({
 
   await player.reload()
   await expect(
-    player
-      .getByTestId('bingo-card')
-      .locator('[style*="coronavirus.28e4692f.webp"]'),
+    player.getByTestId('bingo-card').locator('.cb-background-coronavirus'),
   ).toHaveCount(24)
 
   const analyticsPayload = JSON.stringify(await readAnalyticsEvents(player))
-  expect(analyticsPayload).not.toContain(privateBackgroundUrl)
   expect(analyticsPayload).not.toContain(playerId)
   expect(analyticsPayload).not.toContain(roomId)
+})
+
+test('a picture link saved by an earlier version gives way to yellow', async ({
+  page: host,
+  playerPage: player,
+}) => {
+  await createReadyRoom(host, 'Link propio de antes')
+  await player.goto(host.url())
+  // Saved before the card opens for the first time, as after a release.
+  const row = player
+    .getByTestId('player-row')
+    .filter({ hasText: testPlayerNames.player })
+  await expect(row).toBeVisible()
+  const link = 'https://private.example/background.png'
+  await player.evaluate(value => {
+    const getItem = Storage.prototype.getItem
+    Storage.prototype.getItem = function(key) {
+      const id = location.pathname.split('/').pop() as string
+      return key === 'backgroundCell'
+        ? JSON.stringify({ [id]: { type: 'url', value } })
+        : getItem.call(this, key)
+    }
+  }, link)
+  const requested: string[] = []
+  player.on('request', request => requested.push(request.url()))
+  await openCards(player, testPlayerNames.player)
+
+  const card = player.getByTestId('bingo-card').first()
+  await expect(
+    card.locator('.cb-ticket-cell--empty.bg-yellow-300'),
+  ).toHaveCount(12)
+  await player.locator('#configure-empty-cells:visible').click()
+  await expect(
+    player.getByRole('dialog').getByRole('button', { pressed: true }),
+  ).toHaveText('Amarillo')
+  await expect
+    .poll(() => readAnalyticsEvents(player, 'player_card_opened'))
+    .toEqual([
+      {
+        eventName: 'player_card_opened',
+        eventParams: {
+          background_key: 'yellow',
+          play_number: 1,
+          schema_version: 'v1',
+          ui_language: 'es',
+        },
+      },
+    ])
+  expect(requested.filter(url => url.includes('private.example'))).toEqual([])
+})
+
+test('the coronavirus picture stays still with reduced motion', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const picture = () =>
+    page.evaluate(() => {
+      const cell = document.createElement('div')
+      cell.className = 'cb-background-coronavirus'
+      document.body.append(cell)
+      return getComputedStyle(cell).backgroundImage
+    })
+  expect(await picture()).not.toContain('#still')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await picture()).toContain('#still')
 })
 
 test('an English mobile player records the observed and selected background', async ({
@@ -174,7 +218,6 @@ test('an English mobile player records the observed and selected background', as
         eventName: 'player_card_opened',
         eventParams: {
           background_key: 'yellow',
-          background_source: 'preset',
           play_number: 1,
           schema_version: 'v1',
           ui_language: 'en',
@@ -184,7 +227,6 @@ test('an English mobile player records the observed and selected background', as
         eventName: 'background_selected',
         eventParams: {
           background_key: 'green',
-          background_source: 'preset',
           schema_version: 'v1',
           ui_language: 'en',
         },
@@ -284,7 +326,7 @@ test('backgrounds and cursors stay in the browser for a week', async ({
     ['/background-cells/kun-aguero.jpg', week],
     ['/cursor/poroto-md.png', week],
     [
-      '/background-cells/coronavirus.28e4692f.webp',
+      '/background-cells/coronavirus.6809d6ae.svg',
       'public, max-age=31536000, immutable',
     ],
   ]) {

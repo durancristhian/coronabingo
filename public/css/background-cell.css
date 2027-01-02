@@ -4,3 +4,15 @@
   background-size: contain;
   background-repeat: no-repeat;
 }
+
+/* The stored choice keeps its earlier name, coronavirus.gif. */
+.cb-background-coronavirus {
+  background-image: url('/background-cells/coronavirus.6809d6ae.svg');
+}
+
+/* Here and not in the picture: Chrome ignores this preference inside images. */
+@media (prefers-reduced-motion: reduce) {
+  .cb-background-coronavirus {
+    background-image: url('/background-cells/coronavirus.6809d6ae.svg#still');
+  }
+}
