@@ -1,4 +1,5 @@
 import { Page } from '@playwright/test'
+import { readAnalyticsEvents } from './analytics'
 import { test, expect } from './fixtures'
 import {
   configureRoom,
@@ -136,6 +137,12 @@ test('the host enters the room code once and players never do', async ({
         host.getByRole('button', { name: 'Próximo número' }),
       ).toBeVisible()
       await expect(host.getByTestId('bingo-card')).toHaveCount(2)
+      expect(await readAnalyticsEvents(host, 'room_code_submitted')).toEqual(
+        ['wrong', 'correct'].map(result => ({
+          eventName: 'room_code_submitted',
+          eventParams: { result, schema_version: 'v1', ui_language: 'es' },
+        })),
+      )
     },
   )
 

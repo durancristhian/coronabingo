@@ -8,7 +8,10 @@ import Faq from '~/components/Faq'
 import Heading from '~/components/Heading'
 import { PlusIcon, TrayArrowDownIcon } from '~/components/icons'
 import Layout from '~/components/Layout'
-import { getPrintKitDownloadedEventParams } from '~/utils/analyticsEvents'
+import {
+  getDonationOpenedEventParams,
+  getPrintKitDownloadedEventParams,
+} from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
 import { loadPageTranslations } from '~/utils/pageTranslations'
 import { previewSize, printKitPreviewUrl } from '~/utils/printKitPreviews'
@@ -69,7 +72,17 @@ export default function PrintableKit() {
               <Trans
                 i18nKey="printableKit:downloads.thanks"
                 components={[
-                  <Anchor key="donate" href={donationUrl} id="kit-donate">
+                  <Anchor
+                    key="donate"
+                    href={donationUrl}
+                    id="kit-donate"
+                    onClick={() =>
+                      log(
+                        'donation_opened',
+                        getDonationOpenedEventParams(lang, 'kit_download'),
+                      )
+                    }
+                  >
                     {t('common:donate')}
                   </Anchor>,
                   <a

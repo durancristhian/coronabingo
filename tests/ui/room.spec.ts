@@ -4,6 +4,7 @@ import { readAnalyticsEvents } from './analytics'
 import {
   addPlayer,
   configureRoom,
+  createReadyRoom,
   createRoom,
   expectAssignedCards,
   openAssignedCards,
@@ -352,5 +353,47 @@ test('host and player create, play, reload and restart a room', async ({
           .getByText(names.replacement, { exact: true }),
       ).toHaveCount(0)
     },
+  )
+})
+
+test('the room link is copied or sent to each app, and counted', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await createReadyRoom(page, 'Sala para compartir')
+  // The link keeps the language of who shares it.
+  const link = page.url().replace('/room/', '/es/room/')
+  const share = async (name: string) => {
+    await page.getByRole('button', { name: 'Compartir link' }).click()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name })
+      .click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+
+  await share('Copiar')
+  await expect(page.getByText('Copiado al portapapeles.')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link)
+  for (const [name, address] of [
+    ['WhatsApp', `https://api.whatsapp.com/send?text=${link}`],
+    ['Telegram', `https://t.me/share/url?url=${link}`],
+  ]) {
+    const opened = page.context().waitForEvent('request', request =>
+      // The network isolation stops it there.
+      request.url().startsWith(new URL(address).origin),
+    )
+    await share(name)
+    expect((await opened).url()).toBe(address)
+  }
+
+  const events = await readAnalyticsEvents(page, 'room_shared')
+  expect(events.map(({ eventParams }) => eventParams)).toEqual(
+    ['copy', 'whatsapp', 'telegram'].map(method => ({
+      page_type: 'room_lobby',
+      schema_version: 'v1',
+      share_method: method,
+      ui_language: 'es',
+    })),
   )
 })

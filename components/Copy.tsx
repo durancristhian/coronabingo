@@ -1,4 +1,5 @@
 import useTranslation from 'next-translate/useTranslation'
+import { useRouter } from 'next/router'
 import { Fragment, useState } from 'react'
 import CopyToClipboard from 'react-copy-to-clipboard'
 import { TelegramIcon, WhatsAppIcon } from '~/components/BrandIcons'
@@ -7,6 +8,9 @@ import Modal from '~/components/Modal'
 import RoundedButton from '~/components/RoundedButton'
 import { NodesIcon, SquaresStackedIcon } from '~/components/icons'
 import useToast from '~/hooks/useToast'
+import { AnalyticsShareMethod } from '~/interfaces/analytics/Events'
+import { getRoomSharedEventParams } from '~/utils/analyticsEvents'
+import { logEvent as log } from '~/utils/gtag'
 
 interface Props {
   content: string
@@ -15,22 +19,28 @@ interface Props {
 export default function Share({ content }: Props) {
   const [showModal, setShowModal] = useState(false)
   const { createToast } = useToast()
-  const { t } = useTranslation()
+  const { t, lang } = useTranslation()
+  const { pathname } = useRouter()
+
+  const finish = (method: AnalyticsShareMethod) => {
+    setShowModal(false)
+    log('room_shared', getRoomSharedEventParams(lang, pathname, method))
+  }
 
   const shareOnWhatsApp = () => {
-    setShowModal(false)
+    finish('whatsapp')
 
     window.open(`https://api.whatsapp.com/send?text=${content}`)
   }
 
   const shareOnTelegram = () => {
-    setShowModal(false)
+    finish('telegram')
 
     window.open(`https://t.me/share/url?url=${content}`)
   }
 
   const showToast = () => {
-    setShowModal(false)
+    finish('copy')
 
     createToast('common:copied', 'information', 2000)
   }

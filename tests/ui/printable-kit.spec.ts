@@ -74,11 +74,20 @@ for (const lang of ['es', 'en'] as const) {
     await expect(
       thanks.getByRole('link', { name: copy.contact[0] }),
     ).toHaveAttribute('href', copy.contact[1])
+    await thanks.getByRole('link', { name: copy.coffee }).click()
     expect(await readAnalyticsEvents(page)).toEqual([
       {
         eventName: 'print_kit_downloaded',
         eventParams: {
           card_count: 54,
+          schema_version: 'v1',
+          ui_language: lang,
+        },
+      },
+      {
+        eventName: 'donation_opened',
+        eventParams: {
+          donation_place: 'kit_download',
           schema_version: 'v1',
           ui_language: lang,
         },

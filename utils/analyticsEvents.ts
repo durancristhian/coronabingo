@@ -2,11 +2,13 @@ import {
   AnalyticsBackgroundKey,
   AnalyticsCageFailure,
   AnalyticsClaimResult,
+  AnalyticsDonationPlace,
   AnalyticsEventMap,
   AnalyticsFirstUse,
   AnalyticsLanguage,
   AnalyticsPageType,
   AnalyticsReplayPath,
+  AnalyticsShareMethod,
 } from '~/interfaces/analytics/Events'
 import { printableKitPath } from './localizedPaths'
 import { readRecent, writeRecent } from './recentStorage'
@@ -148,6 +150,32 @@ const pageTypesByPathname: Record<string, AnalyticsPageType> = {
 
 export const getAnalyticsPageType = (pathname: string): AnalyticsPageType =>
   pageTypesByPathname[pathname] || 'not_found'
+
+export const getRoomSharedEventParams = (
+  language: string,
+  pathname: string,
+  method: AnalyticsShareMethod,
+): AnalyticsEventMap['room_shared'] => ({
+  ...getEventContext(language),
+  page_type: getAnalyticsPageType(pathname),
+  share_method: method,
+})
+
+export const getRoomCodeSubmittedEventParams = (
+  language: string,
+  result: AnalyticsEventMap['room_code_submitted']['result'],
+): AnalyticsEventMap['room_code_submitted'] => ({
+  ...getEventContext(language),
+  result,
+})
+
+export const getDonationOpenedEventParams = (
+  language: string,
+  place: AnalyticsDonationPlace,
+): AnalyticsEventMap['donation_opened'] => ({
+  ...getEventContext(language),
+  donation_place: place,
+})
 
 interface LanguageChangedEventOptions {
   fromLanguage: string

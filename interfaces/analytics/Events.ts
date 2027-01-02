@@ -31,6 +31,9 @@ export type AnalyticsCageFailure =
   | 'no_canvas'
   | 'stalled'
   | 'too_slow'
+export type AnalyticsShareMethod = 'copy' | 'telegram' | 'whatsapp'
+/** The link in the footer, or the one that thanks for a downloaded kit. */
+export type AnalyticsDonationPlace = 'footer' | 'kit_download'
 export type AnalyticsClaimResult = 'error' | 'late' | 'not_yet' | 'won'
 /** How a room got from one game to the next. */
 export type AnalyticsReplayPath = 'room_setup' | 'same_players'
@@ -61,6 +64,9 @@ export interface AnalyticsEventMap {
     first_use_in_play: AnalyticsFirstUse
     play_number: number
   }
+  donation_opened: AnalyticsEventContext & {
+    donation_place: AnalyticsDonationPlace
+  }
   feedback_submitted: AnalyticsEventContext & {
     result: 'failed' | 'sent'
   }
@@ -84,6 +90,10 @@ export interface AnalyticsEventMap {
     prize: 'bingo' | 'line'
     result: AnalyticsClaimResult
   }
+  /** The code that protects the host's cards. */
+  room_code_submitted: AnalyticsEventContext & {
+    result: 'correct' | 'wrong'
+  }
   room_created: AnalyticsEventContext & {
     room_created_date: string
   }
@@ -92,6 +102,10 @@ export interface AnalyticsEventMap {
     replay_path: AnalyticsReplayPath
     restart_number: number
     room_created_date: string
+  }
+  room_shared: AnalyticsEventContext & {
+    page_type: AnalyticsPageType
+    share_method: AnalyticsShareMethod
   }
   room_started: AnalyticsEventContext & {
     number_meanings: 'hidden' | 'shown'
