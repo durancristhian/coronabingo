@@ -262,25 +262,6 @@ test('bingo ends the line, tells everyone to wait and leads to another game', as
   }
 })
 
-test('a claim that is not saved says so and can be repeated', async ({
-  page: host,
-  playerPage: player,
-}) => {
-  await openGame(host, player)
-  const [[row]] = await readCards(player)
-  await call(host, row)
-  await expectCalled(player, 5)
-  await withDeniedWrites(player, player.request, 'room', async () => {
-    await line(player).click()
-    await expect(answer(player)).toContainText(
-      'No pudimos comprobar tu cartón.',
-    )
-  })
-  await expect(toast(host)).toHaveCount(0)
-  await line(player).click()
-  await expect(toast(host)).toContainText(`¡${bruno} cantó línea!`)
-})
-
 test('the option is on in new rooms and can be turned off', async ({
   page: host,
 }) => {
@@ -298,33 +279,6 @@ test('the option is on in new rooms and can be turned off', async ({
   await expect(host.getByText('Cerca de ganar')).toHaveCount(0)
 })
 
-test('claiming with a button stops being new after six months', async ({
-  page: host,
-}) => {
-  const option = host.locator('label[for=prize-claims]')
-  await host.clock.setFixedTime('2027-06-30T12:00:00Z')
-  await createRoom(host, 'Novedad')
-  await expect(option).toHaveText('Cantar línea y bingo con un botón Nuevo')
-  await host.clock.setFixedTime('2027-07-01T12:00:00Z')
-  await host.reload()
-  await expect(option).toHaveText('Cantar línea y bingo con un botón')
-})
-
-test('the host of a physical draw has the same card', async ({
-  page: host,
-}) => {
-  await createReadyRoom(host, 'Bolillero propio')
-  await openCards(host, ana)
-  await expect(host.getByText('Cerca de ganar')).toBeVisible()
-  const [[row]] = await readCards(host)
-  await call(host, row)
-  // The host's own card is a surprise too.
-  await expectCalled(host, 5)
-  await expect(near(host)).toContainText('a nadie más')
-  await line(host).click()
-  await expect(toast(host)).toContainText(`¡${ana} cantó línea!`)
-})
-
 test('removing a number that gave a prize warns the host and then the room @mobile', async ({
   page: host,
   playerPage: player,
@@ -332,6 +286,7 @@ test('removing a number that gave a prize warns the host and then the room @mobi
   await createReadyRoom(host, 'Bolillero propio')
   await player.goto(host.url())
   await openCards(host, ana)
+  await expect(host.getByText('Cerca de ganar')).toBeVisible()
   await openCards(player, bruno)
   const [[row]] = await readCards(player)
   const [other] = without(

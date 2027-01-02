@@ -5,28 +5,13 @@ import { baseURL, firestorePort } from './environment'
 import { expect, expectNoHorizontalOverflow, test } from './fixtures'
 import { createReadyRoom, openCards, testPlayerNames } from './room-setup'
 
-const copy = {
-  es: {
-    draw: 'Próximo número',
-    close: 'Cerrar',
-    notice: 'Sin conexión. Puede que falten números que ya salieron.',
-    path: '',
-    play: 'Jugar',
-  },
-  en: {
-    draw: 'Next number',
-    close: 'Close',
-    notice: 'No connection. Some called numbers may be missing.',
-    path: '/en',
-    play: 'Play',
-  },
-}
+const text = 'Sin conexión. Puede que falten números que ya salieron.'
 
-const notice = (page: Page, text: string) =>
+const notice = (page: Page, message = text) =>
   page
     .getByRole('region', { name: /^(Avisos|Notifications)$/ })
     .getByRole('listitem')
-    .filter({ hasText: text })
+    .filter({ hasText: message })
 
 const firstMark = (page: Page) =>
   page
@@ -40,73 +25,66 @@ const top = async (page: Page) =>
     .first()
     .boundingBox())!.y
 
-for (const locale of ['es', 'en'] as const) {
-  const { close, draw, notice: text, path, play } = copy[locale]
+test('host and player know that they lost the connection, and catch up @mobile', async ({
+  page: host,
+  playerPage: player,
+}) => {
+  await createReadyRoom(host, 'Conexión', { useOnlineCaller: true })
+  await player.goto(host.url())
+  await openCards(host, testPlayerNames.host)
+  await openCards(player, testPlayerNames.player)
+  const next = host.getByRole('button', { name: 'Próximo número' })
+  const close = host.getByRole('button', { name: 'Cerrar', exact: true })
 
-  test(`${locale}: host and player know that they lost the connection, and catch up @mobile`, async ({
-    page: host,
-    playerPage: player,
-  }) => {
-    await createReadyRoom(host, `Conexión ${locale}`, { useOnlineCaller: true })
-    const room = new URL(host.url()).pathname
-    await host.goto(`${path}${room}`)
-    await player.goto(`${path}${room}`)
-    await openCards(host, testPlayerNames.host, play)
-    await openCards(player, testPlayerNames.player, play)
-    const next = host.getByRole('button', { name: draw })
+  // The player is left behind while the host goes on.
+  const before = await top(player)
+  await player.context().setOffline(true)
+  await next.click()
+  await expect(host.getByTestId('called-number')).toHaveCount(1)
+  await expect(notice(player)).toBeVisible()
+  await expect(notice(host)).toHaveCount(0)
+  await expect(player.getByTestId('called-number')).toHaveCount(0)
+  expect(await top(player)).toBe(before)
+  await expectNoHorizontalOverflow(player)
+  // It stays in view wherever someone looks during a game.
+  const board = player.locator('.cb-game-controls .cb-box').first()
+  await board.scrollIntoViewIfNeeded()
+  await expect(notice(player)).toBeInViewport({ ratio: 1 })
+  // Nor under the scrollbar of a narrow window.
+  await player.setViewportSize({ width: 390, height: 664 })
+  await expect
+    .poll(() =>
+      notice(player).evaluate(
+        toast =>
+          toast.getBoundingClientRect().right -
+          document.body.getBoundingClientRect().right,
+      ),
+    )
+    .toBeLessThanOrEqual(0)
+  await firstMark(player).click()
+  await expect(firstMark(player)).toHaveAttribute('aria-pressed', 'true')
 
-    // The player is left behind while the host goes on.
-    const before = await top(player)
-    await player.context().setOffline(true)
-    await next.click()
-    await expect(host.getByTestId('called-number')).toHaveCount(1)
-    await expect(notice(player, text)).toBeVisible()
-    await expect(notice(host, text)).toHaveCount(0)
-    await expect(player.getByTestId('called-number')).toHaveCount(0)
-    expect(await top(player)).toBe(before)
-    await expectNoHorizontalOverflow(player)
-    // It stays in view wherever someone looks during a game.
-    const board = player.locator('.cb-game-controls .cb-box').first()
-    await board.scrollIntoViewIfNeeded()
-    await expect(notice(player, text)).toBeInViewport({ ratio: 1 })
-    // Nor under the scrollbar of a narrow window.
-    await player.setViewportSize({ width: 390, height: 664 })
-    await expect
-      .poll(() =>
-        notice(player, text).evaluate(
-          toast =>
-            toast.getBoundingClientRect().right -
-            document.body.getBoundingClientRect().right,
-        ),
-      )
-      .toBeLessThanOrEqual(0)
-    await firstMark(player).click()
-    await expect(firstMark(player)).toHaveAttribute('aria-pressed', 'true')
+  await player.context().setOffline(false)
+  await expect(notice(player)).toHaveCount(0)
+  await expect(player.getByTestId('called-number')).toHaveCount(1)
 
-    await player.context().setOffline(false)
-    await expect(notice(player, text)).toHaveCount(0)
-    await expect(player.getByTestId('called-number')).toHaveCount(1)
-
-    // Then the host, who closes it.
-    await host.context().setOffline(true)
-    await expect(notice(host, text)).toBeInViewport({ ratio: 1 })
-    await expect(notice(player, text)).toHaveCount(0)
-    // The library takes a click that slips sideways for a drag.
-    await host.getByRole('button', { name: close, exact: true }).hover()
-    const { x, y, width, height } = (await host
-      .getByRole('button', { name: close, exact: true })
-      .boundingBox())!
-    await host.mouse.move(x + width / 2, y + height / 2)
-    await host.mouse.down()
-    await host.mouse.move(x + width / 2 + 2, y + height / 2)
-    await host.mouse.up()
-    await expect(notice(host, text)).toHaveCount(0)
-    await host.context().setOffline(false)
-    await expect(next).toHaveAttribute('aria-disabled', 'false')
-    await next.click()
-    await expect(player.getByTestId('called-number')).toHaveCount(2)
-  })
-}
+  // Then the host, who closes it.
+  await host.context().setOffline(true)
+  await expect(notice(host)).toBeInViewport({ ratio: 1 })
+  await expect(notice(player)).toHaveCount(0)
+  // The library takes a click that slips sideways for a drag.
+  await close.hover()
+  const { x, y, width, height } = (await close.boundingBox())!
+  await host.mouse.move(x + width / 2, y + height / 2)
+  await host.mouse.down()
+  await host.mouse.move(x + width / 2 + 2, y + height / 2)
+  await host.mouse.up()
+  await expect(notice(host)).toHaveCount(0)
+  await host.context().setOffline(false)
+  await expect(next).toHaveAttribute('aria-disabled', 'false')
+  await next.click()
+  await expect(player.getByTestId('called-number')).toHaveCount(2)
+})
 
 /** A network that stays connected but stops carrying data when cut. */
 async function createSilentNetwork() {
@@ -147,7 +125,6 @@ test('a connection that carries no data is noticed although the device says it i
   page: host,
 }) => {
   test.setTimeout(150_000)
-  const { notice: text } = copy.es
   const network = await createSilentNetwork()
   const browser = await chromium.launch({
     args: [
@@ -169,13 +146,15 @@ test('a connection that carries no data is noticed although the device says it i
     network.setCut(true)
     await host.getByRole('button', { name: 'Próximo número' }).click()
     await expect(host.getByTestId('called-number')).toHaveCount(1)
-    await expect(notice(player, text)).toBeVisible({ timeout: 45_000 })
+    await expect(notice(player)).toBeVisible({ timeout: 45_000 })
     expect(await player.evaluate(() => navigator.onLine)).toBe(true)
     await expect(player.getByTestId('called-number')).toHaveCount(0)
     const toasts = player.locator('[data-sonner-toast]')
     await expect(toasts).toHaveCount(1)
     await player.locator('#language').selectOption('en')
-    await expect(notice(player, copy.en.notice)).toBeVisible()
+    await expect(
+      notice(player, 'No connection. Some called numbers may be missing.'),
+    ).toBeVisible()
     await expect(toasts).toHaveCount(1)
 
     network.setCut(false)

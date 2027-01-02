@@ -198,7 +198,7 @@ test('setup closes while a game is in progress and reopens after the restart', a
   expect(view.start()).toBeEnabled()
 })
 
-test('a restart the room ignored is not counted and leaves the button usable', async () => {
+test('a restart that failed or that the room ignored is not counted and leaves the button usable', async () => {
   let stored = roomFixture({ readyToPlay: true, timesPlayed: 2 })
   database.runTransaction.mockImplementation(async operation =>
     operation({
@@ -215,7 +215,11 @@ test('a restart the room ignored is not counted and leaves the button usable', a
     })
   // Another device already restarted game 1 and started game 2.
   view.changeRoom('a', { readyToPlay: true, timesPlayed: 1 })
+  database.runTransaction.mockRejectedValueOnce(new Error('Offline'))
   await restart()
+  expect(screen.getByRole('alert')).toBeVisible()
+  await restart()
+  expect(screen.queryByRole('alert')).toBeNull()
   expect(stored.readyToPlay).toBe(true)
   expect(logEvent).not.toHaveBeenCalled()
 
@@ -373,4 +377,15 @@ test('a removal finishing after navigation cannot change the next room', async (
   await act(async () => b.resolve())
   await view.navigate('a')
   expect(screen.queryByText('player a', { selector: 'p' })).toBeNull()
+})
+
+test('claiming with a button stops being new after six months', async () => {
+  vi.useFakeTimers({ now: Date.UTC(2027, 5, 30, 12), toFake: ['Date'] })
+  const view = await setup()
+  const option = () =>
+    document.querySelector('label[for=prize-claims]')?.textContent
+  expect(option()).toContain('New')
+  vi.setSystemTime(Date.UTC(2027, 6, 1, 12))
+  view.changeRoom('a', {})
+  expect(option()).not.toContain('New')
 })

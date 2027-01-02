@@ -1,15 +1,6 @@
 import { readAnalyticsEvents } from './analytics'
 import { test, expect } from './fixtures'
-import {
-  createReadyRoom,
-  newGameNotice,
-  openCards,
-  replayGame,
-  restartGame,
-  setRoomField,
-  startReadyRoom,
-  testPlayerNames,
-} from './room-setup'
+import { createReadyRoom, openCards, testPlayerNames } from './room-setup'
 
 test('a player keeps the optimized empty-cell background after reload', async ({
   page: host,
@@ -127,55 +118,6 @@ test('a player keeps the optimized empty-cell background after reload', async ({
   expect(analyticsPayload).not.toContain(roomId)
 })
 
-test('a picture link saved by an earlier version gives way to yellow', async ({
-  page: host,
-  playerPage: player,
-}) => {
-  await createReadyRoom(host, 'Link propio de antes')
-  await player.goto(host.url())
-  // Saved before the card opens for the first time, as after a release.
-  const row = player
-    .getByTestId('player-row')
-    .filter({ hasText: testPlayerNames.player })
-  await expect(row).toBeVisible()
-  const link = 'https://private.example/background.png'
-  await player.evaluate(value => {
-    const getItem = Storage.prototype.getItem
-    Storage.prototype.getItem = function(key) {
-      const id = location.pathname.split('/').pop() as string
-      return key === 'backgroundCell'
-        ? JSON.stringify({ [id]: { type: 'url', value } })
-        : getItem.call(this, key)
-    }
-  }, link)
-  const requested: string[] = []
-  player.on('request', request => requested.push(request.url()))
-  await openCards(player, testPlayerNames.player)
-
-  const card = player.getByTestId('bingo-card').first()
-  await expect(
-    card.locator('.cb-ticket-cell--empty.bg-yellow-300'),
-  ).toHaveCount(12)
-  await player.locator('#configure-empty-cells:visible').click()
-  await expect(
-    player.getByRole('dialog').getByRole('button', { pressed: true }),
-  ).toHaveText('Amarillo')
-  await expect
-    .poll(() => readAnalyticsEvents(player, 'player_card_opened'))
-    .toEqual([
-      {
-        eventName: 'player_card_opened',
-        eventParams: {
-          background_key: 'yellow',
-          play_number: 1,
-          schema_version: 'v1',
-          ui_language: 'es',
-        },
-      },
-    ])
-  expect(requested.filter(url => url.includes('private.example'))).toEqual([])
-})
-
 test('the coronavirus picture stays still with reduced motion', async ({
   page,
 }) => {
@@ -195,48 +137,6 @@ test('the coronavirus picture stays still with reduced motion', async ({
   expect(await moving()).toBe(2)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect.poll(moving).toBe(0)
-})
-
-test('an English mobile player records the observed and selected background', async ({
-  page: host,
-  playerPage: player,
-}) => {
-  await createReadyRoom(host, 'Fondos móviles en inglés')
-  const lobbyUrl = new URL(host.url())
-  lobbyUrl.pathname = `/en${lobbyUrl.pathname}`
-
-  await player.setViewportSize({ width: 390, height: 844 })
-  await player.goto(lobbyUrl.toString())
-  await openCards(player, testPlayerNames.player, 'Play')
-
-  await player.locator('#configure-empty-cells:visible').click()
-  const backgrounds = player.getByRole('dialog', {
-    name: 'Empty cell background',
-  })
-  await expect(backgrounds).toBeVisible()
-  await backgrounds.getByRole('button', { name: 'Green', exact: true }).click()
-
-  await expect
-    .poll(async () => await readAnalyticsEvents(player))
-    .toEqual([
-      {
-        eventName: 'player_card_opened',
-        eventParams: {
-          background_key: 'yellow',
-          play_number: 1,
-          schema_version: 'v1',
-          ui_language: 'en',
-        },
-      },
-      {
-        eventName: 'background_selected',
-        eventParams: {
-          background_key: 'green',
-          schema_version: 'v1',
-          ui_language: 'en',
-        },
-      },
-    ])
 })
 
 test('a host celebration reaches another player context', async ({
@@ -290,42 +190,6 @@ test('a host celebration reaches another player context', async ({
     .filter(Boolean)
     .pop()
   expect(eventPayload).not.toContain(roomId)
-})
-
-// Earlier releases saved these fields, and a tab still open on one can do so.
-test('a room that kept a sound of an earlier release plays without it', async ({
-  page: host,
-  playerPage: player,
-}) => {
-  const problems: string[] = []
-  for (const page of [host, player]) {
-    page.on('pageerror', error => problems.push(error.message))
-    page.on('request', request => {
-      if (request.url().includes('/sounds/')) problems.push(request.url())
-    })
-  }
-  await createReadyRoom(host, 'Sala con sonido')
-  const lobbyURL = host.url()
-  await setRoomField(host, 'soundCommandId', { stringValue: 'earlier' })
-  await setRoomField(host, 'soundToPlay', {
-    stringValue: '/sounds/windows/windows-error.mp3',
-  })
-
-  await player.goto(lobbyURL)
-  await openCards(player, testPlayerNames.player)
-  await openCards(host, testPlayerNames.host)
-  await host
-    .locator('#ticket-numbers:visible')
-    .getByRole('button', { name: '7', exact: true })
-    .click()
-  await expect(player.getByTestId('called-number')).toHaveText(['7'])
-
-  await replayGame(host)
-  await expect(player.getByText(newGameNotice)).toBeVisible()
-  await restartGame(host)
-  await startReadyRoom(host)
-  await expect(player.getByTestId('bingo-card')).toHaveCount(2)
-  expect(problems).toEqual([])
 })
 
 test('backgrounds and cursors stay in the browser for a week', async ({

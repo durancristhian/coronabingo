@@ -104,13 +104,18 @@ test('a quick second tap undoes the first', async () => {
   expect(kept()).toHaveLength(0)
 })
 
-test('a rejected write removes the mark and shows the error', async () => {
+test('a rejected write removes the mark and shows the error until it is repeated', async () => {
   open()
   tap()
   await writes[0].reject('permission-denied')
   expect(isPressed()).toBe(false)
   expect(kept()).toHaveLength(0)
   expect(screen.getByRole('alert')).toBeTruthy()
+
+  tap()
+  await writes[1].confirm()
+  expect(isPressed()).toBe(true)
+  expect(screen.queryByRole('alert')).toBeNull()
 })
 
 test('a mark of a removed player is forgotten without an error', async () => {

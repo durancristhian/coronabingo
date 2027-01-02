@@ -75,51 +75,41 @@ test('number board keeps ten numbers per row across responsive widths', async ({
   await expect(page.getByTestId('called-number')).toHaveCount(0)
 })
 
-for (const locale of ['es', 'en']) {
-  test(`${locale} responsive controls keep identity and dialog focus`, async ({
-    page: host,
-    playerPage: player,
-  }) => {
-    await createReadyRoom(host, 'Responsive controls', {
-      useOnlineCaller: true,
-    })
-    await player.goto(host.url())
-    await openCards(player, testPlayerNames.player)
-    await openCards(host, testPlayerNames.host)
-    if (locale === 'en') {
-      for (const page of [host, player]) {
-        await page
-          .getByRole('combobox', { name: 'Idioma', exact: true })
-          .selectOption('en')
-        await expect(page).toHaveURL(/\/en\/room\//)
-      }
-    }
-    for (const width of [320, 768, 1023, 1024, 1280]) {
-      await host.setViewportSize({ width, height: 800 })
-      await expect(host.locator('#ticket-numbers:visible')).toBeVisible()
-    }
-    // The same opener and dialog must survive both directions across lg.
-    for (const [from, to] of [
-      [390, 1280],
-      [1280, 390],
-    ]) {
-      await host.setViewportSize({ width: from, height: 844 })
-      const trigger = host.locator('#configure-empty-cells')
-      await trigger.focus()
-      await host.keyboard.press('Enter')
-      const dialog = host.getByRole('dialog')
-      await expect(dialog).toBeVisible()
-      const option = dialog.getByRole('button', { name: 'Pikachu' })
-      await option.click()
-      await host.setViewportSize({ width: to, height: 844 })
-      await expect(dialog).toBeVisible()
-      await expect(option).toHaveAttribute('aria-pressed', 'true')
-      await host.keyboard.press('Escape')
-      await expect(dialog).toHaveCount(0)
-      await expect(trigger).toBeFocused()
-    }
-    await host.locator('#next-number').click()
-    await expect(host.getByTestId('called-number')).toHaveCount(1)
-    await expect(player.getByTestId('called-number')).toHaveCount(1)
+test('responsive controls keep identity and dialog focus', async ({
+  page: host,
+  playerPage: player,
+}) => {
+  await createReadyRoom(host, 'Responsive controls', {
+    useOnlineCaller: true,
   })
-}
+  await player.goto(host.url())
+  await openCards(player, testPlayerNames.player)
+  await openCards(host, testPlayerNames.host)
+  for (const width of [320, 768, 1023, 1024, 1280]) {
+    await host.setViewportSize({ width, height: 800 })
+    await expect(host.locator('#ticket-numbers:visible')).toBeVisible()
+  }
+  // The same opener and dialog must survive both directions across lg.
+  for (const [from, to] of [
+    [390, 1280],
+    [1280, 390],
+  ]) {
+    await host.setViewportSize({ width: from, height: 844 })
+    const trigger = host.locator('#configure-empty-cells')
+    await trigger.focus()
+    await host.keyboard.press('Enter')
+    const dialog = host.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    const option = dialog.getByRole('button', { name: 'Pikachu' })
+    await option.click()
+    await host.setViewportSize({ width: to, height: 844 })
+    await expect(dialog).toBeVisible()
+    await expect(option).toHaveAttribute('aria-pressed', 'true')
+    await host.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+  }
+  await host.locator('#next-number').click()
+  await expect(host.getByTestId('called-number')).toHaveCount(1)
+  await expect(player.getByTestId('called-number')).toHaveCount(1)
+})

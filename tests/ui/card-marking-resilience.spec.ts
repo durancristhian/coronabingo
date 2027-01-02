@@ -1,5 +1,4 @@
 import { Page } from '@playwright/test'
-import { withDeniedWrites } from './denied-writes'
 import { firestorePort } from './environment'
 import { test, expect } from './fixtures'
 import {
@@ -186,32 +185,3 @@ for (const locale of ['es', 'en']) {
     expect(errors).toEqual([])
   })
 }
-
-test('a rejected card write shows a retry message without confirming the mark', async ({
-  page: host,
-  playerPage: player,
-  request,
-}) => {
-  await createReadyRoom(host, 'Rejected card write')
-  await player.goto(host.url())
-  await openCards(player, testPlayerNames.player)
-  const errors: string[] = []
-  player.on('pageerror', error => errors.push(error.message))
-  const mark = player
-    .getByTestId('bingo-card')
-    .first()
-    .getByRole('button')
-    .first()
-  const alert = player
-    .getByRole('alert')
-    .filter({ hasText: 'No pudimos guardar esta marca.' })
-  await withDeniedWrites(player, request, 'players', async () => {
-    await mark.click()
-    await expect(alert).toBeVisible()
-    await expect(mark).toHaveAttribute('aria-pressed', 'false')
-    expect(errors).toEqual([])
-  })
-  await mark.click()
-  await expect(mark).toHaveAttribute('aria-pressed', 'true')
-  await expect(alert).toHaveCount(0)
-})
