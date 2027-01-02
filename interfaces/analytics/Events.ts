@@ -43,7 +43,7 @@ interface AnalyticsEventContext {
 interface TutorialEventParams extends AnalyticsEventContext {
   tutorial_language: AnalyticsLanguage
   tutorial_provider: 'self_hosted'
-  tutorial_version: '2026-12-v4'
+  tutorial_version: '2027-01-v5'
 }
 
 export interface AnalyticsEventMap {

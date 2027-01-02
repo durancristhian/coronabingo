@@ -207,7 +207,7 @@ assert.deepStrictEqual(getTutorialEventParams('en'), {
   schema_version: 'v1',
   tutorial_language: 'en',
   tutorial_provider: 'self_hosted',
-  tutorial_version: '2026-12-v4',
+  tutorial_version: '2027-01-v5',
   ui_language: 'en',
 })
 
