@@ -41,10 +41,12 @@ async function delayUpdates(page: Page, delay: number) {
     const { open } = prototype
     const name = 'onreadystatechange'
     const native = Object.getOwnPropertyDescriptor(prototype, name)!
-    const updates = new WeakSet<XMLHttpRequest>()
+    const updates = new WeakMap<XMLHttpRequest, number>()
+    let cuts = 0
+    window.addEventListener('silence-updates', () => cuts++)
     prototype.open = function(this: XMLHttpRequest, ...args: unknown[]) {
       if (args[0] === 'GET' && String(args[1]).includes('/Listen/channel')) {
-        updates.add(this)
+        updates.set(this, cuts)
       }
       return Reflect.apply(open, this, args)
     } as typeof open
@@ -55,7 +57,12 @@ async function delayUpdates(page: Page, delay: number) {
           this,
           handler &&
             function(this: XMLHttpRequest, event: Event) {
-              if (!updates.has(this)) return handler.call(this, event)
+              const openedAfter = updates.get(this)
+              if (openedAfter === undefined) return handler.call(this, event)
+              if (openedAfter < cuts) {
+                document.documentElement.dataset.updatesSilenced = 'true'
+                return
+              }
               document.documentElement.dataset.updatesDelayed = 'true'
               setTimeout(() => handler.call(this, event), delay)
             },
@@ -64,6 +71,10 @@ async function delayUpdates(page: Page, delay: number) {
     })
   }, delay)
 }
+
+/** Needs `delayUpdates`. The open connection goes silent, a new one works. */
+const silenceUpdates = (page: Page) =>
+  page.evaluate(() => window.dispatchEvent(new Event('silence-updates')))
 
 /** Everything the page says from now on, even for a single frame. */
 async function recordNotice(page: Page, notice: string) {
@@ -99,6 +110,19 @@ test('starting goes straight to the people, and only who waits sees the notice',
   await expect(page.locator('html')).not.toHaveAttribute('data-notice-seen')
   await expect(roomRows(waiting)).toHaveCount(2)
   await expect(waiting.getByText(preparingNotice)).toBeHidden()
+})
+
+test('a saved start reaches the host although updates stopped arriving', async ({
+  page,
+}) => {
+  await delayUpdates(page, 0)
+  await createRoom(page, 'Inicio sin novedades')
+  await configureRoom(page)
+  await saved(page, 2)
+  await silenceUpdates(page)
+  // Firestore alone takes about 45 seconds, more than these checks wait.
+  await startReadyRoom(page)
+  await expect(page.locator('html')).toHaveAttribute('data-updates-silenced')
 })
 
 test('a reload keeps the people, the host and the options', async ({
