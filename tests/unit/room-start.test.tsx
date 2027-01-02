@@ -237,18 +237,21 @@ test('its own start never shows the closed setup on the way to the room', async 
   view.changeRoom('a', { readyToPlay: true })
   await act(async () => a.resolve())
   expect(Router.push).toHaveBeenCalledTimes(1)
+  expect(database.reconnect).not.toHaveBeenCalled()
   expect(view.start()).toBeDisabled()
   await act(async () => arrive.resolve())
 })
 
-test('a start that never arrives does not hold the host in setup', async () => {
+test('a start that never arrives connects again and does not hold the host', async () => {
   const a = queueCommit()
   const view = await setup()
   vi.useFakeTimers()
   fireEvent.click(view.start())
   await act(async () => a.resolve())
   expect(Router.push).not.toHaveBeenCalled()
+  expect(database.reconnect).not.toHaveBeenCalled()
   await act(async () => vi.advanceTimersByTimeAsync(3000))
+  expect(database.reconnect).toHaveBeenCalledTimes(1)
   expect(Router.push).toHaveBeenCalledExactlyOnceWith(
     '/room/[roomId]',
     '/room/a',
