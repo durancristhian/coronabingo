@@ -97,12 +97,7 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('player-row')).toHaveCount(2)
       const lobbyUrl = page.url()
       await openCards(page, 'Ana', en ? 'Play' : 'Jugar')
-      for (const id of [
-        'configure-empty-cells',
-        'celebrations',
-        'sounds',
-        'reboot-game',
-      ]) {
+      for (const id of ['configure-empty-cells', 'reboot-game']) {
         const trigger = page.locator(`#${id}:visible`)
         await trigger.focus()
         await trigger.press('Enter')
@@ -161,45 +156,50 @@ for (const language of ['es', 'en'] as const) {
     if (en) await page.goto(`/en${new URL(page.url()).pathname}`)
     await openCards(page, testPlayerNames.host, en ? 'Play' : 'Jugar')
     const dialog = page.getByRole('dialog')
-    // An unavailable sound ends at once instead of playing for 13 seconds.
-    await page.route('**/sounds/**', route => route.abort())
 
-    for (const [id, control] of [
-      ['celebrations', '#click-confetti'],
-      ['sounds', '[id^="play-sound-"]'],
-      ['reboot-game', '#confirm'],
-    ]) {
-      await test.step(id, async () => {
-        const trigger = page.locator(`#${id}:visible`)
-        const button = dialog.locator(control).first()
-        await trigger.press('Enter')
-        await page.context().setOffline(true)
-        await button.focus()
-        await button.evaluate(element => {
-          element.dataset.clicks = '0'
-          element.addEventListener('click', () => {
-            element.dataset.clicks = String(Number(element.dataset.clicks) + 1)
-          })
+    const countClicks = (button: Locator) =>
+      button.evaluate(element => {
+        element.dataset.clicks = '0'
+        element.addEventListener('click', () => {
+          element.dataset.clicks = String(Number(element.dataset.clicks) + 1)
         })
-        // The second keydown without a release repeats, like a held key.
-        await page.keyboard.down('Enter')
-        await page.keyboard.down('Enter')
-        await page.keyboard.up('Enter')
-        await expect(button).toHaveAttribute('data-clicks', '1')
-        await expect(button).toBeDisabled()
-        await expect(button).toBeFocused()
-        // A finished restart leaves the page, so it closes while pending.
-        if (id !== 'reboot-game') {
-          await page.context().setOffline(false)
-          await expect(button).toBeEnabled()
-          await expect(button).toBeFocused()
-        }
-        await page.keyboard.press('Escape')
-        await expect(dialog).toHaveCount(0)
-        await expect(trigger).toBeFocused()
-        await page.context().setOffline(false)
       })
-    }
+
+    const confetti = page.locator('#toggle-confetti')
+    await page.context().setOffline(true)
+    await confetti.focus()
+    await countClicks(confetti)
+    // The second keydown without a release repeats, like a held key.
+    await page.keyboard.down('Enter')
+    await page.keyboard.down('Enter')
+    await page.keyboard.up('Enter')
+    await expect(confetti).toHaveAttribute('data-clicks', '1')
+    await expect(confetti).toBeDisabled()
+    await expect(confetti).toBeFocused()
+    await page.context().setOffline(false)
+    await expect(confetti).toHaveAccessibleName(
+      en ? 'Hide confetti' : 'Ocultar confeti',
+    )
+    await expect(confetti).toBeEnabled()
+    await expect(confetti).toBeFocused()
+
+    const trigger = page.locator('#reboot-game:visible')
+    const button = dialog.locator('#confirm')
+    await trigger.press('Enter')
+    await page.context().setOffline(true)
+    await button.focus()
+    await countClicks(button)
+    await page.keyboard.down('Enter')
+    await page.keyboard.down('Enter')
+    await page.keyboard.up('Enter')
+    await expect(button).toHaveAttribute('data-clicks', '1')
+    await expect(button).toBeDisabled()
+    await expect(button).toBeFocused()
+    // A finished restart leaves the page, so it closes while pending.
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+    await page.context().setOffline(false)
     await expect(
       page.getByRole('heading', {
         name: en ? 'Set up room' : 'Preparar sala',

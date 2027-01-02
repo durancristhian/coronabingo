@@ -13,11 +13,11 @@ import Loading from '~/components/Loading'
 import Message from '~/components/Message'
 import NewGame from '~/components/NewGame'
 import RoomCode from '~/components/RoomCode'
-import Sounds from '~/components/Sounds'
 import { BackgroundCellContextProvider } from '~/contexts/BackgroundCell'
 import usePlayer from '~/hooks/usePlayer'
 import useRoom from '~/hooks/useRoom'
 import useRoomCode from '~/hooks/useRoomCode'
+import { hasHostConfetti } from '~/utils/hostConfetti'
 import { renderUnavailableRoom } from '~/utils/renderUnavailableRoom'
 import { scrollToTop } from '~/utils/scrollToTop'
 
@@ -107,8 +107,7 @@ export default function RoomPlayer() {
         />
         <ConnectionNotice />
         <NewGame key={room.id} playNumber={room.timesPlayed} />
-        <Confetti type={room.confettiType} />
-        <Sounds isAdmin={isAdmin} room={room} />
+        {hasHostConfetti(room) && <Confetti />}
       </BackgroundCellContextProvider>
     </Layout>
   )

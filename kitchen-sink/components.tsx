@@ -10,10 +10,10 @@ import Box from '~/components/Box'
 import { TelegramIcon, WhatsAppIcon } from '~/components/BrandIcons'
 import Button from '~/components/Button'
 import ButtonLink from '~/components/ButtonLink'
-import Celebrations from '~/components/Celebrations'
 import Cells from '~/components/Cells'
 import Checkbox from '~/components/Checkbox'
 import CloseButton from '~/components/CloseButton'
+import ConfettiButton from '~/components/ConfettiButton'
 import Copy from '~/components/Copy'
 import DownloadSpreadsheet from '~/components/DownloadSpreadsheet'
 import LoadError from '~/components/Error'
@@ -41,8 +41,7 @@ import LastNumbers from '~/components/LastNumbers'
 import Message from '~/components/Message'
 import Modal from '~/components/Modal'
 import NotAdded from '~/components/NotAdded'
-import OptionButton from '~/components/OptionButton'
-import Pato from '~/components/Pato'
+import Options from '~/components/Options'
 import PersonRow from '~/components/PersonRow'
 import PlayerSearch from '~/components/PlayerSearch'
 import Replay from '~/components/Replay'
@@ -51,17 +50,16 @@ import RoomCodeCell from '~/components/RoomCodeCell'
 import RoundedButton from '~/components/RoundedButton'
 import Select from '~/components/Select'
 import SelectedNumbers from '~/components/SelectedNumbers'
-import Sounds from '~/components/Sounds'
 import TutorialVideo from '~/components/TutorialVideo'
 import { BackgroundCellContext } from '~/contexts/BackgroundCell'
 import useBingoCage from '~/hooks/useBingoCage'
 import usePlayers from '~/hooks/usePlayers'
 import useRoom from '~/hooks/useRoom'
 import useToast from '~/hooks/useToast'
-import { Cell } from '~/interfaces/contexts/BackgroundCell'
+import { Background } from '~/interfaces/contexts/BackgroundCell'
 import { Room } from '~/interfaces/models/Room'
 import tickets from '~/public/tickets-v2.json'
-import { BACKGROUND_CELL_VALUES } from '~/utils/backgroundCatalog'
+import { BACKGROUNDS } from '~/utils/backgroundCatalog'
 import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
 import { markWriting, setFeedback } from '~/utils/feedbackStore'
 import { rememberPreparedRoom } from '~/utils/preparedRooms'
@@ -164,31 +162,6 @@ function Buttons() {
       </Specimen>
       <Specimen name="HomeLink" path="components/HomeLink.tsx">
         <HomeLink />
-      </Specimen>
-      <Specimen name="OptionButton" path="components/OptionButton.tsx">
-        <div className={css.row}>
-          <OptionButton
-            color="yellow"
-            Icon={GearIcon}
-            id="ks-option-yellow"
-            label="Amarillo"
-            onClick={nothing}
-          />
-          <OptionButton
-            color="green"
-            Icon={ArrowRotateLeftIcon}
-            id="ks-option-green"
-            label="Verde"
-            onClick={nothing}
-          />
-          <OptionButton
-            color="red"
-            Icon={ArrowRotateLeftIcon}
-            id="ks-option-red"
-            label="Rojo"
-            onClick={nothing}
-          />
-        </div>
       </Specimen>
       <Specimen name="RoundedButton" path="components/RoundedButton.tsx">
         <div className={css.row}>
@@ -741,23 +714,16 @@ function CardSpecimen() {
   return (
     <Specimen
       name="Cells y EmptyCell"
-      note="El mismo cartón con cada fondo de celdas vacías. El último es un link propio."
+      note="El mismo cartón con cada fondo de celdas vacías."
       path="components/Cells.tsx, components/EmptyCell.tsx"
       wide
     >
       <div className={css.cards}>
-        {[
-          ...BACKGROUND_CELL_VALUES.map(({ analyticsKey, type, value }) => ({
-            name: analyticsKey as string,
-            type,
-            value,
-          })),
-          { name: 'custom_url', type: 'url', value: '/favicon.ico' },
-        ].map(({ name, type, value }) => (
-          <State key={name} name={name}>
+        {BACKGROUNDS.map(background => (
+          <State key={background.key} name={background.key}>
             <BackgroundCellContext.Provider
               value={{
-                backgroundCell: { type, value },
+                backgroundCell: background,
                 setBackgroundCell: () => true,
               }}
             >
@@ -777,18 +743,17 @@ function CardSpecimen() {
 }
 
 function BackgroundsSpecimen() {
-  const [backgroundCell, setBackgroundCell] = useState<Cell>({
-    type: 'color',
-    value: 'blue',
-  })
+  const [backgroundCell, setBackgroundCell] = useState<Background>(
+    BACKGROUNDS[1],
+  )
 
   return (
     <Specimen name="BackgroundCells" path="components/BackgroundCells.tsx">
       <BackgroundCellContext.Provider
         value={{
           backgroundCell,
-          setBackgroundCell: cell => {
-            setBackgroundCell(cell)
+          setBackgroundCell: background => {
+            setBackgroundCell(background)
             return true
           },
         }}
@@ -872,32 +837,38 @@ function Tools() {
   return (
     <Group id="herramientas" title="Herramientas de la partida">
       <BackgroundsSpecimen />
-      <Specimen name="Pato (sonidos)" path="components/Pato.tsx">
-        <World>
-          <WithRoom>
-            {room => (
-              <Box>
-                <Pato extraSounds room={room} />
-                <Sounds isAdmin room={room} />
-              </Box>
-            )}
-          </WithRoom>
-        </World>
-      </Specimen>
       <Specimen
-        name="Celebrations"
-        note="Uno está encendido. Aquí solo cambia el botón."
-        path="components/Celebrations.tsx"
+        name="ConfettiButton"
+        note="Solo para quien dirige con bolillero físico. Aquí solo cambia el botón."
+        path="components/ConfettiButton.tsx"
       >
-        <World room={{ confettiType: 'balloons' }}>
-          <WithRoom>
-            {room => (
-              <Box>
-                <Celebrations room={room} />
-              </Box>
-            )}
-          </WithRoom>
-        </World>
+        {([
+          ['Apagado', ''],
+          ['Encendido', 'confetti'],
+        ] as const).map(([name, confettiType]) => (
+          <State key={name} name={name}>
+            <World room={{ bingoSpinner: false, confettiType }}>
+              <WithRoom>{room => <ConfettiButton room={room} />}</WithRoom>
+            </World>
+          </State>
+        ))}
+      </Specimen>
+      <Specimen name="Options" path="components/Options.tsx">
+        {([
+          ['Dirige, bolillero físico', true, false, false],
+          ['Dirige, bolillero online y con bingo cantado', true, true, true],
+          ['Juega', false, true, false],
+        ] as const).map(([name, isAdmin, bingoSpinner, isOver]) => (
+          <State key={name} name={name}>
+            <World room={{ bingoSpinner }}>
+              <WithRoom>
+                {room => (
+                  <Options isAdmin={isAdmin} isOver={isOver} room={room} />
+                )}
+              </WithRoom>
+            </World>
+          </State>
+        ))}
       </Specimen>
       <Specimen name="Replay" path="components/Replay.tsx">
         <World>
@@ -947,7 +918,7 @@ export function ComponentsSection() {
   return (
     <Section
       id="componentes"
-      intro="Cada componente con sus variantes y estados. Apúntalos, tócalos o recórrelos con Tab para ver cómo responden. Los que solo tienen sentido dentro de una pantalla están en las escenas. Quedan afuera Ads, que pide un anuncio a Google, y PageMetadata, PrefetchPage y Sounds, que no dibujan nada."
+      intro="Cada componente con sus variantes y estados. Apúntalos, tócalos o recórrelos con Tab para ver cómo responden. Los que solo tienen sentido dentro de una pantalla están en las escenas. Quedan afuera Ads, que pide un anuncio a Google, y PageMetadata y PrefetchPage, que no dibujan nada."
       title="Componentes"
     >
       <World>

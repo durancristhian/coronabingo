@@ -81,7 +81,7 @@ test('rooms from before a draw neither hide nor reorder numbers', async () => {
   const both = server.selectedNumbers
   // The same old room again, as when the connection is reported lost.
   for (const selectedNumbers of [[7], [], first, both, [...both]]) {
-    game.show({ selectedNumbers, soundToPlay: 'late.mp3' })
+    game.show({ selectedNumbers, name: 'Renamed' })
     expect(called()).toEqual(both)
   }
 })

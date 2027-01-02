@@ -1,5 +1,4 @@
 import firebase from 'firebase/compat/app'
-import { ConfettiType } from '~/interfaces/custom/ConfettiType'
 
 export type PrizeType = 'bingo' | 'line'
 
@@ -23,7 +22,8 @@ export interface RoomBase {
   adminId: string
   bingoSpinner: boolean
   code: string
-  confettiType: ConfettiType
+  /** Dropped by the host. Earlier releases also saved other celebrations. */
+  confettiType: '' | 'confetti'
   date: firebase.firestore.Timestamp
   hideNumbersMeaning: boolean
   locked: boolean
@@ -33,8 +33,6 @@ export interface RoomBase {
   prizes?: Prize[]
   readyToPlay: boolean
   selectedNumbers: number[]
-  soundCommandId?: string
-  soundToPlay: string
   /** Which cards the current game uses. Without it, the earlier ones. */
   ticketsVersion?: number
   timesPlayed: number

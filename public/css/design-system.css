@@ -310,6 +310,8 @@ html {
   display: flex;
   gap: 0.5rem;
   justify-content: center;
+  /* A long word, on a narrow phone with large text. */
+  overflow-wrap: break-word;
   width: 100%;
 }
 
@@ -346,7 +348,6 @@ html {
 
 @media (hover: hover) {
   .coronabingo-ui .cb-button:hover,
-  .coronabingo-ui .cb-option-button:hover,
   .coronabingo-ui .cb-rounded-action:hover .cb-rounded-action-icon {
     box-shadow: 4px 4px 0 var(--cb-line);
     transform: translate(-1px, -1px);
@@ -361,7 +362,6 @@ html {
 }
 
 .coronabingo-ui .cb-button:active,
-.coronabingo-ui .cb-option-button:active,
 .coronabingo-ui .cb-rounded-action:active .cb-rounded-action-icon {
   box-shadow: 1px 1px 0 var(--cb-line);
   transform: translate(2px, 2px);
@@ -736,11 +736,6 @@ html {
   padding-inline: var(--cb-surface-padding);
 }
 
-/* People have a colored row of their own: the host's. */
-.coronabingo-ui .cb-list-row:not(.cb-player-row):nth-child(even) {
-  background: var(--cb-yellow-soft);
-}
-
 .coronabingo-ui .cb-player-field,
 .coronabingo-ui .cb-player-details {
   min-inline-size: 0;
@@ -780,12 +775,6 @@ html {
 
 .coronabingo-ui .cb-player-row--host {
   background: var(--cb-green-soft);
-}
-
-.coronabingo-ui .cb-list-row--active,
-.coronabingo-ui .cb-list-row--active:not(.cb-player-row):nth-child(even) {
-  background: var(--cb-yellow);
-  box-shadow: inset 0.35rem 0 0 var(--cb-line);
 }
 
 .coronabingo-ui .cb-badge {
@@ -1024,13 +1013,6 @@ html {
 
 .coronabingo-ui .cb-cage-previous:focus-visible {
   border-radius: var(--cb-radius-control);
-}
-
-.coronabingo-ui .cb-option-button {
-  border: 2px solid var(--cb-line);
-  border-radius: 999px;
-  box-shadow: var(--cb-shadow-control);
-  transform: translate(0, 0);
 }
 
 .coronabingo-ui .cb-rounded-action-icon {

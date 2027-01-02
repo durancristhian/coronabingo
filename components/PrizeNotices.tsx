@@ -7,6 +7,7 @@ import { CardRowIcon, TrophyIcon } from '~/components/icons'
 import Message from '~/components/Message'
 import useToast from '~/hooks/useToast'
 import { Prize, PrizeType, Room } from '~/interfaces/models/Room'
+import { hasHostConfetti } from '~/utils/hostConfetti'
 import { joinNames } from '~/utils/joinNames'
 import { prefersReducedMotion } from '~/utils/prefersReducedMotion'
 import {
@@ -209,11 +210,14 @@ export default function PrizeNotices({
     return () => window.clearTimeout(timer)
   }, [news])
 
+  const hostConfetti = hasHostConfetti(room)
   useEffect(() => {
     if (!celebrating) return
+    // The host's own takes over, and hiding it must leave none falling.
+    if (hostConfetti) return setCelebrating(0)
     const timer = window.setTimeout(() => setCelebrating(0), CONFETTI_FOR)
     return () => window.clearTimeout(timer)
-  }, [celebrating])
+  }, [celebrating, hostConfetti])
 
   let shown = isWaiting ? 'waiting' : ''
   if (news && (news.kind === 'lost' || winners.length))
@@ -241,6 +245,5 @@ export default function PrizeNotices({
     }
   }, [shown])
 
-  // The host's celebrations come first.
-  return celebrating && !room.confettiType ? <Confetti type="confetti" /> : null
+  return celebrating && !hostConfetti ? <Confetti /> : null
 }
