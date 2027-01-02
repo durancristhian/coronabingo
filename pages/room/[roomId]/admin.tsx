@@ -26,6 +26,7 @@ import roomApi from '~/models/room'
 import setupApi, { GameInProgressError } from '~/models/setup'
 import ticketsMetadata from '~/public/tickets-metadata.json'
 import { getRoomStartedEventParams } from '~/utils/analyticsEvents'
+import { reconnect } from '~/utils/firebase'
 import { getBaseUrl } from '~/utils/getBaseUrl'
 import { rememberPreparedRoom } from '~/utils/preparedRooms'
 import { renderUnavailableRoom } from '~/utils/renderUnavailableRoom'
@@ -181,15 +182,20 @@ export default function RoomAdmin() {
 
       // Saving can be confirmed before the started room arrives here. Until
       // then, the room page would say that it is still being prepared.
-      await Promise.race([
-        arrival,
-        new Promise(resolve => setTimeout(resolve, START_ARRIVAL_TIMEOUT)),
+      const arrived = await Promise.race([
+        arrival.then(() => true),
+        new Promise<boolean>(resolve =>
+          setTimeout(() => resolve(false), START_ARRIVAL_TIMEOUT),
+        ),
       ])
 
       if (!ownsCompletion()) {
         dismissToast(toastId)
         return
       }
+
+      // Saved but not received: the connection that brings changes may be dead.
+      if (!arrived) void reconnect()
 
       updateToast('admin:success', 'success', toastId, 2000)
 
