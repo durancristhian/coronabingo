@@ -52,6 +52,7 @@
   "locked-room": "This room is locked.",
   "unexisting-room": "This room doesn't exist.",
   "no-local-storage-support": "We can't save game data in this browser. Try another browser.",
+  "toasts": "Notifications",
   "close": "Close",
   "language": "Language",
   "other-language": "Versión en español",

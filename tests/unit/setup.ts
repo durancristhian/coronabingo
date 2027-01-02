@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
+import { toast } from 'sonner'
 import { afterEach, beforeEach, vi } from 'vitest'
 
 import { database } from './database'
@@ -42,6 +43,8 @@ vi.mock('~/utils/firebase', async () => {
 
 afterEach(() => {
   cleanup()
+  // The library keeps them outside React.
+  toast.dismiss()
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })

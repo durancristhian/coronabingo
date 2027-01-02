@@ -1,8 +1,7 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import { ReactNode } from 'react'
+import Badge from '~/components/Badge'
 import Button from '~/components/Button'
-import Emoji from '~/components/Emoji'
 import { PlayCircleIcon } from '~/components/icons'
 import usePendingOperation from '~/hooks/usePendingOperation'
 import { Room } from '~/interfaces/models/Room'
@@ -14,10 +13,10 @@ import { Sound, SOUNDS, SOUNDS_EXTRAS } from '~/utils/soundCatalog'
 import { logEvent as log } from '~/utils/gtag'
 import ignoreHeldEnter from '~/utils/ignoreHeldEnter'
 
-const emojis: { [key: string]: ReactNode } = {
-  ar: <Emoji name="flag-ar" />,
-  en: <Emoji name="us" />,
-  world: <Emoji name="earth_americas" />,
+/** The ones for the whole world have no words to understand. */
+const LANGUAGES: { [key: string]: { label: string; tag: string } } = {
+  ar: { label: 'playerId:sound-in-spanish', tag: 'ES' },
+  en: { label: 'playerId:sound-in-english', tag: 'EN' },
 }
 
 interface Props {
@@ -64,6 +63,8 @@ export default function Pato({ extraSounds, room }: Props) {
   return (
     <div className="cb-list border-t-2">
       {sounds.map(({ analyticsKey, language, name, url }) => {
+        const spoken = LANGUAGES[language]
+
         return (
           <div
             key={analyticsKey}
@@ -85,10 +86,15 @@ export default function Pato({ extraSounds, room }: Props) {
                 iconLeft={<PlayCircleIcon />}
               />
             </div>
-            <p className="flex flex-auto items-center">
-              <span className="flex-none">{emojis[language]}</span>
-              <span className="ml-4">{name}</span>
-            </p>
+            <p className="flex-auto">{name}</p>
+            {spoken && (
+              <div className="flex-none ml-4">
+                <Badge>
+                  <span aria-hidden="true">{spoken.tag}</span>
+                  <span className="visually-hidden">{t(spoken.label)}</span>
+                </Badge>
+              </div>
+            )}
           </div>
         )
       })}
