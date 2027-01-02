@@ -157,7 +157,7 @@ export default function GameTable({ isAdmin, player, room }: Props) {
         </div>
       )}
       {!marksBoard && board}
-      <div className="cb-game-options">
+      <div>
         <Options isAdmin={isAdmin} isOver={isOver} room={room} />
       </div>
     </div>

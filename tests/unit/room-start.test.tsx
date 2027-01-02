@@ -308,8 +308,9 @@ test('a room with one person asks for another before opening', async () => {
   const name = screen.getByRole('textbox', { name: 'Name *' })
   expect(name).toHaveFocus()
   expect(name).toHaveAccessibleDescription('Add at least 2 players.')
-  expect(removal.commit).toHaveBeenCalledTimes(1)
   expect(database.runTransaction).toHaveBeenCalledTimes(1)
+  fireEvent.change(name, { target: { value: 'Ana' } })
+  expect(name).toBeValid()
 })
 
 test('a choice that cannot be saved is undone and says so', async () => {

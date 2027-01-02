@@ -68,6 +68,9 @@ export default function RoomAdmin() {
     roomId: string
   }>()
 
+  // A change in the list answers it: only the button asks again.
+  useEffect(() => setRejected(undefined), [players.length, adding.length])
+
   useEffect(() => {
     mounted.current = true
     return () => {

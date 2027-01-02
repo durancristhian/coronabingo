@@ -129,7 +129,7 @@ export default function Players({
           <div className="flex items-start">
             <div className="cb-player-field flex-auto">
               <InputText
-                error={nameRejected ? nameError : error}
+                error={nameRejected ? nameError : name ? undefined : error}
                 id="name"
                 inputRef={nameField}
                 label={t('admin:players.field-name')}
