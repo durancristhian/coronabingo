@@ -13,24 +13,19 @@ test('the cards are the assigned ones', () => {
   expect(ids('')).toEqual([])
 })
 
-test('seven interactions enable only the targeted feature', () => {
+test('seven interactions enable the feature', () => {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <FlagsContextProvider>{children}</FlagsContextProvider>
   )
-  const { result } = renderHook(
-    () => ({
-      experiments: useEasterEgg('useRoomExperiments'),
-      sounds: useEasterEgg('extraSounds'),
-    }),
-    { wrapper },
-  )
+  const { result } = renderHook(() => useEasterEgg('useRoomExperiments'), {
+    wrapper,
+  })
   for (let index = 0; index < 6; index++) {
-    act(() => result.current.experiments.incrementInteractions())
-    expect(result.current.experiments.isActive).toBe(false)
+    act(() => result.current.incrementInteractions())
+    expect(result.current.isActive).toBe(false)
   }
-  act(() => result.current.experiments.incrementInteractions())
-  expect(result.current.experiments.isActive).toBe(true)
-  expect(result.current.sounds.isActive).toBe(false)
-  act(() => result.current.experiments.incrementInteractions())
-  expect(result.current.experiments.isActive).toBe(true)
+  act(() => result.current.incrementInteractions())
+  expect(result.current.isActive).toBe(true)
+  act(() => result.current.incrementInteractions())
+  expect(result.current.isActive).toBe(true)
 })

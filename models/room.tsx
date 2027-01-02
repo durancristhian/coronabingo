@@ -10,8 +10,6 @@ import { roomsRef, runTransaction, Timestamp } from '~/utils/firebase'
 const clearedGame = {
   prizes: [],
   selectedNumbers: [],
-  soundToPlay: '',
-  soundCommandId: '',
   confettiType: '' as const,
 }
 
@@ -234,23 +232,9 @@ const claimPrize = (
     return true
   })
 
-const clearSound = (room: Room) =>
-  runTransaction(async transaction => {
-    const snapshot = await transaction.get(room.ref)
-    const current = snapshot.data() as RoomBase | undefined
-    if (
-      current?.timesPlayed === room.timesPlayed &&
-      current.soundToPlay === room.soundToPlay &&
-      current.soundCommandId === room.soundCommandId
-    ) {
-      transaction.update(room.ref, { soundToPlay: '', soundCommandId: '' })
-    }
-  })
-
 const roomApi = {
   changeCalledNumber,
   claimPrize,
-  clearSound,
   createRoom,
   startGame,
   replayGame,

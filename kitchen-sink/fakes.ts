@@ -23,7 +23,6 @@ const newGame = async (room: Room, assignments?: string[]) => {
     prizes: [],
     readyToPlay: true,
     selectedNumbers: [],
-    soundToPlay: '',
   })
   return docs.length
 }
@@ -58,7 +57,6 @@ const fakeRoomApi: typeof roomApi = {
     await room.ref.update({ prizes: [...prizes, ...added] })
     return true
   },
-  clearSound: room => room.ref.update({ soundCommandId: '', soundToPlay: '' }),
   createRoom: async () => {
     await pause()
     return { createdAt: new Date(), roomId: 'sala-de-prueba' }

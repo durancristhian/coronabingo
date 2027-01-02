@@ -211,16 +211,6 @@ export function PlusIcon(props: IconProps) {
   )
 }
 
-export function SpeakerWavesIcon(props: IconProps) {
-  return (
-    <IconBase {...props}>
-      <path d="M5.293 9L6.586 9A1 1 0 0 0 7.293 8.707L9.293 6.707A1 1 0 0 1 11 7.414L11 16.586A1 1 0 0 1 9.293 17.293L7.293 15.293A1 1 0 0 0 6.586 15L4 15A1 1 0 0 1 3 14L3 10A1 1 0 0 1 4 9Z" />
-      <path d="M15 9.5a4.72 4.72 0 0 1 0 5" />
-      <path d="M18 6a9.22 9.22 0 0 1 0 12" />
-    </IconBase>
-  )
-}
-
 export function SpeechBubbleIcon(props: IconProps) {
   return (
     <IconBase {...props}>

@@ -14,7 +14,6 @@ import {
   getRoomRestartedEventParams,
   getPrizeClaimedEventParams,
   getRoomStartedEventParams,
-  getSoundUsedEventParams,
   getSpreadsheetDownloadedEventParams,
   getTutorialEventParams,
   markFirstAnalyticsUseInPlay,
@@ -51,13 +50,6 @@ const celebrationUsedParams = getCelebrationUsedEventParams({
   firstUseInPlay: 'yes',
   language: 'es',
   playNumber: 2,
-})
-const soundUsedParams = getSoundUsedEventParams({
-  firstUseInPlay: 'no',
-  language: 'en',
-  playNumber: 2,
-  soundCatalog: 'extra',
-  soundKey: 'patao_coronabingo',
 })
 const presetBackground = getBackgroundAnalyticsValue({
   type: 'img',
@@ -171,14 +163,6 @@ assert.deepStrictEqual(celebrationUsedParams, {
   schema_version: 'v1',
   ui_language: 'es',
 })
-assert.deepStrictEqual(soundUsedParams, {
-  first_use_in_play: 'no',
-  play_number: 2,
-  schema_version: 'v1',
-  sound_catalog: 'extra',
-  sound_key: 'patao_coronabingo',
-  ui_language: 'en',
-})
 assert.deepStrictEqual(backgroundSelectedParams, {
   background_key: 'custom_url',
   background_source: 'custom_url',
@@ -250,11 +234,6 @@ const validateAnalyticsTypes = (log: typeof logEvent) => {
     // @ts-expect-error Tutorial providers must use the closed analytics vocabulary.
     tutorial_provider: 'vimeo',
   })
-  log('sound_used', {
-    ...soundUsedParams,
-    // @ts-expect-error Sound paths are not valid analytics keys.
-    sound_key: '/sounds/private.mp3',
-  })
   log('background_selected', {
     ...backgroundSelectedParams,
     // @ts-expect-error Raw URLs are not valid analytics background keys.
@@ -319,7 +298,7 @@ assert.strictEqual(
   'no',
 )
 assert.strictEqual(
-  markFirstAnalyticsUseInPlay('sound_used', 'private-room', 1),
+  markFirstAnalyticsUseInPlay('celebration_used', 'private-room', 2),
   'yes',
 )
 

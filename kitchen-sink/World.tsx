@@ -166,7 +166,7 @@ export default function World({
   return (
     <FlagsContext.Provider
       value={{
-        flags: { extraSounds: false, useRoomExperiments: false, ...flags },
+        flags: { useRoomExperiments: false, ...flags },
         toggle: () => undefined,
       }}
     >

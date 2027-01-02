@@ -6,8 +6,6 @@ import {
   AnalyticsLanguage,
   AnalyticsPageType,
   AnalyticsReplayPath,
-  AnalyticsSoundCatalog,
-  AnalyticsSoundKey,
 } from '~/interfaces/analytics/Events'
 import { BackgroundAnalyticsValue } from './backgroundAnalytics'
 import { printableKitPath } from './localizedPaths'
@@ -251,13 +249,11 @@ export const markPlayerCardOpened = (
   return true
 }
 
-type FirstUseEventName = 'celebration_used' | 'sound_used'
-
 const firstUseFallback = new Set<string>()
 const firstUseStoragePrefix = 'coronabingo:analytics:first-use:v1'
 
 export const markFirstAnalyticsUseInPlay = (
-  eventName: FirstUseEventName,
+  eventName: 'celebration_used',
   roomId: string,
   playNumber: number,
 ): AnalyticsFirstUse => {
@@ -293,28 +289,6 @@ export const getCelebrationUsedEventParams = ({
   celebration_type: 'confetti',
   first_use_in_play: firstUseInPlay,
   play_number: playNumber,
-})
-
-interface SoundUsedEventOptions {
-  firstUseInPlay: AnalyticsFirstUse
-  language: string
-  playNumber: number
-  soundCatalog: AnalyticsSoundCatalog
-  soundKey: AnalyticsSoundKey
-}
-
-export const getSoundUsedEventParams = ({
-  firstUseInPlay,
-  language,
-  playNumber,
-  soundCatalog,
-  soundKey,
-}: SoundUsedEventOptions): AnalyticsEventMap['sound_used'] => ({
-  ...getEventContext(language),
-  first_use_in_play: firstUseInPlay,
-  play_number: playNumber,
-  sound_catalog: soundCatalog,
-  sound_key: soundKey,
 })
 
 export const getSpreadsheetDownloadedEventParams = (

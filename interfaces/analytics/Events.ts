@@ -34,27 +34,6 @@ export type AnalyticsCageFailure =
 export type AnalyticsClaimResult = 'error' | 'late' | 'not_yet' | 'won'
 /** How a room got from one game to the next. */
 export type AnalyticsReplayPath = 'room_setup' | 'same_players'
-export type AnalyticsSoundCatalog = 'extra' | 'standard'
-export type AnalyticsSoundKey =
-  | 'cardi_b_coronavirus'
-  | 'chino_cirujano_pagaraprata'
-  | 'friends_ready_to_rumble'
-  | 'ghana_pallbearers'
-  | 'guido_mira_la_repe'
-  | 'guido_preparado_listo_ya'
-  | 'kun_aguero_ojo_al_tejo'
-  | 'patao_carton'
-  | 'patao_coronabingo'
-  | 'patao_ese_bolillero'
-  | 'patao_linea'
-  | 'riverito_cruzar_dedos'
-  | 'simpsons_bingo'
-  | 'simpsons_hundiste_acorazado'
-  | 'susana_correctou'
-  | 'tano_pasman_no'
-  | 'the_office_no_god_no'
-  | 'the_office_this_is_the_worst'
-  | 'windows_error'
 
 interface AnalyticsEventContext {
   schema_version: 'v1'
@@ -126,12 +105,6 @@ export interface AnalyticsEventMap {
     replay_path?: AnalyticsReplayPath
     room_created_date: string
     spinner_mode: 'online' | 'physical'
-  }
-  sound_used: AnalyticsEventContext & {
-    first_use_in_play: AnalyticsFirstUse
-    play_number: number
-    sound_catalog: AnalyticsSoundCatalog
-    sound_key: AnalyticsSoundKey
   }
   spreadsheet_downloaded: AnalyticsEventContext
   tutorial_begin: TutorialEventParams

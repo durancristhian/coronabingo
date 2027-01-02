@@ -4,14 +4,8 @@ import BackgroundCells from '~/components/BackgroundCells'
 import ConfettiButton from '~/components/ConfettiButton'
 import Modal from '~/components/Modal'
 import OptionButton from '~/components/OptionButton'
-import Pato from '~/components/Pato'
 import Replay from '~/components/Replay'
-import {
-  ArrowRotateLeftIcon,
-  GearIcon,
-  SpeakerWavesIcon,
-} from '~/components/icons'
-import useEasterEgg from '~/hooks/useEasterEgg'
+import { ArrowRotateLeftIcon, GearIcon } from '~/components/icons'
 import { Room } from '~/interfaces/models/Room'
 
 interface Props {
@@ -31,13 +25,11 @@ interface Option {
   descriptionId?: string
   Icon: React.ComponentType<{ className?: string }>
   label: string
-  title?: ReactNode
 }
 
 export default function Options({ isAdmin, isOver, room }: Props) {
   const { t } = useTranslation()
   const [openId, setOpenId] = useState<string>()
-  const { isActive, incrementInteractions } = useEasterEgg('extraSounds')
 
   const options: Option[] = [
     {
@@ -50,28 +42,14 @@ export default function Options({ isAdmin, isOver, room }: Props) {
   ]
 
   if (isAdmin) {
-    options.push(
-      {
-        buttonId: 'sounds',
-        color: 'yellow',
-        content: <Pato extraSounds={isActive} room={room} />,
-        Icon: SpeakerWavesIcon,
-        label: t('playerId:sounds'),
-        title: (
-          // Hidden extra: announcing it as a control would only mislead.
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
-          <span onClick={incrementInteractions}>{t('playerId:sounds')}</span>
-        ),
-      },
-      {
-        buttonId: 'reboot-game',
-        color: isOver ? 'green' : 'red',
-        content: <Replay descriptionId={replayDescriptionId} room={room} />,
-        descriptionId: replayDescriptionId,
-        Icon: ArrowRotateLeftIcon,
-        label: t('playerId:replay.title'),
-      },
-    )
+    options.push({
+      buttonId: 'reboot-game',
+      color: isOver ? 'green' : 'red',
+      content: <Replay descriptionId={replayDescriptionId} room={room} />,
+      descriptionId: replayDescriptionId,
+      Icon: ArrowRotateLeftIcon,
+      label: t('playerId:replay.title'),
+    })
   }
 
   return (
@@ -92,7 +70,7 @@ export default function Options({ isAdmin, isOver, room }: Props) {
         ))}
       </div>
       {options.map(
-        ({ buttonId, content, descriptionId, label, title }) =>
+        ({ buttonId, content, descriptionId, label }) =>
           buttonId === openId && (
             <Modal
               aria={{ describedby: descriptionId }}
@@ -100,7 +78,7 @@ export default function Options({ isAdmin, isOver, room }: Props) {
               isOpen
               key={buttonId}
               onRequestClose={() => setOpenId(undefined)}
-              title={title || label}
+              title={label}
             >
               {content}
             </Modal>

@@ -1,51 +1,15 @@
-import { Page } from '@playwright/test'
 import { readAnalyticsEvents } from './analytics'
 import { test, expect } from './fixtures'
-import { createReadyRoom, openCards, testPlayerNames } from './room-setup'
-
-async function replaceAudio(page: Page) {
-  await page.evaluate(() => {
-    const soundWindow = window as typeof window & { playedSounds: string[] }
-    soundWindow.playedSounds = []
-
-    class TestAudio {
-      volume = 1
-      onended: (() => void) | null = null
-      onerror: (() => void) | null = null
-      private timer: ReturnType<typeof setTimeout> | undefined
-
-      constructor(src: string) {
-        soundWindow.playedSounds.push(src)
-      }
-
-      play() {
-        this.timer = setTimeout(() => this.onended?.(), 500)
-        return Promise.resolve()
-      }
-
-      pause() {
-        clearTimeout(this.timer)
-      }
-
-      remove() {
-        return undefined
-      }
-    }
-
-    Object.defineProperty(window, 'Audio', {
-      configurable: true,
-      value: TestAudio,
-    })
-  })
-}
-
-async function readPlayedSounds(page: Page) {
-  return page.evaluate(() => {
-    const soundWindow = window as typeof window & { playedSounds: string[] }
-
-    return soundWindow.playedSounds
-  })
-}
+import {
+  createReadyRoom,
+  newGameNotice,
+  openCards,
+  replayGame,
+  restartGame,
+  setRoomField,
+  startReadyRoom,
+  testPlayerNames,
+} from './room-setup'
 
 test('a player keeps the optimized empty-cell background after reload', async ({
   page: host,
@@ -228,7 +192,7 @@ test('an English mobile player records the observed and selected background', as
     ])
 })
 
-test('host celebration and sound reach another player context', async ({
+test('a host celebration reaches another player context', async ({
   page: host,
   playerPage: player,
 }) => {
@@ -238,8 +202,6 @@ test('host celebration and sound reach another player context', async ({
   await player.goto(lobbyURL)
   await openCards(player, testPlayerNames.player)
   await openCards(host, testPlayerNames.host)
-  await replaceAudio(host)
-  await replaceAudio(player)
 
   const show = host.getByRole('button', { name: 'Mostrar confeti' })
   await show.evaluate(button => {
@@ -270,74 +232,55 @@ test('host celebration and sound reach another player context', async ({
       })),
     )
 
-  const soundPath = '/sounds/cardi-b/coronavirus.mp3'
-  await host.locator('#sounds:visible').click()
-  const firstSound = host
-    .getByRole('dialog', { name: 'Sonidos' })
-    .getByRole('button', {
-      name: 'Reproducir Cardi B - Coronavirus',
-      exact: true,
-    })
-  await firstSound.evaluate(button => {
-    const sound = button as HTMLButtonElement
-    sound.click()
-    sound.click()
-  })
-  await expect
-    .poll(() => readPlayedSounds(player))
-    .toContainEqual(expect.stringContaining(soundPath))
-
-  await expect(firstSound).toBeEnabled()
-  await host
-    .getByRole('dialog', { name: 'Sonidos' })
-    .getByRole('button', {
-      name: 'Reproducir Chino cirujano - Pero pagaraprata',
-      exact: true,
-    })
-    .click()
-
-  await expect
-    .poll(() => readAnalyticsEvents(host, 'sound_used'))
-    .toEqual([
-      {
-        eventName: 'sound_used',
-        eventParams: {
-          first_use_in_play: 'yes',
-          play_number: 1,
-          schema_version: 'v1',
-          sound_catalog: 'standard',
-          sound_key: 'cardi_b_coronavirus',
-          ui_language: 'es',
-        },
-      },
-      {
-        eventName: 'sound_used',
-        eventParams: {
-          first_use_in_play: 'no',
-          play_number: 1,
-          schema_version: 'v1',
-          sound_catalog: 'standard',
-          sound_key: 'chino_cirujano_pagaraprata',
-          ui_language: 'es',
-        },
-      },
-    ])
-
   const eventPayload = JSON.stringify(await readAnalyticsEvents(host))
   const roomId = new URL(lobbyURL).pathname
     .split('/')
     .filter(Boolean)
     .pop()
   expect(eventPayload).not.toContain(roomId)
-  expect(eventPayload).not.toContain(soundPath)
 })
 
-test('sounds, backgrounds and cursors stay in the browser for a week', async ({
+// Earlier releases saved these fields, and a tab still open on one can do so.
+test('a room that kept a sound of an earlier release plays without it', async ({
+  page: host,
+  playerPage: player,
+}) => {
+  const problems: string[] = []
+  for (const page of [host, player]) {
+    page.on('pageerror', error => problems.push(error.message))
+    page.on('request', request => {
+      if (request.url().includes('/sounds/')) problems.push(request.url())
+    })
+  }
+  await createReadyRoom(host, 'Sala con sonido')
+  const lobbyURL = host.url()
+  await setRoomField(host, 'soundCommandId', { stringValue: 'earlier' })
+  await setRoomField(host, 'soundToPlay', {
+    stringValue: '/sounds/windows/windows-error.mp3',
+  })
+
+  await player.goto(lobbyURL)
+  await openCards(player, testPlayerNames.player)
+  await openCards(host, testPlayerNames.host)
+  await host
+    .locator('#ticket-numbers:visible')
+    .getByRole('button', { name: '7', exact: true })
+    .click()
+  await expect(player.getByTestId('called-number')).toHaveText(['7'])
+
+  await replayGame(host)
+  await expect(player.getByText(newGameNotice)).toBeVisible()
+  await restartGame(host)
+  await startReadyRoom(host)
+  await expect(player.getByTestId('bingo-card')).toHaveCount(2)
+  expect(problems).toEqual([])
+})
+
+test('backgrounds and cursors stay in the browser for a week', async ({
   request,
 }) => {
   const week = 'public, max-age=604800'
   for (const [path, cacheControl] of [
-    ['/sounds/cardi-b/coronavirus.mp3', week],
     ['/background-cells/kun-aguero.jpg', week],
     ['/cursor/poroto-md.png', week],
     [
@@ -350,7 +293,7 @@ test('sounds, backgrounds and cursors stay in the browser for a week', async ({
     expect(response.headers()['cache-control'], path).toBe(cacheControl)
   }
 
-  const missing = await request.get('/sounds/missing.mp3')
+  const missing = await request.get('/background-cells/missing.jpg')
   expect(missing.status()).toBe(404)
   expect(missing.headers()['cache-control']).not.toContain('max-age=604800')
 })

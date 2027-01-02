@@ -42,7 +42,6 @@ import Message from '~/components/Message'
 import Modal from '~/components/Modal'
 import NotAdded from '~/components/NotAdded'
 import OptionButton from '~/components/OptionButton'
-import Pato from '~/components/Pato'
 import PersonRow from '~/components/PersonRow'
 import PlayerSearch from '~/components/PlayerSearch'
 import Replay from '~/components/Replay'
@@ -51,7 +50,6 @@ import RoomCodeCell from '~/components/RoomCodeCell'
 import RoundedButton from '~/components/RoundedButton'
 import Select from '~/components/Select'
 import SelectedNumbers from '~/components/SelectedNumbers'
-import Sounds from '~/components/Sounds'
 import TutorialVideo from '~/components/TutorialVideo'
 import { BackgroundCellContext } from '~/contexts/BackgroundCell'
 import useBingoCage from '~/hooks/useBingoCage'
@@ -872,18 +870,6 @@ function Tools() {
   return (
     <Group id="herramientas" title="Herramientas de la partida">
       <BackgroundsSpecimen />
-      <Specimen name="Pato (sonidos)" path="components/Pato.tsx">
-        <World>
-          <WithRoom>
-            {room => (
-              <Box>
-                <Pato extraSounds room={room} />
-                <Sounds isAdmin room={room} />
-              </Box>
-            )}
-          </WithRoom>
-        </World>
-      </Specimen>
       <Specimen
         name="ConfettiButton"
         note="Solo para quien dirige con bolillero físico. Aquí solo cambia el botón."
@@ -948,7 +934,7 @@ export function ComponentsSection() {
   return (
     <Section
       id="componentes"
-      intro="Cada componente con sus variantes y estados. Apúntalos, tócalos o recórrelos con Tab para ver cómo responden. Los que solo tienen sentido dentro de una pantalla están en las escenas. Quedan afuera Ads, que pide un anuncio a Google, y PageMetadata, PrefetchPage y Sounds, que no dibujan nada."
+      intro="Cada componente con sus variantes y estados. Apúntalos, tócalos o recórrelos con Tab para ver cómo responden. Los que solo tienen sentido dentro de una pantalla están en las escenas. Quedan afuera Ads, que pide un anuncio a Google, y PageMetadata y PrefetchPage, que no dibujan nada."
       title="Componentes"
     >
       <World>

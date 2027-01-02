@@ -33,8 +33,6 @@ export interface RoomBase {
   prizes?: Prize[]
   readyToPlay: boolean
   selectedNumbers: number[]
-  soundCommandId?: string
-  soundToPlay: string
   /** Which cards the current game uses. Without it, the earlier ones. */
   ticketsVersion?: number
   timesPlayed: number

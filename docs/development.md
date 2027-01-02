@@ -140,8 +140,8 @@ The webpack rule in [next.config.js](../next.config.js) publishes imported files
 as separate `/_next/static/media/<name>.<hash>.<ext>` URLs, which Next serves
 `immutable`, so changed bytes get a new URL. `public/` files are revalidated on
 every visit unless a header rule marks a content-versioned name `immutable` or
-covers `sounds/`, `background-cells/` or `cursor/`. Browsers keep those three for
-up to 7 days, so a file whose content changes needs a new name.
+covers `background-cells/` or `cursor/`. Browsers keep those two for up to
+7 days, so a file whose content changes needs a new name.
 
 [Emoji](../components/Emoji.tsx) renders `assets/emojis/<name>.svg` for each
 key in [emojiLabels.json](../utils/emojiLabels.json), imported in
@@ -191,6 +191,8 @@ A room with `prizeClaims` lets each player claim line and bingo, and the host an
 Each prize carries its game number, because a tab with an earlier release can restart without clearing them, and its winning numbers, so correcting a called number hides the prize and calling it again restores it, unless someone else won meanwhile. The host is warned before removing such a number, and the room is told when a prize stops counting and when it comes back. `newest` and `turn` are the newest number, and how many there were, on the screen that claimed: others can share the prize only until another one is called. The count decides once that number is corrected. This covers the usual corrections, but one in the same turn can still close the prize early or leave it open for one more number. A claim counts for the numbers its screen showed, since the next ball may be drawn while it travels.
 
 Screens judge with the numbers that the [cage](#bingo-cage) has revealed, never with the called ones, or a claim would give the next ball away. Firestore rules do not check cards: like the rest of the game, this trusts the people in the room.
+
+Winning drops confetti for a few seconds. With a physical draw, where people may claim out loud, the host also has [a button for it](../components/ConfettiButton.tsx), which lasts until they stop it. [hostConfetti.ts](../utils/hostConfetti.ts) ignores what a tab with an earlier release can still save.
 
 Only the host sees [who is close to winning](../components/CloseToWinning.tsx), which leaves the host out. It counts people who marked at least one number in this game, because the list can include someone who never came. [usePlayersInPlay](../hooks/usePlayersInPlay.ts) reads the list once and then each person until their first mark, instead of reading again with every mark. Someone who never marks can still claim.
 

@@ -713,11 +713,6 @@ html {
   padding-inline: var(--cb-surface-padding);
 }
 
-/* People have a colored row of their own: the host's. */
-.coronabingo-ui .cb-list-row:not(.cb-player-row):nth-child(even) {
-  background: var(--cb-yellow-soft);
-}
-
 .coronabingo-ui .cb-player-field,
 .coronabingo-ui .cb-player-details {
   min-inline-size: 0;
@@ -757,12 +752,6 @@ html {
 
 .coronabingo-ui .cb-player-row--host {
   background: var(--cb-green-soft);
-}
-
-.coronabingo-ui .cb-list-row--active,
-.coronabingo-ui .cb-list-row--active:not(.cb-player-row):nth-child(even) {
-  background: var(--cb-yellow);
-  box-shadow: inset 0.35rem 0 0 var(--cb-line);
 }
 
 .coronabingo-ui .cb-badge {
