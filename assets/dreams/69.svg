@@ -1,7 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#2c3850" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-<g transform="rotate(-40 32 32)">
-<path d="M32 22h12a10 10 0 0 1 0 20H32Z" fill="#fffdf8"/>
-<path d="M32 22H20a10 10 0 0 0 0 20h12Z" fill="#ff8c82"/>
-<path d="M18 27q-4 2-3 6" stroke="#fffdf8" stroke-width="2.5"/>
+<g transform="rotate(-16 24 34)">
+<path d="M9 16h24a3 3 0 0 1 3 3v31a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V19a3 3 0 0 1 3-3Z" fill="#ebe6ff"/>
+</g><g transform="rotate(10 34 32)">
+<path d="M23 11h24a3 3 0 0 1 3 3v31a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3Z" fill="#fffdf8"/>
+<path d="M35 37c-9-6-10-9-10-12 0-5 7-6 10-1 3-5 10-4 10 1 0 3-1 6-10 12Z" fill="#ff8c82" stroke-width="2.5"/>
 </g>
+<path d="M14 55l34-4" stroke-width="9.5"/>
+<path d="M26 53.600l22-2.600" stroke-width="4" stroke="#fffdf8" stroke-linecap="butt"/>
+<path d="M14 55l11-1.300" stroke-width="4" stroke="#f4a261"/>
+<path d="M47 51.100l2-.2" stroke-width="4" stroke="#ff8c82"/>
+<path d="M57 46c-4-4 4-6 0-11" stroke-width="2.5"/>
 </g></svg>

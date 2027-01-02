@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#2c3850" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-<path d="M13 58c0-10 8-15 19-15s19 5 19 15Z" fill="#75c9a7"/>
-<path d="M26 43l6 6 6-6"/>
-<circle cx="32" cy="25" r="13" fill="#fffdf8"/>
-<path d="M22 18c3-6 10-8 16-5 3-3 6-2 6 1-2 0-3 1-3 3" fill="none"/>
-<circle cx="27.5" cy="26" r="1.6" fill="#2c3850" stroke="none"/>
-<circle cx="36.5" cy="26" r="1.6" fill="#2c3850" stroke="none"/>
-<path d="M28 31.5q4 3.5 8 0"/>
+<path d="M12 60c0-10 8-15 20-15s20 5 20 15Z" fill="#ffd166"/>
+<path d="M12 54q3-2 6-1M52 54q-3-2-6-1" stroke-width="2.5"/>
+<circle cx="32" cy="35" r="12.5" fill="#fffdf8"/>
+<circle cx="27.5" cy="36" r="1.6" fill="#2c3850" stroke="none"/>
+<circle cx="36.5" cy="36" r="1.6" fill="#2c3850" stroke="none"/>
+<path d="M28 41q4 4 8 0"/>
+<path d="M19 29c0-9 6-14 13-14s13 5 13 14c-8-2-18-2-26 0Z" fill="#ff8c82"/>
+<path d="M32 15c-4 4-5 8-5 12M32 15c4 4 5 8 5 12" stroke-width="2.5"/>
+<path d="M44 27c5-1 9 0 11 3-4 2-8 1-11-1Z" fill="#ff8c82" stroke-width="2.5"/>
+<path d="M32 15v-5" stroke-width="3"/>
+<path d="M32 9c-4-5-12-5-15-2 3 4 10 5 15 2ZM32 9c4-5 12-5 15-2-3 4-10 5-15 2Z" fill="#75c9a7" stroke-width="2.5"/>
 </g></svg>
