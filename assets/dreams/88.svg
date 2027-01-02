@@ -1,4 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#2c3850" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-<path d="M14 40c-4-12 4-26 18-28 14-2 22 8 20 20-2 14-10 22-22 22-8 0-14-6-16-14Z" fill="#f4a261"/>
-<path d="M24 24h.01M38 22h.01M42 36h.01M28 40h.01M34 48h.01" stroke-width="4"/>
+<path d="M10 60c0-11 9-16 21-16s21 5 21 16Z" fill="#fffdf8"/>
+<path d="M24 45l3 15M38 45l-3 15" fill="#ffd166" stroke-width="2.5"/>
+<path d="M22 45l4 15h10l4-15-9 6Z" fill="#ffd166" stroke-width="2.5"/>
+<circle cx="31" cy="34" r="10.5" fill="#fffdf8"/>
+<path d="M21 34v4M41 34v4" stroke-width="4" stroke="#c9bdf4"/>
+<circle cx="27" cy="35" r="1.6" fill="#2c3850" stroke="none"/>
+<circle cx="35" cy="35" r="1.6" fill="#2c3850" stroke="none"/>
+<path d="M28 40q3 2.5 6 0" stroke-width="2.5"/>
+<path d="M19 28c-2-10 4-19 12-24 8 5 14 14 12 24-8-3-16-3-24 0Z" fill="#fffdf8"/>
+<path d="M19.5 27.5c8-3 15-3 23 0" stroke-width="5" stroke="#ffd166"/>
+<path d="M19 29.5c8-3 16-3 24 0" stroke-width="2"/>
+<path d="M31 9v12M26.5 14h9" stroke-width="3.5" stroke="#ffd166"/>
+<path d="M57 60V16M52 22h10" stroke-width="3"/>
 </g></svg>
