@@ -262,7 +262,7 @@ A test earns its place by protecting behavior someone relies on: it fails when t
 - Assert what a player, a caller, or the stored data shows, rather than private state, call order, or mocks. Libraries, the browser, and types are already tested.
 - Removing behavior removes its tests, and the code that existed only for them, without adding a test that it is gone.
 
-The independent reviewer applies these criteria to the diff and prunes what fails them. The PR reports how many tests were added and removed.
+The independent reviewer applies these criteria to the diff and reports the tests that fail them; the author removes those. The PR reports how many tests were added and removed.
 
 ## Unit and isolated component tests
 
@@ -350,7 +350,7 @@ await context.route('**/*', (route) => {
   const project = decodeURIComponent(url.href).match(/projects\/([^/]+)/)?.[1]
   const allowed =
     url.hostname === 'firestore.googleapis.com'
-      ? project === 'coronabingo-dev'
+      ? project === 'coronabingo-dev' || url.pathname === '/' // Reachability check
       : url.origin === own && url.pathname !== '/api/feedback'
   return allowed ? route.continue() : route.abort()
 })
@@ -419,5 +419,5 @@ Measure the controls that help the owner decide what to keep, change, or promote
 Google Analytics exists only in Production, so Preview and local runs never show whether an event reaches it. Prepare everything before the release:
 
 1. Check the event and its parameters with `npm run validate-analytics` and a browser journey, which captures events locally.
-2. Once the change is final, as the last step before merging, register its new parameters in GA4 as event-scoped custom dimensions, in the owner's Chrome. Not earlier, because a feature can change a lot until then, and not later, because GA4 never fills in earlier events. Record here that they are registered.
+2. Once the change is final, as the last step before merging, register its new parameters in GA4 as event-scoped custom dimensions, in the owner's Chrome. Not earlier, because a feature can change a lot until then, and not later, because GA4 never fills in earlier events. Write their documentation with the change and confirm the registration in the PR, so no commit follows the final checks.
 3. After the release, confirm read-only in GA4 that real visits send the event with its parameters. If nobody has used the control yet, report it as pending.

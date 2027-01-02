@@ -34,7 +34,7 @@ Update versioned documentation for durable contracts and workflow changes. Make 
 - An implementation request, or approval of a proposal, authorizes the [default delivery](docs/agents/workflow.md#default-delivery): verification, commits, branch pushes, a reviewed PR, check monitoring, and in-scope corrections. Honor requests to leave changes uncommitted. An `ok` covers what it answers and does not expand the preceding request.
 - A request that says to merge if everything passes authorizes that task's merge and Production release once the delivery is complete. Visual or product changes the owner has not approved yet still wait for them to see before/after captures on mobile and desktop.
 - Ask before adding features nobody requested, choosing visual or product direction, moving ads or changing AdSense, deleting data, spending money, changing provider settings, or messaging third parties. The standing exception is [registering GA4 parameters](docs/development.md#events-for-controls) for an approved change.
-- Use the owner's Chrome without asking whenever reading a signed-in service helps, such as Analytics, AdSense, Sentry, or Search Console. Changes made there follow the previous rule.
+- Use the owner's Chrome without asking whenever it helps to read this project's signed-in services, such as Analytics, AdSense, Sentry, or Search Console. Changes made there follow the previous rule.
 - Merge into `main`, Production deployment, and history rewriting require authorization covering those actions. Reuse existing authorization; task-specific exceptions do not become standing permissions. A push may trigger CI and Vercel.
 
 ## Workspaces and data

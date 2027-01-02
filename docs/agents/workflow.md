@@ -12,7 +12,7 @@ Unless the owner asks for something else, an implementation request ends with a 
 4. The affected journey passed on the PR's Preview, using the [Preview check](../development.md#testing-a-preview).
 5. The owner has the complete list of changes, with before/after captures on mobile and desktop for visible ones.
 
-Then merge if the request authorized it under AGENTS.md; otherwise ask one question: whether to merge.
+Then merge if the request authorized it under AGENTS.md; otherwise ask one question: whether to merge. If [GA4 parameters](../development.md#events-for-controls) are still to be registered, say so in that question and register them before the merge, whoever does it.
 
 ## Prepare
 
@@ -67,11 +67,11 @@ The reviewer is a new agent running Fable. Set the model explicitly when startin
 
 Name the model that reviewed in the PR. If Fable is unavailable, tell the owner and leave the merge to them. Use Fable as well for second opinions and to judge between competing proposals.
 
-## Publish when authorized
+## Publish
 
 Push the task branch, open a PR against its verified base, and link it to the active thread when supported. Describe the problem, acceptance criteria, resulting behavior, validation, reviewer model, tests added and removed, and remaining gaps. Include a Preview link for user review. Local ticket paths are not available to remote reviewers; include the necessary non-sensitive specification and evidence summary in the PR.
 
-Monitor GitHub and Vercel checks to a terminal result and read available review comments. Fix in-scope failures and repeat affected checks after pushing. Verify the affected Preview journey after confirming isolated dependencies under AGENTS.md. Distinguish a ready deployment from tested functionality and report any acceptance gap.
+Monitor GitHub and Vercel checks to a terminal result and read available review comments. Fix in-scope failures and repeat affected checks after pushing. Distinguish a ready deployment from tested functionality and report any acceptance gap.
 
 ## Multiple tickets
 
@@ -88,5 +88,5 @@ Use this section when the user selects the principal-PR workflow:
 1. Fetch the target branch, check the PR's current base/HEAD, and resolve in-scope conflicts. Preserve concurrent work. Renew affected checks and reviews; absence of conflicts alone does not establish merge readiness. History rewriting requires its own authorization and protection against the expected remote SHA.
 2. Merge only after applicable checks, reviews, and repository rules pass, and after [registering new GA4 parameters](../development.md#events-for-controls). When Production release is authorized, verify the deployment corresponds to the integrated revision and exercise the affected flow within the authorized data scope. Report deployment and functional results separately.
 3. Update a clean local `main` with a fast-forward and verify it matches fetched `origin/main`. Preserve local changes or divergence and report anything preventing the update.
-4. T3 removes the worktrees it creates, so leave them in place without asking. When cleanup is requested, identify only this task's resources. Confirm integration using PR/merge evidence, including for squash merges, and ensure all changes are committed. Stop owned processes, preserve required evidence and local files, and remove worktrees with `git worktree remove <path>`. Delete only integrated or explicitly authorized task branches, local and remote. Never force removal to discard unfinished work.
+4. T3 removes the worktrees and branches it creates, so leave them in place without asking. When cleanup is requested, identify only this task's resources. Confirm integration using PR/merge evidence, including for squash merges, and ensure all changes are committed. Stop owned processes, preserve required evidence and local files, and remove worktrees with `git worktree remove <path>`. Delete only integrated or explicitly authorized task branches, local and remote. Never force removal to discard unfinished work.
 5. Report revision, checks, environment, cleanup, and gaps. Retain work awaiting review or integration.
