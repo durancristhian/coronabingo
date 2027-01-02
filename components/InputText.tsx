@@ -7,7 +7,6 @@ interface Props {
   id: string
   inputRef?: Ref<HTMLInputElement>
   label: string
-  onBlur?: (ev: FocusEvent<HTMLInputElement>) => void
   onFocus?: (ev: FocusEvent<HTMLInputElement>) => void
   onChange?: (value: string) => void
   value: string
@@ -19,7 +18,6 @@ export default function InputText({
   id,
   inputRef,
   label,
-  onBlur,
   onFocus,
   onChange,
   value,
@@ -40,7 +38,6 @@ export default function InputText({
           id={id}
           ref={inputRef}
           value={value}
-          onBlur={event => onBlur && onBlur(event)}
           onChange={event => onChange && onChange(event.target.value)}
           onFocus={event => onFocus && onFocus(event)}
           disabled={disabled}
