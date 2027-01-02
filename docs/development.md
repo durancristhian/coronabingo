@@ -253,6 +253,17 @@ The [endpoint](../pages/api/feedback.ts) forwards only the text to the owner's G
 
 Submissions from any host other than Production reach the same form with a `[prueba]` prefix. Isolated runs never contact it. Keep the [privacy copy](../locales/es/trust.json) consistent with what is stored, measured and used to limit spam. It promises deletion within one year; the owner does this by hand in both the form responses and the spreadsheet.
 
+## Which tests to keep
+
+A test earns its place by protecting behavior someone relies on: it fails when that behavior breaks, and only then. This applies to unit and browser tests.
+
+- Look for a test of the same behavior first and extend it. Cover each behavior at one level: unit tests for logic and component states, browser tests for what needs a real browser, several devices, or Firestore.
+- Write expected values by hand; repeating the code's own calculation lets a wrong result pass.
+- Assert what a player, a caller, or the stored data shows, rather than private state, call order, or mocks. Libraries, the browser, and types are already tested.
+- Removing behavior removes its tests, and the code that existed only for them, without adding a test that it is gone.
+
+The independent reviewer applies these criteria to the diff and prunes what fails them. The PR reports how many tests were added and removed.
+
 ## Unit and isolated component tests
 
 Run `npm run test:unit` for a single Vitest run or `npm run test:unit:watch` during development. Configuration lives in [vitest.config.mts](../vitest.config.mts); tests live in [tests/unit/](../tests/unit/). CI runs the suite in its `checks` job.
@@ -282,7 +293,7 @@ npm run ui-tests -- --project=android --project=iphone
 
 `PLAYWRIGHT_SKIP_BROWSER_GC` keeps the browsers that other projects have in the shared cache. If the installer reports missing libraries on Linux, run the second command anyway: WebKit bundles some that the check does not find.
 
-A profile imitates the screen, touch and browser engine. It is not iOS Safari: the on-screen keyboard, browser bars, the download prompt and real device speed need a simulator or a phone.
+A profile imitates the screen, touch and browser engine. It is not iOS Safari: the on-screen keyboard, browser bars, the download prompt and real device speed need a simulator or a phone. Use the simulator where available and report what is left unproven.
 
 ### One-time setup
 
@@ -328,6 +339,25 @@ On a lock error, inspect `.ui-tests-lock/owner.json` and verify its process and 
 
 The runner stops its services on completion, failure, or Ctrl-C. Data is not exported. Tests use zero retries and one worker, or two in CI, so a test must only change its own rooms: reject writes with [denied-writes.ts](../tests/ui/denied-writes.ts) instead of replacing the emulator rules. Failures retain screenshots, traces, and reports in `test-results/` and `playwright-report/`; emulator logs are in `tests/ui/*-debug.log`.
 
+### Testing a Preview
+
+Previews are meant to use the `coronabingo-dev` Firebase project, without Google Analytics or Sentry. Their feedback form does reach the owner's real form. Confirm the database on every run by driving the Preview with Playwright and this guard on each context, before the first navigation:
+
+```js
+const own = new URL(previewUrl).origin
+await context.route('**/*', (route) => {
+  const url = new URL(route.request().url())
+  const project = decodeURIComponent(url.href).match(/projects\/([^/]+)/)?.[1]
+  const allowed =
+    url.hostname === 'firestore.googleapis.com'
+      ? project === 'coronabingo-dev'
+      : url.origin === own && url.pathname !== '/api/feedback'
+  return allowed ? route.continue() : route.abort()
+})
+```
+
+Create the context with `serviceWorkers: 'block'`, which would otherwise bypass the guard. Any other database, analytics, error reporting, ads, and feedback stay blocked, so a room that saves and synchronizes proves the isolation. If it cannot save, the Preview points elsewhere: stop and report it. Name test rooms after the PR.
+
 ### CI jobs and build reuse
 
 [.github/workflows/push.yml](../.github/workflows/push.yml) runs `checks` and the browser suite in parallel. The suite is split into shards, plus one job for `iphone`; each builds the app and owns its services. `PWTEST_SHARD_WEIGHTS` evens out their duration: when one shard becomes clearly slower, move tests from its weight to a neighbor's. A new Playwright project needs its own entry there. `main` requires only the `build` job, which fails unless every other job succeeds.
@@ -372,8 +402,22 @@ See [Homepage tutorial](../docs/tutorial.md) for localized video assets, caching
 
 The event contract is in [Events.ts](../interfaces/analytics/Events.ts), payload construction in [analyticsEvents.ts](../utils/analyticsEvents.ts), delivery in [gtag.ts](../utils/gtag.ts), and shared URL sanitization/initialization in [analyticsPageContext.ts](../utils/analyticsPageContext.ts). The document configures sanitized stream defaults before loading Google scripts, and the app updates them before SPA history changes. Keep the serialized initialization function self-contained. Preserve normalized private routes and exclude room/player names and identifiers from outgoing payloads. The bootstrap first queues a consent default that denies storage only for visitors located in the EEA, the UK and Switzerland; Google's consent message (AdSense Privacy & messaging, with both consent mode options enabled) sends their answer. Keep it the first command, add no default without `region`, and do not leave it deployed without a published message, because European visits would stop being measured.
 
-The isolated UI suite uses a fake measurement ID and blocks external traffic to check the compiled bootstrap and routing configuration. It does not prove how Google's automatic advertising events use that configuration. After an authorized Production release, prepare owner-run verification of real `ad_impression` requests; agents may inspect existing processed reports and AdSense continuity read-only. Agent Production tests require a specific owner request. This protection concerns GA4 page context; it does not rewrite AdSense's own advertising requests or historical reports.
+The isolated UI suite uses a fake measurement ID and blocks external traffic to check the compiled bootstrap and routing configuration. It does not prove how Google's automatic advertising events use that configuration. After an authorized Production release, verify `ad_impression` and AdSense continuity read-only in their existing processed reports. Agent Production tests require a specific owner request. This protection concerns GA4 page context; it does not rewrite AdSense's own advertising requests or historical reports.
 
 The primary branch is `main`. The standalone `/admin` and `/eventos/…` flows are retired; room setup at `/room/[roomId]/admin` remains active. Historical records are retained, and gameplay uses neither Firebase Authentication nor Storage. Do not add regression journeys for retired routes as part of ordinary gameplay work.
 
 ESLint 9 remains pinned pending compatibility work on the React and accessibility plugins. Dependency upgrades are separate work. See the [IMP-02 dependency report](../docs/reports/imp-02-dependencies.md) for security updates, the approved Firebase compat migration, bundle costs, unused-package removals, and remaining audit findings.
+
+### Events for controls
+
+Measure the controls that help the owner decide what to keep, change, or promote.
+
+- A new main control gets an event in the contract, covered by `scripts/validate-analytics.ts`; that script checks only the events it lists.
+- A moved or restyled control keeps its event name and parameter values, so its history stays comparable.
+- When a control is removed, also remove its event, types, validation, and documentation, unless something else still uses them.
+
+Google Analytics exists only in Production, so Preview and local runs never show whether an event reaches it. Prepare everything before the release:
+
+1. Check the event and its parameters with `npm run validate-analytics` and a browser journey, which captures events locally.
+2. Once the change is final, as the last step before merging, register its new parameters in GA4 as event-scoped custom dimensions, in the owner's Chrome. Not earlier, because a feature can change a lot until then, and not later, because GA4 never fills in earlier events. Record here that they are registered.
+3. After the release, confirm read-only in GA4 that real visits send the event with its parameters. If nobody has used the control yet, report it as pending.
