@@ -175,7 +175,7 @@ export const getTutorialEventParams = (
     ...getEventContext(tutorialLanguage),
     tutorial_language: tutorialLanguage,
     tutorial_provider: 'self_hosted',
-    tutorial_version: '2027-01-v5',
+    tutorial_version: '2027-01-v6',
   }
 }
 
