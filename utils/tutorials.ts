@@ -1,13 +1,13 @@
 // Content-addressed assets: replace filenames when publishing a new cut.
 export const tutorials = {
   es: {
-    src: '/tutorials/tutorial-es.038a6b426047.mp4',
-    poster: '/tutorials/tutorial-es.6856177a044a.jpg',
-    captions: '/tutorials/tutorial-es.5a6bfc4d3399.vtt',
+    src: '/tutorials/tutorial-es.90cd94b75ad6.mp4',
+    poster: '/tutorials/tutorial-es.6b95c86fbab7.jpg',
+    captions: '/tutorials/tutorial-es.029e6cf1e063.vtt',
   },
   en: {
-    src: '/tutorials/tutorial-en.9ad8c8e0454f.mp4',
-    poster: '/tutorials/tutorial-en.afdf95bfcd4b.jpg',
-    captions: '/tutorials/tutorial-en.41af31aaf397.vtt',
+    src: '/tutorials/tutorial-en.5fb157a035b2.mp4',
+    poster: '/tutorials/tutorial-en.8815b54079ae.jpg',
+    captions: '/tutorials/tutorial-en.157f6ef3dadc.vtt',
   },
 }
