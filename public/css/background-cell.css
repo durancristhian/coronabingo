@@ -1,5 +1,6 @@
+/* Every ?v= is PICTURES_VERSION of utils/backgroundCell.ts. */
 .poroto {
-  background-image: url('/background-cells/poroto.png');
+  background-image: url('/background-cells/poroto.svg?v=2');
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
@@ -17,7 +18,7 @@
   animation: coronavirus-sway 1.8s cubic-bezier(0.37, 0, 0.63, 1) infinite
       alternate,
     coronavirus-swell 0.9s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
-  background: url('/background-cells/coronavirus.svg') center / contain
+  background: url('/background-cells/coronavirus.svg?v=2') center / contain
     no-repeat;
   content: '';
   inset: 0;

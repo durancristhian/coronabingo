@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#2c3850" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-<path d="M12 11q20-13 40 0" stroke-width="3.5"/>
-<path d="M5 27c8-11 17-14 27-14s19 3 27 14c-8 9-17 13-27 13S13 36 5 27Z" fill="#fffdf8"/>
-<circle cx="32" cy="26" r="9.5" fill="#75c9a7"/>
-<circle cx="32" cy="26" r="4.5" fill="#2c3850" stroke="none"/>
-<circle cx="35" cy="23" r="2" fill="#fffdf8" stroke="none"/>
-<path d="M18 39c-4 6-7 9-7 13a7 7 0 0 0 14 0c0-4-3-7-7-13ZM45 38c-3 5-5 7-5 10a5 5 0 0 0 10 0c0-3-2-5-5-10Z" fill="#c9bdf4"/>
-<path d="M15 52q0 3 3 4" stroke-width="2.5" stroke="#fffdf8"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M10 12Q32 -3 54 12" fill="none" stroke="#74452f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><clipPath id="c1"><path d="M1 30C10 15 22 11 32 11S54 15 63 30C54 42 44 47 32 47S10 42 1 30Z"/></clipPath><path d="M1 30C10 15 22 11 32 11S54 15 63 30C54 42 44 47 32 47S10 42 1 30Z" fill="#fffdf8"/><g clip-path="url(#c1)"><path d="M0 30C14 12 50 12 64 30V8H0Z" fill="#c8c5d8"/></g><clipPath id="c2"><circle cx="32" cy="29" r="12.5"/></clipPath><circle cx="32" cy="29" r="12.5" fill="#63bd97"/><g clip-path="url(#c2)"><path d="M18 14H46V26Q32 20 18 26Z" fill="#3f9474"/></g><circle cx="32" cy="29" r="6" fill="#2c3850"/><circle cx="36" cy="24.5" r="3" fill="#fffdf8"/><path d="M1.5 30C10 15 22 11 32 11S54 15 62.5 30" fill="none" stroke="#d67b35" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><clipPath id="c3"><path d="M15 39C19 46 23 49 23 54A8 8 0 0 1 7 54C7 49 11 46 15 39Z"/></clipPath><path d="M15 39C19 46 23 49 23 54A8 8 0 0 1 7 54C7 49 11 46 15 39Z" fill="#6fb6dd"/><g clip-path="url(#c3)"><path d="M17 38L26 50V64H12C20 60 20 50 17 38Z" fill="#4a8fbd"/></g><clipPath id="c4"><path d="M48 38C51 43 54 46 54 50A6 6 0 0 1 42 50C42 46 45 43 48 38Z"/></clipPath><path d="M48 38C51 43 54 46 54 50A6 6 0 0 1 42 50C42 46 45 43 48 38Z" fill="#6fb6dd"/><g clip-path="url(#c4)"><path d="M50 38L56 46V60H46C51 56 52 48 50 38Z" fill="#4a8fbd"/></g></svg>

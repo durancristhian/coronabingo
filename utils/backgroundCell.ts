@@ -1,5 +1,11 @@
 import { Background } from '~/interfaces/contexts/BackgroundCell'
 
+/**
+ * Browsers keep these pictures for a week. When one is drawn again, raise this
+ * number, here and in every `?v=` of the stylesheets, so that everyone sees it.
+ */
+export const PICTURES_VERSION = 2
+
 const CLASSES: Record<string, string> = {
   blue: 'bg-blue-300',
   green: 'bg-green-300',
@@ -20,6 +26,8 @@ export function getBackgroundCellAppearance({ value }: Background, index = 0) {
     className,
     style: className
       ? undefined
-      : { backgroundImage: `url(/background-cells/${selectedValue})` },
+      : {
+          backgroundImage: `url(/background-cells/${selectedValue}?v=${PICTURES_VERSION})`,
+        },
   }
 }

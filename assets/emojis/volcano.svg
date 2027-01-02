@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#2c3850" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-<path d="M27 15a4.5 4.5 0 0 1 0-9 6 6 0 0 1 10 0 4.5 4.5 0 0 1 0 9Z" fill="#ebe6ff"/>
-<path d="M23 25L5 57h54L41 25Z" fill="#c9bdf4"/>
-<path d="M23 25h18l5 9c0 5-5 5-5 1 0-2-4-2-4 1v9c0 5-6 5-6 0v-6c0-4-5-4-5 0 0 5-7 4-6-2Z" fill="#ff8c82"/>
-<path d="M32 24v-4M25 24l-3-4M39 24l3-4" stroke="#f4a261"/>
-<path d="M3 57h58"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><clipPath id="c1"><path d="M24 12C18 12 16 6 21 4C23 -1 32 -1 34 3C40 0 46 4 43 9C42 13 36 14 33 12C30 14 27 14 24 12Z"/></clipPath><path d="M24 12C18 12 16 6 21 4C23 -1 32 -1 34 3C40 0 46 4 43 9C42 13 36 14 33 12C30 14 27 14 24 12Z" fill="#93a6bd"/><g clip-path="url(#c1)"><path d="M14 6Q30 8 42 -2H14Z" fill="#ccd8e4"/></g><path d="M24 22L17 15M40 22L48 14M32 20V15" fill="none" stroke="#f59d52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><clipPath id="c2"><path d="M22 26H42C46 40 54 50 62 58Q62 62 58 62H6Q2 62 2 58C10 50 18 40 22 26Z"/></clipPath><path d="M22 26H42C46 40 54 50 62 58Q62 62 58 62H6Q2 62 2 58C10 50 18 40 22 26Z" fill="#74452f"/><g clip-path="url(#c2)"><path d="M0 62C14 52 24 40 24 24H40C36 44 40 54 36 64H0Z" fill="#9a6244"/></g><path d="M21 25Q32 30 43 25C44 31 47 35 47 39C47 43 42 43 42 39C42 36 39 36 39 40V50C39 55 33 55 33 50V42C33 39 29 39 29 43C29 48 23 48 23 44C23 40 18 42 18 38C19 34 21 30 21 25Z" fill="#f4776c"/><path d="M21 25Q32 21 43 25Q32 31 21 25Z" fill="#ffcb55"/></svg>

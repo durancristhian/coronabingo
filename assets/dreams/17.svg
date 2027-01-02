@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#2c3850" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-<path d="M20 4v3M32 3v3M44 4v3" stroke-width="2.5"/>
-<path d="M13 60c0-7 7-11 19-11s19 4 19 11Z" fill="#75c9a7"/>
-<circle cx="32" cy="46" r="10" fill="#fffdf8"/>
-<path d="M22 44c0-6 4-9 10-9s10 3 10 9c-4-1-6-2-10-2s-6 1-10 2Z" fill="#f4a261"/>
-<circle cx="28.5" cy="47" r="1.6" fill="#2c3850" stroke="none"/>
-<circle cx="35.5" cy="47" r="1.6" fill="#2c3850" stroke="none"/>
-<path d="M29.5 52q2.5-2 5 0" stroke-width="2.5"/>
-<path d="M6 13h12v-2h38v6c-8 0-13 3-13 7l4 7H21l4-7c0-3-2-4-6-4C12 20 7 18 6 13Z" fill="#c9bdf4"/>
-<path d="M25 24h18" stroke-width="2.5"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><clipPath id="c1"><path d="M3 9H13V6H59V15C50 15 44 19 44 24H24C22 19 14 18 8 15Q3 13 3 9Z"/></clipPath><path d="M3 9H13V6H59V15C50 15 44 19 44 24H24C22 19 14 18 8 15Q3 13 3 9Z" fill="#4a5874"/><g clip-path="url(#c1)"><path d="M0 4H62V10H0Z" fill="#93a6bd"/></g><clipPath id="c2"><path d="M24 24H44L49 32H19Z"/></clipPath><path d="M24 24H44L49 32H19Z" fill="#4a5874"/><g clip-path="url(#c2)"><path d="M18 29H52V34H18Z" fill="#2c3850"/></g><ellipse cx="15.5" cy="49" rx="3" ry="4" fill="#e8a238"/><g transform="matrix(-1 0 0 1 64 0)"><ellipse cx="15.5" cy="49" rx="3" ry="4" fill="#e8a238"/></g><path d="M16 49C16 38.4 19.8 35 32 35S48 38.4 48 49 44.2 63 32 63 16 59.6 16 49Z" fill="#ffc95c"/><path d="M15 48C14 37 22 34 32 34S50 37 49 48Q46 41 32 41T15 48Z" fill="#74452f"/><ellipse cx="26" cy="49" rx="2.5" ry="3.2" fill="#2c3850"/><g transform="matrix(-1 0 0 1 64 0)"><ellipse cx="26" cy="49" rx="2.5" ry="3.2" fill="#2c3850"/></g><path d="M22 44L27 43" fill="none" stroke="#74452f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="matrix(-1 0 0 1 64 0)"><path d="M22 44L27 43" fill="none" stroke="#74452f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M27.5 58Q32 54 36.5 58" fill="none" stroke="#2c3850" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>

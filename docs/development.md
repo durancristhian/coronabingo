@@ -141,9 +141,16 @@ as separate `/_next/static/media/<name>.<hash>.<ext>` URLs, which Next serves
 `immutable`, so changed bytes get a new URL. `public/` files are revalidated on
 every visit unless a header rule marks a content-versioned name `immutable` or
 covers `background-cells/` or `cursor/`. Browsers keep those two for up to
-7 days, so a file whose content changes needs a new name.
+7 days, so their URLs end in `?v=` and the `PICTURES_VERSION` of
+[backgroundCell](../utils/backgroundCell.ts): raise it when a file changes.
 
-Players choose the picture of the empty cells from the [catalog](../utils/backgroundCatalog.ts), and their browser keeps its `type` and `value`. Changing either one sends whoever had it back to yellow, like any choice the catalog does not know. Draw new pictures as SVG on a 64-unit grid with a 4-unit outline, bolder than the number meanings, because a cell shows them at about 35px on a phone. A background with several pictures needs a number of them that does not divide the nine columns, or each column repeats one.
+The meanings of the numbers, the emojis of the room code, the card backgrounds,
+the bean and the favicon are generated from text with
+`npm run generate-illustrations`. Their
+[guide](../design/illustrations/README.md) has the style, the notation and the
+steps to change one.
+
+Players choose the picture of the empty cells from the [catalog](../utils/backgroundCatalog.ts), and their browser keeps its `type` and `value`. Changing either one sends whoever had it back to yellow, like any choice the catalog does not know. A cell shows its picture at about 35px on a phone. A background with several pictures needs a number of them that does not divide the nine columns, or each column repeats one.
 
 The coronavirus is a still picture that [CSS](../public/css/background-cell.css) moves: a picture that moves by itself took three times more processor for the same smoothness.
 

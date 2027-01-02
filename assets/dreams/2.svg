@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#2c3850" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-<path d="M12 60c0-10 8-15 20-15s20 5 20 15Z" fill="#ffd166"/>
-<path d="M12 54q3-2 6-1M52 54q-3-2-6-1" stroke-width="2.5"/>
-<circle cx="32" cy="35" r="12.5" fill="#fffdf8"/>
-<circle cx="27.5" cy="36" r="1.6" fill="#2c3850" stroke="none"/>
-<circle cx="36.5" cy="36" r="1.6" fill="#2c3850" stroke="none"/>
-<path d="M28 41q4 4 8 0"/>
-<path d="M19 29c0-9 6-14 13-14s13 5 13 14c-8-2-18-2-26 0Z" fill="#ff8c82"/>
-<path d="M32 15c-4 4-5 8-5 12M32 15c4 4 5 8 5 12" stroke-width="2.5"/>
-<path d="M44 27c5-1 9 0 11 3-4 2-8 1-11-1Z" fill="#ff8c82" stroke-width="2.5"/>
-<path d="M32 15v-5" stroke-width="3"/>
-<path d="M32 9c-4-5-12-5-15-2 3 4 10 5 15 2ZM32 9c4-5 12-5 15-2-3 4-10 5-15 2Z" fill="#75c9a7" stroke-width="2.5"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="8" cy="42" rx="4" ry="5.5" fill="#e8a238"/><g transform="matrix(-1 0 0 1 64 0)"><ellipse cx="8" cy="42" rx="4" ry="5.5" fill="#e8a238"/></g><path d="M9 41C9 25 14.5 20 32 20S55 25 55 41 49.5 62 32 62 9 57 9 41Z" fill="#ffc95c"/><ellipse cx="23" cy="42" rx="3" ry="3.8" fill="#2c3850"/><g transform="matrix(-1 0 0 1 64 0)"><ellipse cx="23" cy="42" rx="3" ry="3.8" fill="#2c3850"/></g><ellipse cx="15" cy="49" rx="4" ry="2.8" fill="#ff9f92"/><g transform="matrix(-1 0 0 1 64 0)"><ellipse cx="15" cy="49" rx="4" ry="2.8" fill="#ff9f92"/></g><path d="M24 50Q32 54 40 50Q39 58 32 58T24 50Z" fill="#2c3850"/><path d="M8 34C7 18 18 10 32 10S57 18 56 34Q32 25 8 34Z" fill="#f4776c"/><path d="M23 28.5C23 20 27 13 32 10C37 13 41 20 41 28.5Q32 27 23 28.5Z" fill="#ffcb55"/><path d="M7 33.5Q32 22 57 33.5Q60 38 55 39Q32 30 9 39Q4 38 7 33.5Z" fill="#d2544c"/><path d="M32 10V6" fill="none" stroke="#2c3850" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 6.5C28 0 17 0 12 3C15 10 26 11 32 6.5Z" fill="#63bd97"/><path d="M32 6.5C36 0 47 0 52 3C49 10 38 11 32 6.5Z" fill="#3f9474"/></svg>

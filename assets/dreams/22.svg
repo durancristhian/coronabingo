@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#2c3850" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="32" cy="42" r="18" fill="#ffd166"/>
-<g transform="rotate(-10 32 24)">
-<path d="M51 21c6-5 11 3 4 6" stroke-width="2.5"/>
-<path d="M29 1l6 3v10l16 8v5H13v-5l16-8Z" fill="#c9bdf4"/>
-<path d="M13 22h38M29 14h6" stroke-width="2.5"/>
-<path d="M21 19l5-2.5" stroke-width="2.5" stroke="#fffdf8"/>
-</g>
-<circle cx="24" cy="40" r="5.5" fill="#fffdf8" stroke-width="2.5"/>
-<circle cx="25.5" cy="41.5" r="1.8" fill="#2c3850" stroke="none"/>
-<circle cx="41" cy="40" r="3.8" fill="#fffdf8" stroke-width="2.5"/>
-<circle cx="40" cy="39" r="1.6" fill="#2c3850" stroke="none"/>
-<path d="M21 49q11 5 22-1"/>
-<path d="M31 51v4.5a4 4 0 0 0 8 0v-5.5Z" fill="#ff8c82" stroke-width="2.5"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="9" cy="43" rx="3.5" ry="5" fill="#e8a238"/><g transform="matrix(-1 0 0 1 64 0)"><ellipse cx="9" cy="43" rx="3.5" ry="5" fill="#e8a238"/></g><path d="M10 42C10 26.8 15.3 22 32 22S54 26.8 54 42 48.7 62 32 62 10 57.2 10 42Z" fill="#ffc95c"/><path d="M10 38C2 40 0 34 1 30C5 32 6 31 7 28C12 28 14 32 13 37Z" fill="#74452f"/><g transform="matrix(-1 0 0 1 64 0)"><path d="M10 38C2 40 0 34 1 30C5 32 6 31 7 28C12 28 14 32 13 37Z" fill="#74452f"/></g><clipPath id="c1"><path d="M28 2H36L37.5 13C48 18 54 23 56 29C40 35 24 35 8 29C10 23 16 18 26.5 13Z"/></clipPath><path d="M28 2H36L37.5 13C48 18 54 23 56 29C40 35 24 35 8 29C10 23 16 18 26.5 13Z" fill="#93a6bd"/><g clip-path="url(#c1)"><path d="M38 0L60 20V36H40C44 26 42 14 34 2Z" fill="#6c8099"/></g><path d="M8 29C24 35 40 35 56 29L55 33C40 38 24 38 9 33Z" fill="#6c8099"/><circle cx="22" cy="43" r="7" fill="#fffdf8"/><circle cx="24" cy="44.5" r="3" fill="#2c3850"/><circle cx="42" cy="42" r="5" fill="#fffdf8"/><circle cx="41" cy="40.5" r="2.3" fill="#2c3850"/><path d="M19 52Q32 57 46 50Q44 60 32 60T19 52Z" fill="#2c3850"/><path d="M31 55.5Q36 53.5 41 54.5V58Q41 63 36 63T31 59Z" fill="#f4776c"/></svg>

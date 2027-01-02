@@ -49,8 +49,8 @@ const nextConfig = {
           },
         ]
       : []),
-    // A file whose content changes needs a new name: browsers keep the old one
-    // for up to 7 days.
+    // Browsers keep these for up to 7 days, so their URLs carry the
+    // PICTURES_VERSION of utils/backgroundCell.ts.
     ...['/background-cells/:path*', '/cursor/:asset'].map(source => ({
       source,
       headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],

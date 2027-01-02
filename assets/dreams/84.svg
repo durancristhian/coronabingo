@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#2c3850" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-<path d="M10 58V36l22-14 22 14v22Z" fill="#fffdf8"/>
-<path d="M6 38l26-17 26 17" fill="none"/>
-<path d="M26 58V26h12v32" fill="#fffdf8"/>
-<path d="M24 27l8-9 8 9" fill="#ff8c82"/>
-<path d="M32 6v10M28 9.5h8"/>
-<path d="M28 58v-6a4 4 0 0 1 8 0v6" fill="#ffd166"/>
-<circle cx="32" cy="36" r="3" fill="#c9bdf4" stroke-width="2.5"/>
-<path d="M15 44h5M44 44h5" stroke-width="3"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M30 1H34V5H38V9H34V15H30V9H26V5H30Z" fill="#74452f"/><path d="M17 30L32 20L47 30V62H17Z" fill="#e9e6f0"/><path d="M3 42H17V62H3ZM47 42H61V62H47Z" fill="#c8c5d8"/><path d="M32 12L52 33Q52 36 49 36L32 21L15 36Q12 36 12 33Z" fill="#f4776c"/><path d="M1 43L17 33V41L3 47Q0 46 1 43ZM63 43L47 33V41L61 47Q64 46 63 43Z" fill="#d2544c"/><circle cx="32" cy="32.5" r="5" fill="#6fb6dd"/><path d="M32 28V37M27.5 32.5H36.5" fill="none" stroke="#fffdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><clipPath id="c1"><path d="M25 62V50Q25 43 32 43T39 50V62Z"/></clipPath><path d="M25 62V50Q25 43 32 43T39 50V62Z" fill="#9a6244"/><g clip-path="url(#c1)"><path d="M32 42H40V64H32Z" fill="#74452f"/></g><path d="M7 50H13V57H7ZM51 50H57V57H51Z" fill="#6fb6dd"/></svg>
