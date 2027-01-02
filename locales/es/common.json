@@ -52,6 +52,7 @@
   "locked-room": "Sala bloqueada.",
   "unexisting-room": "La sala no existe.",
   "no-local-storage-support": "No podemos guardar los datos del juego en este navegador. Prueba con otro.",
+  "toasts": "Avisos",
   "close": "Cerrar",
   "language": "Idioma",
   "other-language": "English version",

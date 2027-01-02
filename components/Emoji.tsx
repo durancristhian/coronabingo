@@ -7,7 +7,7 @@ interface Props {
   name: keyof Emojis
 }
 
-/* Twemoji graphics from assets/emojis/; see NOTICE for the license. */
+/** A drawing of the room code. */
 export default function Emoji({ name }: Props) {
   const { t } = useTranslation()
 
@@ -15,9 +15,8 @@ export default function Emoji({ name }: Props) {
     <img
       src={emojiGraphics[name]}
       alt={t(emojiLabels[name])}
-      className="cb-emoji"
-      width={36}
-      height={36}
+      width={48}
+      height={48}
       decoding="async"
       draggable={false}
     />
