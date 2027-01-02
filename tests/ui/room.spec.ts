@@ -390,7 +390,6 @@ test('the room link is copied or sent to each app, and counted', async ({
   const events = await readAnalyticsEvents(page, 'room_shared')
   expect(events.map(({ eventParams }) => eventParams)).toEqual(
     ['copy', 'whatsapp', 'telegram'].map(method => ({
-      page_type: 'room_lobby',
       schema_version: 'v1',
       share_method: method,
       ui_language: 'es',

@@ -153,11 +153,9 @@ export const getAnalyticsPageType = (pathname: string): AnalyticsPageType =>
 
 export const getRoomSharedEventParams = (
   language: string,
-  pathname: string,
   method: AnalyticsShareMethod,
 ): AnalyticsEventMap['room_shared'] => ({
   ...getEventContext(language),
-  page_type: getAnalyticsPageType(pathname),
   share_method: method,
 })
 

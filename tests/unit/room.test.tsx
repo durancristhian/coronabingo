@@ -9,9 +9,15 @@ import { routerFixture, Translation } from './fixtures'
 
 function subscribeRoom() {
   let onSnapshot!: (snapshot: unknown) => void
+  let onError!: (error: Error) => void
   database.doc.mockReturnValue({
-    onSnapshot: (_options: unknown, next: typeof onSnapshot) => {
+    onSnapshot: (
+      _options: unknown,
+      next: typeof onSnapshot,
+      error: typeof onError,
+    ) => {
       onSnapshot = next
+      onError = error
       return vi.fn()
     },
   })
@@ -29,8 +35,21 @@ function subscribeRoom() {
       act(() =>
         onSnapshot({ metadata: { hasPendingWrites: false }, ...snapshot }),
       ),
+    fail: (error: Error) => act(() => onError(error)),
   }
 }
+
+test('a failed room lookup remains a loading error', async () => {
+  const room = subscribeRoom()
+  await room.ready()
+  vi.spyOn(console, 'error').mockImplementation(() => undefined)
+  room.fail(new Error('Permission denied'))
+  expect(room.result.current).toMatchObject({
+    loading: false,
+    error: true,
+    room: null,
+  })
+})
 
 const setupRoom = {
   name: 'Room',

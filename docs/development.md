@@ -398,7 +398,7 @@ The fit guard hides the complete manual unit while its served dimensions exceed 
 
 `prize_claimed` counts each answer to a claim, with `claimed_by`, `prize` and `result`, and `room_started` says in `prize_claims` whether the room has the buttons. They are registered in GA4.
 
-`room_shared` counts each use of the share dialog, with its `share_method` and the `page_type` where it opened. `donation_opened` counts the donation links, with `donation_place`. `room_code_submitted` says in `result` whether the host's code was right. GA4 needs `share_method` and `donation_place` registered as event-scoped custom dimensions. Enhanced measurement does not count outbound clicks here.
+`room_shared` counts each use of the share dialog, with its `share_method`. `donation_opened` counts the donation links, with `donation_place`. `room_code_submitted` says in `result` whether the host's code was right. GA4 needs `share_method` and `donation_place` registered as event-scoped custom dimensions. Enhanced measurement does not count outbound clicks here.
 
 See [Homepage tutorial](../docs/tutorial.md) for localized video assets, caching and playback analytics.
 

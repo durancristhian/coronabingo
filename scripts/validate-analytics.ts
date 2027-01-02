@@ -107,15 +107,11 @@ assert.deepStrictEqual(getPrintKitDownloadedEventParams('en', 54), {
   ui_language: 'en',
 })
 
-assert.deepStrictEqual(
-  getRoomSharedEventParams('es', '/room/[roomId]/admin', 'whatsapp'),
-  {
-    page_type: 'room_setup',
-    schema_version: 'v1',
-    share_method: 'whatsapp',
-    ui_language: 'es',
-  },
-)
+assert.deepStrictEqual(getRoomSharedEventParams('es', 'whatsapp'), {
+  schema_version: 'v1',
+  share_method: 'whatsapp',
+  ui_language: 'es',
+})
 
 assert.deepStrictEqual(getRoomCodeSubmittedEventParams('en', 'wrong'), {
   result: 'wrong',

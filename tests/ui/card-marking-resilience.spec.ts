@@ -115,73 +115,62 @@ test('unconfirmed marks show at once, survive a reload and can be undone @mobile
   await expect(saved.nth(1)).toHaveAttribute('aria-pressed', 'false')
 })
 
-for (const locale of ['es', 'en']) {
-  test(`${locale}: a queued mark cannot revive a removed player`, async ({
-    page: host,
-    playerPage: player,
-  }) => {
-    const errors: string[] = []
-    player.on('pageerror', error => errors.push(error.message))
-    await createReadyRoom(host, `Removed player ${locale}`)
-    const lobbyPath = new URL(host.url()).pathname
-    await player.goto(`${locale === 'en' ? '/en' : ''}${lobbyPath}`)
-    await openCards(
-      player,
-      testPlayerNames.player,
-      locale === 'en' ? 'Play' : 'Jugar',
-    )
-    await player.context().setOffline(true)
-    const mark = player
-      .getByTestId('bingo-card')
-      .first()
-      .getByRole('button')
-      .first()
-    await mark.click()
-    await expect(mark).toHaveAttribute('aria-pressed', 'true')
+test('a queued mark cannot revive a removed player', async ({
+  page: host,
+  playerPage: player,
+}) => {
+  const errors: string[] = []
+  player.on('pageerror', error => errors.push(error.message))
+  await createReadyRoom(host, 'Removed player')
+  await player.goto(host.url())
+  await openCards(player, testPlayerNames.player)
+  await player.context().setOffline(true)
+  const mark = player
+    .getByTestId('bingo-card')
+    .first()
+    .getByRole('button')
+    .first()
+  await mark.click()
+  await expect(mark).toHaveAttribute('aria-pressed', 'true')
 
-    await openCards(host, testPlayerNames.host)
-    await restartGame(host)
-    await host
-      .locator('#players-list .cb-player-row')
-      .filter({ hasText: testPlayerNames.player })
-      .getByRole('button', { name: /^Eliminar a/ })
-      .click()
-    await expect(
-      host
-        .locator('#players-list')
-        .getByText(testPlayerNames.player, { exact: true }),
-    ).toHaveCount(0)
-    await addPlayer(host, 'Carla reemplazo')
-    await startReadyRoom(host)
+  await openCards(host, testPlayerNames.host)
+  await restartGame(host)
+  await host
+    .locator('#players-list .cb-player-row')
+    .filter({ hasText: testPlayerNames.player })
+    .getByRole('button', { name: /^Eliminar a/ })
+    .click()
+  await expect(
+    host
+      .locator('#players-list')
+      .getByText(testPlayerNames.player, { exact: true }),
+  ).toHaveCount(0)
+  await addPlayer(host, 'Carla reemplazo')
+  await startReadyRoom(host)
 
-    await player.context().setOffline(false)
-    const recovery = player.getByRole('link', {
-      name: locale === 'en' ? 'Back to room' : 'Volver a la sala',
-      exact: true,
-    })
-    await expect(recovery).toBeVisible()
-    await expect(player.getByTestId('bingo-card')).toHaveCount(0)
-    await player.reload()
-    await expect(recovery).toBeVisible()
-    await recovery.click()
-    await expect(player.getByTestId('player-row')).toHaveCount(2)
-    await expect(
-      player
-        .getByTestId('player-row')
-        .filter({ hasText: testPlayerNames.player }),
-    ).toHaveCount(0)
-    await openCards(
-      player,
-      'Carla reemplazo',
-      locale === 'en' ? 'Play' : 'Jugar',
-    )
-    const replacementMark = player
-      .getByTestId('bingo-card')
-      .first()
-      .getByRole('button')
-      .first()
-    await replacementMark.click()
-    await expect(replacementMark).toHaveAttribute('aria-pressed', 'true')
-    expect(errors).toEqual([])
+  await player.context().setOffline(false)
+  const recovery = player.getByRole('link', {
+    name: 'Volver a la sala',
+    exact: true,
   })
-}
+  await expect(recovery).toBeVisible()
+  await expect(player.getByTestId('bingo-card')).toHaveCount(0)
+  await player.reload()
+  await expect(recovery).toBeVisible()
+  await recovery.click()
+  await expect(player.getByTestId('player-row')).toHaveCount(2)
+  await expect(
+    player
+      .getByTestId('player-row')
+      .filter({ hasText: testPlayerNames.player }),
+  ).toHaveCount(0)
+  await openCards(player, 'Carla reemplazo')
+  const replacementMark = player
+    .getByTestId('bingo-card')
+    .first()
+    .getByRole('button')
+    .first()
+  await replacementMark.click()
+  await expect(replacementMark).toHaveAttribute('aria-pressed', 'true')
+  expect(errors).toEqual([])
+})

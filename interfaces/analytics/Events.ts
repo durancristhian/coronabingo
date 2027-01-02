@@ -104,7 +104,6 @@ export interface AnalyticsEventMap {
     room_created_date: string
   }
   room_shared: AnalyticsEventContext & {
-    page_type: AnalyticsPageType
     share_method: AnalyticsShareMethod
   }
   room_started: AnalyticsEventContext & {
