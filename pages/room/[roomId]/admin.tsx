@@ -36,8 +36,8 @@ import { logEvent as log } from '~/utils/gtag'
 /** After this, leave for the room even if its start has not arrived here. */
 const START_ARRIVAL_TIMEOUT = 3000
 
-/** Six months after it came out, claiming with a button is not new any more. */
-const PRIZE_CLAIMS_NEW_UNTIL = Date.UTC(2027, 6, 1)
+/** Six months after it came out, at midnight in Argentina. */
+const PRIZE_CLAIMS_NEW_UNTIL = Date.UTC(2027, 6, 1, 3)
 
 export default function RoomAdmin() {
   const { lang, t } = useTranslation()

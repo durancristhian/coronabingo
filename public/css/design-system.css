@@ -310,6 +310,8 @@ html {
   display: flex;
   gap: 0.5rem;
   justify-content: center;
+  /* A long word, on a narrow phone with large text. */
+  overflow-wrap: break-word;
   width: 100%;
 }
 
