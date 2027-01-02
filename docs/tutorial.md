@@ -26,7 +26,7 @@ The existing `tutorial_begin`, `tutorial_complete`, `tutorial_opened` and `tutor
 
 Publish changed content under a new digest filename and update the mapping. Never overwrite a cached filename. Keep the current cut and, after a release, the previous one only while pages opened before it may still be in use; then remove it.
 
-The current cuts are v13. They follow one game on a computer, a tablet and a phone: setting up the room and choosing its host, sending a private link per player or one link for the group, drawing and marking, claiming line and bingo, and playing again. Both languages share the composition, with localized text and their own recordings of the compiled application against the local emulator. The device frames are drawn for the video and carry no brand. Capture, composition and sound sources remain in the primary checkout's ignored `research/tutorial-video-2027-01/`.
+The current cuts are v14. They follow one game on a computer, a tablet and a phone: setting up the room and choosing its host, sending a private link per player or one link for the group, drawing and marking, claiming line and bingo, and playing again. Both languages share the composition, with localized text and their own recordings of the compiled application against the local emulator. The device frames are drawn for the video and carry no brand. Capture, composition and sound sources remain in the primary checkout's ignored `research/tutorial-video-2027-01/`.
 
 The music is "Forget Me Not" by Kistol, published as [CC0 on OpenGameArt](https://opengameart.org/content/forget-me-not); the tap, pen and bingo sounds are original. Fonts use their existing open font licenses.
 
