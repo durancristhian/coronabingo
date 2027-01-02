@@ -213,9 +213,17 @@ for (const language of ['es', 'en'] as const) {
       await page.reload()
       await expect(card).toBeVisible()
       if (background.type !== 'color') {
-        await expect(
-          card.locator('.cb-ticket-cell--empty').first(),
-        ).not.toHaveCSS('background-image', 'none')
+        // The one that moves is on top of the cell.
+        const cell = card.locator('.cb-ticket-cell--empty').first()
+        await expect
+          .poll(() =>
+            cell.evaluate(element =>
+              [undefined, '::before'].map(
+                part => getComputedStyle(element, part).backgroundImage,
+              ),
+            ),
+          )
+          .toContainEqual(expect.stringContaining('/background-cells/'))
       }
       await expectNoOverflow(page)
     }

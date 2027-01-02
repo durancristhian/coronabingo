@@ -15,7 +15,7 @@ const names = (isAdmin: boolean, bingoSpinner: boolean) => {
   )
   const buttons = screen
     .getAllByRole('button')
-    .map(button => button.getAttribute('aria-label'))
+    .map(button => button.textContent)
   unmount()
   return buttons
 }

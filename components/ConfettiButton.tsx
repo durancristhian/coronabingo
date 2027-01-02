@@ -1,6 +1,6 @@
 import useTranslation from 'next-translate/useTranslation'
+import Button from '~/components/Button'
 import { FaceFrownIcon, FaceSmileIcon } from '~/components/icons'
-import OptionButton from '~/components/OptionButton'
 import usePendingOperation from '~/hooks/usePendingOperation'
 import { Room } from '~/interfaces/models/Room'
 import {
@@ -37,14 +37,15 @@ export default function ConfettiButton({ room }: { room: Room }) {
     })
 
   return (
-    <OptionButton
+    <Button
       aria-disabled={pending}
-      color="yellow"
-      Icon={shown ? FaceFrownIcon : FaceSmileIcon}
+      className="w-full"
+      iconLeft={shown ? <FaceFrownIcon /> : <FaceSmileIcon />}
       id="toggle-confetti"
-      label={t(shown ? 'playerId:hide-confetti' : 'playerId:show-confetti')}
       onClick={() => void toggle()}
       onKeyDown={ignoreHeldEnter}
-    />
+    >
+      {t(shown ? 'playerId:hide-confetti' : 'playerId:show-confetti')}
+    </Button>
   )
 }

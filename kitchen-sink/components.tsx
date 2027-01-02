@@ -41,7 +41,7 @@ import LastNumbers from '~/components/LastNumbers'
 import Message from '~/components/Message'
 import Modal from '~/components/Modal'
 import NotAdded from '~/components/NotAdded'
-import OptionButton from '~/components/OptionButton'
+import Options from '~/components/Options'
 import PersonRow from '~/components/PersonRow'
 import PlayerSearch from '~/components/PlayerSearch'
 import Replay from '~/components/Replay'
@@ -162,31 +162,6 @@ function Buttons() {
       </Specimen>
       <Specimen name="HomeLink" path="components/HomeLink.tsx">
         <HomeLink />
-      </Specimen>
-      <Specimen name="OptionButton" path="components/OptionButton.tsx">
-        <div className={css.row}>
-          <OptionButton
-            color="yellow"
-            Icon={GearIcon}
-            id="ks-option-yellow"
-            label="Amarillo"
-            onClick={nothing}
-          />
-          <OptionButton
-            color="green"
-            Icon={ArrowRotateLeftIcon}
-            id="ks-option-green"
-            label="Verde"
-            onClick={nothing}
-          />
-          <OptionButton
-            color="red"
-            Icon={ArrowRotateLeftIcon}
-            id="ks-option-red"
-            label="Rojo"
-            onClick={nothing}
-          />
-        </div>
       </Specimen>
       <Specimen name="RoundedButton" path="components/RoundedButton.tsx">
         <div className={css.row}>
@@ -874,6 +849,23 @@ function Tools() {
           <State key={name} name={name}>
             <World room={{ bingoSpinner: false, confettiType }}>
               <WithRoom>{room => <ConfettiButton room={room} />}</WithRoom>
+            </World>
+          </State>
+        ))}
+      </Specimen>
+      <Specimen name="Options" path="components/Options.tsx">
+        {([
+          ['Dirige, bolillero físico', true, false, false],
+          ['Dirige, bolillero online y con bingo cantado', true, true, true],
+          ['Juega', false, true, false],
+        ] as const).map(([name, isAdmin, bingoSpinner, isOver]) => (
+          <State key={name} name={name}>
+            <World room={{ bingoSpinner }}>
+              <WithRoom>
+                {room => (
+                  <Options isAdmin={isAdmin} isOver={isOver} room={room} />
+                )}
+              </WithRoom>
             </World>
           </State>
         ))}

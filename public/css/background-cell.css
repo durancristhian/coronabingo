@@ -5,14 +5,39 @@
   background-repeat: no-repeat;
 }
 
-/* The stored choice keeps its earlier name, coronavirus.gif. */
+/*
+ * The stored choice keeps its earlier name, coronavirus.gif. The page moves the
+ * picture, because one that moves by itself is drawn again for every frame.
+ */
 .cb-background-coronavirus {
-  background-image: url('/background-cells/coronavirus.6809d6ae.svg');
+  position: relative;
 }
 
-/* Here and not in the picture: Chrome ignores this preference inside images. */
-@media (prefers-reduced-motion: reduce) {
-  .cb-background-coronavirus {
-    background-image: url('/background-cells/coronavirus.6809d6ae.svg#still');
+.cb-background-coronavirus::before {
+  animation: coronavirus-sway 1.8s cubic-bezier(0.37, 0, 0.63, 1) infinite
+      alternate,
+    coronavirus-swell 0.9s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  background: url('/background-cells/coronavirus.svg') center / contain
+    no-repeat;
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+@keyframes coronavirus-sway {
+  from {
+    rotate: -14deg;
+  }
+  to {
+    rotate: 14deg;
+  }
+}
+
+@keyframes coronavirus-swell {
+  from {
+    scale: 0.91;
+  }
+  to {
+    scale: 1;
   }
 }

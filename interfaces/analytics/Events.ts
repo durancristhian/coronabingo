@@ -10,7 +10,6 @@ export type AnalyticsBackgroundKey =
   | 'ghana_pallbearers'
   | 'green'
   | 'hearts'
-  | 'kun_aguero'
   | 'multicolor'
   | 'party'
   | 'pets'

@@ -1,6 +1,6 @@
 import { Background } from '../interfaces/contexts/BackgroundCell'
 
-/** The default goes first. Then, the most kept ones and the newest ones. */
+/** The default goes first. The dialog sorts them by name. */
 export const BACKGROUNDS: Background[] = [
   {
     key: 'yellow',
@@ -112,11 +112,6 @@ export const BACKGROUNDS: Background[] = [
     key: 'green',
     type: 'color',
     value: 'green',
-  },
-  {
-    key: 'kun_aguero',
-    type: 'img',
-    value: 'kun-aguero.jpg',
   },
 ]
 

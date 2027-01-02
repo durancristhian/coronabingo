@@ -1,9 +1,9 @@
 import useTranslation from 'next-translate/useTranslation'
-import React, { Fragment, ReactNode, useState } from 'react'
+import { Fragment, ReactNode, useState } from 'react'
 import BackgroundCells from '~/components/BackgroundCells'
+import Button from '~/components/Button'
 import ConfettiButton from '~/components/ConfettiButton'
 import Modal from '~/components/Modal'
-import OptionButton from '~/components/OptionButton'
 import Replay from '~/components/Replay'
 import { ArrowRotateLeftIcon, GearIcon } from '~/components/icons'
 import { Room } from '~/interfaces/models/Room'
@@ -23,7 +23,7 @@ interface Option {
   color: 'green' | 'red' | 'yellow'
   content: ReactNode
   descriptionId?: string
-  Icon: React.ComponentType<{ className?: string }>
+  icon: ReactNode
   label: string
 }
 
@@ -36,7 +36,7 @@ export default function Options({ isAdmin, isOver, room }: Props) {
       buttonId: 'configure-empty-cells',
       color: 'yellow',
       content: <BackgroundCells />,
-      Icon: GearIcon,
+      icon: <GearIcon />,
       label: t('playerId:empty-cells.title'),
     },
   ]
@@ -47,26 +47,28 @@ export default function Options({ isAdmin, isOver, room }: Props) {
       color: isOver ? 'green' : 'red',
       content: <Replay descriptionId={replayDescriptionId} room={room} />,
       descriptionId: replayDescriptionId,
-      Icon: ArrowRotateLeftIcon,
+      icon: <ArrowRotateLeftIcon />,
       label: t('playerId:replay.title'),
     })
   }
 
   return (
     <Fragment>
-      <div className="flex gap-2 justify-center items-center">
+      <div className="grid gap-4">
         {/* Who draws real balls may also hear who won out loud. */}
         {isAdmin && !room.bingoSpinner && <ConfettiButton room={room} />}
-        {options.map(({ buttonId, color, Icon, label }) => (
-          <OptionButton
+        {options.map(({ buttonId, color, icon, label }) => (
+          <Button
             aria-haspopup="dialog"
+            className="w-full"
             color={color}
-            Icon={Icon}
+            iconLeft={icon}
             id={buttonId}
             key={buttonId}
-            label={label}
             onClick={() => setOpenId(buttonId)}
-          />
+          >
+            {label}
+          </Button>
         ))}
       </div>
       {options.map(

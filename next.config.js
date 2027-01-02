@@ -56,11 +56,6 @@ const nextConfig = {
       headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
     })),
     {
-      // Content-versioned asset: publish changed bytes under a new filename.
-      source: '/background-cells/coronavirus.6809d6ae.svg',
-      headers: [immutable],
-    },
-    {
       // Search engines should list the page of the kit, not each PDF.
       source: '/print-kits/:asset',
       headers: [{ key: 'X-Robots-Tag', value: 'noindex' }, immutable],

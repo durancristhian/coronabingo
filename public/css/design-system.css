@@ -346,7 +346,6 @@ html {
 
 @media (hover: hover) {
   .coronabingo-ui .cb-button:hover,
-  .coronabingo-ui .cb-option-button:hover,
   .coronabingo-ui .cb-rounded-action:hover .cb-rounded-action-icon {
     box-shadow: 4px 4px 0 var(--cb-line);
     transform: translate(-1px, -1px);
@@ -361,7 +360,6 @@ html {
 }
 
 .coronabingo-ui .cb-button:active,
-.coronabingo-ui .cb-option-button:active,
 .coronabingo-ui .cb-rounded-action:active .cb-rounded-action-icon {
   box-shadow: 1px 1px 0 var(--cb-line);
   transform: translate(2px, 2px);
@@ -376,7 +374,6 @@ html {
 /* Still readable: people look here for what is missing. */
 .coronabingo-ui .cb-button:disabled,
 .coronabingo-ui .cb-button[aria-disabled='true'],
-.coronabingo-ui .cb-option-button[aria-disabled='true'],
 .coronabingo-ui .cb-input:disabled,
 .coronabingo-ui .cb-select:disabled {
   background: var(--cb-surface-muted);
@@ -1014,13 +1011,6 @@ html {
 
 .coronabingo-ui .cb-cage-previous:focus-visible {
   border-radius: var(--cb-radius-control);
-}
-
-.coronabingo-ui .cb-option-button {
-  border: 2px solid var(--cb-line);
-  border-radius: 999px;
-  box-shadow: var(--cb-shadow-control);
-  transform: translate(0, 0);
 }
 
 .coronabingo-ui .cb-rounded-action-icon {

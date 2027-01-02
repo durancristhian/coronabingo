@@ -47,7 +47,7 @@ test('a player keeps the optimized empty-cell background after reload', async ({
     )
   }, playerId)
   const optimizedAsset = player.waitForResponse(response =>
-    response.url().endsWith('/background-cells/coronavirus.6809d6ae.svg'),
+    response.url().endsWith('/background-cells/coronavirus.svg'),
   )
   await player.reload()
   const assetResponse = await optimizedAsset
@@ -180,19 +180,21 @@ test('the coronavirus picture stays still with reduced motion', async ({
   page,
 }) => {
   await page.goto('/')
-  const picture = () =>
-    page.evaluate(() => {
-      const cell = document.createElement('div')
-      cell.className = 'cb-background-coronavirus'
-      document.body.append(cell)
-      return getComputedStyle(cell).backgroundImage
-    })
-  expect(await picture()).not.toContain('#still')
+  await page.evaluate(() => {
+    const cell = document.createElement('div')
+    cell.className = 'cb-background-coronavirus'
+    document.body.append(cell)
+  })
+  const moving = () =>
+    page.evaluate(
+      () =>
+        document
+          .querySelector('.cb-background-coronavirus')!
+          .getAnimations({ subtree: true }).length,
+    )
+  expect(await moving()).toBe(2)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  const still = await picture()
-  expect(still).toContain('#still')
-  const file = await page.request.get(still.slice(5, -2))
-  expect(await file.text()).toContain('id="still"')
+  await expect.poll(moving).toBe(0)
 })
 
 test('an English mobile player records the observed and selected background', async ({
@@ -331,12 +333,8 @@ test('backgrounds and cursors stay in the browser for a week', async ({
 }) => {
   const week = 'public, max-age=604800'
   for (const [path, cacheControl] of [
-    ['/background-cells/kun-aguero.jpg', week],
+    ['/background-cells/coronavirus.svg', week],
     ['/cursor/poroto-md.png', week],
-    [
-      '/background-cells/coronavirus.6809d6ae.svg',
-      'public, max-age=31536000, immutable',
-    ],
   ]) {
     const response = await request.get(path)
     expect(response.status(), path).toBe(200)

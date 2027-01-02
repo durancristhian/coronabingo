@@ -10,9 +10,9 @@ import { Translation } from './fixtures'
 
 vi.mock('~/utils/gtag', () => ({ logEvent: vi.fn() }))
 
-const openCard = () =>
+const openCard = (language: 'en' | 'es' = 'en') =>
   render(
-    <Translation>
+    <Translation language={language}>
       <BackgroundCellContextProvider
         playNumber={1}
         playerId="ana"
@@ -67,6 +67,7 @@ test.each([
       ],
     },
   ],
+  ['Kun Agüero', { type: 'img', value: 'kun-aguero.jpg' }],
   ['something unreadable', 'blue'],
   ['nothing', null],
 ])('%s saved by an earlier version shows yellow', (_, background) => {
@@ -104,6 +105,14 @@ test('the pictures of a background take turns, and it stays after coming back', 
   openCard()
   expect(chosen()).toEqual(['Christmas'])
   expect(pictures()).toEqual(shown)
+})
+
+test.each(['en', 'es'] as const)('%s: the options go by name', language => {
+  openCard(language)
+  const names = screen.getAllByRole('button').map(option => option.textContent!)
+  expect(names).toHaveLength(BACKGROUNDS.length)
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, language)))
+  expect(names[0]).toBe(language === 'es' ? 'Amarillo' : 'Blue')
 })
 
 test('every picture of the catalog exists', () => {

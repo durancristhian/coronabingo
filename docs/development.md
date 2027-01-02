@@ -145,7 +145,7 @@ covers `background-cells/` or `cursor/`. Browsers keep those two for up to
 
 Players choose the picture of the empty cells from the [catalog](../utils/backgroundCatalog.ts), and their browser keeps its `type` and `value`. Changing either one sends whoever had it back to yellow, like any choice the catalog does not know. Draw new pictures as SVG on a 64-unit grid with a 4-unit outline, bolder than the number meanings, because a cell shows them at about 35px on a phone. A background with several pictures needs a number of them that does not divide the nine columns, or each column repeats one.
 
-The coronavirus moves in steps, 12 per second: smooth movement took several times more processor. Its still version is the same file with `#still`, chosen in [CSS](../public/css/background-cell.css) for reduced motion.
+The coronavirus is a still picture that [CSS](../public/css/background-cell.css) moves: a picture that moves by itself took three times more processor for the same smoothness.
 
 [Emoji](../components/Emoji.tsx) renders `assets/emojis/<name>.svg` for each
 key in [emojiLabels.json](../utils/emojiLabels.json), imported in

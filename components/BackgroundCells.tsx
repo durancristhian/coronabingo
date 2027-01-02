@@ -30,9 +30,14 @@ export default function BackgroundCells() {
     }
   }
 
+  const options = BACKGROUNDS.map(background => ({
+    background,
+    label: t(`playerId:backgrounds.${background.key}`),
+  })).sort((a, b) => a.label.localeCompare(b.label, lang))
+
   return (
     <div className="mt-4">
-      {BACKGROUNDS.map(background => {
+      {options.map(({ background, label }) => {
         const appearance = getBackgroundCellAppearance(background)
         const isActive = backgroundCell.key === background.key
 
@@ -58,9 +63,7 @@ export default function BackgroundCells() {
               style={appearance.style}
             ></div>
             <div className="flex flex-auto items-center mx-4">
-              <p className="text-left">
-                {t(`playerId:backgrounds.${background.key}`)}
-              </p>
+              <p className="text-left">{label}</p>
             </div>
             <div className="mr-4">
               {isActive && <CheckIcon className="text-xl" />}
