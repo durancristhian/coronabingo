@@ -1350,10 +1350,6 @@ html {
   background-color: var(--cb-red-soft);
 }
 
-.coronabingo-ui .bg-red-300 {
-  background-color: var(--cb-red);
-}
-
 .coronabingo-ui .bg-purple-200 {
   background-color: var(--cb-purple);
 }
