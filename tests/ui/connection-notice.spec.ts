@@ -47,7 +47,7 @@ test('host and player know that they lost the connection, and catch up @mobile',
   expect(await top(player)).toBe(before)
   await expectNoHorizontalOverflow(player)
   // It stays in view wherever someone looks during a game.
-  const board = player.locator('.cb-game-controls .cb-box').first()
+  const board = player.locator('.cb-game-board')
   await board.scrollIntoViewIfNeeded()
   await expect(notice(player)).toBeInViewport({ ratio: 1 })
   // Nor under the scrollbar of a narrow window.

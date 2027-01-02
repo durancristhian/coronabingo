@@ -122,7 +122,7 @@ export const otherScenes: Scene[] = [
     page: <RoomPage />,
     pathname: ROOM,
     room: { readyToPlay: false },
-    title: 'Sala, antes de empezar',
+    title: 'Sala, antes de abrirla',
   },
   {
     components: ['PhysicalDrawBoard'],
@@ -211,7 +211,7 @@ export const otherScenes: Scene[] = [
     pathname: PLAYER,
     playerId: PLAYER_ID,
     room: { readyToPlay: false },
-    title: 'Cartones, antes de empezar',
+    title: 'Cartones, antes de abrir la sala',
   },
   {
     file: 'pages/room/[roomId]/[playerId].tsx',

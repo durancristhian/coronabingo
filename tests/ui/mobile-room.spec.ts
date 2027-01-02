@@ -46,7 +46,7 @@ test('phones create a room, mark a card and synchronize the first draw @mobile',
 
       await configureRoom(host, { useOnlineCaller: true })
       await expect(
-        host.getByRole('button', { name: 'Empezar partida', exact: true }),
+        host.getByRole('button', { name: 'Abrir sala', exact: true }),
       ).toBeEnabled()
       await expectNoHorizontalOverflow(host)
 

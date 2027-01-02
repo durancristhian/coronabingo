@@ -7,7 +7,6 @@ import Copy from '~/components/Copy'
 import DownloadSpreadsheet from '~/components/DownloadSpreadsheet'
 import Heading from '~/components/Heading'
 import HomeLink from '~/components/HomeLink'
-import InputText from '~/components/InputText'
 import Layout from '~/components/Layout'
 import Loading from '~/components/Loading'
 import Message from '~/components/Message'
@@ -116,22 +115,8 @@ export default function RoomId() {
     <Layout>
       <Box>
         <div className="mb-4">
-          <Heading type="h2">{t('roomId:title')}</Heading>
+          <Heading type="h2">{room.name}</Heading>
         </div>
-        <InputText
-          id="room-name"
-          label={t('roomId:room-name')}
-          value={room.name}
-          readonly
-          onFocus={event => event.target.select()}
-        />
-        <InputText
-          id="url"
-          label={t('roomId:field-link')}
-          value={`${getBaseUrl()}/room/${room.id}`}
-          readonly
-          onFocus={event => event.target.select()}
-        />
         <Copy content={`${getBaseUrl()}/room/${room.id}`} />
         <DownloadSpreadsheet key={room.id} players={players} room={room} />
         <div className="mt-8">{renderPlayers()}</div>

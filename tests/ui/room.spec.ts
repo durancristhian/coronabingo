@@ -55,7 +55,7 @@ test('host and player create, play, reload and restart a room', async ({
       await createRoom(host, 'Sala de regresión')
       await configureRoom(host, { useOnlineCaller: true })
       const start = host.getByRole('button', {
-        name: 'Empezar partida',
+        name: 'Abrir sala',
         exact: true,
       })
       // A scripted click does not wait for everyone to be saved.
@@ -66,7 +66,7 @@ test('host and player create, play, reload and restart a room', async ({
         submit.click()
       })
       await expect(
-        host.getByRole('heading', { name: 'Información de la sala' }),
+        host.getByRole('heading', { name: 'Sala de regresión' }),
       ).toBeVisible()
       await expect(host.getByTestId('player-row')).toHaveCount(2)
       lobbyURL = host.url()
@@ -136,7 +136,7 @@ test('host and player create, play, reload and restart a room', async ({
     async () => {
       await host.goBack()
       await expect(
-        host.getByRole('heading', { name: 'Información de la sala' }),
+        host.getByRole('heading', { name: 'Sala de regresión' }),
       ).toBeVisible()
       await expect(host.getByTestId('player-row')).toHaveCount(2)
 
@@ -244,7 +244,7 @@ test('host and player create, play, reload and restart a room', async ({
         })
         .check()
       const start = host.getByRole('button', {
-        name: 'Empezar partida',
+        name: 'Abrir sala',
         exact: true,
       })
       // A scripted click does not wait for everyone to be saved.
@@ -255,7 +255,7 @@ test('host and player create, play, reload and restart a room', async ({
         submit.click()
       })
       await expect(
-        host.getByRole('heading', { name: 'Información de la sala' }),
+        host.getByRole('heading', { name: 'Sala de regresión' }),
       ).toBeVisible()
       await expect(
         host.getByTestId('player-row').filter({ hasText: names.player }),
@@ -319,7 +319,7 @@ test('host and player create, play, reload and restart a room', async ({
 
       await navigateWithNextRouter(host, lobbyURL)
       await expect(
-        host.getByRole('heading', { name: 'Información de la sala' }),
+        host.getByRole('heading', { name: 'Sala de regresión' }),
       ).toBeVisible()
       await expect(host.getByTestId('player-row')).toHaveCount(2)
 

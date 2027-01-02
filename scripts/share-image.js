@@ -6,7 +6,10 @@ const { join } = require('path')
 const origin = process.argv[2] || 'http://localhost:3000'
 
 const take = async () => {
-  const browser = await chromium.launch()
+  const browser = await chromium.launch({
+    // Linux would space the letters in its own way.
+    args: ['--font-render-hinting=none'],
+  })
   try {
     const page = await browser.newPage({
       deviceScaleFactor: 2,

@@ -54,13 +54,12 @@ export default function Options({ isAdmin, isOver, room }: Props) {
 
   return (
     <Fragment>
-      <div className="grid gap-4">
+      <div className="cb-game-tools grid gap-4">
         {/* Who draws real balls may also hear who won out loud. */}
         {isAdmin && !room.bingoSpinner && <ConfettiButton room={room} />}
         {options.map(({ buttonId, color, icon, label }) => (
           <Button
             aria-haspopup="dialog"
-            className="w-full"
             color={color}
             iconLeft={icon}
             id={buttonId}

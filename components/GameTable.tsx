@@ -1,3 +1,4 @@
+import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
 import { Fragment, useState } from 'react'
 import BingoCage from '~/components/BingoCage'
@@ -52,7 +53,10 @@ export default function GameTable({ isAdmin, player, room }: Props) {
   // With the numbers on screen: a claim never gives the next ball away.
   const { revealed } = cage
   const prizes = getPrizes(room, revealed)
+  const isOver = prizes.some(({ type }) => type === 'bingo')
   const drawsOnline = isAdmin && room.bingoSpinner
+  const marksBoard = isAdmin && !room.bingoSpinner
+  const showsNear = isAdmin && !!room.prizeClaims
 
   const changeCalledNumber = () => {
     void run(async () => {
@@ -73,8 +77,29 @@ export default function GameTable({ isAdmin, player, room }: Props) {
     </div>
   )
 
+  const board = (
+    <div className="cb-game-board">
+      <Box>
+        <Heading type="h2">{t('playerId:called-numbers')}</Heading>
+        <div className="mt-4">
+          {marksBoard ? (
+            <PhysicalDrawBoard key={room.timesPlayed} room={room} />
+          ) : (
+            <SelectedNumbers selectedNumbers={cage.revealed} />
+          )}
+        </div>
+      </Box>
+    </div>
+  )
+
   return (
-    <div className="cb-game-table max-w-6xl mx-auto">
+    <div
+      className={classnames([
+        'cb-game-table max-w-6xl mx-auto',
+        showsNear && 'cb-game-table--near',
+        isOver && 'cb-game-table--over',
+      ])}
+    >
       <div className="cb-game-last-numbers">
         <Box>
           <BingoCage
@@ -105,12 +130,8 @@ export default function GameTable({ isAdmin, player, room }: Props) {
             )}
           </BingoCage>
         </Box>
-        {room.prizeClaims && isAdmin && (
-          <div className="mt-4">
-            <CloseToWinning prizes={prizes} revealed={revealed} room={room} />
-          </div>
-        )}
       </div>
+      {marksBoard && board}
       <div className="cb-game-cards">
         <Tickets player={player} version={room.ticketsVersion} />
         {room.prizeClaims && (
@@ -130,24 +151,14 @@ export default function GameTable({ isAdmin, player, room }: Props) {
           </Fragment>
         )}
       </div>
-      <div className="cb-game-controls">
-        <Box>
-          <Heading type="h2">{t('playerId:called-numbers')}</Heading>
-          <div className="mt-4">
-            {isAdmin && !room.bingoSpinner ? (
-              <PhysicalDrawBoard key={room.timesPlayed} room={room} />
-            ) : (
-              <SelectedNumbers selectedNumbers={cage.revealed} />
-            )}
-          </div>
-        </Box>
-        <div className="mt-4">
-          <Options
-            isAdmin={isAdmin}
-            isOver={prizes.some(({ type }) => type === 'bingo')}
-            room={room}
-          />
+      {showsNear && (
+        <div className="cb-game-near">
+          <CloseToWinning prizes={prizes} revealed={revealed} room={room} />
         </div>
+      )}
+      {!marksBoard && board}
+      <div>
+        <Options isAdmin={isAdmin} isOver={isOver} room={room} />
       </div>
     </div>
   )

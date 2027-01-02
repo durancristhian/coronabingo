@@ -66,9 +66,7 @@ test('searching filters both lists without changing the room', async ({
 
   await test.step('Starting with a filter gives everyone cards', async () => {
     await search(host).fill('bruno')
-    await host
-      .getByRole('button', { name: 'Empezar partida', exact: true })
-      .click()
+    await host.getByRole('button', { name: 'Abrir sala', exact: true }).click()
     await expect(roomRows(host)).toHaveCount(3)
     await expect(search(host)).toHaveValue('')
     for (const row of await roomRows(host).all()) {
@@ -121,7 +119,7 @@ test('searching filters both lists without changing the room', async ({
       await expect(setupRows(host)).toHaveCount(2)
       await chooseHost(host, 'Bruno')
       await host
-        .getByRole('button', { name: 'Empezar partida', exact: true })
+        .getByRole('button', { name: 'Abrir sala', exact: true })
         .click()
       await expect(roomRows(player)).toHaveText([/Mariana Paz/])
       await expect(search(player)).toHaveValue('ana')
@@ -152,9 +150,7 @@ test('a restart hides the search and gives it back with its text', async ({
     name: '¿Qué cambiarías de Coronabingo?',
   })
   await comment.fill('Hola')
-  await host
-    .getByRole('button', { name: 'Empezar partida', exact: true })
-    .click()
+  await host.getByRole('button', { name: 'Abrir sala', exact: true }).click()
   await expect(search(player)).toHaveValue('bruno')
   await expect(roomRows(player)).toHaveText([/Bruno/])
   await expect(comment).toBeFocused()
@@ -172,7 +168,7 @@ test('en: the lists fit a narrow phone and the clear button is easy to tap', asy
   await expect(host).toHaveURL(/\/en\/room\//)
   for (const page of ['setup', 'lobby']) {
     if (page === 'lobby') {
-      await host.getByRole('button', { name: 'Start game' }).click()
+      await host.getByRole('button', { name: 'Open room' }).click()
       await expect(roomRows(host)).toHaveCount(2)
     }
     const field = host.getByRole('textbox', {

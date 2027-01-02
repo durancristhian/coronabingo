@@ -55,19 +55,6 @@ for (const [language, width] of [
     await expect(tutorial).toBeFocused()
     await page.locator('#name').fill(`Focus ${language} ${width}`)
     await page.locator('form button[type=submit]').click()
-    const share = page.locator('#open-share-modal')
-    await share.focus()
-    await share.press('Space')
-    await checkDialog(page, page.getByRole('dialog'))
-    await page.keyboard.press('Escape')
-    await expect(share).toBeFocused()
-    await share.press('Enter')
-    await page
-      .getByRole('dialog')
-      .locator('#close-modal')
-      .focus()
-    await page.keyboard.press('Enter')
-    await expect(share).toBeFocused()
 
     const en = language === 'en'
     for (const name of ['Ana', 'Bruno']) {
@@ -92,11 +79,24 @@ for (const [language, width] of [
       .selectOption({ label: 'Ana' })
     await page
       .getByRole('button', {
-        name: en ? 'Start game' : 'Empezar partida',
+        name: en ? 'Open room' : 'Abrir sala',
         exact: true,
       })
       .click()
     await expect(page.getByTestId('player-row')).toHaveCount(2)
+    const share = page.locator('#open-share-modal')
+    await share.focus()
+    await share.press('Space')
+    await checkDialog(page, page.getByRole('dialog'))
+    await page.keyboard.press('Escape')
+    await expect(share).toBeFocused()
+    await share.press('Enter')
+    await page
+      .getByRole('dialog')
+      .locator('#close-modal')
+      .focus()
+    await page.keyboard.press('Enter')
+    await expect(share).toBeFocused()
     const lobbyUrl = page.url()
     await openCards(page, 'Ana', en ? 'Play' : 'Jugar')
     for (const id of ['configure-empty-cells', 'reboot-game']) {

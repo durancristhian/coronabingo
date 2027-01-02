@@ -1,4 +1,3 @@
-import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
 import { FormEvent, useRef, useState } from 'react'
 import Button from '~/components/Button'
@@ -18,6 +17,8 @@ import { searchPlayers } from '~/utils/searchPlayers'
 interface Props {
   adding: Player[]
   addPlayer: (room: Room, name: string) => Promise<void>
+  /** What the list still needs, said by the name field. */
+  error?: string
   isFormDisabled: boolean
   notAdded: string[]
   onPendingChange?: (pending: boolean) => void
@@ -32,6 +33,7 @@ const SAME_ACTION = 1000
 export default function Players({
   adding,
   addPlayer,
+  error,
   isFormDisabled,
   notAdded,
   onPendingChange,
@@ -95,12 +97,14 @@ export default function Players({
     setNameRejected(false)
     // The filter could hide the person who was just added.
     setSearch('')
+    // The add button would keep the focus, and a phone would close its keyboard.
+    nameField.current?.focus()
   }
 
   const matches = searchPlayers(players, search)
 
   return (
-    <div className="mt-8">
+    <div>
       <NotAdded names={notAdded} />
       {removeError && (
         <div role="alert" className="mb-4">
@@ -112,16 +116,11 @@ export default function Players({
       <Heading key={players.length} type="h3">
         {t('roomId:people', { count: players.length })}
       </Heading>
-      <p
-        className={classnames([
-          'mt-2 text-sm',
-          isFull ? 'cb-field-error' : 'text-gray-800',
-        ])}
-      >
-        {t(isFull ? 'admin:players.full' : 'admin:players.limit', {
-          max: ticketsMetadata.maxPlayers,
-        })}
-      </p>
+      {isFull && (
+        <p className="cb-field-error mt-2 text-sm">
+          {t('admin:players.full', { max: ticketsMetadata.maxPlayers })}
+        </p>
+      )}
       <form onSubmit={onSubmit}>
         <fieldset
           className="min-w-0"
@@ -130,7 +129,7 @@ export default function Players({
           <div className="flex items-start">
             <div className="cb-player-field flex-auto">
               <InputText
-                error={nameRejected ? nameError : undefined}
+                error={nameRejected ? nameError : name ? undefined : error}
                 id="name"
                 inputRef={nameField}
                 label={t('admin:players.field-name')}

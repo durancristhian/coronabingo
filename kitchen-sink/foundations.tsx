@@ -205,7 +205,7 @@ function Type() {
           <Heading type="h1">Bingo online con amigos y familia.</Heading>
         </Measured>
         <Measured name="medium, de h2. Secciones, cajas, ventanas y salas">
-          <Heading type="h2">Información de la sala</Heading>
+          <Heading type="h2">Bingo de fin de año</Heading>
         </Measured>
         <Measured name="small, de h3. Lo que está dentro de una sección">
           <Heading type="h3">Van a jugar 8 personas</Heading>
@@ -256,7 +256,7 @@ function Motion() {
         </State>
         <State name="Con mensaje y detalle">
           <Loading
-            detail="Cuando empiece la partida, vas a ver aquí tus cartones."
+            detail="Cuando la sala esté lista, vas a ver aquí tus cartones."
             message="Están preparando la sala. Espera un momento..."
           />
         </State>

@@ -1,44 +1,35 @@
 import classnames from 'classnames'
-import { FocusEvent, ReactNode, Ref } from 'react'
+import { FocusEvent, Ref } from 'react'
 
 interface Props {
   disabled?: boolean
   error?: string
-  hint?: string | ReactNode
   id: string
   inputRef?: Ref<HTMLInputElement>
   label: string
   onBlur?: (ev: FocusEvent<HTMLInputElement>) => void
   onFocus?: (ev: FocusEvent<HTMLInputElement>) => void
   onChange?: (value: string) => void
-  readonly?: boolean
   value: string
 }
 
 export default function InputText({
   disabled,
   error,
-  hint = '',
   id,
   inputRef,
   label,
   onBlur,
   onFocus,
   onChange,
-  readonly,
   value,
 }: Props) {
-  const describedBy = classnames({
-    [`${id}-error`]: !!error,
-    [`${id}-hint`]: !!hint,
-  })
-
   return (
     <div className="my-4">
       <label htmlFor={id} className="flex flex-col">
         <span className="cb-field-label-text">{label}</span>
         <input
-          aria-describedby={describedBy || undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
           aria-invalid={error ? true : undefined}
           type="text"
           className={classnames([
@@ -53,7 +44,6 @@ export default function InputText({
           onChange={event => onChange && onChange(event.target.value)}
           onFocus={event => onFocus && onFocus(event)}
           disabled={disabled}
-          readOnly={readonly}
           autoComplete="off"
         />
       </label>
@@ -64,11 +54,6 @@ export default function InputText({
           role="alert"
         >
           {error}
-        </p>
-      )}
-      {hint && (
-        <p id={`${id}-hint`} className="cb-field-hint mt-1 text-sm">
-          {hint}
         </p>
       )}
     </div>

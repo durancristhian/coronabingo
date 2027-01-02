@@ -26,6 +26,10 @@ _Avoid_: Admin without qualification, event organizer.
 The preparation of a room's player list, host, cards, and game options before play.
 _Avoid_: Site administration.
 
+**Open the room**:
+Finish room setup: cards are dealt and everyone can enter to play. The host calls the first number later, on the game screen.
+_Avoid_: Start the game, as the name of that button.
+
 **Player**:
 A participant with assigned bingo cards in a room. The host is also a player.
 

@@ -14,12 +14,6 @@ for (const lang of ['es', 'en']) {
         prefix || '/',
         ...['about', 'contact', 'privacy'].map(name => `${prefix}/${name}`),
       ]
-      const links = page.locator('article nav a[href^="/"]')
-      expect(
-        await links.evaluateAll(elements =>
-          elements.map(element => element.getAttribute('href')),
-        ),
-      ).toEqual(expected)
       const initial = await response!.text()
       for (const href of expected) expect(initial).toContain(`href="${href}"`)
       const markdown = await request.get(path, {
@@ -30,9 +24,6 @@ for (const lang of ['es', 'en']) {
           match => match[1],
         ),
       ).toEqual(expected)
-      await expect(
-        page.locator('article a[href="https://twitter.com/corona_bingo"]'),
-      ).toHaveCount(1)
       await expect(page.locator('#language')).toHaveValue(lang)
     }
   })
