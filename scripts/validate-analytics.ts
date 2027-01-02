@@ -6,13 +6,16 @@ import {
   getBackgroundSelectedEventParams,
   getBingoCageResultEventParams,
   getCelebrationUsedEventParams,
+  getDonationOpenedEventParams,
   getFeedbackSubmittedEventParams,
   getLanguageChangedEventParams,
   getPlayerCardOpenedEventParams,
   getPrintKitDownloadedEventParams,
+  getRoomCodeSubmittedEventParams,
   getRoomCreatedEventParams,
   getRoomRestartedEventParams,
   getPrizeClaimedEventParams,
+  getRoomSharedEventParams,
   getRoomStartedEventParams,
   getSpreadsheetDownloadedEventParams,
   getTutorialEventParams,
@@ -102,6 +105,24 @@ assert.deepStrictEqual(getPrintKitDownloadedEventParams('en', 54), {
   card_count: 54,
   schema_version: 'v1',
   ui_language: 'en',
+})
+
+assert.deepStrictEqual(getRoomSharedEventParams('es', 'whatsapp'), {
+  schema_version: 'v1',
+  share_method: 'whatsapp',
+  ui_language: 'es',
+})
+
+assert.deepStrictEqual(getRoomCodeSubmittedEventParams('en', 'wrong'), {
+  result: 'wrong',
+  schema_version: 'v1',
+  ui_language: 'en',
+})
+
+assert.deepStrictEqual(getDonationOpenedEventParams('es', 'kit_download'), {
+  donation_place: 'kit_download',
+  schema_version: 'v1',
+  ui_language: 'es',
 })
 
 assert.deepStrictEqual(getSpreadsheetDownloadedEventParams('es'), {

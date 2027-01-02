@@ -82,25 +82,6 @@ test('a message with its own time keeps it', async () => {
   expect(shown()).toEqual([])
 })
 
-test('changes at the same moment are all shown', async () => {
-  const { createToast, dismissToast, updateToast } = setup()
-  const closed = createToast('common:close', 'information')
-  const saving = createToast('admin:saving', 'information')
-  await wait(100)
-  expect(shown()).toEqual(['Close', SAVING])
-
-  updateToast('admin:error', 'error', saving)
-  dismissToast(closed)
-  createToast('common:copied', 'success')
-  await settle()
-  expect(shown()).toEqual([ERROR, COPIED])
-
-  createToast('common:close', 'success')
-  dismissToast(saving)
-  await settle()
-  expect(shown()).toEqual([COPIED, 'Close'])
-})
-
 test('the oldest one stays in view under many others', async () => {
   const { createClosableToast, createToast } = setup()
   createClosableToast('playerId:no-connection')

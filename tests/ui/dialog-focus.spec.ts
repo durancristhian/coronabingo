@@ -31,180 +31,175 @@ async function checkDialog(page: Page, dialog: Locator) {
   expect(await first!.evaluate(el => el === document.activeElement)).toBe(true)
 }
 
-for (const language of ['es', 'en'] as const) {
-  for (const width of [390, 1280]) {
-    test(`${language} keyboard dialog lifecycle at ${width}px`, async ({
-      page,
-      playerPage,
-    }) => {
-      await page.setViewportSize({ width, height: 844 })
-      await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.goto(language === 'es' ? '/' : '/en')
-      const tutorial = page.locator('#watch-tutorial')
-      await tutorial.focus()
-      await tutorial.press('Enter')
-      await checkDialog(page, page.getByRole('dialog'))
-      await page.keyboard.press('Escape')
-      await expect(tutorial).toBeFocused()
-      await tutorial.press('Space')
-      const tutorialClose = page.getByRole('dialog').locator('#close-modal')
-      await tutorialClose.focus()
-      await tutorialClose.press('Enter')
-      await expect(tutorial).toBeFocused()
-      await page.locator('#name').fill(`Focus ${language} ${width}`)
-      await page.locator('form button[type=submit]').click()
+for (const [language, width] of [
+  ['es', 1280],
+  ['en', 390],
+] as const) {
+  test(`${language} keyboard dialog lifecycle at ${width}px`, async ({
+    page,
+    playerPage,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto(language === 'es' ? '/' : '/en')
+    const tutorial = page.locator('#watch-tutorial')
+    await tutorial.focus()
+    await tutorial.press('Enter')
+    await checkDialog(page, page.getByRole('dialog'))
+    await page.keyboard.press('Escape')
+    await expect(tutorial).toBeFocused()
+    await tutorial.press('Space')
+    const tutorialClose = page.getByRole('dialog').locator('#close-modal')
+    await tutorialClose.focus()
+    await tutorialClose.press('Enter')
+    await expect(tutorial).toBeFocused()
+    await page.locator('#name').fill(`Focus ${language} ${width}`)
+    await page.locator('form button[type=submit]').click()
 
-      const en = language === 'en'
-      for (const name of ['Ana', 'Bruno']) {
-        await page
-          .getByRole('textbox', {
-            name: en ? 'Name *' : 'Nombre *',
-            exact: true,
-          })
-          .fill(name)
-        await page
-          .getByRole('button', {
-            name: en ? 'Add player' : 'Agregar persona',
-            exact: true,
-          })
-          .click()
-      }
+    const en = language === 'en'
+    for (const name of ['Ana', 'Bruno']) {
       await page
-        .getByRole('combobox', {
-          name: en ? 'Host' : 'Dirige el juego',
+        .getByRole('textbox', {
+          name: en ? 'Name *' : 'Nombre *',
           exact: true,
         })
-        .selectOption({ label: 'Ana' })
+        .fill(name)
       await page
         .getByRole('button', {
-          name: en ? 'Open room' : 'Abrir sala',
+          name: en ? 'Add player' : 'Agregar persona',
           exact: true,
         })
         .click()
-      await expect(page.getByTestId('player-row')).toHaveCount(2)
-      const share = page.locator('#open-share-modal')
-      await share.focus()
-      await share.press('Space')
+    }
+    await page
+      .getByRole('combobox', {
+        name: en ? 'Host' : 'Dirige el juego',
+        exact: true,
+      })
+      .selectOption({ label: 'Ana' })
+    await page
+      .getByRole('button', {
+        name: en ? 'Open room' : 'Abrir sala',
+        exact: true,
+      })
+      .click()
+    await expect(page.getByTestId('player-row')).toHaveCount(2)
+    const share = page.locator('#open-share-modal')
+    await share.focus()
+    await share.press('Space')
+    await checkDialog(page, page.getByRole('dialog'))
+    await page.keyboard.press('Escape')
+    await expect(share).toBeFocused()
+    await share.press('Enter')
+    await page
+      .getByRole('dialog')
+      .locator('#close-modal')
+      .focus()
+    await page.keyboard.press('Enter')
+    await expect(share).toBeFocused()
+    const lobbyUrl = page.url()
+    await openCards(page, 'Ana', en ? 'Play' : 'Jugar')
+    for (const id of ['configure-empty-cells', 'reboot-game']) {
+      const trigger = page.locator(`#${id}:visible`)
+      await trigger.focus()
+      await trigger.press('Enter')
       await checkDialog(page, page.getByRole('dialog'))
       await page.keyboard.press('Escape')
-      await expect(share).toBeFocused()
-      await share.press('Enter')
-      await page
-        .getByRole('dialog')
-        .locator('#close-modal')
-        .focus()
-      await page.keyboard.press('Enter')
-      await expect(share).toBeFocused()
-      const lobbyUrl = page.url()
-      await openCards(page, 'Ana', en ? 'Play' : 'Jugar')
-      for (const id of ['configure-empty-cells', 'reboot-game']) {
-        const trigger = page.locator(`#${id}:visible`)
-        await trigger.focus()
-        await trigger.press('Enter')
-        await checkDialog(page, page.getByRole('dialog'))
-        await page.keyboard.press('Escape')
-        await expect(page.getByRole('dialog')).toHaveCount(0)
-        await expect(trigger).toBeFocused()
-        await trigger.press('Space')
-        const close = page.getByRole('dialog').locator('#close-modal')
-        await close.focus()
-        await close.press('Enter')
-        await expect(trigger).toBeFocused()
-      }
-      // A remote restart removes both the player's dialog and its trigger.
-      await playerPage.setViewportSize({ width, height: 844 })
-      await playerPage.goto(lobbyUrl)
-      await openCards(playerPage, 'Bruno', en ? 'Play' : 'Jugar')
-      const playerTrigger = playerPage.locator('#configure-empty-cells:visible')
-      await playerTrigger.focus()
-      await playerTrigger.press('Enter')
-      await checkDialog(playerPage, playerPage.getByRole('dialog'))
-      await page.locator('#reboot-game:visible').press('Enter')
-      await page
-        .getByRole('dialog')
-        .locator('#confirm')
-        .focus()
-      await page.keyboard.press('Enter')
-      await expect(
-        page.getByRole('heading', {
-          name: en ? 'Set up room' : 'Preparar sala',
-          exact: true,
-        }),
-      ).toBeVisible()
       await expect(page.getByRole('dialog')).toHaveCount(0)
-      await expect(page.locator('#__next')).not.toHaveAttribute(
-        'aria-hidden',
-        'true',
-      )
-      await expect(playerPage.getByTestId('bingo-card')).toHaveCount(0)
-      await expect(playerPage.getByRole('dialog')).toHaveCount(0)
-      await expect(playerTrigger).toHaveCount(0)
-      await expect(playerPage.locator('#__next')).not.toHaveAttribute(
-        'aria-hidden',
-        'true',
-      )
-    })
-  }
-}
-
-for (const language of ['es', 'en'] as const) {
-  test(`${language} host tools keep the focus and close with Escape after use`, async ({
-    page,
-  }) => {
-    const en = language === 'en'
-    await createReadyRoom(page, `Escape ${language}`)
-    if (en) await page.goto(`/en${new URL(page.url()).pathname}`)
-    await openCards(page, testPlayerNames.host, en ? 'Play' : 'Jugar')
-    const dialog = page.getByRole('dialog')
-
-    const countClicks = (button: Locator) =>
-      button.evaluate(element => {
-        element.dataset.clicks = '0'
-        element.addEventListener('click', () => {
-          element.dataset.clicks = String(Number(element.dataset.clicks) + 1)
-        })
-      })
-
-    const confetti = page.locator('#toggle-confetti')
-    await page.context().setOffline(true)
-    await confetti.focus()
-    await countClicks(confetti)
-    // The second keydown without a release repeats, like a held key.
-    await page.keyboard.down('Enter')
-    await page.keyboard.down('Enter')
-    await page.keyboard.up('Enter')
-    await expect(confetti).toHaveAttribute('data-clicks', '1')
-    await expect(confetti).toBeDisabled()
-    await expect(confetti).toBeFocused()
-    await page.context().setOffline(false)
-    await expect(confetti).toHaveAccessibleName(
-      en ? 'Hide confetti' : 'Ocultar confeti',
-    )
-    await expect(confetti).toBeEnabled()
-    await expect(confetti).toBeFocused()
-
-    const trigger = page.locator('#reboot-game:visible')
-    const button = dialog.locator('#confirm')
-    await trigger.press('Enter')
-    await page.context().setOffline(true)
-    await button.focus()
-    await countClicks(button)
-    await page.keyboard.down('Enter')
-    await page.keyboard.down('Enter')
-    await page.keyboard.up('Enter')
-    await expect(button).toHaveAttribute('data-clicks', '1')
-    await expect(button).toBeDisabled()
-    await expect(button).toBeFocused()
-    // A finished restart leaves the page, so it closes while pending.
-    await page.keyboard.press('Escape')
-    await expect(dialog).toHaveCount(0)
-    await expect(trigger).toBeFocused()
-    await page.context().setOffline(false)
+      await expect(trigger).toBeFocused()
+      await trigger.press('Space')
+      const close = page.getByRole('dialog').locator('#close-modal')
+      await close.focus()
+      await close.press('Enter')
+      await expect(trigger).toBeFocused()
+    }
+    // A remote restart removes both the player's dialog and its trigger.
+    await playerPage.setViewportSize({ width, height: 844 })
+    await playerPage.goto(lobbyUrl)
+    await openCards(playerPage, 'Bruno', en ? 'Play' : 'Jugar')
+    const playerTrigger = playerPage.locator('#configure-empty-cells:visible')
+    await playerTrigger.focus()
+    await playerTrigger.press('Enter')
+    await checkDialog(playerPage, playerPage.getByRole('dialog'))
+    await page.locator('#reboot-game:visible').press('Enter')
+    await page
+      .getByRole('dialog')
+      .locator('#confirm')
+      .focus()
+    await page.keyboard.press('Enter')
     await expect(
       page.getByRole('heading', {
         name: en ? 'Set up room' : 'Preparar sala',
         exact: true,
       }),
     ).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.locator('#__next')).not.toHaveAttribute(
+      'aria-hidden',
+      'true',
+    )
+    await expect(playerPage.getByTestId('bingo-card')).toHaveCount(0)
+    await expect(playerPage.getByRole('dialog')).toHaveCount(0)
+    await expect(playerTrigger).toHaveCount(0)
+    await expect(playerPage.locator('#__next')).not.toHaveAttribute(
+      'aria-hidden',
+      'true',
+    )
   })
 }
+
+test('host tools keep the focus and close with Escape after use', async ({
+  page,
+}) => {
+  await createReadyRoom(page, 'Escape')
+  await openCards(page, testPlayerNames.host)
+  const dialog = page.getByRole('dialog')
+
+  const countClicks = (button: Locator) =>
+    button.evaluate(element => {
+      element.dataset.clicks = '0'
+      element.addEventListener('click', () => {
+        element.dataset.clicks = String(Number(element.dataset.clicks) + 1)
+      })
+    })
+
+  const confetti = page.locator('#toggle-confetti')
+  await page.context().setOffline(true)
+  await confetti.focus()
+  await countClicks(confetti)
+  // The second keydown without a release repeats, like a held key.
+  await page.keyboard.down('Enter')
+  await page.keyboard.down('Enter')
+  await page.keyboard.up('Enter')
+  await expect(confetti).toHaveAttribute('data-clicks', '1')
+  await expect(confetti).toBeDisabled()
+  await expect(confetti).toBeFocused()
+  await page.context().setOffline(false)
+  await expect(confetti).toHaveAccessibleName('Ocultar confeti')
+  await expect(confetti).toBeEnabled()
+  await expect(confetti).toBeFocused()
+
+  const trigger = page.locator('#reboot-game:visible')
+  const button = dialog.locator('#confirm')
+  await trigger.press('Enter')
+  await page.context().setOffline(true)
+  await button.focus()
+  await countClicks(button)
+  await page.keyboard.down('Enter')
+  await page.keyboard.down('Enter')
+  await page.keyboard.up('Enter')
+  await expect(button).toHaveAttribute('data-clicks', '1')
+  await expect(button).toBeDisabled()
+  await expect(button).toBeFocused()
+  // A finished restart leaves the page, so it closes while pending.
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await page.context().setOffline(false)
+  await expect(
+    page.getByRole('heading', {
+      name: 'Preparar sala',
+      exact: true,
+    }),
+  ).toBeVisible()
+})

@@ -231,7 +231,7 @@ npm run generate-print-kits # Needs the Liberation Sans font
 npm run validate-print-kits # Compares the 12 PDFs with the catalog, meanings and QR address
 ```
 
-The generator writes `public/print-kits/` and the list in [printKits.json](../utils/printKits.json). The same content gives the same bytes; changed content gets a new digest name, because these files are served `immutable`. Keep the previous files for pages already open. The PDFs are served with `X-Robots-Tag: noindex` so searches lead to the page. The printed QR must stay without parameters and its addresses must keep working.
+The generator writes `public/print-kits/` and the list in [printKits.json](../utils/printKits.json). The same content gives the same bytes; changed content gets a new digest name, because these files are served `immutable`. Keep the previous files for pages already open. The PDFs are served with `X-Robots-Tag: noindex` so searches lead to the page, and with the name that the download should have. The printed QR must stay without parameters and its addresses must keep working.
 
 The same command writes the picture of the first sheet of cards to `public/kit-previews/`, one per language. It stays outside `print-kits/` so image searches can index it. The [Markdown version](../utils/publicMarkdown.ts) of the page repeats its texts and picture.
 
@@ -397,6 +397,8 @@ The fit guard hides the complete manual unit while its served dimensions exceed 
 `replay_path` says how each game after the first began: `same_players` in one step, or `room_setup`. `room_started` carries it only when `play_kind` is `replay`, and that is the event to compare them with. `room_restarted` carries it too, and also counts the restarts that never led to another game; a replay sends both events. GA4 needs the parameter registered as an event-scoped custom dimension to report it, and never fills in earlier events.
 
 `prize_claimed` counts each answer to a claim, with `claimed_by`, `prize` and `result`, and `room_started` says in `prize_claims` whether the room has the buttons. They are registered in GA4.
+
+`room_shared` counts each use of the share dialog, with its `share_method`. `donation_opened` counts the donation links, with `donation_place`. `room_code_submitted` says in `result` whether the host's code was right. GA4 needs `share_method` and `donation_place` registered as event-scoped custom dimensions. Enhanced measurement does not count outbound clicks here.
 
 See [Homepage tutorial](../docs/tutorial.md) for localized video assets, caching and playback analytics.
 

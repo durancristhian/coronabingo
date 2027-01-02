@@ -18,6 +18,7 @@ test('a cached build publishes the classes of the current source', t => {
     'scripts/postcss-content-dependencies.js',
     'tailwind.config.js',
     'tsconfig.json',
+    'utils/printKits.json',
   ]) {
     fs.cpSync(path.join(root, source), path.join(fixture, source))
   }

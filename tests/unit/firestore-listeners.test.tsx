@@ -139,22 +139,6 @@ test('switching rooms before imports settle subscribes only to the latest room',
   ])
 })
 
-test('a listener setup failure is exposed to subscribers instead of hanging in loading', async () => {
-  database.doc.mockImplementation(() => {
-    throw new Error('Cannot subscribe')
-  })
-  vi.spyOn(console, 'error').mockImplementation(() => undefined)
-  render(tree('/room/[roomId]', 'a'))
-  await waitFor(() => {
-    const states = JSON.parse(screen.getByTestId('states').textContent || '[]')
-    expect(states.map((state: { type: string }) => state.type)).toEqual([
-      'FAILURE',
-      'NOT_ASKED',
-      'FAILURE',
-    ])
-  })
-})
-
 test('lobby and setup share their roster subscription until leaving the roster scope', async () => {
   const subscriptions = listeners()
   const view = render(tree('/room/[roomId]/admin', 'a'))

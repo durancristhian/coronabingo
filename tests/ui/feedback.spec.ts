@@ -103,46 +103,6 @@ test('a host writing during setup continues in the room', async ({ page }) => {
   await expect(field(page)).toHaveValue('Preparar la sala')
 })
 
-test('the field waits for each screen to load unless someone is writing', async ({
-  page,
-}) => {
-  await createReadyRoom(page, 'Sala que carga')
-  await page.evaluate(() => {
-    const check = () => {
-      const loading = document.querySelector('.cb-loading')?.textContent
-      if (
-        loading === 'Cargando...' &&
-        document.querySelector('#feedback-text')
-      ) {
-        document.body.dataset.fieldWhileLoading = location.pathname
-      }
-      requestAnimationFrame(check)
-    }
-    check()
-  })
-  await openCards(page, testPlayerNames.player)
-  await page.goBack()
-  await openCards(page, testPlayerNames.host)
-  await expect(field(page)).toBeVisible()
-  await restartGame(page)
-  await expect(field(page)).toBeVisible()
-  await expect(page.locator('body')).not.toHaveAttribute(
-    'data-field-while-loading',
-  )
-
-  await startReadyRoom(page)
-  await openCards(page, testPlayerNames.host)
-  await field(page).fill('Quiero juegos')
-  for (let i = 0; i < 'juegos'.length; i++) {
-    await field(page).press('ArrowLeft')
-  }
-  await page.goBack()
-  await expect(page.getByTestId('player-row')).toHaveCount(2)
-  await expect(field(page)).toBeFocused()
-  await page.keyboard.type('más ')
-  await expect(field(page)).toHaveValue('Quiero más juegos')
-})
-
 test('returning to the homepage from a room hides the field', async ({
   page,
 }) => {

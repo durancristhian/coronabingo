@@ -6,6 +6,8 @@ import { ArrowIntoBracketIcon } from '~/components/icons'
 import useRoomCode from '~/hooks/useRoomCode'
 import useToast from '~/hooks/useToast'
 import { Emojis } from '~/interfaces/custom/Emojis'
+import { getRoomCodeSubmittedEventParams } from '~/utils/analyticsEvents'
+import { logEvent as log } from '~/utils/gtag'
 import { CODES, ROOM_CODE_LENGTH } from '~/utils/roomCodes'
 
 interface Props {
@@ -18,7 +20,7 @@ export default function RoomCode({ roomCode }: Props) {
   )
   const { createToast } = useToast()
   const { login } = useRoomCode()
-  const { t } = useTranslation()
+  const { t, lang } = useTranslation()
 
   const onClick = (emoji: keyof Emojis | null) => {
     const picked = emojiCode.includes(emoji)
@@ -34,6 +36,10 @@ export default function RoomCode({ roomCode }: Props) {
       matches ? 'common:room-code.success' : 'common:room-code.error',
       matches ? 'success' : 'error',
       2000,
+    )
+    log(
+      'room_code_submitted',
+      getRoomCodeSubmittedEventParams(lang, matches ? 'correct' : 'wrong'),
     )
     if (matches) login()
   }

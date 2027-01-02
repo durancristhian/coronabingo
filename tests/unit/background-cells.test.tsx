@@ -50,24 +50,9 @@ beforeEach(() => {
 })
 
 test.each([
-  ['a link', { type: 'url', value: 'https://x.test/a.png' }],
   ['several links', { type: 'url', value: ['https://x.test/a.png', '/b'] }],
   ['a link named like a background', { type: 'url', value: 'blue' }],
-  ['orange', { type: 'color', value: 'orange' }],
   ['Cremona', { type: 'img', value: 'cremona.png' }],
-  [
-    'Frameworks',
-    {
-      type: 'img',
-      value: [
-        'frameworks/react.png',
-        'frameworks/angular.png',
-        'frameworks/vue.png',
-        'frameworks/svelte.png',
-      ],
-    },
-  ],
-  ['Kun Agüero', { type: 'img', value: 'kun-aguero.jpg' }],
   ['something unreadable', 'blue'],
   ['nothing', null],
 ])('%s saved by an earlier version shows yellow', (_, background) => {

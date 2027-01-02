@@ -5,7 +5,10 @@ import Anchor from '~/components/Anchor'
 import { XIcon } from '~/components/BrandIcons'
 import Heading from '~/components/Heading'
 import { CupSteamIcon, SpeechBubbleIcon } from '~/components/icons'
-import { getLanguageChangedEventParams } from '~/utils/analyticsEvents'
+import {
+  getDonationOpenedEventParams,
+  getLanguageChangedEventParams,
+} from '~/utils/analyticsEvents'
 import { logEvent as log } from '~/utils/gtag'
 import { printableKitPath } from '~/utils/localizedPaths'
 import {
@@ -110,7 +113,16 @@ export default function Footer() {
             </Anchor>
           </li>
           <li>
-            <Anchor href={donationUrl} id="donate">
+            <Anchor
+              href={donationUrl}
+              id="donate"
+              onClick={() =>
+                log(
+                  'donation_opened',
+                  getDonationOpenedEventParams(lang, 'footer'),
+                )
+              }
+            >
               <CupSteamIcon />
               <span>{t('common:donate')}</span>
             </Anchor>
