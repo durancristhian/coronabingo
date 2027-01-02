@@ -32,7 +32,7 @@ const rules: { rules: Rule[]; title: string }[] = [
       {
         source: GUIDE,
         text:
-          'Verde suave con un tilde es lo elegido. Amarillo es lo que está pasando ahora, como un sonido que suena. Naranja es solo de las marcas del cartón.',
+          'Verde suave con un tilde es lo elegido. Amarillo es lo que está pasando ahora, como las bolillas que saltan en una espera. Naranja es solo de las marcas del cartón.',
       },
       {
         source: GUIDE,
@@ -104,7 +104,7 @@ const rules: { rules: Rule[]; title: string }[] = [
       {
         source: GUIDE,
         text:
-          'Los significados de los números se dibujan con el mismo contorno y la paleta, y se muestran a 48 px o más.',
+          'Las ilustraciones van sin contorno: colores planos con una sola sombra, curvas suaves y pocos rasgos grandes. Los significados de los números se muestran a 48 px o más.',
       },
     ],
   },
@@ -115,7 +115,7 @@ const rules: { rules: Rule[]; title: string }[] = [
         inferred: true,
         source: `${CSS}, components/`,
         text:
-          'Transiciones de 150 ms. Los botones se levantan 1 px al apuntarlos y se hunden 2 al tocarlos. Lo vistoso queda para el bolillero y los festejos.',
+          'Transiciones de 150 ms. Los botones se levantan 1 px al apuntarlos y se hunden 2 al tocarlos. Lo vistoso queda para el bolillero y el confeti.',
       },
       {
         inferred: true,

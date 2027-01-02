@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#2c3850" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-<path d="M13 60c0-10 8-15 19-15s19 5 19 15Z" fill="#75c9a7"/>
-<path d="M22 47l6 13M42 47l-6 13" stroke-width="2.5"/>
-<rect x="37" y="52" width="8" height="5" rx="1.5" fill="#d9f0e6" stroke-width="2.5"/>
-<circle cx="32" cy="32" r="11" fill="#fffdf8"/>
-<circle cx="28" cy="33" r="1.6" fill="#2c3850" stroke="none"/>
-<circle cx="36" cy="33" r="1.6" fill="#2c3850" stroke="none"/>
-<path d="M29 38.5h6"/>
-<path d="M17 28c0-10 7-17 15-17s15 7 15 17Z" fill="#75c9a7"/>
-<path d="M14 28h36" stroke-width="3.5"/>
-<path d="M24 19l3 3M36 16l2 4M30 24l3-2" stroke="#d9f0e6" stroke-width="2.5"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="9.5" cy="40" rx="4" ry="5" fill="#e8a238"/><g transform="matrix(-1 0 0 1 64 0)"><ellipse cx="9.5" cy="40" rx="4" ry="5" fill="#e8a238"/></g><clipPath id="c1"><path d="M11 40C11 24 16 19 32 19S53 24 53 40 48 61 32 61 11 56 11 40Z"/></clipPath><path d="M11 40C11 24 16 19 32 19S53 24 53 40 48 61 32 61 11 56 11 40Z" fill="#ffc95c"/><g clip-path="url(#c1)"><path d="M11.8 37C14 49 19 55 27 63M52.2 37C50 49 45 55 37 63" fill="none" stroke="#74452f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g><ellipse cx="23.5" cy="41" rx="3" ry="3.8" fill="#2c3850"/><g transform="matrix(-1 0 0 1 64 0)"><ellipse cx="23.5" cy="41" rx="3" ry="3.8" fill="#2c3850"/></g><path d="M18 34.5Q23 32 28 35V37.5Q23 35 18 37Z" fill="#74452f"/><g transform="matrix(-1 0 0 1 64 0)"><path d="M18 34.5Q23 32 28 35V37.5Q23 35 18 37Z" fill="#74452f"/></g><path d="M26 51H38Q38 54.5 32 54.5T26 51Z" fill="#2c3850"/><clipPath id="c2"><path d="M7 32C7 12 18 3 32 3S57 12 57 32Q32 26 7 32Z"/></clipPath><path d="M7 32C7 12 18 3 32 3S57 12 57 32Q32 26 7 32Z" fill="#63bd97"/><g clip-path="url(#c2)"><path d="M14 22Q20 16 26 21Q24 28 16 27Z" fill="#3f9474"/><path d="M34 9Q42 7 46 14Q40 19 34 15Z" fill="#aee2cb"/><path d="M44 21Q52 18 56 26L50 30Z" fill="#3f9474"/></g><path d="M5 32.5Q32 20 59 32.5Q62 37 57 38Q32 28 7 38Q2 37 5 32.5Z" fill="#3f9474"/></svg>

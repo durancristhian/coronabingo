@@ -161,15 +161,15 @@ test('a rejected setup choice returns to the saved one and can be retried', asyn
   expect(room.result.current.room?.bingoSpinner).toBe(false)
 })
 
-test('a queued sound write is not exposed as a committed room command', async () => {
+test('a queued write is not exposed as a committed room change', async () => {
   const room = subscribeRoom()
   await room.ready()
-  room.snapshot(roomSnapshot({ soundToPlay: '' }))
-  const queued = roomSnapshot({ soundToPlay: 'queued.mp3' })
+  room.snapshot(roomSnapshot())
+  const queued = roomSnapshot({ selectedNumbers: [7] })
   room.snapshot({ ...queued, metadata: { hasPendingWrites: true } })
-  expect(room.result.current.room?.soundToPlay).toBe('')
+  expect(room.result.current.room?.selectedNumbers).toEqual([])
   room.snapshot(queued)
-  expect(room.result.current.room?.soundToPlay).toBe('queued.mp3')
+  expect(room.result.current.room?.selectedNumbers).toEqual([7])
 })
 
 test('a choice from another device wins even when ours is confirmed late', async () => {

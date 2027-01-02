@@ -21,11 +21,6 @@
   },
   "show-confetti": "Show confetti",
   "hide-confetti": "Hide confetti",
-  "show-pallbearers": "Show dancing pallbearers",
-  "hide-pallbearers": "Hide dancing pallbearers",
-  "show-balloons": "Show balloons",
-  "hide-balloons": "Hide balloons",
-  "celebrations": "Celebrations",
   "no-numbers": "No numbers yet.",
   "prizes": {
     "title": "Claim line and bingo",
@@ -114,8 +109,7 @@
     }
   },
   "empty-cells": {
-    "title": "Empty cell background",
-    "url": "Or paste an image link from the internet"
+    "title": "Empty cell background"
   },
   "replay": {
     "title": "Play another game",
@@ -137,23 +131,20 @@
     "yellow": "Yellow",
     "green": "Green",
     "blue": "Blue",
-    "orange": "Orange",
     "multicolor": "Multicolor",
+    "christmas": "Christmas",
+    "party": "Party",
+    "pets": "Pets",
+    "hearts": "Hearts",
+    "fruits": "Fruit",
+    "football": "Soccer",
     "pikachu": "Pikachu",
     "pokemon": "Pokemon",
-    "cremona": "Cremona",
     "covid_19": "COVID-19",
     "clippy": "Clippy",
-    "ghana_pallbearers": "Dancing pallbearers",
-    "frameworks": "Frameworks",
-    "kun_aguero": "Kun Agüero"
+    "ghana_pallbearers": "Dancing pallbearers"
   },
   "dreams-link": "What's this?",
-  "sounds": "Sounds",
-  "play-sound": "Play {{name}}",
-  "flag-ar": "Argentinian flag",
-  "flag-us": "US flag",
-  "world": "World",
   "deciduous_tree": "Tree",
   "snail": "Snail",
   "game_die": "Game die",

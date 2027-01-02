@@ -62,7 +62,7 @@ const nearBingo = (page: Page) => page.locator('#near-bingo')
 const answer = (page: Page) => page.locator('[role=status] .cb-message')
 /** One that is leaving stays in the page for a moment. */
 const toast = (page: Page): Locator =>
-  page.locator('.Toastify__toast:not([class*=bounce-exit])')
+  page.locator('[data-sonner-toast][data-removed=false]')
 
 async function openGame(host: Page, player: Page, others: string[] = []) {
   await createRoom(host, 'Cantar')
@@ -225,9 +225,10 @@ test('bingo ends the line, tells everyone to wait and leads to another game', as
   await expect(nearBingo(host)).toContainText('a 1 persona le falta 1 número.')
   await call(host, numbers)
   await expect(nearBingo(host)).toContainText('ya puede cantarlo')
+  await expectCalled(player, numbers.length)
   // Red while it would delete a game that is still going.
   const tool = host.locator('#reboot-game:visible')
-  await expect(tool).toHaveClass(/bg-red-300/)
+  await expect(tool).toHaveClass(/cb-button--red/)
 
   await bingo(player).click()
   await expect(toast(host)).toContainText(`¡${bruno} cantó bingo!`)
@@ -238,7 +239,7 @@ test('bingo ends the line, tells everyone to wait and leads to another game', as
     host.getByRole('heading', { name: 'Quiénes ganaron' }),
   ).toBeVisible()
   await expect(near(host)).toHaveCount(0)
-  await expect(tool).toHaveClass(/bg-green-300/)
+  await expect(tool).toHaveClass(/cb-button--green/)
 
   // Closing the news leaves the message that lasts.
   await toast(player)
@@ -297,6 +298,18 @@ test('the option is on in new rooms and can be turned off', async ({
   await expect(host.getByText('Cerca de ganar')).toHaveCount(0)
 })
 
+test('claiming with a button stops being new after six months', async ({
+  page: host,
+}) => {
+  const option = host.locator('label[for=prize-claims]')
+  await host.clock.setFixedTime('2027-06-30T12:00:00Z')
+  await createRoom(host, 'Novedad')
+  await expect(option).toHaveText('Cantar línea y bingo con un botón Nuevo')
+  await host.clock.setFixedTime('2027-07-01T12:00:00Z')
+  await host.reload()
+  await expect(option).toHaveText('Cantar línea y bingo con un botón')
+})
+
 test('the host of a physical draw has the same card', async ({
   page: host,
 }) => {
@@ -348,8 +361,10 @@ test('removing a number that gave a prize warns the host and then the room @mobi
   await expectNoHorizontalOverflow(host)
   await host.locator('#remove-number').click()
   for (const page of [host, player]) {
+    await expect(
+      toast(page).filter({ hasText: `La línea de ${bruno} ya no vale` }),
+    ).toBeVisible()
     await expect(toast(page)).toHaveCount(1)
-    await expect(toast(page)).toContainText(`La línea de ${bruno} ya no vale`)
     await expect(toast(page)).toContainText(
       `Se quitó el ${row[0]}. Ya se puede volver a cantar.`,
     )

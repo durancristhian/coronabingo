@@ -23,7 +23,10 @@ const copy = {
 }
 
 const notice = (page: Page, text: string) =>
-  page.getByRole('alert').filter({ hasText: text })
+  page
+    .getByRole('region', { name: /^(Avisos|Notifications)$/ })
+    .getByRole('listitem')
+    .filter({ hasText: text })
 
 const firstMark = (page: Page) =>
   page
@@ -169,8 +172,7 @@ test('a connection that carries no data is noticed although the device says it i
     await expect(notice(player, text)).toBeVisible({ timeout: 45_000 })
     expect(await player.evaluate(() => navigator.onLine)).toBe(true)
     await expect(player.getByTestId('called-number')).toHaveCount(0)
-    // Not by role: Next announces the new page in another alert.
-    const toasts = player.locator('.Toastify__toast')
+    const toasts = player.locator('[data-sonner-toast]')
     await expect(toasts).toHaveCount(1)
     await player.locator('#language').selectOption('en')
     await expect(notice(player, copy.en.notice)).toBeVisible()

@@ -1,5 +1,4 @@
 export interface Flags {
-  extraSounds: boolean
   useRoomExperiments: boolean
 }
 

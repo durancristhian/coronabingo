@@ -14,13 +14,11 @@ import {
   getRoomRestartedEventParams,
   getPrizeClaimedEventParams,
   getRoomStartedEventParams,
-  getSoundUsedEventParams,
   getSpreadsheetDownloadedEventParams,
   getTutorialEventParams,
   markFirstAnalyticsUseInPlay,
 } from '../utils/analyticsEvents'
-import { getBackgroundAnalyticsValue } from '../utils/backgroundAnalytics'
-import { BACKGROUND_CELL_VALUES } from '../utils/backgroundCatalog'
+import { BACKGROUNDS, findBackground } from '../utils/backgroundCatalog'
 import {
   logEvent,
   normalizeRoutePath,
@@ -48,32 +46,20 @@ const roomRestartedParams = getRoomRestartedEventParams({
   replayPath: 'room_setup',
 })
 const celebrationUsedParams = getCelebrationUsedEventParams({
-  celebrationType: 'pallbearers',
   firstUseInPlay: 'yes',
   language: 'es',
   playNumber: 2,
 })
-const soundUsedParams = getSoundUsedEventParams({
-  firstUseInPlay: 'no',
-  language: 'en',
-  playNumber: 2,
-  soundCatalog: 'extra',
-  soundKey: 'patao_coronabingo',
-})
-const presetBackground = getBackgroundAnalyticsValue({
-  type: 'img',
-  value: 'coronavirus.gif',
-})
-const customBackground = getBackgroundAnalyticsValue({
-  type: 'url',
-  value: 'https://private.example/image.png',
-})
 const backgroundSelectedParams = getBackgroundSelectedEventParams({
-  ...customBackground,
+  // A link saved by an earlier version.
+  backgroundKey: findBackground({
+    type: 'url',
+    value: 'https://private.example/image.png',
+  }).key,
   language: 'en',
 })
 const playerCardOpenedParams = getPlayerCardOpenedEventParams({
-  ...presetBackground,
+  backgroundKey: findBackground({ type: 'img', value: 'coronavirus.gif' }).key,
   language: 'es',
   playNumber: 2,
 })
@@ -166,44 +152,28 @@ assert.deepStrictEqual(roomRestartedParams, {
   ui_language: 'es',
 })
 assert.deepStrictEqual(celebrationUsedParams, {
-  celebration_type: 'pallbearers',
+  celebration_type: 'confetti',
   first_use_in_play: 'yes',
   play_number: 2,
   schema_version: 'v1',
   ui_language: 'es',
 })
-assert.deepStrictEqual(soundUsedParams, {
-  first_use_in_play: 'no',
-  play_number: 2,
-  schema_version: 'v1',
-  sound_catalog: 'extra',
-  sound_key: 'patao_coronabingo',
-  ui_language: 'en',
-})
 assert.deepStrictEqual(backgroundSelectedParams, {
-  background_key: 'custom_url',
-  background_source: 'custom_url',
+  background_key: 'yellow',
   schema_version: 'v1',
   ui_language: 'en',
 })
 assert.deepStrictEqual(playerCardOpenedParams, {
   background_key: 'covid_19',
-  background_source: 'preset',
   play_number: 2,
   schema_version: 'v1',
   ui_language: 'es',
 })
 assert.strictEqual(
-  new Set(BACKGROUND_CELL_VALUES.map(({ analyticsKey }) => analyticsKey)).size,
-  BACKGROUND_CELL_VALUES.length,
-  'Preset analytics identities must be unique',
+  new Set(BACKGROUNDS.map(({ key }) => key)).size,
+  BACKGROUNDS.length,
+  'Background analytics identities must be unique',
 )
-for (const preset of BACKGROUND_CELL_VALUES) {
-  assert.deepStrictEqual(getBackgroundAnalyticsValue(preset), {
-    backgroundKey: preset.analyticsKey,
-    backgroundSource: 'preset',
-  })
-}
 assert.strictEqual(getAnalyticsPageType('/'), 'home')
 assert.strictEqual(getAnalyticsPageType('/room/[roomId]'), 'room_lobby')
 assert.strictEqual(
@@ -250,11 +220,6 @@ const validateAnalyticsTypes = (log: typeof logEvent) => {
     ...getTutorialEventParams('es'),
     // @ts-expect-error Tutorial providers must use the closed analytics vocabulary.
     tutorial_provider: 'vimeo',
-  })
-  log('sound_used', {
-    ...soundUsedParams,
-    // @ts-expect-error Sound paths are not valid analytics keys.
-    sound_key: '/sounds/private.mp3',
   })
   log('background_selected', {
     ...backgroundSelectedParams,
@@ -320,7 +285,7 @@ assert.strictEqual(
   'no',
 )
 assert.strictEqual(
-  markFirstAnalyticsUseInPlay('sound_used', 'private-room', 1),
+  markFirstAnalyticsUseInPlay('celebration_used', 'private-room', 2),
   'yes',
 )
 

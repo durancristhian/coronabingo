@@ -2,20 +2,20 @@ export type AnalyticsLanguage = 'en' | 'es'
 export type AnalyticsFirstUse = 'no' | 'yes'
 export type AnalyticsBackgroundKey =
   | 'blue'
+  | 'christmas'
   | 'clippy'
   | 'covid_19'
-  | 'cremona'
-  | 'custom_url'
-  | 'frameworks'
+  | 'football'
+  | 'fruits'
   | 'ghana_pallbearers'
   | 'green'
-  | 'kun_aguero'
+  | 'hearts'
   | 'multicolor'
-  | 'orange'
+  | 'party'
+  | 'pets'
   | 'pikachu'
   | 'pokemon'
   | 'yellow'
-export type AnalyticsBackgroundSource = 'custom_url' | 'preset'
 export type AnalyticsPageType =
   | 'about'
   | 'contact'
@@ -34,27 +34,6 @@ export type AnalyticsCageFailure =
 export type AnalyticsClaimResult = 'error' | 'late' | 'not_yet' | 'won'
 /** How a room got from one game to the next. */
 export type AnalyticsReplayPath = 'room_setup' | 'same_players'
-export type AnalyticsSoundCatalog = 'extra' | 'standard'
-export type AnalyticsSoundKey =
-  | 'cardi_b_coronavirus'
-  | 'chino_cirujano_pagaraprata'
-  | 'friends_ready_to_rumble'
-  | 'ghana_pallbearers'
-  | 'guido_mira_la_repe'
-  | 'guido_preparado_listo_ya'
-  | 'kun_aguero_ojo_al_tejo'
-  | 'patao_carton'
-  | 'patao_coronabingo'
-  | 'patao_ese_bolillero'
-  | 'patao_linea'
-  | 'riverito_cruzar_dedos'
-  | 'simpsons_bingo'
-  | 'simpsons_hundiste_acorazado'
-  | 'susana_correctou'
-  | 'tano_pasman_no'
-  | 'the_office_no_god_no'
-  | 'the_office_this_is_the_worst'
-  | 'windows_error'
 
 interface AnalyticsEventContext {
   schema_version: 'v1'
@@ -70,7 +49,6 @@ interface TutorialEventParams extends AnalyticsEventContext {
 export interface AnalyticsEventMap {
   background_selected: AnalyticsEventContext & {
     background_key: AnalyticsBackgroundKey
-    background_source: AnalyticsBackgroundSource
   }
   bingo_cage_result: AnalyticsEventContext & {
     spinner_mode: 'online' | 'physical'
@@ -79,7 +57,7 @@ export interface AnalyticsEventMap {
       | { reason: AnalyticsCageFailure; result: 'fallback' }
     )
   celebration_used: AnalyticsEventContext & {
-    celebration_type: 'balloons' | 'confetti' | 'pallbearers'
+    celebration_type: 'confetti'
     first_use_in_play: AnalyticsFirstUse
     play_number: number
   }
@@ -94,7 +72,6 @@ export interface AnalyticsEventMap {
   no_local_storage_support: AnalyticsEventContext
   player_card_opened: AnalyticsEventContext & {
     background_key: AnalyticsBackgroundKey
-    background_source: AnalyticsBackgroundSource
     play_number: number
   }
   print_kit_downloaded: AnalyticsEventContext & {
@@ -126,12 +103,6 @@ export interface AnalyticsEventMap {
     replay_path?: AnalyticsReplayPath
     room_created_date: string
     spinner_mode: 'online' | 'physical'
-  }
-  sound_used: AnalyticsEventContext & {
-    first_use_in_play: AnalyticsFirstUse
-    play_number: number
-    sound_catalog: AnalyticsSoundCatalog
-    sound_key: AnalyticsSoundKey
   }
   spreadsheet_downloaded: AnalyticsEventContext
   tutorial_begin: TutorialEventParams

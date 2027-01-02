@@ -26,6 +26,7 @@ import roomApi from '~/models/room'
 import setupApi, { GameInProgressError } from '~/models/setup'
 import ticketsMetadata from '~/public/tickets-metadata.json'
 import { getRoomStartedEventParams } from '~/utils/analyticsEvents'
+import { reconnect } from '~/utils/firebase'
 import { getBaseUrl } from '~/utils/getBaseUrl'
 import { rememberPreparedRoom } from '~/utils/preparedRooms'
 import { renderUnavailableRoom } from '~/utils/renderUnavailableRoom'
@@ -35,6 +36,9 @@ import { logEvent as log } from '~/utils/gtag'
 
 /** After this, leave for the room even if its start has not arrived here. */
 const START_ARRIVAL_TIMEOUT = 3000
+
+/** Six months after it came out, at midnight in Argentina. */
+const PRIZE_CLAIMS_NEW_UNTIL = Date.UTC(2027, 6, 1, 3)
 
 export default function RoomAdmin() {
   const { lang, t } = useTranslation()
@@ -178,15 +182,20 @@ export default function RoomAdmin() {
 
       // Saving can be confirmed before the started room arrives here. Until
       // then, the room page would say that it is still being prepared.
-      await Promise.race([
-        arrival,
-        new Promise(resolve => setTimeout(resolve, START_ARRIVAL_TIMEOUT)),
+      const arrived = await Promise.race([
+        arrival.then(() => true),
+        new Promise<boolean>(resolve =>
+          setTimeout(() => resolve(false), START_ARRIVAL_TIMEOUT),
+        ),
       ])
 
       if (!ownsCompletion()) {
         dismissToast(toastId)
         return
       }
+
+      // Saved but not received: the connection that brings changes may be dead.
+      if (!arrived) void reconnect()
 
       updateToast('admin:success', 'success', toastId, 2000)
 
@@ -276,7 +285,7 @@ export default function RoomAdmin() {
         </div>
         <div className="mt-4">
           <Checkbox
-            badge={t('admin:new')}
+            badge={Date.now() < PRIZE_CLAIMS_NEW_UNTIL ? t('admin:new') : ''}
             hint={t('admin:field-prize-claims-hint')}
             id="prize-claims"
             label={t('admin:field-prize-claims')}

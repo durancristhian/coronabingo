@@ -1,7 +1,5 @@
 /* purgecss start ignore */
 @import 'tailwindcss/base';
-
-@import 'react-toastify.css';
 /* purgecss end ignore */
 
 @import 'tailwindcss/utilities';
@@ -9,7 +7,7 @@
 @import 'confetti.css';
 @import 'modal.css';
 @import 'video.css';
-@import 'spinner.css';
+@import 'loading.css';
 @import 'design-system.css';
 
 /* purgecss start ignore */
@@ -64,15 +62,8 @@ ins.adsbygoogle[data-ad-unrequested]:not([data-ad-status]):not(:has(iframe)) {
   background-color: #25d366;
 }
 
-.cb-emoji {
-  display: inline-block;
-  height: 1.5em;
-  width: 1.5em;
-  vertical-align: middle;
-}
-
 .cursor-poroto {
-  cursor: url('/cursor/poroto-md.png') 20 25, pointer;
+  cursor: url('/cursor/poroto-md.png?v=2') 25 25, pointer;
 }
 
 .min-h-650px {
@@ -102,6 +93,6 @@ ins.adsbygoogle[data-ad-unrequested]:not([data-ad-status]):not(:has(iframe)) {
 
 @media (max-width: 640px) {
   .cursor-poroto {
-    cursor: url('/cursor/poroto-sm.png') 9 12, pointer;
+    cursor: url('/cursor/poroto-sm.png?v=2') 12 12, pointer;
   }
 }

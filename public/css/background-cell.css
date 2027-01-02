@@ -1,6 +1,44 @@
+/* Every ?v= is PICTURES_VERSION of utils/backgroundCell.ts. */
 .poroto {
-  background-image: url('/background-cells/poroto.png');
+  background-image: url('/background-cells/poroto.svg?v=2');
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
+}
+
+/*
+ * The stored choice keeps its earlier name, coronavirus.gif. The page moves the
+ * picture, because one that moves by itself is drawn again for every frame.
+ */
+.cb-background-coronavirus {
+  position: relative;
+}
+
+.cb-background-coronavirus::before {
+  animation: coronavirus-sway 1.8s cubic-bezier(0.37, 0, 0.63, 1) infinite
+      alternate,
+    coronavirus-swell 0.9s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  background: url('/background-cells/coronavirus.svg?v=2') center / contain
+    no-repeat;
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+@keyframes coronavirus-sway {
+  from {
+    rotate: -14deg;
+  }
+  to {
+    rotate: 14deg;
+  }
+}
+
+@keyframes coronavirus-swell {
+  from {
+    scale: 0.91;
+  }
+  to {
+    scale: 1;
+  }
 }

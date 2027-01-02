@@ -1,34 +1,20 @@
 import { createContext, ReactNode, useEffect, useState } from 'react'
 import useTranslation from 'next-translate/useTranslation'
-import { BackgrounCell, Cell } from '~/interfaces/contexts/BackgroundCell'
+import {
+  Background,
+  BackgroundCellContextValue,
+} from '~/interfaces/contexts/BackgroundCell'
 import {
   getPlayerCardOpenedEventParams,
   markPlayerCardOpened,
 } from '~/utils/analyticsEvents'
-import { getBackgroundAnalyticsValue } from '~/utils/backgroundAnalytics'
-import { BACKGROUND_CELL_VALUES } from '~/utils/backgroundCatalog'
+import { DEFAULT_BACKGROUND, findBackground } from '~/utils/backgroundCatalog'
 import { logEvent as log } from '~/utils/gtag'
 
-const defaultContextValue = {
-  type: BACKGROUND_CELL_VALUES[0].type,
-  value: BACKGROUND_CELL_VALUES[0].value,
-}
-const BackgroundCellContext = createContext<BackgrounCell>({
-  backgroundCell: defaultContextValue,
+const BackgroundCellContext = createContext<BackgroundCellContextValue>({
+  backgroundCell: DEFAULT_BACKGROUND,
   setBackgroundCell: () => false,
 })
-
-const isBackgroundCell = (value: unknown): value is Cell => {
-  if (!value || typeof value !== 'object') return false
-
-  const cell = value as Partial<Cell>
-  return (
-    typeof cell.type === 'string' &&
-    (typeof cell.value === 'string' ||
-      (Array.isArray(cell.value) &&
-        cell.value.every(item => typeof item === 'string')))
-  )
-}
 
 const readStoredBackgrounds = (): Record<string, unknown> =>
   JSON.parse(window.localStorage.getItem('backgroundCell') || '{}')
@@ -47,18 +33,13 @@ const BackgroundCellContextProvider = ({
   roomId,
 }: Props) => {
   const { lang } = useTranslation()
-  const [backgroundCell, setBackgroundCellState] = useState<Cell>(
-    defaultContextValue,
-  )
+  const [backgroundCell, setBackgroundCellState] = useState(DEFAULT_BACKGROUND)
 
   useEffect(() => {
-    let selectedBackground: Cell = defaultContextValue
+    let selectedBackground = DEFAULT_BACKGROUND
 
     try {
-      const storedBackground = readStoredBackgrounds()[playerId]
-      if (isBackgroundCell(storedBackground)) {
-        selectedBackground = storedBackground
-      }
+      selectedBackground = findBackground(readStoredBackgrounds()[playerId])
     } catch {}
 
     setBackgroundCellState(selectedBackground)
@@ -67,7 +48,7 @@ const BackgroundCellContextProvider = ({
       log(
         'player_card_opened',
         getPlayerCardOpenedEventParams({
-          ...getBackgroundAnalyticsValue(selectedBackground),
+          backgroundKey: selectedBackground.key,
           language: lang,
           playNumber,
         }),
@@ -75,17 +56,17 @@ const BackgroundCellContextProvider = ({
     }
   }, [lang, playNumber, playerId, roomId])
 
-  const saveAndSetBackgroundCell = (selectedBackground: Cell) => {
+  const saveAndSetBackgroundCell = (selectedBackground: Background) => {
     setBackgroundCellState(selectedBackground)
 
     try {
-      const storedBackgrounds = readStoredBackgrounds()
+      const { type, value } = selectedBackground
 
       window.localStorage.setItem(
         'backgroundCell',
         JSON.stringify({
-          ...storedBackgrounds,
-          [playerId]: selectedBackground,
+          ...readStoredBackgrounds(),
+          [playerId]: { type, value },
         }),
       )
       return true

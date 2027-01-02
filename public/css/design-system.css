@@ -310,6 +310,8 @@ html {
   display: flex;
   gap: 0.5rem;
   justify-content: center;
+  /* A long word, on a narrow phone with large text. */
+  overflow-wrap: break-word;
   width: 100%;
 }
 
@@ -346,7 +348,6 @@ html {
 
 @media (hover: hover) {
   .coronabingo-ui .cb-button:hover,
-  .coronabingo-ui .cb-option-button:hover,
   .coronabingo-ui .cb-rounded-action:hover .cb-rounded-action-icon {
     box-shadow: 4px 4px 0 var(--cb-line);
     transform: translate(-1px, -1px);
@@ -361,7 +362,6 @@ html {
 }
 
 .coronabingo-ui .cb-button:active,
-.coronabingo-ui .cb-option-button:active,
 .coronabingo-ui .cb-rounded-action:active .cb-rounded-action-icon {
   box-shadow: 1px 1px 0 var(--cb-line);
   transform: translate(2px, 2px);
@@ -553,6 +553,30 @@ html {
   margin-inline: auto -0.5rem;
 }
 
+.coronabingo-ui .cb-toast {
+  border-radius: var(--cb-radius-control);
+  /* The library ignores a swipe of the mouse that selects text. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Narrower screens get it from the library. */
+@media (min-width: 601px) {
+  .coronabingo-ui .cb-toast {
+    width: 100%;
+  }
+}
+
+/* The library adds a shadow of its own to the ring of the app. */
+.coronabingo-ui .cb-toast:focus-visible {
+  box-shadow: none;
+}
+
+/* The library reads a press on the icon as the start of a swipe. */
+.coronabingo-ui .cb-close svg {
+  pointer-events: none;
+}
+
 .coronabingo-ui .cb-text-link {
   color: var(--cb-ink);
   text-decoration-color: var(--cb-yellow);
@@ -712,11 +736,6 @@ html {
   padding-inline: var(--cb-surface-padding);
 }
 
-/* People have a colored row of their own: the host's. */
-.coronabingo-ui .cb-list-row:not(.cb-player-row):nth-child(even) {
-  background: var(--cb-yellow-soft);
-}
-
 .coronabingo-ui .cb-player-field,
 .coronabingo-ui .cb-player-details {
   min-inline-size: 0;
@@ -756,12 +775,6 @@ html {
 
 .coronabingo-ui .cb-player-row--host {
   background: var(--cb-green-soft);
-}
-
-.coronabingo-ui .cb-list-row--active,
-.coronabingo-ui .cb-list-row--active:not(.cb-player-row):nth-child(even) {
-  background: var(--cb-yellow);
-  box-shadow: inset 0.35rem 0 0 var(--cb-line);
 }
 
 .coronabingo-ui .cb-badge {
@@ -1002,13 +1015,6 @@ html {
   border-radius: var(--cb-radius-control);
 }
 
-.coronabingo-ui .cb-option-button {
-  border: 2px solid var(--cb-line);
-  border-radius: 999px;
-  box-shadow: var(--cb-shadow-control);
-  transform: translate(0, 0);
-}
-
 .coronabingo-ui .cb-rounded-action-icon {
   border: 2px solid var(--cb-line);
   box-shadow: var(--cb-shadow-control);
@@ -1110,6 +1116,8 @@ html {
   min-inline-size: 0;
   overflow-wrap: anywhere;
   overflow-y: auto;
+  /* Sideways, it closes the toast. */
+  touch-action: pan-y;
 }
 
 .coronabingo-ui .cb-prize-notice .cb-balls {
@@ -1320,11 +1328,6 @@ html {
 .coronabingo-ui .cb-close--boxed {
   background: var(--cb-surface);
   border: 2px solid var(--cb-line);
-}
-
-.coronabingo-ui .cb-spinner {
-  border-color: var(--cb-green-soft);
-  border-top-color: var(--cb-green-strong);
 }
 
 .coronabingo-ui .bg-yellow-300 {

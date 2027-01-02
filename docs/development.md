@@ -140,17 +140,25 @@ The webpack rule in [next.config.js](../next.config.js) publishes imported files
 as separate `/_next/static/media/<name>.<hash>.<ext>` URLs, which Next serves
 `immutable`, so changed bytes get a new URL. `public/` files are revalidated on
 every visit unless a header rule marks a content-versioned name `immutable` or
-covers `sounds/`, `background-cells/` or `cursor/`. Browsers keep those three for
-up to 7 days, so a file whose content changes needs a new name.
+covers `background-cells/` or `cursor/`. Browsers keep those two for up to
+7 days, so their URLs end in `?v=` and the `PICTURES_VERSION` of
+[backgroundCell](../utils/backgroundCell.ts): raise it when a file changes.
+
+The meanings of the numbers, the emojis of the room code, the card backgrounds,
+the bean and the favicon are generated from text with
+`npm run generate-illustrations`. Their
+[guide](../design/illustrations/README.md) has the style, the notation and the
+steps to change one.
+
+Players choose the picture of the empty cells from the [catalog](../utils/backgroundCatalog.ts), and their browser keeps its `type` and `value`. Changing either one sends whoever had it back to yellow, like any choice the catalog does not know. A cell shows its picture at about 35px on a phone. A background with several pictures needs a number of them that does not divide the nine columns, or each column repeats one.
+
+The coronavirus is a still picture that [CSS](../public/css/background-cell.css) moves: a picture that moves by itself took three times more processor for the same smoothness.
 
 [Emoji](../components/Emoji.tsx) renders `assets/emojis/<name>.svg` for each
 key in [emojiLabels.json](../utils/emojiLabels.json), imported in
 [emojiGraphics](../utils/emojiGraphics.ts); typecheck fails when a key has no
-import. The SVGs are Twemoji graphics, credited in
-[NOTICE](../NOTICE), copied from the `2/svg/<codepoint>.svg` set the app
-previously loaded from a CDN. To add an emoji, take its SVG from that same set,
-published in the [`twemoji@12.0.0` npm package](https://cdn.jsdelivr.net/npm/twemoji@12.0.0/2/svg/),
-so drawings stay consistent; later releases redrew some, such as the pistol.
+import. Saved rooms keep those keys in their code, so redrawing one is safe and
+renaming or removing one is not.
 
 ## Firestore loading
 
@@ -192,6 +200,8 @@ Each prize carries its game number, because a tab with an earlier release can re
 
 Screens judge with the numbers that the [cage](#bingo-cage) has revealed, never with the called ones, or a claim would give the next ball away. Firestore rules do not check cards: like the rest of the game, this trusts the people in the room.
 
+Winning drops confetti for a few seconds. With a physical draw, where people may claim out loud, the host also has [a button for it](../components/ConfettiButton.tsx), which lasts until they stop it. [hostConfetti.ts](../utils/hostConfetti.ts) ignores what a tab with an earlier release can still save.
+
 Only the host sees [who is close to winning](../components/CloseToWinning.tsx), which leaves the host out. It counts people who marked at least one number in this game, because the list can include someone who never came. [usePlayersInPlay](../hooks/usePlayersInPlay.ts) reads the list once and then each person until their first mark, instead of reading again with every mark. Someone who never marks can still claim.
 
 ## Browser translators
@@ -202,7 +212,7 @@ Chrome's translator replaces each text with `<font>` elements, and a late answer
 
 [ConnectionNotice](../components/ConnectionNotice.tsx) tells the host and players, in a toast, that called numbers may be missing. Only Firestore decides: the toast shows while the room's snapshots come from the local copy, after five seconds with the page visible, and leaves when the server confirms the room again. Someone can close it, which lasts until the next cut or until they come back from another app still disconnected.
 
-Firestore notices a closed connection at once, but one that stays open without carrying data took it over three minutes in a local measurement. So while the game screen is visible it sends a `HEAD` to the root of Firestore's server every 20 seconds, which names no document and costs no reads. When the answer disagrees with what Firestore believes, the app makes it connect again, once per cut and once per recovery, so an outage of Firestore alone keeps its own growing waits. A wrong check shows nothing unless reconnecting takes over five seconds. The toast takes up to about 35 seconds in that case. It cannot detect a server that answers the check while it withholds the room's changes; that waits for Firestore's own timeout.
+Firestore notices a closed connection at once, but one that stays open without carrying data took it over three minutes in a local measurement. So while the game screen is visible it sends a `HEAD` to the root of Firestore's server every 20 seconds, which names no document and costs no reads. When the answer disagrees with what Firestore believes, the app makes it connect again, once per cut and once per recovery, so an outage of Firestore alone keeps its own growing waits. A wrong check shows nothing unless reconnecting takes over five seconds. The toast takes up to about 35 seconds in that case. It cannot detect a server that answers the check while it withholds the room's changes; that waits for Firestore's own timeout. Starting a game is the exception: room setup knows that the start was saved, so if it does not arrive in three seconds the app connects again once, instead of leaving the host about 45 seconds in a room that looks unprepared.
 
 ## Card catalogs
 
@@ -360,7 +370,7 @@ The fit guard hides the complete manual unit while its served dimensions exceed 
 
 See [Homepage tutorial](../docs/tutorial.md) for localized video assets, caching and playback analytics.
 
-The event contract is in [Events.ts](../interfaces/analytics/Events.ts), payload construction in [analyticsEvents.ts](../utils/analyticsEvents.ts), delivery in [gtag.ts](../utils/gtag.ts), and shared URL sanitization/initialization in [analyticsPageContext.ts](../utils/analyticsPageContext.ts). The document configures sanitized stream defaults before loading Google scripts, and the app updates them before SPA history changes. Keep the serialized initialization function self-contained. Preserve normalized private routes and exclude room/player names, identifiers, and custom background URLs from outgoing payloads. The bootstrap first queues a consent default that denies storage only for visitors located in the EEA, the UK and Switzerland; Google's consent message (AdSense Privacy & messaging, with both consent mode options enabled) sends their answer. Keep it the first command, add no default without `region`, and do not leave it deployed without a published message, because European visits would stop being measured.
+The event contract is in [Events.ts](../interfaces/analytics/Events.ts), payload construction in [analyticsEvents.ts](../utils/analyticsEvents.ts), delivery in [gtag.ts](../utils/gtag.ts), and shared URL sanitization/initialization in [analyticsPageContext.ts](../utils/analyticsPageContext.ts). The document configures sanitized stream defaults before loading Google scripts, and the app updates them before SPA history changes. Keep the serialized initialization function self-contained. Preserve normalized private routes and exclude room/player names and identifiers from outgoing payloads. The bootstrap first queues a consent default that denies storage only for visitors located in the EEA, the UK and Switzerland; Google's consent message (AdSense Privacy & messaging, with both consent mode options enabled) sends their answer. Keep it the first command, add no default without `region`, and do not leave it deployed without a published message, because European visits would stop being measured.
 
 The isolated UI suite uses a fake measurement ID and blocks external traffic to check the compiled bootstrap and routing configuration. It does not prove how Google's automatic advertising events use that configuration. After an authorized Production release, prepare owner-run verification of real `ad_impression` requests; agents may inspect existing processed reports and AdSense continuity read-only. Agent Production tests require a specific owner request. This protection concerns GA4 page context; it does not rewrite AdSense's own advertising requests or historical reports.
 

@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#2c3850" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-<path d="M21 10c-9 0-11 10-9 19 2 9 4 15 6 25 1 4 5 4 6 0l3-12c1-3 9-3 10 0l3 12c1 4 5 4 6 0 2-10 4-16 6-25 2-9 0-19-9-19-4 0-8 3-11 3s-7-3-11-3Z" fill="#fffdf8"/>
-<path d="M18 21q1-4 5-5" stroke="#ebe6ff" stroke-width="3"/>
-<path d="M52 6v8M48 10h8" stroke="#ffd166" stroke-width="3"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><clipPath id="c1"><path d="M32 10C38 4 52 2 57 11C61 20 55 30 52 38C50 46 50 60 43 61C37 61 38 45 32 45S27 61 21 61C14 60 14 46 12 38C9 30 3 20 7 11C12 2 26 4 32 10Z"/></clipPath><path d="M32 10C38 4 52 2 57 11C61 20 55 30 52 38C50 46 50 60 43 61C37 61 38 45 32 45S27 61 21 61C14 60 14 46 12 38C9 30 3 20 7 11C12 2 26 4 32 10Z" fill="#e9e6f0"/><g clip-path="url(#c1)"><path d="M46 2C54 22 40 36 42 64H56L66 10Z" fill="#c8c5d8"/></g><path d="M15 23C13 18 14 14 18 12" fill="none" stroke="#fffdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M53 34L55.5 40.5L62 43L55.5 45.5L53 52L50.5 45.5L44 43L50.5 40.5Z" fill="#ffcb55"/></svg>
