@@ -24,7 +24,6 @@ test('a player changes the language without leaving the room or cards', async ({
     eventName: 'player_card_opened',
     eventParams: {
       background_key: 'yellow',
-      background_source: 'preset',
       play_number: 1,
       schema_version: 'v1',
       ui_language: 'es',

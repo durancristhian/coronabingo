@@ -228,7 +228,7 @@ test('bingo ends the line, tells everyone to wait and leads to another game', as
   await expectCalled(player, numbers.length)
   // Red while it would delete a game that is still going.
   const tool = host.locator('#reboot-game:visible')
-  await expect(tool).toHaveClass(/bg-red-300/)
+  await expect(tool).toHaveClass(/cb-button--red/)
 
   await bingo(player).click()
   await expect(toast(host)).toContainText(`¡${bruno} cantó bingo!`)
@@ -239,7 +239,7 @@ test('bingo ends the line, tells everyone to wait and leads to another game', as
     host.getByRole('heading', { name: 'Quiénes ganaron' }),
   ).toBeVisible()
   await expect(near(host)).toHaveCount(0)
-  await expect(tool).toHaveClass(/bg-green-300/)
+  await expect(tool).toHaveClass(/cb-button--green/)
 
   // Closing the news leaves the message that lasts.
   await toast(player)
@@ -296,6 +296,18 @@ test('the option is on in new rooms and can be turned off', async ({
   await openCards(host, ana)
   await expect(line(host)).toHaveCount(0)
   await expect(host.getByText('Cerca de ganar')).toHaveCount(0)
+})
+
+test('claiming with a button stops being new after six months', async ({
+  page: host,
+}) => {
+  const option = host.locator('label[for=prize-claims]')
+  await host.clock.setFixedTime('2027-06-30T12:00:00Z')
+  await createRoom(host, 'Novedad')
+  await expect(option).toHaveText('Cantar línea y bingo con un botón Nuevo')
+  await host.clock.setFixedTime('2027-07-01T12:00:00Z')
+  await host.reload()
+  await expect(option).toHaveText('Cantar línea y bingo con un botón')
 })
 
 test('the host of a physical draw has the same card', async ({

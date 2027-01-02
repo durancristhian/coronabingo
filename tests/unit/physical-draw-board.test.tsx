@@ -87,7 +87,7 @@ test('a tap shows at once and stays until the room brings it', async () => {
   await saves[0].confirm()
   expect(pressed()).toEqual([4, 7])
   expect(screen.getAllByTestId('called-number')).toHaveLength(1)
-  game.show({ selectedNumbers: [4], soundToPlay: 'late.mp3' })
+  game.show({ selectedNumbers: [4], name: 'Renamed' })
   expect(pressed()).toEqual([4, 7])
   game.show()
   expect(pressed()).toEqual([4, 7])

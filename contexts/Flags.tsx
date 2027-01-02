@@ -2,7 +2,6 @@ import { createContext, ReactNode, useReducer } from 'react'
 import { Flags, FlagsContextData } from '~/interfaces/contexts/Flags'
 
 const defaultState = {
-  extraSounds: false,
   useRoomExperiments: false,
 }
 

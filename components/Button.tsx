@@ -24,6 +24,7 @@ export const buttonClassName = (color: ButtonColor, className?: string) =>
 interface BaseProps {
   /** Unavailable for a moment: unlike `disabled`, it keeps the focus. */
   'aria-disabled'?: boolean
+  'aria-haspopup'?: 'dialog'
   className?: string
   color?: ButtonColor
   disabled?: boolean

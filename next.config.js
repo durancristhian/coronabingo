@@ -51,17 +51,10 @@ const nextConfig = {
       : []),
     // A file whose content changes needs a new name: browsers keep the old one
     // for up to 7 days.
-    ...['/sounds/:path*', '/background-cells/:path*', '/cursor/:asset'].map(
-      source => ({
-        source,
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
-      }),
-    ),
-    {
-      // Content-versioned asset: publish changed bytes under a new filename.
-      source: '/background-cells/coronavirus.28e4692f.webp',
-      headers: [immutable],
-    },
+    ...['/background-cells/:path*', '/cursor/:asset'].map(source => ({
+      source,
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
+    })),
     {
       // Search engines should list the page of the kit, not each PDF.
       source: '/print-kits/:asset',
@@ -132,7 +125,7 @@ const nextConfig = {
     // Imported files are published as separate content-hashed URLs, which
     // Next serves as immutable; inlining them would grow the JavaScript.
     config.module.rules.push({
-      test: /\.(jpg|jpeg|png|svg|gif|ico|webp|jp2|avif|mp3)$/,
+      test: /\.(jpg|jpeg|png|svg|gif|ico|webp|jp2|avif)$/,
       issuer: /\.[jt]sx?$/,
       type: 'asset/resource',
       generator: { filename: 'static/media/[name].[hash:8][ext]' },

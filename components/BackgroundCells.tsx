@@ -1,14 +1,12 @@
 import classnames from 'classnames'
 import useTranslation from 'next-translate/useTranslation'
-import { Fragment, useContext, useRef } from 'react'
-import InputText from '~/components/InputText'
+import { useContext } from 'react'
 import { CheckIcon } from '~/components/icons'
 import { BackgroundCellContext } from '~/contexts/BackgroundCell'
-import { Cell } from '~/interfaces/contexts/BackgroundCell'
+import { Background } from '~/interfaces/contexts/BackgroundCell'
 import { getBackgroundSelectedEventParams } from '~/utils/analyticsEvents'
-import { getBackgroundAnalyticsValue } from '~/utils/backgroundAnalytics'
 import { getBackgroundCellAppearance } from '~/utils/backgroundCell'
-import { BACKGROUND_CELL_VALUES } from '~/utils/backgroundCatalog'
+import { BACKGROUNDS } from '~/utils/backgroundCatalog'
 import { logEvent as log } from '~/utils/gtag'
 
 export default function BackgroundCells() {
@@ -16,104 +14,63 @@ export default function BackgroundCells() {
     BackgroundCellContext,
   )
   const { lang, t } = useTranslation()
-  const customUrlAtFocus = useRef('')
-  const customUrlWasSaved = useRef(false)
 
-  const logBackgroundSelected = (selectedBackground: Cell) => {
-    log(
-      'background_selected',
-      getBackgroundSelectedEventParams({
-        ...getBackgroundAnalyticsValue(selectedBackground),
-        language: lang,
-      }),
-    )
+  const select = (background: Background) => {
+    const changed = backgroundCell.key !== background.key
+    const saved = setBackgroundCell(background)
+
+    if (changed && saved) {
+      log(
+        'background_selected',
+        getBackgroundSelectedEventParams({
+          backgroundKey: background.key,
+          language: lang,
+        }),
+      )
+    }
   }
 
-  const selectPreset = (selectedBackground: Cell) => {
-    const changed =
-      backgroundCell.type !== selectedBackground.type ||
-      backgroundCell.value.toString() !== selectedBackground.value.toString()
-    const saved = setBackgroundCell(selectedBackground)
-
-    if (changed && saved) logBackgroundSelected(selectedBackground)
-  }
-
-  const customUrl =
-    backgroundCell.type === 'url' ? backgroundCell.value.toString() : ''
+  const options = BACKGROUNDS.map(background => ({
+    background,
+    label: t(`playerId:backgrounds.${background.key}`),
+  })).sort((a, b) => a.label.localeCompare(b.label, lang))
 
   return (
-    <Fragment>
-      <div className="mt-4">
-        {BACKGROUND_CELL_VALUES.map(({ analyticsKey, type, value }) => {
-          const appearance = getBackgroundCellAppearance({ type, value })
-          const isActive =
-            backgroundCell.type === type &&
-            backgroundCell.value.toString() === value.toString()
+    <div className="mt-4">
+      {options.map(({ background, label }) => {
+        const appearance = getBackgroundCellAppearance(background)
+        const isActive = backgroundCell.key === background.key
 
-          return (
-            <button
-              key={analyticsKey}
-              type="button"
-              aria-pressed={isActive}
+        return (
+          <button
+            key={background.key}
+            type="button"
+            aria-pressed={isActive}
+            className={classnames([
+              'cb-background-option',
+              'flex items-center justify-between w-full',
+              'duration-150 ease-in-out transition',
+              isActive && 'bg-green-200',
+            ])}
+            onClick={() => select(background)}
+          >
+            <div
               className={classnames([
-                'cb-background-option',
-                'flex items-center justify-between w-full',
-                'duration-150 ease-in-out transition',
-                isActive && 'bg-green-200',
+                'cb-background-option-preview',
+                'bg-center bg-contain bg-no-repeat flex-shrink-0 w-16',
+                appearance.className,
               ])}
-              onClick={() =>
-                selectPreset({
-                  type,
-                  value,
-                })
-              }
-            >
-              <div
-                className={classnames([
-                  'cb-background-option-preview',
-                  'bg-center bg-contain bg-no-repeat w-16',
-                  appearance.className,
-                ])}
-                style={appearance.style}
-              ></div>
-              <div className="flex flex-auto items-center mx-4">
-                <p className="truncate">
-                  {t(`playerId:backgrounds.${analyticsKey}`)}
-                </p>
-              </div>
-              <div className="mr-4">
-                {isActive && <CheckIcon className="text-xl" />}
-              </div>
-            </button>
-          )
-        })}
-      </div>
-      <div className="-mb-4">
-        <InputText
-          id="background"
-          label={t('playerId:empty-cells.url')}
-          onBlur={() => {
-            if (
-              customUrlWasSaved.current &&
-              customUrl.trim() &&
-              customUrl !== customUrlAtFocus.current
-            ) {
-              logBackgroundSelected(backgroundCell)
-            }
-          }}
-          onChange={value => {
-            customUrlWasSaved.current = setBackgroundCell({
-              type: 'url',
-              value,
-            })
-          }}
-          onFocus={() => {
-            customUrlAtFocus.current = customUrl
-            customUrlWasSaved.current = false
-          }}
-          value={customUrl}
-        />
-      </div>
-    </Fragment>
+              style={appearance.style}
+            ></div>
+            <div className="flex flex-auto items-center mx-4">
+              <p className="text-left">{label}</p>
+            </div>
+            <div className="mr-4">
+              {isActive && <CheckIcon className="text-xl" />}
+            </div>
+          </button>
+        )
+      })}
+    </div>
   )
 }

@@ -66,7 +66,6 @@ export const roomData: RoomBase = {
   prizes: [],
   readyToPlay: true,
   selectedNumbers: CALLED,
-  soundToPlay: '',
   ticketsVersion: 2,
   timesPlayed: 1,
 }
