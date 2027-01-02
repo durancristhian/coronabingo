@@ -231,7 +231,7 @@ npm run generate-print-kits # Needs the Liberation Sans font
 npm run validate-print-kits # Compares the 12 PDFs with the catalog, meanings and QR address
 ```
 
-The generator writes `public/print-kits/` and the list in [printKits.json](../utils/printKits.json). The same content gives the same bytes; changed content gets a new digest name, because these files are served `immutable`. Keep the previous files for pages already open. The PDFs are served with `X-Robots-Tag: noindex` so searches lead to the page. The printed QR must stay without parameters and its addresses must keep working.
+The generator writes `public/print-kits/` and the list in [printKits.json](../utils/printKits.json). The same content gives the same bytes; changed content gets a new digest name, because these files are served `immutable`. Keep the previous files for pages already open. The PDFs are served with `X-Robots-Tag: noindex` so searches lead to the page, and with the name that the download should have. The printed QR must stay without parameters and its addresses must keep working.
 
 The same command writes the picture of the first sheet of cards to `public/kit-previews/`, one per language. It stays outside `print-kits/` so image searches can index it. The [Markdown version](../utils/publicMarkdown.ts) of the page repeats its texts and picture.
 

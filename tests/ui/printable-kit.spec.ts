@@ -226,7 +226,7 @@ test('changing language moves between both addresses', async ({ page }) => {
   ])
 })
 
-test('other addresses of the kit redirect and its files are not indexed', async ({
+test('other addresses of the kit redirect, and its files have a clear name and are not indexed', async ({
   request,
 }) => {
   for (const path of [
@@ -240,10 +240,11 @@ test('other addresses of the kit redirect and its files are not indexed', async 
       englishPath,
     )
   }
-  for (const { file } of [printKits.es[0], printKits.en[0]]) {
-    const response = await request.get(`/print-kits/${file}`)
+  for (const { cards, file } of [...printKits.es, ...printKits.en]) {
+    const response = await request.head(`/print-kits/${file}`)
     expect(response.status()).toBe(200)
     expect(response.headers()).toMatchObject({
+      'content-disposition': `inline; filename="coronabingo-${cards}.pdf"`,
       'content-type': 'application/pdf',
       'x-robots-tag': 'noindex',
       'cache-control': 'public, max-age=31536000, immutable',
