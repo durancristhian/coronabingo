@@ -157,12 +157,26 @@ for (const language of ['es', 'en'] as const) {
     await openCards(page, testPlayerNames.host, en ? 'Play' : 'Jugar')
     const dialog = page.getByRole('dialog')
 
+    const countClicks = (button: Locator) =>
+      button.evaluate(element => {
+        element.dataset.clicks = '0'
+        element.addEventListener('click', () => {
+          element.dataset.clicks = String(Number(element.dataset.clicks) + 1)
+        })
+      })
+
     const confetti = page.locator('#toggle-confetti')
+    await page.context().setOffline(true)
     await confetti.focus()
+    await countClicks(confetti)
     // The second keydown without a release repeats, like a held key.
     await page.keyboard.down('Enter')
     await page.keyboard.down('Enter')
     await page.keyboard.up('Enter')
+    await expect(confetti).toHaveAttribute('data-clicks', '1')
+    await expect(confetti).toBeDisabled()
+    await expect(confetti).toBeFocused()
+    await page.context().setOffline(false)
     await expect(confetti).toHaveAccessibleName(
       en ? 'Hide confetti' : 'Ocultar confeti',
     )
@@ -174,12 +188,7 @@ for (const language of ['es', 'en'] as const) {
     await trigger.press('Enter')
     await page.context().setOffline(true)
     await button.focus()
-    await button.evaluate(element => {
-      element.dataset.clicks = '0'
-      element.addEventListener('click', () => {
-        element.dataset.clicks = String(Number(element.dataset.clicks) + 1)
-      })
-    })
+    await countClicks(button)
     await page.keyboard.down('Enter')
     await page.keyboard.down('Enter')
     await page.keyboard.up('Enter')

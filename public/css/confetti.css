@@ -26,6 +26,13 @@
   z-index: 50;
 }
 
+/* Without the fall, the pieces would stay over the top of the page. */
+@media (prefers-reduced-motion: reduce) {
+  .confetti-base {
+    display: none;
+  }
+}
+
 .confetti-base:nth-child(1) {
   animation-delay: 0s;
   left: 5%;

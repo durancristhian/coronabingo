@@ -189,7 +189,10 @@ test('the coronavirus picture stays still with reduced motion', async ({
     })
   expect(await picture()).not.toContain('#still')
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  expect(await picture()).toContain('#still')
+  const still = await picture()
+  expect(still).toContain('#still')
+  const file = await page.request.get(still.slice(5, -2))
+  expect(await file.text()).toContain('id="still"')
 })
 
 test('an English mobile player records the observed and selected background', async ({
@@ -253,6 +256,11 @@ test('a host celebration reaches another player context', async ({
   })
   await expect(player.locator('.confetti-base')).toHaveCount(20)
   await expect(host.locator('.confetti-base')).toHaveCount(20)
+  const piece = player.locator('.confetti-base').first()
+  await expect(piece).toBeVisible()
+  await player.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(piece).toBeHidden()
+  await player.emulateMedia({ reducedMotion: 'no-preference' })
 
   await host.getByRole('button', { name: 'Ocultar confeti' }).click()
   await expect(player.locator('.confetti-base')).toHaveCount(0)
