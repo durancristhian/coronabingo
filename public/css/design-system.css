@@ -553,6 +553,30 @@ html {
   margin-inline: auto -0.5rem;
 }
 
+.coronabingo-ui .cb-toast {
+  border-radius: var(--cb-radius-control);
+  /* The library ignores a swipe of the mouse that selects text. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Narrower screens get it from the library. */
+@media (min-width: 601px) {
+  .coronabingo-ui .cb-toast {
+    width: 100%;
+  }
+}
+
+/* The library adds a shadow of its own to the ring of the app. */
+.coronabingo-ui .cb-toast:focus-visible {
+  box-shadow: none;
+}
+
+/* The library reads a press on the icon as the start of a swipe. */
+.coronabingo-ui .cb-close svg {
+  pointer-events: none;
+}
+
 .coronabingo-ui .cb-text-link {
   color: var(--cb-ink);
   text-decoration-color: var(--cb-yellow);
@@ -1320,11 +1344,6 @@ html {
 .coronabingo-ui .cb-close--boxed {
   background: var(--cb-surface);
   border: 2px solid var(--cb-line);
-}
-
-.coronabingo-ui .cb-spinner {
-  border-color: var(--cb-green-soft);
-  border-top-color: var(--cb-green-strong);
 }
 
 .coronabingo-ui .bg-yellow-300 {

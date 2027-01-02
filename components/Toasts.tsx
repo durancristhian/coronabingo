@@ -1,13 +1,30 @@
-import { flushSync } from 'react-dom'
-import { ToastContainer } from 'react-toastify'
+import useTranslation from 'next-translate/useTranslation'
+import { CSSProperties } from 'react'
+import { Toaster } from 'sonner'
 
-/**
- * The library works out each change from the list on screen, so of two changes
- * at the same moment one was lost: a closed toast came back for good, or a new
- * one never showed. Here each change is on screen before the next one.
- */
-export default class Toasts extends ToastContainer {
-  setState(...change: Parameters<ToastContainer['setState']>) {
-    flushSync(() => super.setState(...change))
-  }
+// The same margin as the rest of the page.
+const OFFSET = '1rem'
+
+/** Where the toasts of `useToast` show: the newest at the bottom, all in full. */
+export default function Toasts() {
+  const { t } = useTranslation()
+
+  return (
+    <Toaster
+      customAriaLabel={t('common:toasts')}
+      expand
+      gap={8}
+      // Its shortcut types a character in the text fields of a Mac.
+      hotkey={[]}
+      mobileOffset={OFFSET}
+      offset={OFFSET}
+      position="bottom-left"
+      style={{ '--width': '24rem', fontFamily: 'inherit' } as CSSProperties}
+      // Downwards is also how the long ones scroll.
+      swipeDirections={['left', 'right']}
+      toastOptions={{ className: 'cb-toast' }}
+      // By default, a fourth one would hide the oldest.
+      visibleToasts={20}
+    />
+  )
 }

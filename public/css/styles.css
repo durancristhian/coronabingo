@@ -1,7 +1,5 @@
 /* purgecss start ignore */
 @import 'tailwindcss/base';
-
-@import 'react-toastify.css';
 /* purgecss end ignore */
 
 @import 'tailwindcss/utilities';
@@ -9,7 +7,7 @@
 @import 'confetti.css';
 @import 'modal.css';
 @import 'video.css';
-@import 'spinner.css';
+@import 'loading.css';
 @import 'design-system.css';
 
 /* purgecss start ignore */
@@ -62,13 +60,6 @@ ins.adsbygoogle[data-ad-unrequested]:not([data-ad-status]):not(:has(iframe)) {
 
 .bg-whatsapp {
   background-color: #25d366;
-}
-
-.cb-emoji {
-  display: inline-block;
-  height: 1.5em;
-  width: 1.5em;
-  vertical-align: middle;
 }
 
 .cursor-poroto {

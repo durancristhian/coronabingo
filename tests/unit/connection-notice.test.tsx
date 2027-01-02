@@ -27,14 +27,14 @@ const advance = (milliseconds: number) =>
 const wait = async (seconds: number) => {
   await advance(seconds * 1000)
   // The library shows and removes a toast a moment after it is told to.
-  await advance(10)
+  await advance(300)
 }
 const setHidden = (hidden: boolean) =>
   act(async () => {
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden)
     document.dispatchEvent(new Event('visibilitychange'))
   })
-const notice = () => screen.queryByRole('alert')?.textContent || ''
+const notice = () => screen.queryByRole('listitem')?.textContent || ''
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -79,7 +79,7 @@ test('another language translates the same notice, and does not bring a closed o
   rerender(view(true, 'es'))
   await wait(1)
   // Only one: getByRole fails with more.
-  expect(screen.getByRole('alert')).toHaveTextContent(
+  expect(screen.getByRole('listitem')).toHaveTextContent(
     'Sin conexión. Puede que falten números que ya salieron.',
   )
   fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))

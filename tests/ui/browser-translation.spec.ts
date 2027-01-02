@@ -92,7 +92,7 @@ test('a translated room setup keeps its amount and its notices up to date', asyn
   await saved
   await withDeniedWrites(page, request, 'room', async () => {
     await page.locator('#configure-room').click()
-    await expect(page.locator('.Toastify')).toContainText(
+    await expect(page.locator('[data-sonner-toaster]')).toContainText(
       '[No pudimos guardar la sala.',
     )
   })

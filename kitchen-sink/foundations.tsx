@@ -256,7 +256,7 @@ function Motion() {
     <Group id="movimiento" title="Movimiento">
       <Specimen
         name="Loading"
-        note="Gira una vez por segundo. El mensaje cambia según la pantalla."
+        note="Con «reducir movimiento» se queda quieto. El mensaje cambia según la pantalla."
         path="components/Loading.tsx"
       >
         <State name="Sin mensaje propio">
@@ -321,7 +321,7 @@ function Graphics() {
           ))}
         </div>
       </Specimen>
-      <Specimen name="Emoji" path="components/Emoji.tsx">
+      <Specimen name="Emojis del código de la sala" path="components/Emoji.tsx">
         <div className={css.icons}>
           {Object.keys(emojiLabels).map(name => (
             <Icon key={name} name={name}>

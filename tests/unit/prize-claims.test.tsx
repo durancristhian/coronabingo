@@ -62,9 +62,9 @@ const isOff = (name: string) =>
   button(name).getAttribute('aria-disabled') === 'true'
 const pass = (milliseconds: number) =>
   act(async () => void (await vi.advanceTimersByTimeAsync(milliseconds)))
-/** One that is leaving stays in the page: nothing ends its animation here. */
+/** One that is leaving stays in the page for a moment. */
 const shownToast = () =>
-  document.querySelector('.Toastify__toast:not([class*=bounce-exit])')
+  document.querySelector('[data-sonner-toast][data-removed=false]')
     ?.textContent || ''
 const confetti = () => document.querySelectorAll('.confetti-base').length
 

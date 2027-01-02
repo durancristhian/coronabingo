@@ -62,7 +62,7 @@ const nearBingo = (page: Page) => page.locator('#near-bingo')
 const answer = (page: Page) => page.locator('[role=status] .cb-message')
 /** One that is leaving stays in the page for a moment. */
 const toast = (page: Page): Locator =>
-  page.locator('.Toastify__toast:not([class*=bounce-exit])')
+  page.locator('[data-sonner-toast][data-removed=false]')
 
 async function openGame(host: Page, player: Page, others: string[] = []) {
   await createRoom(host, 'Cantar')

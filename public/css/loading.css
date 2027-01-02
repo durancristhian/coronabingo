@@ -1,0 +1,48 @@
+/* Each resting position is what stays with reduced motion. */
+.cb-loading-cage-back {
+  fill: var(--cb-purple-soft);
+}
+
+/* A wire seen from the front: from one edge of the cage to the other, slower
+   near them. */
+@keyframes cb-loading-turn {
+  from {
+    transform: scaleY(1);
+  }
+
+  to {
+    transform: scaleY(-1);
+  }
+}
+
+@keyframes cb-loading-jump {
+  from {
+    transform: translate(0, 1px);
+  }
+
+  to {
+    transform: translate(2px, -13px);
+  }
+}
+
+.cb-loading-wire {
+  animation: cb-loading-turn 1.5s cubic-bezier(0.37, 0, 0.63, 1) infinite
+    alternate;
+  transform: scaleY(0.15);
+  transform-origin: 48px 46px;
+  vector-effect: non-scaling-stroke;
+}
+
+.cb-loading-wire:nth-child(2) {
+  animation-delay: -0.5s;
+  transform: scaleY(0.55);
+}
+
+.cb-loading-wire:nth-child(3) {
+  animation-delay: -1s;
+  transform: scaleY(0.85);
+}
+
+.cb-loading-ball {
+  animation: cb-loading-jump 0.9s ease-in-out infinite alternate;
+}

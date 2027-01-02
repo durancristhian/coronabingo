@@ -146,11 +146,8 @@ up to 7 days, so a file whose content changes needs a new name.
 [Emoji](../components/Emoji.tsx) renders `assets/emojis/<name>.svg` for each
 key in [emojiLabels.json](../utils/emojiLabels.json), imported in
 [emojiGraphics](../utils/emojiGraphics.ts); typecheck fails when a key has no
-import. The SVGs are Twemoji graphics, credited in
-[NOTICE](../NOTICE), copied from the `2/svg/<codepoint>.svg` set the app
-previously loaded from a CDN. To add an emoji, take its SVG from that same set,
-published in the [`twemoji@12.0.0` npm package](https://cdn.jsdelivr.net/npm/twemoji@12.0.0/2/svg/),
-so drawings stay consistent; later releases redrew some, such as the pistol.
+import. Saved rooms keep those keys in their code, so redrawing one is safe and
+renaming or removing one is not.
 
 ## Firestore loading
 

@@ -69,7 +69,7 @@
         "react-copy-to-clipboard": "5.1.1",
         "react-dom": "18.3.1",
         "react-modal": "3.16.3",
-        "react-toastify": "^5.5.0",
+        "sonner": "2.0.8",
         "tailwindcss": "^1.4.6",
         "ts-node": "^8.8.2",
         "typescript": "5.9.3",
