@@ -28,8 +28,10 @@ The owner chose this style on 2027-01-01. Its reference is the earlier, rounder 
 - Use only the colors of `PALETTE` in [`scripts/illustrations.ts`](../../scripts/illustrations.ts).
 - Cells are gray behind a background picture, so give white objects a shade or a darker part that separates them.
 - Lines that cross a form, such as the seams of a ball, go clipped inside it with `>>`, so that their ends do not stick out.
+- Parts overlap clearly or stay clearly apart, at least 2 units. Parts that barely touch look like a mistake.
+- A part over another of the same color needs the darker shade, such as a hand in front of a face.
 
-Each number shows what its label says, with an object or scene that no other number uses. Two numbers whose labels are close need different subjects, not two versions of one. For example, 7 is a revolver and 61 a shotgun, and 17 is a boy under an anvil so that he is not just another sad face. Compare the whole set before choosing a subject.
+Read the label of a number in [`locales/es/playerId.json`](../../locales/es/playerId.json), under `dreams`, before drawing or changing it; never go by memory. Each number shows what its label says, with an object or scene that no other number uses. Two numbers whose labels are close need different subjects, not two versions of one. For example, 7 is a revolver and 61 a shotgun, and 17 is a boy under an anvil so that he is not just another sad face. Compare the whole set before choosing a subject.
 
 ## Notation
 
