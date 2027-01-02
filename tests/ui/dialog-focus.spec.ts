@@ -97,12 +97,7 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('player-row')).toHaveCount(2)
       const lobbyUrl = page.url()
       await openCards(page, 'Ana', en ? 'Play' : 'Jugar')
-      for (const id of [
-        'configure-empty-cells',
-        'celebrations',
-        'sounds',
-        'reboot-game',
-      ]) {
+      for (const id of ['configure-empty-cells', 'sounds', 'reboot-game']) {
         const trigger = page.locator(`#${id}:visible`)
         await trigger.focus()
         await trigger.press('Enter')
@@ -165,7 +160,6 @@ for (const language of ['es', 'en'] as const) {
     await page.route('**/sounds/**', route => route.abort())
 
     for (const [id, control] of [
-      ['celebrations', '#click-confetti'],
       ['sounds', '[id^="play-sound-"]'],
       ['reboot-game', '#confirm'],
     ]) {

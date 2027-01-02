@@ -79,7 +79,7 @@ export interface AnalyticsEventMap {
       | { reason: AnalyticsCageFailure; result: 'fallback' }
     )
   celebration_used: AnalyticsEventContext & {
-    celebration_type: 'balloons' | 'confetti' | 'pallbearers'
+    celebration_type: 'confetti'
     first_use_in_play: AnalyticsFirstUse
     play_number: number
   }

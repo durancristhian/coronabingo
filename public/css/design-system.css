@@ -376,6 +376,7 @@ html {
 /* Still readable: people look here for what is missing. */
 .coronabingo-ui .cb-button:disabled,
 .coronabingo-ui .cb-button[aria-disabled='true'],
+.coronabingo-ui .cb-option-button[aria-disabled='true'],
 .coronabingo-ui .cb-input:disabled,
 .coronabingo-ui .cb-select:disabled {
   background: var(--cb-surface-muted);

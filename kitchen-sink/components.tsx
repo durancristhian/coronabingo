@@ -10,10 +10,10 @@ import Box from '~/components/Box'
 import { TelegramIcon, WhatsAppIcon } from '~/components/BrandIcons'
 import Button from '~/components/Button'
 import ButtonLink from '~/components/ButtonLink'
-import Celebrations from '~/components/Celebrations'
 import Cells from '~/components/Cells'
 import Checkbox from '~/components/Checkbox'
 import CloseButton from '~/components/CloseButton'
+import ConfettiButton from '~/components/ConfettiButton'
 import Copy from '~/components/Copy'
 import DownloadSpreadsheet from '~/components/DownloadSpreadsheet'
 import LoadError from '~/components/Error'
@@ -885,19 +885,20 @@ function Tools() {
         </World>
       </Specimen>
       <Specimen
-        name="Celebrations"
-        note="Uno está encendido. Aquí solo cambia el botón."
-        path="components/Celebrations.tsx"
+        name="ConfettiButton"
+        note="Solo para quien dirige con bolillero físico. Aquí solo cambia el botón."
+        path="components/ConfettiButton.tsx"
       >
-        <World room={{ confettiType: 'balloons' }}>
-          <WithRoom>
-            {room => (
-              <Box>
-                <Celebrations room={room} />
-              </Box>
-            )}
-          </WithRoom>
-        </World>
+        {([
+          ['Apagado', ''],
+          ['Encendido', 'confetti'],
+        ] as const).map(([name, confettiType]) => (
+          <State key={name} name={name}>
+            <World room={{ bingoSpinner: false, confettiType }}>
+              <WithRoom>{room => <ConfettiButton room={room} />}</WithRoom>
+            </World>
+          </State>
+        ))}
       </Specimen>
       <Specimen name="Replay" path="components/Replay.tsx">
         <World>

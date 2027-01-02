@@ -1,14 +1,13 @@
 import useTranslation from 'next-translate/useTranslation'
 import React, { Fragment, ReactNode, useState } from 'react'
 import BackgroundCells from '~/components/BackgroundCells'
-import Celebrations from '~/components/Celebrations'
+import ConfettiButton from '~/components/ConfettiButton'
 import Modal from '~/components/Modal'
 import OptionButton from '~/components/OptionButton'
 import Pato from '~/components/Pato'
 import Replay from '~/components/Replay'
 import {
   ArrowRotateLeftIcon,
-  FaceSmileIcon,
   GearIcon,
   SpeakerWavesIcon,
 } from '~/components/icons'
@@ -53,13 +52,6 @@ export default function Options({ isAdmin, isOver, room }: Props) {
   if (isAdmin) {
     options.push(
       {
-        buttonId: 'celebrations',
-        color: 'yellow',
-        content: <Celebrations room={room} />,
-        Icon: FaceSmileIcon,
-        label: t('playerId:celebrations'),
-      },
-      {
         buttonId: 'sounds',
         color: 'yellow',
         content: <Pato extraSounds={isActive} room={room} />,
@@ -85,8 +77,11 @@ export default function Options({ isAdmin, isOver, room }: Props) {
   return (
     <Fragment>
       <div className="flex gap-2 justify-center items-center">
+        {/* Who draws real balls may also hear who won out loud. */}
+        {isAdmin && !room.bingoSpinner && <ConfettiButton room={room} />}
         {options.map(({ buttonId, color, Icon, label }) => (
           <OptionButton
+            aria-haspopup="dialog"
             color={color}
             Icon={Icon}
             id={buttonId}

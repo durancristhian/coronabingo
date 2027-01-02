@@ -8,7 +8,6 @@ import Emoji from '~/components/Emoji'
 import Heading from '~/components/Heading'
 import * as icons from '~/components/icons'
 import Loading from '~/components/Loading'
-import { ConfettiType } from '~/interfaces/custom/ConfettiType'
 import { Emojis } from '~/interfaces/custom/Emojis'
 import { COLORS, INK, PAPER, SHADES } from '~/utils/bingoCage/colors'
 import { TICKET_NUMBERS } from '~/utils/bingoNumbers'
@@ -242,15 +241,8 @@ function Type() {
   )
 }
 
-const celebrations = [
-  ['', 'Nada'],
-  ['confetti', 'Confeti'],
-  ['pallbearers', 'Ghaneses'],
-  ['balloons', 'Globos'],
-] as const
-
 function Motion() {
-  const [celebration, setCelebration] = useState<ConfettiType>('')
+  const [confetti, setConfetti] = useState<'off' | 'on'>('off')
 
   return (
     <Group id="movimiento" title="Movimiento">
@@ -271,19 +263,22 @@ function Motion() {
       </Specimen>
       <Specimen
         controls={
-          <Choice<ConfettiType>
-            label="Festejo"
-            onChange={setCelebration}
-            options={celebrations}
-            value={celebration}
+          <Choice
+            label="Confeti"
+            onChange={setConfetti}
+            options={[
+              ['off', 'Apagado'],
+              ['on', 'Encendido'],
+            ]}
+            value={confetti}
           />
         }
         name="Confetti"
-        note="Cubre toda la pantalla hasta que quien dirige lo apaga."
+        note="Cubre toda la pantalla unos segundos cuando alguien gana. Con bolillero físico, quien dirige también puede encenderlo hasta que lo apague."
         path="components/Confetti.tsx"
       >
-        <Confetti type={celebration} />
-        <p>Elige uno para verlo sobre la página.</p>
+        {confetti === 'on' && <Confetti />}
+        <p>Enciéndelo para verlo sobre la página.</p>
       </Specimen>
     </Group>
   )

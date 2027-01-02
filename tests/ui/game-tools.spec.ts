@@ -241,51 +241,34 @@ test('host celebration and sound reach another player context', async ({
   await replaceAudio(host)
   await replaceAudio(player)
 
-  await host.locator('#celebrations:visible').click()
-  const celebrations = host.getByRole('dialog', { name: 'Festejos' })
-  await celebrations
-    .getByRole('button', { name: 'Mostrar confeti', exact: true })
-    .evaluate(button => {
-      const celebration = button as HTMLButtonElement
-      celebration.click()
-      celebration.click()
-    })
+  const show = host.getByRole('button', { name: 'Mostrar confeti' })
+  await show.evaluate(button => {
+    const confetti = button as HTMLButtonElement
+    confetti.click()
+    confetti.click()
+  })
   await expect(player.locator('.confetti-base')).toHaveCount(20)
+  await expect(host.locator('.confetti-base')).toHaveCount(20)
 
-  await celebrations
-    .getByRole('button', { name: 'Ocultar confeti', exact: true })
-    .click()
+  await host.getByRole('button', { name: 'Ocultar confeti' }).click()
   await expect(player.locator('.confetti-base')).toHaveCount(0)
-  await celebrations
-    .getByRole('button', { name: 'Mostrar globos', exact: true })
-    .click()
-  await expect(player.locator('.balloon')).toHaveCount(25)
+  await show.click()
+  await expect(player.locator('.confetti-base')).toHaveCount(20)
 
   await expect
     .poll(() => readAnalyticsEvents(host, 'celebration_used'))
-    .toEqual([
-      {
+    .toEqual(
+      ['yes', 'no'].map(first_use_in_play => ({
         eventName: 'celebration_used',
         eventParams: {
           celebration_type: 'confetti',
-          first_use_in_play: 'yes',
+          first_use_in_play,
           play_number: 1,
           schema_version: 'v1',
           ui_language: 'es',
         },
-      },
-      {
-        eventName: 'celebration_used',
-        eventParams: {
-          celebration_type: 'balloons',
-          first_use_in_play: 'no',
-          play_number: 1,
-          schema_version: 'v1',
-          ui_language: 'es',
-        },
-      },
-    ])
-  await celebrations.locator('#close-modal').click()
+      })),
+    )
 
   const soundPath = '/sounds/cardi-b/coronavirus.mp3'
   await host.locator('#sounds:visible').click()

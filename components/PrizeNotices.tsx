@@ -7,6 +7,7 @@ import { CardRowIcon, TrophyIcon } from '~/components/icons'
 import Message from '~/components/Message'
 import useToast from '~/hooks/useToast'
 import { Prize, PrizeType, Room } from '~/interfaces/models/Room'
+import { hasHostConfetti } from '~/utils/hostConfetti'
 import { joinNames } from '~/utils/joinNames'
 import { prefersReducedMotion } from '~/utils/prefersReducedMotion'
 import {
@@ -241,6 +242,6 @@ export default function PrizeNotices({
     }
   }, [shown])
 
-  // The host's celebrations come first.
-  return celebrating && !room.confettiType ? <Confetti type="confetti" /> : null
+  // The host's own confetti is already falling.
+  return celebrating && !hasHostConfetti(room) ? <Confetti /> : null
 }

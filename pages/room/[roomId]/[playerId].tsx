@@ -18,6 +18,7 @@ import { BackgroundCellContextProvider } from '~/contexts/BackgroundCell'
 import usePlayer from '~/hooks/usePlayer'
 import useRoom from '~/hooks/useRoom'
 import useRoomCode from '~/hooks/useRoomCode'
+import { hasHostConfetti } from '~/utils/hostConfetti'
 import { renderUnavailableRoom } from '~/utils/renderUnavailableRoom'
 import { scrollToTop } from '~/utils/scrollToTop'
 
@@ -107,7 +108,7 @@ export default function RoomPlayer() {
         />
         <ConnectionNotice />
         <NewGame key={room.id} playNumber={room.timesPlayed} />
-        <Confetti type={room.confettiType} />
+        {hasHostConfetti(room) && <Confetti />}
         <Sounds isAdmin={isAdmin} room={room} />
       </BackgroundCellContextProvider>
     </Layout>

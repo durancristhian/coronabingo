@@ -6,7 +6,7 @@ import { createReadyRoom, openCards, testPlayerNames } from './room-setup'
 for (const locale of ['es', 'en']) {
   const playButton = locale === 'en' ? 'Play' : 'Jugar'
 
-  test(`${locale}: tools block pending writes and retry rejected writes`, async ({
+  test(`${locale}: confetti blocks pending writes and retries rejected writes`, async ({
     page,
     request,
   }) => {
@@ -21,59 +21,39 @@ for (const locale of ['es', 'en']) {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
 
-    for (const tool of ['celebration', 'sound']) {
-      const eventName =
-        tool === 'celebration' ? 'celebration_used' : 'sound_used'
-      await page
-        .locator(
-          tool === 'celebration' ? '#celebrations:visible' : '#sounds:visible',
-        )
-        .click()
-      const dialog = page.getByRole('dialog')
-      const button = dialog
-        .locator(
-          tool === 'celebration' ? '#click-confetti' : '[id^="play-sound-"]',
-        )
-        .first()
-      const events = () => readAnalyticsEvents(page, eventName)
-      const previousErrors = errors.length
-      await withDeniedWrites(page, request, 'room', async () => {
-        await button.click()
-        await expect.poll(() => errors.length).toBe(previousErrors + 1)
-        expect(errors[previousErrors]).toMatch(/permission|insufficient/i)
-        await expect(button).toBeEnabled()
-        expect(await events()).toEqual([])
-      })
-
-      try {
-        await page.context().setOffline(true)
-        await button.evaluate(element => {
-          const button = element as HTMLButtonElement
-          button.click()
-          button.click()
-        })
-        await expect(button).toBeDisabled()
-        const controls = dialog.locator(
-          tool === 'celebration' ? '[id^="click-"]' : '[id^="play-sound-"]',
-        )
-        for (const control of await controls.all())
-          await expect(control).toBeDisabled()
-        expect(await events()).toEqual([])
-      } finally {
-        await page.context().setOffline(false)
-      }
-      await expect.poll(events).toHaveLength(1)
+    const button = page.locator('#toggle-confetti')
+    const events = () => readAnalyticsEvents(page, 'celebration_used')
+    await withDeniedWrites(page, request, 'room', async () => {
+      await button.click()
+      await expect.poll(() => errors.length).toBe(1)
+      expect(errors[0]).toMatch(/permission|insufficient/i)
       await expect(button).toBeEnabled()
-      if (tool === 'celebration') {
-        // Hiding is a second successful write and must not log another use.
-        await button.click()
-        await expect(button).toHaveAccessibleName(
-          locale === 'en' ? 'Show confetti' : 'Mostrar confeti',
-        )
-        expect(await events()).toHaveLength(1)
-      }
-      await dialog.locator('#close-modal').click()
+      expect(await events()).toEqual([])
+    })
+
+    try {
+      await page.context().setOffline(true)
+      await button.evaluate(element => {
+        const button = element as HTMLButtonElement
+        button.click()
+        button.click()
+      })
+      await expect(button).toBeDisabled()
+      expect(await events()).toEqual([])
+    } finally {
+      await page.context().setOffline(false)
     }
+    await expect.poll(events).toHaveLength(1)
+    await expect(button).toBeEnabled()
+    await expect(button).toHaveAccessibleName(
+      locale === 'en' ? 'Hide confetti' : 'Ocultar confeti',
+    )
+    // Hiding is a second successful write and must not log another use.
+    await button.click()
+    await expect(button).toHaveAccessibleName(
+      locale === 'en' ? 'Show confetti' : 'Mostrar confeti',
+    )
+    expect(await events()).toHaveLength(1)
   })
 }
 

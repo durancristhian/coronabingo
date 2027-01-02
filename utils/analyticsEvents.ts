@@ -279,20 +279,18 @@ export const markFirstAnalyticsUseInPlay = (
 }
 
 interface CelebrationUsedEventOptions {
-  celebrationType: 'balloons' | 'confetti' | 'pallbearers'
   firstUseInPlay: AnalyticsFirstUse
   language: string
   playNumber: number
 }
 
 export const getCelebrationUsedEventParams = ({
-  celebrationType,
   firstUseInPlay,
   language,
   playNumber,
 }: CelebrationUsedEventOptions): AnalyticsEventMap['celebration_used'] => ({
   ...getEventContext(language),
-  celebration_type: celebrationType,
+  celebration_type: 'confetti',
   first_use_in_play: firstUseInPlay,
   play_number: playNumber,
 })

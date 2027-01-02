@@ -48,7 +48,6 @@ const roomRestartedParams = getRoomRestartedEventParams({
   replayPath: 'room_setup',
 })
 const celebrationUsedParams = getCelebrationUsedEventParams({
-  celebrationType: 'pallbearers',
   firstUseInPlay: 'yes',
   language: 'es',
   playNumber: 2,
@@ -166,7 +165,7 @@ assert.deepStrictEqual(roomRestartedParams, {
   ui_language: 'es',
 })
 assert.deepStrictEqual(celebrationUsedParams, {
-  celebration_type: 'pallbearers',
+  celebration_type: 'confetti',
   first_use_in_play: 'yes',
   play_number: 2,
   schema_version: 'v1',

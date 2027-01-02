@@ -1,5 +1,5 @@
 import classnames from 'classnames'
-import React from 'react'
+import { ComponentType, KeyboardEvent } from 'react'
 
 const COLORS = {
   green: 'bg-green-300',
@@ -8,24 +8,28 @@ const COLORS = {
 }
 
 interface Props {
+  /** Unavailable for a moment: unlike `disabled`, it keeps the focus. */
+  'aria-disabled'?: boolean
+  'aria-haspopup'?: 'dialog'
   color: keyof typeof COLORS
-  Icon: React.ComponentType<{ className?: string }>
+  Icon: ComponentType<{ className?: string }>
   id: string
   label: string
   onClick: () => void
+  onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void
 }
 
-/** Opens a dialog with one of the options of the game. */
+/** One of the options of the game: most of them open a dialog. */
 export default function OptionButton({
   color,
   Icon,
   id,
   label,
-  onClick,
+  ...rest
 }: Props) {
   return (
     <button
-      aria-haspopup="dialog"
+      {...rest}
       aria-label={label}
       className={classnames([
         'cb-option-button',
@@ -34,7 +38,6 @@ export default function OptionButton({
         COLORS[color],
       ])}
       id={id}
-      onClick={onClick}
       title={label}
       type="button"
     >
