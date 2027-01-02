@@ -39,7 +39,9 @@ test('a crash during a game keeps the room and the marks', async ({
   await setRoomField(host, 'selectedNumbers', { arrayValue: { values: [] } })
   // Written later, so once it shows, the repaired room has arrived too.
   await setRoomField(host, 'name', { stringValue: 'Sala arreglada' })
-  await expect(player.locator('#room-name')).toHaveValue('Sala arreglada')
+  await expect(
+    player.getByRole('heading', { name: 'Sala arreglada' }),
+  ).toBeVisible()
   await openCards(player, testPlayerNames.player)
   await expect(number).toHaveAttribute('aria-pressed', 'true')
 })

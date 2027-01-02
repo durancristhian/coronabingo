@@ -291,13 +291,17 @@ test('the longest meaning fits next to the cage on a touch screen', async ({
     expect(
       await page.evaluate(() => matchMedia('(pointer: coarse)').matches),
     ).toBe(true)
-    const [area, text, link] = await Promise.all(
-      ['.cb-cage-meaning', '.cb-cage-meaning p', '#quiniela'].map(selector =>
-        page.locator(selector).boundingBox(),
-      ),
-    )
-    expect(text!.y).toBeGreaterThanOrEqual(area!.y)
-    expect(link!.y + link!.height).toBeLessThanOrEqual(area!.y + area!.height)
+    // The ball has its smallest size in the first and its biggest in the last.
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 568 })
+      const [area, text, link] = await Promise.all(
+        ['.cb-cage-meaning', '.cb-cage-meaning p', '#quiniela'].map(selector =>
+          page.locator(selector).boundingBox(),
+        ),
+      )
+      expect(text!.y).toBeGreaterThanOrEqual(area!.y)
+      expect(link!.y + link!.height).toBeLessThanOrEqual(area!.y + area!.height)
+    }
   } finally {
     await phone.close()
   }

@@ -45,7 +45,7 @@
     },
     "join": {
       "question": "¿Necesito crear una sala para unirme?",
-      "answer": "No. Usa el link que te compartieron. Quien prepara la sala debe agregar tu nombre antes de empezar."
+      "answer": "No. Usa el link que te compartieron. Quien prepara la sala debe agregar tu nombre antes de abrirla."
     },
     "draw": {
       "question": "¿Puedo usar un bolillero físico?",

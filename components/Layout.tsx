@@ -1,3 +1,4 @@
+import classnames from 'classnames'
 import { useRouter } from 'next/router'
 import useTranslation from 'next-translate/useTranslation'
 import { MouseEvent, ReactNode, useEffect, useState } from 'react'
@@ -33,6 +34,8 @@ interface Props {
   /** Without our manual ad, for screens with no content of their own. */
   hideAds?: boolean
   hideFeedback?: boolean
+  /** Less space above, so that the cage and the cards fit on one screen. */
+  isGame?: boolean
   loading?: boolean
   type?: 'medium' | 'large'
 }
@@ -43,6 +46,7 @@ export default function Layout({
   hasOwnTitle = false,
   hideAds = false,
   hideFeedback = false,
+  isGame = false,
   loading = false,
   type = 'medium',
 }: Props) {
@@ -99,7 +103,12 @@ export default function Layout({
         id={CONTENT_ID}
         tabIndex={-1}
       >
-        <div className="cb-page-content">
+        <div
+          className={classnames([
+            'cb-page-content',
+            isGame && 'cb-page-content--game',
+          ])}
+        >
           <Container size={type}>{renderContent()}</Container>
         </div>
         {bands}

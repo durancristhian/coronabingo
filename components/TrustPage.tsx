@@ -3,7 +3,9 @@ import Box from './Box'
 import Heading from './Heading'
 import Layout from './Layout'
 import {
+  publicContact,
   publicLinks,
+  publicSocialUrl,
   trustContent,
   TrustPage as TrustPageName,
 } from '~/utils/publicContent'
@@ -11,6 +13,17 @@ import {
 export default function TrustPage({ page }: { page: TrustPageName }) {
   const { lang } = useTranslation()
   const content = trustContent(lang)[page]
+  const email = `mailto:${publicContact.email}`
+  // The footer has the other links.
+  const ownLinks =
+    page === 'contact'
+      ? [
+          publicSocialUrl,
+          publicContact.profileUrl,
+          email,
+          publicContact.feedbackUrl,
+        ]
+      : [email]
   return (
     <Layout hasOwnTitle>
       <Box>
@@ -23,16 +36,18 @@ export default function TrustPage({ page }: { page: TrustPageName }) {
             aria-label={lang === 'en' ? 'More information' : 'Más información'}
           >
             <ul>
-              {publicLinks(lang).map(link => (
-                <li key={link.url}>
-                  <a
-                    className="cb-text-link cb-prose-link font-medium underline"
-                    href={link.url}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
+              {publicLinks(lang)
+                .filter(({ url }) => ownLinks.includes(url))
+                .map(link => (
+                  <li key={link.url}>
+                    <a
+                      className="cb-text-link cb-prose-link font-medium underline"
+                      href={link.url}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
             </ul>
           </nav>
         </article>

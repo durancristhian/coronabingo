@@ -26,7 +26,7 @@ export default function Cells({
             key={i}
             className={classnames([
               'cb-ticket-cell',
-              'border-b-2 border-r-2 cursor-poroto flex h-8 sm:h-20 items-center justify-center p-1 relative w-1/10',
+              'border-b-2 border-r-2 cursor-poroto flex items-center justify-center p-1 relative w-1/10',
               selectedNumbers.includes(ticketNumber) &&
                 'cb-ticket-cell--selected',
             ])}
@@ -36,14 +36,14 @@ export default function Cells({
           >
             <span
               className={classnames(
-                ['absolute bottom-0 left-0 m-1 sm:m-2 right-0 top-0 z-0'],
+                ['absolute inset-0 m-px sm:m-1 z-0'],
                 selectedNumbers.includes(ticketNumber) && 'poroto',
               )}
               style={{
                 transform: `rotate(${ticketNumber + i}deg)`,
               }}
             ></span>
-            <span className="font-medium relative text-lg sm:text-5xl text-shadow-white z-10">
+            <span className="cb-ticket-number font-medium relative text-shadow-white z-10">
               {ticketNumber}
             </span>
           </button>

@@ -11,8 +11,7 @@ const copy = {
     add: 'Agregar persona',
     host: 'Dirige el juego',
     protect: 'Proteger a quien dirige con el código',
-    start: 'Empezar partida',
-    lobby: 'Información de la sala',
+    start: 'Abrir sala',
     play: 'Jugar',
     remote: '¿Podemos jugar a distancia?',
     replay: 'Jugar otra partida',
@@ -30,8 +29,7 @@ const copy = {
     add: 'Add player',
     host: 'Host',
     protect: 'Protect host access with the room code',
-    start: 'Start game',
-    lobby: 'Room information',
+    start: 'Open room',
     play: 'Play',
     remote: 'Can we play remotely?',
     replay: 'Play another game',
@@ -48,6 +46,7 @@ for (const language of ['es', 'en'] as const) {
       page,
     }, testInfo) => {
       const text = copy[language]
+      const room = `Copy review ${language} ${width}`
       await page.setViewportSize({ width, height: 844 })
       await page.goto(language === 'es' ? '/' : '/en')
       await expect(
@@ -70,7 +69,7 @@ for (const language of ['es', 'en'] as const) {
       await capture('home')
       await page
         .getByRole('textbox', { name: text.roomName, exact: true })
-        .fill(`Copy review ${language} ${width}`)
+        .fill(room)
       await page.getByRole('button', { name: text.create, exact: true }).click()
       await expect(
         page.getByRole('heading', { name: text.setup }),
@@ -90,9 +89,7 @@ for (const language of ['es', 'en'] as const) {
       ).toBeVisible()
       await capture('setup')
       await page.getByRole('button', { name: text.start, exact: true }).click()
-      await expect(
-        page.getByRole('heading', { name: text.lobby }),
-      ).toBeVisible()
+      await expect(page.getByRole('heading', { name: room })).toBeVisible()
       await capture('lobby')
 
       await page.getByRole('button', { name: text.share, exact: true }).click()

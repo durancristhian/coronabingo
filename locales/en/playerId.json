@@ -1,7 +1,7 @@
 {
   "title": "Hi {{playerName}}, you are in the room {{roomName}}",
   "room-not-ready": "The room is being set up. Please wait...",
-  "room-not-ready-cards": "When the game starts, your cards will appear here.",
+  "room-not-ready-cards": "When it's ready, your cards will appear here.",
   "unexisting-player": "We couldn't find this player in the room. Check the link you used to join.",
   "back-to-room": "Back to room",
   "no-connection": "No connection. Some called numbers may be missing.",
@@ -125,7 +125,7 @@
   "restart": {
     "error": "We couldn't restart the game. Try again.",
     "confirm": "Restart game",
-    "description": "This clears the called numbers and returns you to room setup. You can change the players and host. Starting the next game deals new cards and clears all marks."
+    "description": "This clears the called numbers and returns you to room setup. You can change the players and host. Opening the room again deals new cards and clears all marks."
   },
   "backgrounds": {
     "yellow": "Yellow",

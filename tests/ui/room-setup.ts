@@ -56,12 +56,7 @@ export async function configureRoom(
 }
 
 export async function startReadyRoom(page: Page) {
-  await page
-    .getByRole('button', { name: 'Empezar partida', exact: true })
-    .click()
-  await expect(
-    page.getByRole('heading', { name: 'Información de la sala' }),
-  ).toBeVisible()
+  await page.getByRole('button', { name: 'Abrir sala', exact: true }).click()
   await expect(page.getByTestId('player-row')).toHaveCount(2)
 }
 

@@ -4,18 +4,16 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import Box from '~/components/Box'
 import Button from '~/components/Button'
 import Checkbox from '~/components/Checkbox'
-import Copy from '~/components/Copy'
 import GameInProgress from '~/components/GameInProgress'
 import Heading from '~/components/Heading'
 import HomeLink from '~/components/HomeLink'
-import InputText from '~/components/InputText'
 import Layout from '~/components/Layout'
 import Message from '~/components/Message'
 import Players from '~/components/Players'
 import PrefetchPage from '~/components/PrefetchPage'
 import RoomCodeCell from '~/components/RoomCodeCell'
 import Select from '~/components/Select'
-import { PlayIcon } from '~/components/icons'
+import { ArrowIntoBracketIcon } from '~/components/icons'
 import useEasterEgg from '~/hooks/useEasterEgg'
 import usePlayers from '~/hooks/usePlayers'
 import useRoom from '~/hooks/useRoom'
@@ -27,7 +25,6 @@ import setupApi, { GameInProgressError } from '~/models/setup'
 import ticketsMetadata from '~/public/tickets-metadata.json'
 import { getRoomStartedEventParams } from '~/utils/analyticsEvents'
 import { reconnect } from '~/utils/firebase'
-import { getBaseUrl } from '~/utils/getBaseUrl'
 import { rememberPreparedRoom } from '~/utils/preparedRooms'
 import { renderUnavailableRoom } from '~/utils/renderUnavailableRoom'
 import { scrollToTop } from '~/utils/scrollToTop'
@@ -65,6 +62,14 @@ export default function RoomAdmin() {
   const pendingStarts = useRef(new Map<string, () => void>())
   const [pendingRooms, setPendingRooms] = useState(new Set<string>())
   const inProgress = !!room && pendingRooms.has(room.id)
+  /** What was missing when someone tried to open the room. */
+  const [rejected, setRejected] = useState<{
+    missing: 'people' | 'host'
+    roomId: string
+  }>()
+
+  // A change in the list answers it: only the button asks again.
+  useEffect(() => setRejected(undefined), [players.length, adding.length])
 
   useEffect(() => {
     mounted.current = true
@@ -141,7 +146,22 @@ export default function RoomAdmin() {
     })
   }
 
+  const hostMissing = host ? undefined : ('host' as const)
+  const missing = players.length < 2 ? 'people' : hostMissing
+  const isMissing = (what: typeof missing) =>
+    missing === what &&
+    rejected?.missing === what &&
+    rejected?.roomId === room.id
+
   const submitRoom = async () => {
+    setRejected(missing && { missing, roomId: room.id })
+    if (missing) {
+      document
+        .getElementById(missing === 'people' ? 'name' : 'adminId')
+        ?.focus()
+      return
+    }
+
     if (
       activeRoomId.current !== room.id ||
       pendingStarts.current.has(room.id) ||
@@ -228,26 +248,12 @@ export default function RoomAdmin() {
               {t('admin:title')}
             </span>
           </Heading>
+          <p className="break-words mt-1">{room.name}</p>
         </div>
-        <InputText
-          id="room-name"
-          label={t('admin:field-name')}
-          value={room.name}
-          readonly
-          onFocus={event => event.target.select()}
-        />
-        <InputText
-          hint={t('admin:field-link-hint')}
-          id="url"
-          label={t('admin:field-link')}
-          value={`${getBaseUrl()}/room/${room.id}`}
-          readonly
-          onFocus={event => event.target.select()}
-        />
-        <Copy content={`${getBaseUrl()}/room/${room.id}`} />
         <Players
           adding={adding}
           addPlayer={addPlayer}
+          error={isMissing('people') ? t('admin:players.too-few') : undefined}
           key={room.id}
           isFormDisabled={inProgress || playersPending}
           onPendingChange={pending => {
@@ -263,6 +269,9 @@ export default function RoomAdmin() {
         <div className="mt-4">
           <Select
             disabled={!players.length || inProgress || playersPending}
+            error={
+              isMissing('host') ? t('admin:players.host-missing') : undefined
+            }
             hint={t('admin:players.field-admin-hint')}
             id="adminId"
             label={t('admin:players.admin')}
@@ -348,15 +357,13 @@ export default function RoomAdmin() {
             id="configure-room"
             className="w-full"
             disabled={
-              !host ||
-              players.length < 2 ||
               players.length > ticketsMetadata.maxPlayers ||
               !!adding.length ||
               inProgress ||
               playersPending
             }
             onClick={submitRoom}
-            iconLeft={<PlayIcon />}
+            iconLeft={<ArrowIntoBracketIcon />}
           >
             {t('admin:field-submit')}
           </Button>

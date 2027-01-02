@@ -19,7 +19,7 @@ const hostField = (page: Page) =>
 const onlineCaller = (page: Page) =>
   page.getByRole('checkbox', { name: 'Usar bolillero online' })
 const startButton = (page: Page) =>
-  page.getByRole('button', { name: 'Empezar partida', exact: true })
+  page.getByRole('button', { name: 'Abrir sala', exact: true })
 const saved = (page: Page, count: number) =>
   expect(
     setupRows(page).locator('button:enabled'),
@@ -177,14 +177,13 @@ test('two devices prepare the same room and only one of them starts it', async (
     .click()
   await expect(setupRows(second)).toHaveCount(3)
   await expect(hostField(second)).toHaveValue('')
-  await expect(startButton(second)).toBeDisabled()
 
   await hostField(first).selectOption({ label: 'Ana' })
-  await expect(startButton(second)).toBeEnabled()
+  await expect(hostField(second).locator('option:checked')).toHaveText('Ana')
   await Promise.all([startButton(first).click(), startButton(second).click()])
 
   const closedSetup = 'Hay una partida en curso'
-  const lobby = 'Información de la sala'
+  const lobby = 'Sala entre dos'
   const headings = await Promise.all(
     [first, second].map(async page => {
       const heading = page.getByRole('heading', {
@@ -221,7 +220,7 @@ test('adding someone while another device starts never leaves half a player', as
     second.getByRole('button', { name: 'Agregar persona' }).click(),
   ])
   await expect(
-    first.getByRole('heading', { name: 'Información de la sala' }),
+    first.getByRole('heading', { name: 'Sala apurada' }),
   ).toBeVisible()
   await expect(
     second.getByRole('heading', { name: 'Hay una partida en curso' }),
@@ -259,7 +258,7 @@ test('a game in progress closes the setup and a restart brings players back', as
   await host.goBack()
   await restartFromSetup(host)
   await expect(
-    player.getByText('Cuando empiece la partida, vas a ver aquí tus cartones.'),
+    player.getByText('Cuando la sala esté lista, vas a ver aquí tus cartones.'),
   ).toBeVisible()
   await addPlayer(host, 'Carla')
   await saved(host, 3)

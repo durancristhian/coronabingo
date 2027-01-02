@@ -22,7 +22,7 @@
     },
     "share": {
       "title": "Share the link",
-      "description": "When the game is ready, share the room link. Each person finds their name and selects \"Play\" to open their two bingo cards."
+      "description": "When the room is ready, share the room link. Each person finds their name and selects \"Play\" to open their two bingo cards."
     },
     "play": {
       "title": "Call numbers and mark your cards",
@@ -45,7 +45,7 @@
     },
     "join": {
       "question": "Do I need to create a room to join?",
-      "answer": "No. Use the shared room link. The person setting up the room needs to add your name before starting the game."
+      "answer": "No. Use the shared room link. The person setting up the room needs to add your name before opening it."
     },
     "draw": {
       "question": "Can we use a physical bingo cage?",

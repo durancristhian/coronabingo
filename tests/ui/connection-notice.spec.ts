@@ -66,7 +66,7 @@ for (const locale of ['es', 'en'] as const) {
     expect(await top(player)).toBe(before)
     await expectNoHorizontalOverflow(player)
     // It stays in view wherever someone looks during a game.
-    const board = player.locator('.cb-game-controls .cb-box').first()
+    const board = player.locator('.cb-game-board')
     await board.scrollIntoViewIfNeeded()
     await expect(notice(player, text)).toBeInViewport({ ratio: 1 })
     // Nor under the scrollbar of a narrow window.

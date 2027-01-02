@@ -97,7 +97,7 @@ async function setup() {
     await screen.findByText(`host ${id}`, { selector: 'p' })
   }
   await navigate('a')
-  const start = () => screen.getByRole('button', { name: 'Start game' })
+  const start = () => screen.getByRole('button', { name: 'Open room' })
   return { changeRoom, navigate, start, unmount: view.unmount }
 }
 
@@ -192,7 +192,7 @@ test('setup closes while a game is in progress and reopens after the restart', a
   expect(
     screen.getByRole('heading', { name: 'A game is in progress' }),
   ).toBeVisible()
-  expect(screen.queryByRole('button', { name: 'Start game' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Open room' })).toBeNull()
   expect(screen.queryByRole('textbox', { name: 'Name *' })).toBeNull()
   view.changeRoom('a', { readyToPlay: false, timesPlayed: 2 })
   expect(view.start()).toBeEnabled()
@@ -289,8 +289,28 @@ test('losing to another device that started first is not an error', async () => 
 test('a host removed from another device has to be chosen again', async () => {
   const view = await setup()
   view.changeRoom('a', { adminId: 'someone-removed' })
-  expect(screen.getByRole('combobox', { name: 'Host' })).toHaveValue('')
-  expect(view.start()).toBeDisabled()
+  const host = screen.getByRole('combobox', { name: 'Host' })
+  expect(host).toHaveValue('')
+  fireEvent.click(view.start())
+  expect(host).toHaveFocus()
+  expect(host).toHaveAccessibleDescription(/Choose a host\./)
+  expect(database.runTransaction).not.toHaveBeenCalled()
+  view.changeRoom('a', {})
+  expect(host).toBeValid()
+})
+
+test('a room with one person asks for another before opening', async () => {
+  const removal = queueCommit()
+  const view = await setup()
+  fireEvent.click(screen.getAllByRole('button', { name: /^Remove / })[1])
+  await act(async () => removal.resolve())
+  fireEvent.click(view.start())
+  const name = screen.getByRole('textbox', { name: 'Name *' })
+  expect(name).toHaveFocus()
+  expect(name).toHaveAccessibleDescription('Add at least 2 players.')
+  expect(database.runTransaction).toHaveBeenCalledTimes(1)
+  fireEvent.change(name, { target: { value: 'Ana' } })
+  expect(name).toBeValid()
 })
 
 test('a choice that cannot be saved is undone and says so', async () => {
