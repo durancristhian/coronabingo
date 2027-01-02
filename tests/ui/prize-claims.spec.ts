@@ -225,6 +225,7 @@ test('bingo ends the line, tells everyone to wait and leads to another game', as
   await expect(nearBingo(host)).toContainText('a 1 persona le falta 1 número.')
   await call(host, numbers)
   await expect(nearBingo(host)).toContainText('ya puede cantarlo')
+  await expectCalled(player, numbers.length)
   // Red while it would delete a game that is still going.
   const tool = host.locator('#reboot-game:visible')
   await expect(tool).toHaveClass(/bg-red-300/)
@@ -348,8 +349,10 @@ test('removing a number that gave a prize warns the host and then the room @mobi
   await expectNoHorizontalOverflow(host)
   await host.locator('#remove-number').click()
   for (const page of [host, player]) {
+    await expect(
+      toast(page).filter({ hasText: `La línea de ${bruno} ya no vale` }),
+    ).toBeVisible()
     await expect(toast(page)).toHaveCount(1)
-    await expect(toast(page)).toContainText(`La línea de ${bruno} ya no vale`)
     await expect(toast(page)).toContainText(
       `Se quitó el ${row[0]}. Ya se puede volver a cantar.`,
     )
